@@ -749,6 +749,10 @@ class DocRenderer:
                 "outside-dollar form `` `$X$` ``; the backticks go INSIDE the dollars"
             )
 
+        # A `probe-parts` label is set in a code tag for its mono face, but it
+        # is inline markdown (paper notation), so it is scanned like prose.
+        prose = re.sub(r'(<div class="pt-label">)<code>(.*?)</code>', r"\1\2",
+                       prose, flags=re.S)
         prose = re.sub(r"<code\b[^>]*>.*?</code>", "", prose, flags=re.S)
         checks = (
             (r"\$\$", "a `$$` block that did not render — it must sit at column 0, "
@@ -762,6 +766,39 @@ class DocRenderer:
                 self.problems.append(
                     f"math published as literal text: {found.group(0)[:60]!r} — {why}"
                 )
+        self._check_bare_notation(prose)
+
+    def _check_bare_notation(self, prose: str) -> None:
+        """Paper notation typed outside math (§3-1) — `S^L`, `x_{t+1}`, `x_t`.
+
+        Runs on the HTML before KaTeX splices in, so a rendered formula is
+        still its `<!--K:…-->` placeholder and code is already gone. A caret,
+        a braced subscript and a LaTeX command are wrong in every field. A bare
+        one-letter subscript is wrong where math was available, and in a
+        plain-text field when its subscript has a Unicode form — unless the
+        field keeps another subscript's underscore, when a Unicode one beside
+        it is the error. A capital superscript letter is wrong anywhere.
+        """
+        text = re.sub(r"<!--.*?-->", "", prose, flags=re.S)
+        hits = [m.group(0) for m in _BARE_ANYWHERE.finditer(_tags_to_text(text))]
+        hits += [m.group(0) for m in _BARE_SUBSCRIPT.finditer(
+            _tags_to_text(_PLAIN_FIELDS.sub(" ", text)))]
+        hits += [m.group(0) for m in _CAPITAL_SUPERSCRIPT.finditer(_tags_to_text(text))]
+        for field in _PLAIN_FIELDS.finditer(text):
+            words = _tags_to_text(field.group(0))
+            bare = list(_PLAIN_SUBSCRIPT.finditer(words))
+            if any(m.group("sub") not in _SUBSCRIPT_FORMS for m in bare):
+                hits += [m.group(0) for m in _UNICODE_SUBSCRIPT.finditer(words)]
+            else:
+                hits += [m.group(0) for m in bare]
+        hits = list(dict.fromkeys(h.strip() for h in hits))
+        if hits:
+            shown = ", ".join(repr(h) for h in hits[:5])
+            more = f" and {len(hits) - 5} more" if len(hits) > 5 else ""
+            self.problems.append(
+                f"notation outside math: {shown}{more} — write it as $`…`$, or in "
+                "a plain-text field as its Unicode character (`pᵈ`, `Pᵢ`) or in words (§3-1)"
+            )
 
     # ── entry point ─────────────────────────────────────────────────────
     _TERM_FENCE = re.compile(r"^```probe-term[ \t]*\n(.*?)\n```[ \t]*$", re.M | re.S)
@@ -823,6 +860,44 @@ _RAW_TAG = re.compile(
     r"&lt;/?(?:br|b|i|u|em|strong|span|div|p|sub|sup|font|small|mark|hr|img|a"
     r"|details|summary|center)(?:\s[^&]*)?/?&gt;"
 )
+
+# Notation outside math (§3-1). A caret, a braced subscript or a LaTeX command
+# prints wrong in any field; a one-letter subscript only where math was
+# available. Each match carries the run of characters around it, so the report
+# names the symbol rather than its operator.
+_GREEK = "α-ωΑ-Ω"
+_BARE_ANYWHERE = re.compile(
+    rf"[^\s<>]{{0,10}}(?:[A-Za-z0-9{_GREEK})\]}}'′*]\^[{{A-Za-z0-9{_GREEK}\\(+\-−*]"
+    r"|_\{|\\[A-Za-z]{2,})[^\s<>]{0,10}"
+)
+_BARE_SUBSCRIPT = re.compile(
+    rf"(?<![A-Za-z0-9_])[A-Za-z{_GREEK}][̀-ͯ]?_[A-Za-z0-9{_GREEK}](?![A-Za-z0-9_])"
+)
+# In a field printed escaped, a one-character subscript that has a Unicode
+# subscript form is written with it (`Pᵢ`); a capital or a word keeps its
+# underscore, and then so does every other subscript in that field (§3-1).
+_SUBSCRIPT_FORMS = set("aehijklmnoprstuvx0123456789")
+_PLAIN_SUBSCRIPT = re.compile(
+    rf"(?<![A-Za-z0-9_])[A-Za-z{_GREEK}][\u0300-\u036f]?_(?P<sub>[A-Za-z0-9]+)"
+)
+_UNICODE_SUBSCRIPT = re.compile(r"\S{0,10}[ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₀-₉]\S{0,10}")
+# A capital superscript letter has no glyph in the site's fonts, so outside
+# math it is never right: math where math renders, words where it does not.
+_CAPITAL_SUPERSCRIPT = re.compile(r"\S{0,10}[ᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵀᵁⱽᵂ]\S{0,10}")
+# The fields `probefence`, `glance` and the heading print escaped — math is not
+# available there.
+_PLAIN_FIELDS = re.compile(
+    r'<figcaption\b.*?</figcaption>|<p class="eqread">.*?</p>'
+    r'|<p class="flow-why">.*?</p>|<p class="(?:flow-title|figs-q)">[^<]*</p>'
+    r'|<span class="(?:th|en|ln-when|sc-v|mx-id|gh-k|gh-v|gr-k)">[^<]*</span>'
+    r'|<div class="box-head">[^<]*</div>|<summary>[^<]*</summary>',
+    re.S,
+)
+
+
+def _tags_to_text(fragment: str) -> str:
+    return html.unescape(re.sub(r"""<(?:[^>"']|"[^"]*"|'[^']*')*>""", " ", fragment))
+
 
 # Code is exempt from the leaked-math scan: a document *about* the trap quotes
 # the broken forms on purpose, and `$` is ordinary shell syntax.
