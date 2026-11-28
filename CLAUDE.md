@@ -19,11 +19,12 @@ the one file in `context/` an agent writes.
 
 ## Where the rules live
 
-Repo-wide rules — commits, contributor-doc style, the local checks — are in
-this file. A rule that binds one folder lives in that folder's own `CLAUDE.md`.
-Output format is one contract per track, its `AUTHORING.md`, and is never
-restated in a prompt. A folder's `README.md` maps what is in it and states no
-rules. The map below names every one of them.
+Repo-wide rules — commits, contributor-doc style, the local checks, how an
+agent session delegates mechanical edits — are in this file. A rule that binds
+one folder lives in that folder's own `CLAUDE.md`. Output format is one
+contract per track, its `AUTHORING.md`, and is never restated in a prompt. A
+folder's `README.md` maps what is in it and states no rules. The map below
+names every one of them.
 
 ## Repository map
 
@@ -224,6 +225,18 @@ The site build is the only one with dependencies — `pip install -r
 site/requirements.txt`, and for the full build the Node packages
 `site/README.md` installs. It orders the corpus by git history, so on a
 shallow clone `--strict` fails until `git fetch --unshallow`.
+
+## Delegating mechanical edits
+
+An agent session splits a change by the kind of work in it. The judgement
+stays in the session — finding the cause, writing the rule into the contract
+and the check, defining the transformation, reviewing what came back. An edit
+that follows mechanically from a stated rule — wrapping notation across
+rewrites, moving a path in every reference, one fix repeated over many files —
+goes to subagents on a smaller model (`haiku`; `sonnet` where the edit has to
+read the Korean around it). Each gets its share of the files, the rule with
+examples, and the command that shows its share done. A subagent never
+commits: the session reads the combined diff and runs the local checks first.
 
 ## Document Markdown style
 
