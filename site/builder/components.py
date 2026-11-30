@@ -652,26 +652,20 @@ def _current(key: str, here: str) -> str:
     return ' aria-current="page"' if key and key == here else ""
 
 
-# The colours a reader can pick, in the card's order: the name, and the key
-# `site.css` reads off `data-accent` (midnight is the default and has none).
-# A swatch is drawn by `site.css` from the same key, so a colour's hue and
-# chroma are written once, there. The card lays them three to a row, so the
-# count stays a multiple of three.
-ACCENTS = (("미드나잇", ""),
-           ("세이지", "sage"),
-           ("올리브", "olive"),
-           ("세피아", "sepia"),
-           ("테라코타", "terracotta"),
-           ("플럼", "plum"))
+# The palettes a reader can pick, in the card's order: the name, and the key
+# `site.css` reads off `data-accent` (인디고 is the default and has none).
+# A palette is a light and a dark, and its swatch is drawn by `site.css` from
+# the same key, so a palette's colours are written once, there.
+ACCENTS = (("인디고", ""),
+           ("바이올렛", "violet"),
+           ("등불", "lamp"))
 
 
-def _seg(label: str, title: str, items: str, grid: bool = False) -> str:
+def _seg(label: str, title: str, items: str) -> str:
     """One row of the card that picks one of several: a track, the items,
-    and the indicator `nav.js` slides under whichever item is marked. `grid`
-    wraps the items three to a line, for a pick with more than fit in one."""
+    and the indicator `nav.js` slides under whichever item is marked."""
     tip = f' title="{title}"' if title else ""
-    cls = "isl-seg isl-grid" if grid else "isl-seg"
-    return (f'<div class="{cls}" role="radiogroup" aria-label="{label}"{tip}>'
+    return (f'<div class="isl-seg" role="radiogroup" aria-label="{label}"{tip}>'
             f'<span class="isl-blob" aria-hidden="true"></span>{items}</div>')
 
 
@@ -723,7 +717,7 @@ def nav_island(up: str, here: str = "") -> str:
         <nav class="isl-sec isl-go" aria-label="이동"><span class="isl-h">이동</span>
           <div class="isl-seg">{'<span class="isl-blob" aria-hidden="true"></span>'}{go}</div></nav>
         <div class="isl-sec"><span class="isl-h">화면</span>{_seg("화면", "다크 모드 전환 (Ctrl+Shift+L)", theme)}</div>
-        <div class="isl-sec"><span class="isl-h">색 테마</span>{_seg("색 테마", "", accents, grid=True)}</div>
+        <div class="isl-sec"><span class="isl-h">색 테마</span>{_seg("색 테마", "", accents)}</div>
         <a class="isl-out" href="{REPO_URL}" target="_blank" rel="noopener noreferrer">{_github(15)}GitHub 저장소<span class="isl-arr" aria-hidden="true">↗</span></a>
       </div>
     </div>

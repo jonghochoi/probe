@@ -4,10 +4,13 @@
    colour or a bare `z-index: 110` further down is a value with no name, which
    is a value dark mode and the next component cannot find.
 
-   Colour is written in OKLCH, so a token can be moved on one axis without
-   dragging the other two — a ground lightens without shifting hue, a label
-   deepens without going grey. Dark mode is a single [data-theme] override
-   block, which is what keeps that cheap.
+   A palette's grounds, inks and accent are written as the hex values they
+   were solved to: each was walked along OKLCH lightness, hue and chroma
+   held, until it cleared the targets in "Reader colour" below. The colours
+   every palette shares — the semantic five, the acts, the pillar chips — are
+   written in OKLCH, so they can still be moved on one axis without dragging
+   the other two. Dark mode is one [data-theme] override block per
+   palette.
 
    Contrast: every pair that carries text clears WCAG 4.5:1 against every
    ground it can land on, `--surface-3` — the hover ground — included, since
@@ -31,28 +34,32 @@
 
 :root {
   /* ── Reader colour ──────────────────────────────────────────────────── */
-  /* Two numbers make the whole palette: the hue every ground, ink, nav,
-     band and code surface is tinted with, and the accent's chroma. A colour
-     the reader picks (`[data-accent]`, at the foot of this sheet) sets only
-     these two, so every colour reaches the same surfaces at the same
-     strength and differs in hue alone. Midnight is the default. The chroma
-     is not one number for all because sRGB holds less of some hues at the
-     accent's lightness: each colour takes the most its hue holds, up to
-     midnight's. */
-  --hue:         268;
-  --accent-c:    0.120;
+  /* Three palettes, each a light and a dark: 인디고 (paper and graphite) is
+     this block and the dark one under it; 바이올렛 and 등불 are the
+     `[data-accent]` blocks at the foot of this sheet. Each palette names
+     every ground, ink and accent outright rather than deriving them from one
+     hue, because the grounds differ in temperature and not in hue alone — a
+     warm paper needs a deeper ink than a cool one to read as dark. `--hue`
+     is what is left of the derivation: the cast the shadows, the scrim and
+     the figure pad take, set per palette.
+     The page is a step darker than a card in light and a step lifted off
+     black in dark, so a card reads as a card and a thin Gowun stroke does
+     not bloom on a black ground. Every palette clears the same reading
+     targets against `--bg`: body 16.8:1 and muted 7.6:1 in light, 15.6:1
+     and 8.2:1 in dark; links 8.8:1 and 10:1. */
+  --hue:         85;
   color-scheme: light;
 
   /* ── Ground and ink ─────────────────────────────────────────────────── */
-  --bg:          oklch(98.4% 0.007 var(--hue));
-  --surface:     oklch(99.8% 0.002 var(--hue));   /* card ground, not #fff */
-  --surface-2:   oklch(95.6% 0.012 var(--hue));   /* tinted panel */
-  --surface-3:   oklch(92.6% 0.016 var(--hue));   /* hover / pressed ground */
-  --border:      oklch(86.5% 0.020 var(--hue));
-  --border-soft: oklch(89.0% 0.016 var(--hue));
-  --text:        oklch(22.0% 0.020 var(--hue));
-  --text-muted:  oklch(46.0% 0.025 var(--hue));
-  --control-quiet: oklch(64.0% 0.020 var(--hue));
+  --bg:          #F3F1EC;   /* paper */
+  --surface:     #FBFAF7;   /* card ground, not #fff */
+  --surface-2:   #ECE9E2;   /* tinted panel */
+  --surface-3:   #E2DED5;   /* hover / pressed ground */
+  --border:      #CFCBC1;
+  --border-soft: #DCD8CF;
+  --text:        #11100F;
+  --text-muted:  #4D4B47;
+  --control-quiet: #8A877F;
 
   /* ── Accent ─────────────────────────────────────────────────────────── */
   /* One accent, in two roles. `--accent` is the brand value: it draws the
@@ -61,19 +68,20 @@
      deep light-theme accent, dark on the bright dark-theme one. `--accent-ink` is the same
      accent where it has to be *read* — every link, label and accented
      numeral — because a fill only has to be seen and text has to clear 4.5:1
-     against paper. In dark the brand value already clears that floor, so the
-     ink is the accent and there is nothing to keep in step. The pressed step
+     against paper. In dark both are light, the ink a step lighter still, so
+     a link clears 10:1 on the ground. The pressed step
      of a filled button is mixed from the accent rather than named separately:
      one accent means one value to move when it moves. */
-  --accent:      oklch(45.0% var(--accent-c) var(--hue));
-  --accent-ink:  oklch(41.0% calc(var(--accent-c) * .92) var(--hue));
+  --accent:      #3A4FD1;
+  --accent-ink:  #27369C;
   --on-accent:   #ffffff;
-  /* A card is a little translucent so the page's top glow reads through. */
-  --card-bg:     rgba(255, 255, 255, .74);
+  /* A card is opaque: the page's top glow stops at its edge rather than
+     tinting the ground the text sits on. */
+  --card-bg:     var(--surface);
   /* The band under each page title is a soft accent wash. */
-  --band-a:      oklch(95.0% 0.030 var(--hue));
-  --band-b:      oklch(97.5% 0.024 calc(var(--hue) + 20));
-  --accent-soft: oklch(95.0% 0.030 var(--hue));
+  --band-a:      #E8E8F2;
+  --band-b:      var(--bg);
+  --accent-soft: #E4E8FB;
   /* The accent as a line — a focused field's edge, a connector, a hit's rim
      — mixed toward the border so it sits a step under the brand value and
      never competes with the 2px focus ring, while still clearing 3:1 on the
@@ -126,10 +134,10 @@
   --syn-error:   var(--red);
 
   /* ── Grounds that are not the page ──────────────────────────────────── */
-  --code-bg:     oklch(94.6% 0.005 var(--hue));
-  --code-bar:    oklch(90.4% 0.005 var(--hue));
-  --code-rule:   oklch(86.4% 0.005 var(--hue));
-  --code-ink:    oklch(46.5% 0.025 var(--hue));   /* muted ink, measured on the bar */
+  --code-bg:     #E9E6DF;
+  --code-bar:    #DFDBD2;
+  --code-rule:   #CFCBC1;
+  --code-ink:    #514E48;   /* muted ink, measured on the bar */
   --scrim:       oklch(21.0% 0.018 var(--hue) / .34);
   /* arXiv figures are white PNGs, so the pad matches the file's own ground
      rather than the page's — the one place pure white is the correct value. */
@@ -140,9 +148,10 @@
      blue, violet, magenta — at 45° steps of chip hue from 20°. Every chip
      lands on one lightness and one chroma, so the eight differ by hue alone:
      each tint is solved back from its chip, oklch(95.2% 0.0225 <hue>) at 50%
-     over --surface, which cancels the surface's own blue cast. 0.0225 sits
-     just under what the red and blue tints hold inside sRGB at that
-     lightness.
+     over a near-white card. The three palettes' cards differ from that by a
+     faint warm or violet cast, which the chips take on without changing
+     step. 0.0225 sits just under what the red and blue tints hold inside
+     sRGB at that lightness.
      P2 is the one exception. Yellow at that chroma reads as khaki, so its
      chip holds 2.4× the chroma at 100° rather than 110°, 35° from orange and
      55° from green; and since no yellow reaches 5.2:1 on a light chip, its
@@ -152,13 +161,13 @@
   --p4: oklch(90.6% 0.044 198); --p5: oklch(90.6% 0.043 244);
   --p6: oklch(90.6% 0.043 291); --p7: oklch(90.6% 0.044 337);
   /* Each pillar's ink: its tint's hue at text strength, for the chip's frame
-     and label. Its lightness is solved for 5.2:1 on its chip, so every
-     label reads alike; an ink takes chroma 0.140 where sRGB holds it at
+     and label. Its lightness is solved for 5.2:1 on its chip over every
+     palette's card, so every label reads alike; an ink takes chroma 0.140 where sRGB holds it at
      that lightness, and the most it holds where it does not. */
-  --p0-ink: oklch(51.6% 0.140 20);  --p1-ink: oklch(50.7% 0.112 65);
-  --p2-ink: oklch(50.2% 0.101 90);  --p3-ink: oklch(48.8% 0.119 155);
-  --p4-ink: oklch(49.3% 0.082 200); --p5-ink: oklch(49.9% 0.124 245);
-  --p6-ink: oklch(51.2% 0.140 290); --p7-ink: oklch(51.6% 0.140 335);
+  --p0-ink: oklch(51.2% 0.140 20);  --p1-ink: oklch(50.4% 0.112 65);
+  --p2-ink: oklch(49.9% 0.101 90);  --p3-ink: oklch(48.3% 0.119 155);
+  --p4-ink: oklch(48.8% 0.082 200); --p5-ink: oklch(49.4% 0.124 245);
+  --p6-ink: oklch(50.8% 0.140 290); --p7-ink: oklch(51.2% 0.140 335);
   --pna:  oklch(91.0% 0.009 56);
   --dref: oklch(49.5% 0.131 58);   /* D# amber */
 
@@ -278,20 +287,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;   /* scrollbars and form controls follow the ground */
-  --bg:          oklch(17.5% 0.010 var(--hue));
-  --surface:     oklch(20.5% 0.012 var(--hue));
-  --surface-2:   oklch(23.5% 0.014 var(--hue));
-  --surface-3:   oklch(27.0% 0.016 var(--hue));
-  --border:      oklch(34.0% 0.018 var(--hue));
-  --border-soft: oklch(31.0% 0.016 var(--hue));
-  --text:        oklch(93.0% 0.010 var(--hue));
-  --text-muted:  oklch(72.0% 0.020 var(--hue));
-  --control-quiet: oklch(52.0% 0.020 var(--hue));
+  --bg:          #1C1B19;   /* graphite */
+  --surface:     #242320;
+  --surface-2:   #2B2A27;
+  --surface-3:   #34322E;
+  --border:      #4A4843;
+  --border-soft: #3C3A36;
+  --text:        #F5F4F0;
+  --text-muted:  #B6B3AA;
+  --control-quiet: #7E7B74;
 
-  --accent:      oklch(75.0% calc(var(--accent-c) * .85) var(--hue));
-  --accent-ink:  oklch(79.0% calc(var(--accent-c) * .78) var(--hue));
-  --on-accent:   oklch(17.5% 0.010 var(--hue));
-  --accent-soft: oklch(27.0% 0.040 var(--hue));
+  --accent:      #9DB2FF;
+  --accent-ink:  #B4C4FF;
+  --on-accent:   #16172A;
+  --accent-soft: #2A2F48;
 
   --blue:        oklch(75.0% 0.113 257);
   --green:       oklch(77.3% 0.126 162);
@@ -308,34 +317,34 @@
   --act2:        oklch(71.6% 0.085 179);
   --act3:        oklch(76.7% 0.110 75);
 
-  --code-bg:     oklch(28.0% 0.020 var(--hue));
-  --code-bar:    oklch(32.8% 0.017 var(--hue));
-  --code-rule:   oklch(35.6% 0.017 var(--hue));
-  --code-ink:    oklch(72.0% 0.022 var(--hue));
+  --code-bg:     #2A2926;
+  --code-bar:    #33312D;
+  --code-rule:   #44423D;
+  --code-ink:    #BBB8AF;
   --scrim:       oklch(10.0% 0.010 var(--hue) / .52);
   --fig-pad:     oklch(94.9% 0.008 var(--hue));   /* pad the white PNG, don't invert it */
 
-  /* The same solve as the light pillars: every chip lands on
+  /* The same solve as the light pillars: every chip lands near
      oklch(30.2% 0.030 <hue>), the darker surface's stronger cast pulling the
-     tints' hues further, and every ink holds 7:1 on its chip. P2's chip
-     takes the most chroma sRGB holds at its lightness, its ink the same 90°. */
+     tints' hues further, and every ink holds 7:1 on its chip over every
+     palette's card — the graphite one, the lightest, sets the floor. P2's
+     chip takes the most chroma sRGB holds at its lightness, its ink the
+     same 90°. */
   --p0: oklch(39.9% 0.065 30);  --p1: oklch(39.9% 0.071 69);
   --p2: oklch(39.9% 0.081 98);  --p3: oklch(39.9% 0.066 145);
   --p4: oklch(39.9% 0.057 189); --p5: oklch(39.9% 0.049 240);
   --p6: oklch(39.9% 0.049 295); --p7: oklch(39.9% 0.056 346);
-  --p0-ink: oklch(79.8% 0.100 20);  --p1-ink: oklch(79.5% 0.110 65);
-  --p2-ink: oklch(79.1% 0.110 90);  --p3-ink: oklch(78.1% 0.110 155);
-  --p4-ink: oklch(78.2% 0.110 200); --p5-ink: oklch(78.8% 0.110 245);
-  --p6-ink: oklch(79.6% 0.110 290); --p7-ink: oklch(80.0% 0.110 335);
+  --p0-ink: oklch(82.5% 0.100 20);  --p1-ink: oklch(82.3% 0.110 65);
+  --p2-ink: oklch(81.9% 0.110 90);  --p3-ink: oklch(80.8% 0.110 155);
+  --p4-ink: oklch(81.1% 0.110 200); --p5-ink: oklch(82.0% 0.110 245);
+  --p6-ink: oklch(82.5% 0.110 290); --p7-ink: oklch(82.7% 0.110 335);
   --pna:  oklch(32.7% 0.013 58);
   --dref: oklch(76.5% 0.139 73);
 
   --shadow:    0 0 0 transparent;
   --shadow-sm: 0 1px 0 oklch(0% 0 0 / .4);
   --shadow-lg: 0 16px 44px oklch(0% 0 0 / .6), 0 0 0 1px oklch(30% 0.017 var(--hue) / .6);
-  --card-bg:     color-mix(in srgb, var(--surface) 78%, transparent);
-  --band-a:      oklch(24.0% 0.027 var(--hue));
-  --band-b:      oklch(22.0% 0.022 calc(var(--hue) + 20));
+  --band-a:      #25263A;
 }
 
 html {
@@ -646,12 +655,7 @@ html.js .isl { display: block; }
 }
 .isl-i:hover, .isl-i[aria-checked="true"], .isl-i[aria-current="page"] { color: var(--text); }
 .isl-i[aria-current="page"] { font-weight: 700; }
-.isl-sw { --hue: 268; --accent-c: 0.120; width: 11px; height: 11px; border-radius: 50%; flex: none;
-          background: oklch(45.0% var(--accent-c) var(--hue)); }
-/* The colour row holds more picks than one line fits, so it wraps three to a
-   line; the indicator then moves down as well as across. */
-.isl-grid { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
-.isl-grid .isl-i { justify-content: flex-start; padding: 0 .55rem; }
+.isl-sw { width: 11px; height: 11px; border-radius: 50%; flex: none; background: #3A4FD1; }
 .isl-go { display: none; }
 .isl-go .nav-badge { margin-left: .2rem; }
 .isl-out {
@@ -2804,16 +2808,58 @@ body::before {
 .row-title, .cmp-card-t, .rel-title { font-family: var(--t-display); font-weight: 700; letter-spacing: -.015em; }
 
 /* ── Reader colour ────────────────────────────────────────────────────── */
-/* The colours a reader picks from the nav's 색 테마 row (`theme.js`). Each
-   sets the two numbers `:root` builds the palette from and nothing else, so
-   no colour can reach a surface another misses; midnight is `:root` itself.
-   Each colour's swatch on the card takes the same pair, and `.isl-sw`
-   carries midnight's. */
-:root[data-accent="sage"],       .isl-sw[data-sw="sage"]       { --hue: 165; --accent-c: 0.082; }
-:root[data-accent="olive"],      .isl-sw[data-sw="olive"]      { --hue: 125; --accent-c: 0.099; }
-:root[data-accent="sepia"],      .isl-sw[data-sw="sepia"]      { --hue: 62;  --accent-c: 0.090; }
-:root[data-accent="terracotta"], .isl-sw[data-sw="terracotta"] { --hue: 40;  --accent-c: 0.120; }
-:root[data-accent="plum"],       .isl-sw[data-sw="plum"]       { --hue: 322; --accent-c: 0.120; }
+/* The palettes a reader picks from the nav's 색 테마 row (`theme.js`), past
+   인디고, which is `:root` and its dark block. Each restates every ground,
+   ink and accent token those two blocks name and nothing else, so no palette
+   can reach a surface another misses; the light half is guarded off the
+   dark theme so it never outranks the dark block. 바이올렛 is alabaster and
+   a deep violet by day, midnight and lavender by night; 등불 is ivory and
+   terracotta by day, a brown-black and butter by night, the least blue of
+   the three for reading late. Each swatch on the card is that palette's
+   accent in the theme on screen. */
+/* 바이올렛 */
+:root[data-accent="violet"]:not([data-theme="dark"]) {
+  --hue: 290;
+  --bg: #F8F7F2; --surface: #FEFEFC; --surface-2: #F0EEE7; --surface-3: #E6E3DA;
+  --border: #D3CFC4; --border-soft: #E0DDD4;
+  --text: #17151D; --text-muted: #4E4A5A; --control-quiet: #8C8896;
+  --accent: #6B22C8; --accent-ink: #5A1DAA; --on-accent: #ffffff; --accent-soft: #EFE6FF;
+  --band-a: #F0EAFB;
+  --code-bg: #EFEDE6; --code-bar: #E4E1D8; --code-rule: #D3CFC4; --code-ink: #4E4A5A;
+}
+:root[data-accent="violet"][data-theme="dark"] {
+  --hue: 290;
+  --bg: #14131B; --surface: #1B1A24; --surface-2: #22212C; --surface-3: #2B2937;
+  --border: #433F52; --border-soft: #353244;
+  --text: #EEEBF7; --text-muted: #AFAAC2; --control-quiet: #7A7590;
+  --accent: #BB98FF; --accent-ink: #CDB3FF; --on-accent: #1A1030; --accent-soft: #2C2346;
+  --band-a: #231E36;
+  --code-bg: #211F2B; --code-bar: #2A2836; --code-rule: #3C3949; --code-ink: #B0ABC3;
+}
+/* 등불 */
+:root[data-accent="lamp"]:not([data-theme="dark"]) {
+  --hue: 60;
+  --bg: #F7F2EA; --surface: #FDFBF7; --surface-2: #EFE8DD; --surface-3: #E5DCCE;
+  --border: #D2C7B6; --border-soft: #DFD6C8;
+  --text: #18100C; --text-muted: #564A41; --control-quiet: #90837A;
+  --accent: #B1432C; --accent-ink: #7D2311; --on-accent: #ffffff; --accent-soft: #FBE5DD;
+  --band-a: #F5E6DC;
+  --code-bg: #EEE7DC; --code-bar: #E3DACC; --code-rule: #D2C7B6; --code-ink: #574B42;
+}
+:root[data-accent="lamp"][data-theme="dark"] {
+  --hue: 75;
+  --bg: #1B1916; --surface: #23201C; --surface-2: #2A2722; --surface-3: #33302A;
+  --border: #4B463E; --border-soft: #3C3832;
+  --text: #F9F2E2; --text-muted: #BBB19D; --control-quiet: #827A6C;
+  --accent: #F2D06B; --accent-ink: #F5DC8E; --on-accent: #2A2108; --accent-soft: #3A3220;
+  --band-a: #2C2719;
+  --code-bg: #28251F; --code-bar: #312D27; --code-rule: #443F37; --code-ink: #BCB29F;
+}
+.isl-sw[data-sw="violet"] { background: #6B22C8; }
+.isl-sw[data-sw="lamp"]   { background: #B1432C; }
+:root[data-theme="dark"] .isl-sw            { background: #9DB2FF; }
+:root[data-theme="dark"] .isl-sw[data-sw="violet"] { background: #BB98FF; }
+:root[data-theme="dark"] .isl-sw[data-sw="lamp"]   { background: #F2D06B; }
 
 /* ── 연구 축 popup ────────────────────────────────────────────────────── */
 /* What an axis chip opens (`pillar.js`): a card under the chip, a sheet from
