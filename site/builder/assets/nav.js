@@ -107,8 +107,8 @@
   // shortcut with the card shut, in which case it moves without sliding.
   isl.querySelectorAll(".isl-seg").forEach((seg) => {
     const blob = seg.querySelector(".isl-blob");
-    // A row that wraps (`.isl-grid`) moves the indicator down as well as
-    // across, so the offset is two springs and the size two more.
+    // The indicator is placed by its item's offset and size on both axes, so
+    // it lands on the item whatever shape its row takes.
     let x = 0, y = 0;
     const move = () => { blob.style.transform = `translate(${x}px, ${y}px)`; };
     const bx = spring(SLIDE, (v) => { x = v; move(); });

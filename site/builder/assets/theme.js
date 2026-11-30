@@ -5,7 +5,7 @@
    boot script in the document head; this marks which radio in each row is
    on, answers a pick and the shortcut, and stores the choice. `nav.js` moves
    each row's indicator when its mark changes, so this file never touches
-   layout. Midnight is the default colour and is stored as no key at all, and
+   layout. 인디고 is the default palette and is stored as no key at all, and
    a stored key that names no pick on the card falls back to it. */
 
 (function () {
