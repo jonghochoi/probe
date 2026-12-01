@@ -137,7 +137,7 @@ telling the reader nothing.
 
 ---
 
-## 2. Body Rules (R1–R17)
+## 2. Body Rules (R1–R18)
 
 Free-form Korean markdown under a fixed four-act spine. There is no section
 schema beyond the acts — a rigid spine would turn a re-telling back into a form
@@ -277,7 +277,8 @@ At most one entry carries `current: true` — the paper being read. That is what
 turns a bibliography into a position. **Do not invent a lineage**: draw it from
 `context/P#.md` §Tracked Literature and from the rest of `analysis/`, and
 verify each link resolves before citing it. `link` is always the paper's own
-arXiv abstract; the build adds the 재작성본 marker itself (§3-3). A paper's
+arXiv abstract; the build adds the 재작성본 marker itself (§3-3). `when` is the
+month of the paper's first arXiv version, whichever version was read. A paper's
 계보 tab on the site is drawn from these entries: each one with an arXiv
 `link` becomes an ancestor of this paper there, named by its `what` up to the
 dash.
@@ -650,7 +651,7 @@ than the pattern it removed:
 
 1. **Meaning is fixed.** A fix never changes a number, a name, a quoted word,
    a causal claim or the **strength of a claim** — the paper's "~일 수
-   있습니다" does not become "~합니다", nor the reverse. Fidelity (R3, §1)
+   있습니다" does not become "~합니다", nor the reverse. Fidelity (R18, §1)
    outranks this rule.
 2. **Fix the span, not the paragraph.** A pattern is rewritten where it
    stands; a paragraph without one is left alone.
@@ -681,6 +682,39 @@ than the pattern it removed:
 
 What these patterns never touch: a term R16 settled, a number, a name, the
 paper's quoted words, a code identifier.
+
+### 2-16. R18 — Every claim has an owner and its conditions
+
+A right number in the wrong mouth misleads as much as a wrong one. Every
+sentence that states a fact has one of four owners, and the reader can tell
+which:
+
+| Owner | Written as | Rests on |
+|---|---|---|
+| The paper | a plain statement, cited | the original, at the strength it states it |
+| The code | marked as the code's (§1) | the file named |
+| The corpus | the rewrite named or linked | that rewrite, read for this sentence |
+| Us | marked as ours (`우리 해석으로는 …`), hedged (§1 "Stance") | nothing the reader can check |
+
+- **A reason is a claim.** Why a design was chosen or a number moved: when
+  the paper does not say it, the sentence is ours and marked, or it says the
+  paper gives none.
+- **A number keeps the conditions it was measured under** — whatever the
+  paper attaches to it, such as the model or the task set. Numbers from
+  different conditions are not merged, nor compared without naming the
+  difference. This binds hardest where room is least: 요약, callouts, quizzes.
+- **A scope word is a claim.** A word that speaks for every case (모든, 최초)
+  stands only where the paper uses it; otherwise the sentence narrows to what
+  was measured.
+- **A value read off a figure is approximate**, and read from the image, not
+  inferred from the text around it.
+- **A claim about the corpus is checked against it** — another paper from its
+  rewrite, the corpus as a whole with `site/query.py` — and scoped to 우리
+  코퍼스.
+- **One claim, one scope** — in every place the file restates it.
+
+R17's first guard keeps the strength the paper gave a claim; this rule keeps
+everything else the paper attached to it.
 
 ---
 
