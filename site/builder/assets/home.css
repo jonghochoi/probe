@@ -198,10 +198,7 @@
 }
 
 /* The top glow, a step stronger here than on the other pages. */
-body[data-home]::before {
-  background: radial-gradient(ellipse 90% 55% at 50% -10%,
-              color-mix(in srgb, var(--accent) 17%, transparent), transparent 70%);
-}
+body[data-home]::before { --glow: 30%; }
 
 /* The first time in a session the groups settle in one after another, then
    their rows, each from a short blur — the whole screen in about 0.6s. The

@@ -47,7 +47,7 @@
   font-family: var(--t-display); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
 }
 .lt-h b { min-width: 1.4rem; padding: .05rem .4rem; border-radius: var(--radius-pill); text-align: center;
-          font-size: var(--fs-3xs); background: var(--accent); color: var(--on-accent); }
+          font-size: var(--fs-3xs); background: var(--grad-fill); color: var(--on-accent); }
 .lt-n {
   display: flex; align-items: center; gap: .45rem; width: 100%; min-width: 0; padding: .22rem .55rem;
   font: inherit; font-size: var(--fs-xs); text-align: left; color: var(--text); cursor: pointer; text-decoration: none;
@@ -91,7 +91,7 @@
     color: var(--text-muted); background: var(--border-soft);
   }
   .lt-tabs button[aria-current="true"] { color: var(--accent-ink); background: var(--accent-soft); }
-  .lt-tabs button[aria-current="true"] b { color: var(--on-accent); background: var(--accent); }
+  .lt-tabs button[aria-current="true"] b { color: var(--on-accent); background: var(--grad-fill); }
   .lt-tabs button:disabled { opacity: .5; cursor: default; }
 
   .lt {

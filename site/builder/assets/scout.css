@@ -19,7 +19,7 @@
 .sn-dline .rail-item { gap: .35rem; text-decoration: none; }
 .sn-dline .rail-item b { font-variant-numeric: tabular-nums; }
 .sn-dline .rail-item:hover { background: var(--surface-2); }
-.sn-dline .rail-item[aria-current="page"] { background: var(--accent); }
+.sn-dline .rail-item[aria-current="page"] { background: var(--grad-fill); }
 .sn-dline .rail-item[aria-current="page"] b,
 .sn-dline .rail-item[aria-current="page"] .rn { color: var(--on-accent); opacity: 1; }
 
@@ -62,7 +62,7 @@ html.js .sn-month[hidden] { display: none; }
 .sn-dn { font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
 .sn-day.has-run { background: var(--accent-soft); }
 .sn-day.has-run:hover { border-color: var(--accent); }
-.sn-day.is-sel { background: var(--accent); }
+.sn-day.is-sel { background: var(--grad-fill); }
 .sn-day.is-sel .sn-dn, .sn-day.is-sel .sn-cnt { color: var(--on-accent); }
 .sn-cnt { font-size: var(--fs-2xs); font-weight: 700; color: var(--accent-ink); line-height: 1; }
 
@@ -114,7 +114,7 @@ html.js .dx-tabbar { display: flex; }
 .dx-tabbar button:hover { color: var(--text); }
 .dx-tabbar button[aria-selected="true"] {
   color: var(--accent-ink); font-weight: 700;
-  background: linear-gradient(var(--accent), var(--accent)) center bottom / 100% 2px no-repeat;
+  background: var(--grad) center bottom / 100% 2px no-repeat;
 }
 .dx-tc { margin-left: .35rem; font-size: var(--fs-2xs); font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .dx-tabbar button[aria-selected="true"] .dx-tc { color: var(--accent-ink); }
@@ -132,7 +132,7 @@ html.js .dx-pt { display: none; }
 .dx-nh { margin: 0 0 .4rem; display: flex; align-items: baseline; font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
 .dx-nh::before {
   content: ""; flex: none; align-self: center; width: .38rem; height: .38rem; margin-right: .45rem;
-  border-radius: 2px; background: var(--accent);
+  border-radius: 2px; background: var(--grad-fill);
 }
 .dx-nsub { margin-left: .5rem; font-size: var(--fs-2xs); font-weight: 500; color: var(--text-muted); }
 .dx-lead { color: var(--text); }
