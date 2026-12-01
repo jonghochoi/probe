@@ -360,7 +360,7 @@ pairs a comparison already holds are never listed."""
 # The `Proofread:` block a proofread rewrite lands with (root `CLAUDE.md`,
 # "Generated routine commits"): one `- <lens>/<rule> — …` line per fix.
 _LANDS = re.compile(r"^analysis: (?:add|update) (\d{4}\.\d{4,5})\b")
-_FIX = re.compile(r"^- ([A-F])/(R\d{1,2}|G\d|§\d(?:-\d+)?)\s+—", re.M)
+_FIX = re.compile(r"^- ([A-G])/(R\d{1,2}|G\d|§\d(?:-\d+)?)\s+—", re.M)
 
 
 def cmd_proofread(cat: dict, a) -> None:

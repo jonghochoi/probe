@@ -48,11 +48,11 @@ SOURCES
 
 
 ════════════════════════════════════════════════════════════════════════
-THE SIX LENSES
+THE SEVEN LENSES
 ════════════════════════════════════════════════════════════════════════
 
 Every round walks the whole rewrite — 상세 and the `::: glance` 요약 — with
-all six:
+all seven:
 
   A. FIDELITY — every number, mechanism, equation, setting and stated limit
      traces to the original (or, marked, to the code). A sentence you cannot
@@ -67,17 +67,31 @@ all six:
   D. AMBIGUITY — no 이것·그것·해당 whose referent is unclear, no "개선",
      "효과적" without the number or the comparison it rests on, no hedge
      the original does not make.
-  E. READABILITY — Korean that reads as written, not translated: sentence
-     length, word order, one point per paragraph, parallel lists. Never
-     trade a precise term for a vague one to make a sentence flow.
+  E. READABILITY — Korean that reads as written, not translated: the
+     patterns of AUTHORING R17 (a preposition rendered as 에 대해 · 를 통해,
+     a double particle, an English passive, a stock phrase, a metaphor where
+     the plain word would do, one ending four sentences running), plus word
+     order, one point per paragraph and parallel lists. A pattern counts
+     when it repeats; a fix removes it without planting another and never
+     moves the strength of a claim. Never trade a precise term for a vague
+     one to make a sentence flow.
   F. CODE — what the code settles that the original does not, written in
      where it changes what the reader understands, in the form AUTHORING §1
      ("Code is a second source") sets.
+  G. TERMS — every term of art in the form Korean researchers in the field
+     say it (AUTHORING R16): no dictionary calque that sends the reader back
+     to the English (머리 for head, 얼린 for frozen, 주의 for attention), one
+     form per term, and the English carried by the term anchor rather than
+     repeated in parentheses. Grep the file for every form of a term before
+     fixing it: a term changes in every place it appears — 상세, 요약,
+     captions, term bodies, quizzes, table cells — or the fix leaves two
+     forms where there was one.
 
 Each round leads with ONE lens so consecutive rounds do not re-read the same
-way, in this order and then again from A: round 1 → A, 2 → B and C, 3 → D
-and E, 4 → F, 5 → the 요약 surface against the original (AUTHORING §4,
-G1–G6), 6 onward → whichever lens the previous rounds' logs found most in.
+way, in this order and then again from A: round 1 → A, 2 → B and C, 3 → E
+and G (the Korean — R17's sentences, R16's terms), 4 → D and F, 5 → the
+요약 surface against the original (AUTHORING §4, G1–G6), 6 onward → whichever
+lens the previous rounds' logs found most in.
 Leading with one lens does not excuse the others.
 
 
@@ -114,15 +128,15 @@ A ROUND
 7. LOG the round in chat, in Korean, short:
      - `교정 k/N — 주 렌즈 <X>`
      - fixes, one line each, opening on `<lens>/<rule>` — the lens that found
-       it (`A`–`F`) and the AUTHORING rule it restores (`R3`, `G4`, `§1`) —
+       it (`A`–`G`) and the AUTHORING rule it restores (`R3`, `G4`, `§1`) —
        then where, what was wrong, what settled it (원문 §… or 공개 코드
        `<file>`). The tag is what CLOSE counts with, so every fix has one
      - open questions still unsettled
    Then decide the loop:
      - `k < N` → schedule the next round at the minimum delay; nothing
        external is being waited on.
-     - `k ≥ N` and this round found nothing substantive (lenses A–C and F
-       found nothing; D–E only taste) → CLOSE.
+     - `k ≥ N` and this round found nothing substantive (lenses A–C, F and
+       G found nothing; D–E only taste) → CLOSE.
      - `k ≥ N` and still finding substance → one more round, up to `2N`
        rounds in all; at `2N`, CLOSE and say what is still open.
 
