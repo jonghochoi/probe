@@ -116,7 +116,8 @@ PROCEDURE
 
 5. SURVEY what we have already written for the 계보 component (AUTHORING
    §2-5) — the rest of `analysis/` for papers in this lineage, `context/P#.md`
-   §Tracked Literature otherwise. Verify each link resolves before citing it.
+   §Tracked Literature otherwise. Verify each link resolves, and read each
+   rewrite before describing it (AUTHORING R18).
 
 6. WRITE `analysis/<arxiv-id>.md` — both surfaces, in this order:
 
@@ -153,6 +154,11 @@ PROCEDURE
      - Does `appendix:` list exactly the appendix sections you drew on? (R15)
      - Is every term of art in the form the field says it — 헤드 not 머리,
        고정한 not 얼린 — and in one form across the file? (R16)
+     - Does every claim keep the owner and conditions its source gave it —
+       a reason the paper does not state marked as ours, a number with what
+       it was measured on, in 요약 as in the body? (R18)
+     - Is every act-4 judgement hedged (§1 "Stance"), and every sentence
+       about another paper or the corpus checked against it? (R18)
      - Read one section of each act as Korean, not against the English: does
        a sentence read translated — 에 대해 · 를 통해 runs, 에서의, a stock
        phrase, a metaphor where the plain word would do? (R17)
