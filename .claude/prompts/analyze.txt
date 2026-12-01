@@ -151,6 +151,11 @@ PROCEDURE
        Does any flow list as consecutive steps what runs side by side
        (`lanes`), or end on a step that says it repeats (`loop`)? (R6)
      - Does `appendix:` list exactly the appendix sections you drew on? (R15)
+     - Is every term of art in the form the field says it — 헤드 not 머리,
+       고정한 not 얼린 — and in one form across the file? (R16)
+     - Read one section of each act as Korean, not against the English: does
+       a sentence read translated — 에 대해 · 를 통해 runs, 에서의, a stock
+       phrase, a metaphor where the plain word would do? (R17)
      - 요약 — is every number on it in the original, does each of the four
        move tags open the stanza where that move's role starts, and do the
        stanzas' first sentences alone tell the story? (G4)

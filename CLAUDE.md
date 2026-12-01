@@ -163,7 +163,7 @@ Proofread: <n> rounds against <arxiv version>[ and <owner>/<repo>]
 - <lens>/<rule> — <what was wrong> → <what settled it>
 ```
 
-`<lens>` is one of `/proofread`'s six lenses (`A`–`F`), `<rule>` the
+`<lens>` is one of `/proofread`'s seven lenses (`A`–`G`), `<rule>` the
 `analysis/AUTHORING.md` rule the fix restores (`R3`, `G4`, `§1`). A rewrite
 `/proofread` never ran on carries no such block.
 
