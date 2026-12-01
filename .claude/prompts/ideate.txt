@@ -150,8 +150,25 @@ PROCEDURE
      in this mode's own words. A `D#` goes here only when one genuinely bears
      on it — which thread it argues, or the thread it opens; a retired code
      (`decision` says so) bears on nothing. No `D#` is a fine answer.
+   - **결과 문장** — the one or two sentences a paper's abstract would carry
+     if the idea works, every number left as `[TODO]`: what it achieves,
+     against what, under which setting, and the one checkable difference
+     from the closest work. Writing it is the test of the experiment below:
+     each comparison the sentence makes ("against X", "at the same
+     completion time", "A and B each add") is a measurement the experiment
+     owes. A sentence that cannot be written without inventing a result is
+     not ready, and says so.
    - **가장 싼 반증 실험** — the smallest setup that would show it wrong,
-     on the hand and sensors `context/P3.md` describes (step 1).
+     on the hand and sensors `context/P3.md` describes (step 1). It holds
+     every arm the 결과 문장 names, and no more; an arm the sentence needs
+     but the budget cannot afford is named and deferred, never dropped in
+     silence. Before the arms, three checks, each stated in a line:
+       - the baseline it improves on succeeds at all in that setting — an
+         arm above a baseline at zero measures nothing;
+       - the setting can run it — a benchmark that ties each task to one
+         hand cannot measure a change of hand;
+       - what must be measured before any policy is trained — a sensor's
+         calibration, a cost the 결과 문장 claims to remove — comes first.
    - **이미 있는 것** — the comparison or rewrite that comes closest, so the
      reader sees what is new.
 
@@ -177,9 +194,13 @@ PROCEDURE
 
      Audit every statement this draft makes about <alias> (<id>) — what
      the paper does, reports, measures, fails at or leaves open — in the
-     ideas and in the 상상 section alike. Imagination that the draft marks
-     as its own is not a statement about the paper; skip it. Look each
-     statement up in the arXiv original, do not recall it:
+     ideas, their 결과 문장 and the 상상 section alike, and every number
+     of the paper's that a 반증 실험 builds on: a baseline it starts from,
+     a setting it runs in. Imagination that the draft marks as its own is
+     not a statement about the paper; skip it. A citation written
+     `<alias> §<act> <Term>` names a section of the rewrite, not of the
+     original; report the original's § beside it, not as an error. Look
+     each statement up in the arXiv original, do not recall it:
        python3 site/builder/arxiv.py <id> --grep "<phrase|number>"
        python3 site/builder/arxiv.py <id> --section <§>
        python3 site/builder/arxiv.py <id> --tables
@@ -209,11 +230,14 @@ PROCEDURE
        inference (`재작성본의 해석으로는`, `…로 읽힘`), or cut.
      - 확인 불가 → kept, marked as unchecked.
    An idea whose gap is no longer 원문 일치 on either side has lost its
-   ground: drop it, or move it to 상상 and say why. Then give the answer,
-   closing with a **원문 감사** block — per paper, the rewrite's `proofread:`
-   state (교정 n회, or 교정 전), how many statements were checked, and every
-   one that was corrected, recast or cut, in a line each. Nothing changed is
-   a line too.
+   ground: drop it, or move it to 상상 and say why. An idea whose 조합 or
+   gap changed gets its 결과 문장 written again and its arms derived again
+   from it, through step 5's three checks. A statement about a paper that
+   this step adds, which the audit did not read, carries `(감사 전)`. Then
+   give the answer, closing with a **원문 감사** block — per paper, the
+   rewrite's `proofread:` state (교정 n회, or 교정 전), how many statements
+   were checked, and every one that was corrected, recast or cut, in a line
+   each. Nothing changed is a line too.
 
 8. PAGE — the revised answer as one page the human opens, picks from and
    answers. It carries exactly what step 7 gave in the chat: no idea, number
@@ -233,6 +257,7 @@ PROCEDURE
      | its `doc-note tone="idea"` | 열리는 질문 | — |
      | its `doc-ask` | what to run next (below) | — |
      | a child claim, one per paper | that paper's gap from 왜 어느 쪽도 혼자 못 하나 | the `.ui` card: the original's sentence, its §, the rewrite citation, the audit grade |
+     | the next child | the 결과 문장's gist | the `.ui` card: the full 결과 문장 with its `[TODO]`, then each `[TODO]` and the arm that fills it |
      | the next child | 가장 싼 반증 실험 — what result refutes it | `doc-flow` of the arms and the measure |
      | the last child | 이미 있는 것 | the `.ui` table, this idea's row as `us` |
      | `aux="shared"` | the 원문 감사 block, a row per paper | the `.ui` table |
@@ -308,6 +333,8 @@ WHAT THIS MODE NEVER DOES
 - States a relation it did not see in `query.py` output or in a body.
 - Gives an answer the audit (step 6) did not read, unless it says so at
   the top.
+- Writes a result into a 결과 문장. Its numbers stay `[TODO]` until an
+  experiment fills them; a number in it is a paper's, cited as one.
 - Passes imagination off as a paper's finding. The 상상 section, and any
   sentence in an idea that goes past what a paper reports, reads as this
   mode's own (`…로 상상해 볼 수 있다`, `…일지 모른다`).
