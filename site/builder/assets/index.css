@@ -19,7 +19,7 @@
    the fade has room. */
 .mast::before {
   content: ""; position: absolute; inset: 0 0 -3.6rem 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(100deg, var(--band-a) 0%, var(--band-b) 100%);
+  background: var(--band);
   -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
 }
@@ -149,7 +149,7 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
 .rail-item .rl::before { content: "· "; opacity: .5; }
 .rail-item.pillar b { flex: none; }
 .rail-item:hover { background: var(--surface-2); color: var(--text); }
-.rail-item[aria-pressed="true"] { background: var(--accent); }
+.rail-item[aria-pressed="true"] { background: var(--grad-fill); }
 /* Pressing and releasing land at once (`filter.js` sets `is-snap` for the
    frame the state changes): the label's colour switches with the state, so a
    fill fading in or out under it would leave light text on a pale ground, or
@@ -372,7 +372,7 @@ html.js .pager[hidden] { display: none; }
    nothing in the row shifts when it moves. */
 .pgn[aria-current="page"] {
   color: var(--accent-ink); border-radius: 0;
-  background: linear-gradient(var(--accent), var(--accent)) center bottom / 100% 2px no-repeat;
+  background: var(--grad) center bottom / 100% 2px no-repeat;
 }
 .pgn[hidden] { display: none; }
 /* 이전 and 다음 at an end of the list have nowhere to go, so they go unseen —
@@ -437,7 +437,7 @@ html.js .pager[hidden] { display: none; }
 .sh-tabs > button:hover { color: var(--text); }
 .sh-tabs > button[aria-selected="true"] {
   color: var(--accent-ink);
-  background: linear-gradient(var(--accent), var(--accent)) center bottom / 100% 2px no-repeat;
+  background: var(--grad) center bottom / 100% 2px no-repeat;
 }
 .sh-tabs > button[aria-selected="true"] b { font-weight: 700; }
 .sh-tabs .tab-n { font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -511,10 +511,10 @@ html.js .sh-more { display: block; }
 .notfound-find {
   display: none; font: inherit; font-size: var(--fs-sm); font-weight: 700;
   padding: .5rem 1rem; border-radius: var(--radius-sm); cursor: pointer;
-  background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent);
+  background: var(--grad-fill); border: 1px solid transparent; color: var(--on-accent);
 }
 html.js .notfound-find { display: inline-block; }
-.notfound-find:hover { background: color-mix(in oklab, var(--accent) 88%, var(--text)); }
+.notfound-find:hover { box-shadow: inset 0 0 0 99px color-mix(in oklab, var(--text) 12%, transparent); }
 .notfound-h {
   margin: 3rem auto .7rem; max-width: 34rem; text-align: left;
   font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted);

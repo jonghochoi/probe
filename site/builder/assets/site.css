@@ -34,60 +34,86 @@
 
 :root {
   /* ── Reader colour ──────────────────────────────────────────────────── */
-  /* Three palettes, each a light and a dark: 인디고 (paper and graphite) is
-     this block and the dark one under it; 바이올렛 and 등불 are the
-     `[data-accent]` blocks at the foot of this sheet. Each palette names
-     every ground, ink and accent outright rather than deriving them from one
-     hue, because the grounds differ in temperature and not in hue alone — a
-     warm paper needs a deeper ink than a cool one to read as dark. `--hue`
-     is what is left of the derivation: the cast the shadows, the scrim and
-     the figure pad take, set per palette.
+  /* Four palettes, each a light and a dark and each built on a gradient of
+     three stops: 오로라 (indigo, blue, mint) is this block and the dark one
+     under it; 블룸 (violet to pink), 망고 (amber to wine) and 공작 (teal to
+     blue) are the `[data-accent]` blocks at the foot of this sheet. Each
+     palette names every ground, ink and accent outright rather than deriving
+     them from one hue, because the grounds differ in temperature and not in
+     hue alone — a warm paper needs a deeper ink than a cool one to read as
+     dark. `--hue` is what is left of the derivation: the cast the shadows,
+     the scrim and the figure pad take, set per palette.
      The page is a step darker than a card in light and a step lifted off
      black in dark, so a card reads as a card and a thin Gowun stroke does
      not bloom on a black ground. Every palette clears the same reading
      targets against `--bg`: body 16.8:1 and muted 7.6:1 in light, 15.6:1
      and 8.2:1 in dark; links 8.8:1 and 10:1. */
-  --hue:         85;
+  --hue:         275;
   color-scheme: light;
 
   /* ── Ground and ink ─────────────────────────────────────────────────── */
-  --bg:          #F3F1EC;   /* paper */
-  --surface:     #FBFAF7;   /* card ground, not #fff */
-  --surface-2:   #ECE9E2;   /* tinted panel */
-  --surface-3:   #E2DED5;   /* hover / pressed ground */
-  --border:      #CFCBC1;
-  --border-soft: #DCD8CF;
-  --text:        #11100F;
-  --text-muted:  #4D4B47;
-  --control-quiet: #8A877F;
+  --bg:          #F1F1F5;   /* paper */
+  --surface:     #FBFBFD;   /* card ground, not #fff */
+  --surface-2:   #E9E9F0;   /* tinted panel */
+  --surface-3:   #DFDFE8;   /* hover / pressed ground */
+  --border:      #C9C9D6;
+  --border-soft: #D7D7E2;
+  --text:        #0E0F18;
+  --text-muted:  #494A5D;
+  --control-quiet: #848598;
 
   /* ── Accent ─────────────────────────────────────────────────────────── */
   /* One accent, in two roles. `--accent` is the brand value: it draws the
-     rules and marks and fills the badges, numerals and primary buttons —
-     which carry `--on-accent`, the ink that clears that fill: white on the
-     deep light-theme accent, dark on the bright dark-theme one. `--accent-ink` is the same
+     marks, edges and outlines that stay one colour, while the rules and
+     fills take the palette's sweep (Gradient, below). A fill — a badge, a
+     count, a primary button — carries `--on-accent`, the ink that clears it:
+     white on the deep light-theme fills, dark on the bright dark-theme ones. `--accent-ink` is the same
      accent where it has to be *read* — every link, label and accented
      numeral — because a fill only has to be seen and text has to clear 4.5:1
      against paper. In dark both are light, the ink a step lighter still, so
      a link clears 10:1 on the ground. The pressed step
-     of a filled button is mixed from the accent rather than named separately:
-     one accent means one value to move when it moves. */
-  --accent:      #3A4FD1;
-  --accent-ink:  #27369C;
-  --on-accent:   #ffffff;
+     of a filled button shades its fill with the ink rather than naming a
+     colour of its own, so the sweep survives the press and a palette has one
+     value fewer to move when it moves. */
+  --accent:      #3B3FB0;
+  --accent-ink:  #2A2F8C;
+  --on-accent:   #FFFFFF;
   /* A card is opaque: the page's top glow stops at its edge rather than
      tinting the ground the text sits on. */
   --card-bg:     var(--surface);
-  /* The band under each page title is a soft accent wash. */
-  --band-a:      #E8E8F2;
-  --band-b:      var(--bg);
-  --accent-soft: #E4E8FB;
+  --accent-soft: #E5E7F8;
   /* The accent as a line — a focused field's edge, a connector, a hit's rim
      — mixed toward the border so it sits a step under the brand value and
      never competes with the 2px focus ring, while still clearing 3:1 on the
      card and on the tinted panel. */
   --accent-line: color-mix(in oklab, var(--accent) 65%, var(--border));
   --focus:       var(--accent-ink);
+
+  /* ── Gradient ───────────────────────────────────────────────────────── */
+  /* Each palette is a sweep of three stops, and the sweep goes only where
+     the accent draws: the page's top glow, the band under a title, the glow
+     a 요약 or 비교 card rises from, a 2px rule under a marked label, a fill
+     that carries a count or a primary action, and the mark's hull. Nothing
+     read sits on it but a fill's own label, and no text is painted with it:
+     a gradient under a thin Gowun stroke reads as a stain, so links, labels
+     and numerals keep `--accent-ink`.
+     A sweep is two sets of stops, because a stroke and a fill have different
+     floors. `--g1`–`--g3` stroke — a rule, a glow, a band — and each clears
+     3:1 against the page and the card. `--f1`–`--f3` fill, and
+     `--on-accent` clears 4.5:1 on every one of them, so a label holds
+     wherever along the fill it lands. In light both sit on the deep half of
+     the palette's sweep, in dark on the bright half: the pale end of a sweep
+     vanishes on paper and its deep end on the night ground. */
+  --g1: #5B3FD0; --g2: #2A7FB5; --g3: #138A68;
+  --f1: #3B1E8A; --f2: #1F5F9A; --f3: #0E6E5A;
+  --grad:      linear-gradient(90deg, var(--g1), var(--g2), var(--g3));
+  --grad-fill: linear-gradient(120deg, var(--f1), var(--f2) 55%, var(--f3));
+  /* The band under each page title: the sweep at a wash's strength, easing
+     into the page at its far end. */
+  --band: linear-gradient(100deg,
+          color-mix(in oklab, var(--g1) 14%, var(--bg)) 0%,
+          color-mix(in oklab, var(--g2) 10%, var(--bg)) 45%,
+          color-mix(in oklab, var(--g3) 8%, var(--bg)) 80%, var(--bg) 100%);
   /* The mark's eye. Both sit on the accent hull, which is bright in either
      theme, so they hold their one value across the pair. */
   --mark-iris:   oklch(98.8% 0.007 53);
@@ -134,10 +160,10 @@
   --syn-error:   var(--red);
 
   /* ── Grounds that are not the page ──────────────────────────────────── */
-  --code-bg:     #E9E6DF;
-  --code-bar:    #DFDBD2;
-  --code-rule:   #CFCBC1;
-  --code-ink:    #514E48;   /* muted ink, measured on the bar */
+  --code-bg:     #E8E8EF;
+  --code-bar:    #DEDEE7;
+  --code-rule:   #C9C9D6;
+  --code-ink:    #444558;   /* muted ink, measured on the bar */
   --scrim:       oklch(21.0% 0.018 var(--hue) / .34);
   /* arXiv figures are white PNGs, so the pad matches the file's own ground
      rather than the page's — the one place pure white is the correct value. */
@@ -148,9 +174,9 @@
      blue, violet, magenta — at 45° steps of chip hue from 20°. Every chip
      lands on one lightness and one chroma, so the eight differ by hue alone:
      each tint is solved back from its chip, oklch(95.2% 0.0225 <hue>) at 50%
-     over a near-white card. The three palettes' cards differ from that by a
-     faint warm or violet cast, which the chips take on without changing
-     step. 0.0225 sits just under what the red and blue tints hold inside
+     over a near-white card. The four palettes' cards differ from that by a
+     faint cast of their own — cool, rose, warm or sea-green — which the
+     chips take on without changing step. 0.0225 sits just under what the red and blue tints hold inside
      sRGB at that lightness.
      P2 is the one exception. Yellow at that chroma reads as khaki, so its
      chip holds 2.4× the chroma at 100° rather than 110°, 35° from orange and
@@ -287,20 +313,22 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;   /* scrollbars and form controls follow the ground */
-  --bg:          #1C1B19;   /* graphite */
-  --surface:     #242320;
-  --surface-2:   #2B2A27;
-  --surface-3:   #34322E;
-  --border:      #4A4843;
-  --border-soft: #3C3A36;
-  --text:        #F5F4F0;
-  --text-muted:  #B6B3AA;
-  --control-quiet: #7E7B74;
+  --bg:          #171A2E;   /* night */
+  --surface:     #1E2137;
+  --surface-2:   #262A42;
+  --surface-3:   #2F334D;
+  --border:      #484C6A;
+  --border-soft: #393D58;
+  --text:        #F3F5FF;
+  --text-muted:  #B0B4CA;
+  --control-quiet: #7A7E98;
 
-  --accent:      #9DB2FF;
-  --accent-ink:  #B4C4FF;
-  --on-accent:   #16172A;
-  --accent-soft: #2A2F48;
+  --accent:      #6FCDE0;
+  --accent-ink:  #8FF0CF;
+  --on-accent:   #0B1033;
+  --accent-soft: #23314A;
+  --g1: #8C7CF5; --g2: #4FB8E8; --g3: #4FF0B4;
+  --f1: #8C7CF5; --f2: #4FB8E8; --f3: #4FF0B4;
 
   --blue:        oklch(75.0% 0.113 257);
   --green:       oklch(77.3% 0.126 162);
@@ -317,17 +345,17 @@
   --act2:        oklch(71.6% 0.085 179);
   --act3:        oklch(76.7% 0.110 75);
 
-  --code-bg:     #2A2926;
-  --code-bar:    #33312D;
-  --code-rule:   #44423D;
-  --code-ink:    #BBB8AF;
+  --code-bg:     #22253B;
+  --code-bar:    #2A2E46;
+  --code-rule:   #484C6A;
+  --code-ink:    #BEC2D8;
   --scrim:       oklch(10.0% 0.010 var(--hue) / .52);
   --fig-pad:     oklch(94.9% 0.008 var(--hue));   /* pad the white PNG, don't invert it */
 
   /* The same solve as the light pillars: every chip lands near
      oklch(30.2% 0.030 <hue>), the darker surface's stronger cast pulling the
      tints' hues further, and every ink holds 7:1 on its chip over every
-     palette's card — the graphite one, the lightest, sets the floor. P2's
+     palette's card — 오로라's, the lightest, sets the floor. P2's
      chip takes the most chroma sRGB holds at its lightness, its ink the
      same 90°. */
   --p0: oklch(39.9% 0.065 30);  --p1: oklch(39.9% 0.071 69);
@@ -344,7 +372,6 @@
   --shadow:    0 0 0 transparent;
   --shadow-sm: 0 1px 0 oklch(0% 0 0 / .4);
   --shadow-lg: 0 16px 44px oklch(0% 0 0 / .6), 0 0 0 1px oklch(30% 0.017 var(--hue) / .6);
-  --band-a:      #25263A;
 }
 
 html {
@@ -454,13 +481,19 @@ h1, h2, .paper-title, .row-title, .rel-title {
    Every part paints from a token, so the mark follows the theme with the rest
    of the page and the 16 px favicon stays a separate, static drawing. */
 .probe-mark { display: block; flex: none; overflow: visible; }
-.probe-mark .hull   { fill: var(--accent); }
+/* The hull, sprout and shadow take the palette's fill sweep through the
+   mark's own `<linearGradient>`, whose stops read `--f1`–`--f3`; the colour
+   after the `url()` is what paints if the gradient cannot. */
+.probe-mark .hull   { fill: url(#probe-sweep) var(--accent); }
+.probe-mark .sw1    { stop-color: var(--f1); }
+.probe-mark .sw2    { stop-color: var(--f2); }
+.probe-mark .sw3    { stop-color: var(--f3); }
 .probe-mark .iris   { fill: var(--mark-iris); }
 .probe-mark .pupil  { fill: var(--mark-pupil); transition: translate var(--dur-mid) var(--ease-track); }
 .probe-mark .joy    { fill: none; stroke: var(--mark-pupil); stroke-width: 3.4; stroke-linecap: round; }
-.probe-mark .stem   { fill: none; stroke: var(--accent); stroke-width: 3.6; stroke-linecap: round; }
-.probe-mark .leaf   { fill: var(--accent); }
-.probe-mark .shadow { fill: var(--accent); opacity: .55; }
+.probe-mark .stem   { fill: none; stroke: url(#probe-sweep) var(--accent); stroke-width: 3.6; stroke-linecap: round; }
+.probe-mark .leaf   { fill: url(#probe-sweep) var(--accent); }
+.probe-mark .shadow { fill: url(#probe-sweep) var(--accent); opacity: .55; }
 
 .probe-mark .rig    { animation: mark-bob 3.4s ease-in-out infinite; }
 /* The sprout sways about the point where its stem meets the hull, so the
@@ -518,14 +551,14 @@ h1, h2, .paper-title, .row-title, .rel-title {
    leave a shadow's edge as a hairline down the box's side. */
 .nav-links a[aria-current="page"] {
   color: var(--text); font-weight: 600; border-radius: 0;
-  background: linear-gradient(var(--accent), var(--accent)) center bottom / 100% 2px no-repeat;
+  background: var(--grad) center bottom / 100% 2px no-repeat;
 }
 .nav-links a[aria-current="page"]:hover { background: none; }
 /* 서재's star count: a small filled pill after the word, in the accent. */
 .nav-badge {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 1.15rem; height: 1.15rem; margin-left: .3rem; padding: 0 .3rem;
-  border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent);
+  border-radius: var(--radius-pill); background: var(--grad-fill); color: var(--on-accent);
   font-size: var(--fs-3xs); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
 }
 .nav-badge[hidden] { display: none; }
@@ -655,7 +688,7 @@ html.js .isl { display: block; }
 }
 .isl-i:hover, .isl-i[aria-checked="true"], .isl-i[aria-current="page"] { color: var(--text); }
 .isl-i[aria-current="page"] { font-weight: 700; }
-.isl-sw { width: 11px; height: 11px; border-radius: 50%; flex: none; background: #3A4FD1; }
+.isl-sw { width: 11px; height: 11px; border-radius: 50%; flex: none; }
 .isl-go { display: none; }
 .isl-go .nav-badge { margin-left: .2rem; }
 .isl-out {
@@ -683,7 +716,7 @@ html.js .isl { display: block; }
 .paper-head { position: relative; isolation: isolate; }
 .paper-head::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(100deg, var(--band-a) 0%, var(--band-b) 100%);
+  background: var(--band);
   -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 25%, transparent 100%);
 }
@@ -815,7 +848,7 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 .act-btn .count {
   display: none; position: absolute; top: -4px; right: -4px;
   min-width: 16px; height: 16px; padding: 0 4px;
-  border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent);
+  border-radius: var(--radius-pill); background: var(--grad-fill); color: var(--on-accent);
   font-size: var(--fs-3xs); font-weight: 800; line-height: 16px; text-align: center;
 }
 .act-btn[data-has-memo="1"] .count { display: inline-block; }
@@ -964,15 +997,14 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
   content: ""; position: absolute; left: 50%; top: -.75rem; height: .75rem;
   border-left: 1.5px solid var(--accent-line);
 }
-.cmp-card:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); background-color: var(--surface-2); }
+.cmp-card:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); background-color: var(--surface-2); --rise: var(--surface-2); }
 .cmp-card-h { display: flex; align-items: center; gap: .45rem; }
-/* Named like the 요약 cards: the alias underlined in the accent, and the
-   accent rising from the card's top edge. */
-.cmp-card { background-image: linear-gradient(180deg, color-mix(in oklab, var(--accent) 18%, transparent) 0, transparent 7rem); }
+/* Named like the 요약 cards: the alias underlined in the sweep, and the
+   sweep rising from the card's top edge (the 요약 rule below draws it). */
 .cmp-card-n {
   font-size: var(--fs-md); font-weight: 800; letter-spacing: -.01em; line-height: 1.3;
   color: var(--accent-ink); padding-bottom: .2rem;
-  background: linear-gradient(var(--accent), var(--accent)) left bottom / 100% 2px no-repeat;
+  background: var(--grad) left bottom / 100% 2px no-repeat;
 }
 .cmp-card-s { font-size: var(--fs-base); font-weight: 600; line-height: 1.5; color: var(--text); }
 .cmp-card-t {
@@ -1286,7 +1318,7 @@ table.mx thead th[scope="col"] { width: 26%; }
   background: var(--surface); border: 1.5px solid var(--border);
 }
 .ms-sec[aria-current="true"] { color: var(--accent-ink); font-weight: 600; }
-.ms-sec[aria-current="true"]::before { background: var(--accent); border-color: var(--accent); }
+.ms-sec[aria-current="true"]::before { background: var(--grad-fill); border-color: var(--accent); }
 .ms-num { flex: none; min-width: 1.1em; font-family: var(--num); font-size: var(--fs-3xs); opacity: .75; }
 /* Titles print whole: the rail holds only the acts and a section or two, and
    the whole list is opened to be read. */
@@ -1355,10 +1387,10 @@ table.mx thead th[scope="col"] { width: 26%; }
   margin: 3.9rem 0 -1rem; padding-bottom: .5rem;
 }
 .pdiv::after {
-  content: ""; flex: 1; height: 2px; background: var(--accent); opacity: .28;
+  content: ""; flex: 1; height: 2px; background: var(--grad); opacity: .28;
 }
 .pdiv .pn {
-  font-size: var(--fs-2xs); font-weight: 800; color: var(--on-accent); background: var(--accent);
+  font-size: var(--fs-2xs); font-weight: 800; color: var(--on-accent); background: var(--grad-fill);
   border-radius: var(--radius-xs); padding: .08rem .45rem;
 }
 .pdiv .pt {
@@ -1965,7 +1997,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   font-variant-numeric: tabular-nums;
 }
 .sc-row.us .sc-label, .sc-row.us .sc-v { font-weight: 700; color: var(--text); }
-.sc-row.us .sc-bar i { background: var(--accent); opacity: 1; }
+.sc-row.us .sc-bar i { background: var(--grad-fill); opacity: 1; }
 
 /* 대조 — held apart in the layout, not in consecutive paragraphs. */
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
@@ -2109,9 +2141,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
               background var(--dur-short) var(--ease-out);
 }
 .memo-actions button:hover { background: var(--accent-soft); color: var(--accent-ink); }
-.memo-actions .primary { background: var(--accent); color: var(--on-accent); }
+.memo-actions .primary { background: var(--grad-fill); color: var(--on-accent); }
 .memo-actions .primary:hover {
-  background: color-mix(in oklab, var(--accent) 88%, var(--text)); color: var(--on-accent);
+  box-shadow: inset 0 0 0 99px color-mix(in oklab, var(--text) 12%, transparent); color: var(--on-accent);
 }
 /* 삭제 is red at rest, not only under a pointer a touch screen does not have,
    and it stands apart at the far end; its undo window is the safety net. */
@@ -2179,7 +2211,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 .as-link:hover { color: var(--text); }
 .as-link[aria-current="true"] { color: var(--accent-ink); font-weight: 700; }
-.as-link[aria-current="true"] .as-dot { background: var(--accent); border-color: var(--accent); }
+.as-link[aria-current="true"] .as-dot { background: var(--grad-fill); border-color: var(--accent); }
 .as-toc {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   margin-left: .3rem; padding: 0 .55rem; border: 0; border-left: 1px solid var(--border);
@@ -2362,7 +2394,7 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
   background: var(--surface-3); color: var(--text-muted);
   border-radius: var(--radius-pill); padding: 0 .34rem;
 }
-.tab[aria-selected="true"] .cnt { background: var(--accent); color: var(--on-accent); }
+.tab[aria-selected="true"] .cnt { background: var(--grad-fill); color: var(--on-accent); }
 .panel.wide { max-width: 1240px; margin: 0 auto; padding: 1.75rem 1.25rem 5rem; }
 
 /* ── 비교 — the comparisons holding this paper ─────────────────────────── */
@@ -2482,18 +2514,26 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
 }
 
 /* ── 요약 ─────────────────────────────────────────────────────────────── */
-/* Each card is named by its head — a short noun underlined in the accent, a
-   grey line beside it — and the accent rises from the card's top edge as a
-   glow, the way the page's own ground does. No band: a band says "aside", and
-   these two are the surface itself. */
-.g-hub, .g-narr { --g-c: var(--accent); --g-ink: var(--accent-ink); }
-.g-hub, .g-narr {
-  background-image: linear-gradient(180deg, color-mix(in oklab, var(--g-c) 18%, transparent) 0, transparent 7rem);
+/* Each card is named by its head — a short noun underlined in the sweep, a
+   grey line beside it — and the sweep rises from the card's top edge as a
+   glow, the way the page's own ground does: the palette's three stops across
+   the top, faded into the card by the time the first line is read. No band:
+   a band says "aside", and these two are the surface itself. */
+.g-hub, .g-narr { --g-ink: var(--accent-ink); }
+/* `--rise` is the ground the glow fades into, so a card that changes
+   ground on hover moves it with the rest. */
+.g-hub, .g-narr, .cmp-card {
+  --rise: var(--card-bg);
+  background-image:
+    linear-gradient(180deg, transparent 0, var(--rise) 7.5rem),
+    linear-gradient(100deg, color-mix(in oklab, var(--g1) 20%, var(--rise)),
+                    color-mix(in oklab, var(--g2) 15%, var(--rise)) 50%,
+                    color-mix(in oklab, var(--g3) 20%, var(--rise)));
 }
 .g-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; }
 .g-head b {
   font-size: var(--fs-sm); font-weight: 700; color: var(--g-ink); padding-bottom: .2rem;
-  background: linear-gradient(var(--g-c), var(--g-c)) left bottom / 100% 2px no-repeat;
+  background: var(--grad) left bottom / 100% 2px no-repeat;
 }
 .g-head span { font-size: var(--fs-2xs); color: var(--text-muted); }
 .g-hub > .g-head { grid-column: 1 / -1; margin-bottom: -.6rem; }
@@ -2794,13 +2834,19 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
    with tighter leading so a paragraph is not a column of three words. */
 @media (max-width: 720px) { body { font-size: 15.5px; line-height: 1.7; } }
 /* A still light falls from above the title, so a page is never flat white
-   and the first thing lit is the thing to read first. It belongs to the top
-   of the document and scrolls away with it; the reading further down sits on
-   the plain ground. Strong enough to show on the dark ground too. */
+   and the first thing lit is the thing to read first: three lights, one per
+   stop of the palette's sweep, from left to right. It belongs to the top of
+   the document and scrolls away with it; the reading further down sits on
+   the plain ground. Strong enough to show on the dark ground too.
+   `--glow` is how strong the outer two lights are; the middle one sits a
+   quarter under them so the sweep reads across rather than as one spot. */
 body::before {
+  --glow: 22%;
   content: ""; position: absolute; inset: 0 0 auto; height: 40rem; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 90% 55% at 50% -10%,
-              color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+  background:
+    radial-gradient(ellipse 45% 60% at 10% -15%, color-mix(in srgb, var(--g1) var(--glow), transparent), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 50% -20%, color-mix(in srgb, var(--g2) calc(var(--glow) * .75), transparent), transparent 70%),
+    radial-gradient(ellipse 45% 60% at 90% -15%, color-mix(in srgb, var(--g3) var(--glow), transparent), transparent 70%);
 }
 
 /* Every page title and list title in the display face at one weight. */
@@ -2809,57 +2855,86 @@ body::before {
 
 /* ── Reader colour ────────────────────────────────────────────────────── */
 /* The palettes a reader picks from the nav's 색 테마 row (`theme.js`), past
-   인디고, which is `:root` and its dark block. Each restates every ground,
-   ink and accent token those two blocks name and nothing else, so no palette
-   can reach a surface another misses; the light half is guarded off the
-   dark theme so it never outranks the dark block. 바이올렛 is alabaster and
-   a deep violet by day, midnight and lavender by night; 등불 is ivory and
-   terracotta by day, a brown-black and butter by night, the least blue of
-   the three for reading late. Each swatch on the card is that palette's
-   accent in the theme on screen. */
-/* 바이올렛 */
-:root[data-accent="violet"]:not([data-theme="dark"]) {
-  --hue: 290;
-  --bg: #F8F7F2; --surface: #FEFEFC; --surface-2: #F0EEE7; --surface-3: #E6E3DA;
-  --border: #D3CFC4; --border-soft: #E0DDD4;
-  --text: #17151D; --text-muted: #4E4A5A; --control-quiet: #8C8896;
-  --accent: #6B22C8; --accent-ink: #5A1DAA; --on-accent: #ffffff; --accent-soft: #EFE6FF;
-  --band-a: #F0EAFB;
-  --code-bg: #EFEDE6; --code-bar: #E4E1D8; --code-rule: #D3CFC4; --code-ink: #4E4A5A;
+   오로라, which is `:root` and its dark block. Each restates every ground,
+   ink, accent and gradient token those two blocks name and nothing else, so
+   no palette can reach a surface another misses; the light half is guarded
+   off the dark theme so it never outranks the dark block. 블룸 sweeps violet
+   into pink over a rose-white paper, and a night plum by dark; 망고 sweeps
+   amber into wine over ivory, and butter into coral over a brown-black, the
+   least blue of the four for reading late; 공작 sweeps teal into blue over
+   a sea-grey paper, and a deep teal by dark. Each swatch on the card is its
+   palette's sweep in the theme on screen. */
+/* 블룸 */
+:root[data-accent="bloom"]:not([data-theme="dark"]) {
+  --hue: 320;
+  --bg: #F8F6F4; --surface: #FEFDFD; --surface-2: #F0EDEA; --surface-3: #E7E2DF;
+  --border: #D3CBCA; --border-soft: #DFD8D7;
+  --text: #18131C; --text-muted: #504856; --control-quiet: #8E8793;
+  --accent: #7B2CBF; --accent-ink: #5A1D8F; --on-accent: #FFFFFF; --accent-soft: #F3E6F6;
+  --g1: #7B2CBF; --g2: #B83A86; --g3: #D0447F;
+  --f1: #4A1F8F; --f2: #7B2CBF; --f3: #B02A6E;
+  --code-bg: #EFECE9; --code-bar: #E5E0DD; --code-rule: #D3CBCA; --code-ink: #4C4452;
 }
-:root[data-accent="violet"][data-theme="dark"] {
-  --hue: 290;
-  --bg: #14131B; --surface: #1B1A24; --surface-2: #22212C; --surface-3: #2B2937;
-  --border: #433F52; --border-soft: #353244;
-  --text: #EEEBF7; --text-muted: #AFAAC2; --control-quiet: #7A7590;
-  --accent: #BB98FF; --accent-ink: #CDB3FF; --on-accent: #1A1030; --accent-soft: #2C2346;
-  --band-a: #231E36;
-  --code-bg: #211F2B; --code-bar: #2A2836; --code-rule: #3C3949; --code-ink: #B0ABC3;
+:root[data-accent="bloom"][data-theme="dark"] {
+  --hue: 320;
+  --bg: #17131F; --surface: #1F1A29; --surface-2: #262031; --surface-3: #2F283B;
+  --border: #4A425C; --border-soft: #3A3349;
+  --text: #F3ECF5; --text-muted: #B9AEC2; --control-quiet: #817790;
+  --accent: #E87AB4; --accent-ink: #FFC2E0; --on-accent: #1A0F24; --accent-soft: #3A2240;
+  --g1: #9A5CE0; --g2: #E05297; --g3: #FFC2E0;
+  --f1: #B48CFF; --f2: #E87AB4; --f3: #FFC2E0;
+  --code-bg: #231E2D; --code-bar: #2B2637; --code-rule: #4A425C; --code-ink: #C1B6CA;
 }
-/* 등불 */
-:root[data-accent="lamp"]:not([data-theme="dark"]) {
-  --hue: 60;
+/* 망고 */
+:root[data-accent="mango"]:not([data-theme="dark"]) {
+  --hue: 55;
   --bg: #F7F2EA; --surface: #FDFBF7; --surface-2: #EFE8DD; --surface-3: #E5DCCE;
   --border: #D2C7B6; --border-soft: #DFD6C8;
-  --text: #18100C; --text-muted: #564A41; --control-quiet: #90837A;
-  --accent: #B1432C; --accent-ink: #7D2311; --on-accent: #ffffff; --accent-soft: #FBE5DD;
-  --band-a: #F5E6DC;
-  --code-bg: #EEE7DC; --code-bar: #E3DACC; --code-rule: #D2C7B6; --code-ink: #574B42;
+  --text: #170F0B; --text-muted: #554940; --control-quiet: #90837A;
+  --accent: #B8420C; --accent-ink: #7C2210; --on-accent: #FFFFFF; --accent-soft: #FCE6D6;
+  --g1: #C9670F; --g2: #C94A1F; --g3: #A8285A;
+  --f1: #B8420C; --f2: #A8282E; --f3: #8E1F4A;
+  --code-bg: #EEE7DC; --code-bar: #E3DACC; --code-rule: #D2C7B6; --code-ink: #4E4239;
 }
-:root[data-accent="lamp"][data-theme="dark"] {
-  --hue: 75;
-  --bg: #1B1916; --surface: #23201C; --surface-2: #2A2722; --surface-3: #33302A;
-  --border: #4B463E; --border-soft: #3C3832;
-  --text: #F9F2E2; --text-muted: #BBB19D; --control-quiet: #827A6C;
-  --accent: #F2D06B; --accent-ink: #F5DC8E; --on-accent: #2A2108; --accent-soft: #3A3220;
-  --band-a: #2C2719;
-  --code-bg: #28251F; --code-bar: #312D27; --code-rule: #443F37; --code-ink: #BCB29F;
+:root[data-accent="mango"][data-theme="dark"] {
+  --hue: 55;
+  --bg: #1D1814; --surface: #26201B; --surface-2: #2D2620; --surface-3: #362F27;
+  --border: #4E463C; --border-soft: #3F3831;
+  --text: #FBF1E4; --text-muted: #C0B19F; --control-quiet: #877A6B;
+  --accent: #FFB05A; --accent-ink: #FFD58A; --on-accent: #2A1208; --accent-soft: #3D2C1C;
+  --g1: #FFC24B; --g2: #FF8A3D; --g3: #F2545B;
+  --f1: #FFE08A; --f2: #FFB05A; --f3: #FF8A6A;
+  --code-bg: #2A241E; --code-bar: #332C25; --code-rule: #4E463C; --code-ink: #CDBEAB;
 }
-.isl-sw[data-sw="violet"] { background: #6B22C8; }
-.isl-sw[data-sw="lamp"]   { background: #B1432C; }
-:root[data-theme="dark"] .isl-sw            { background: #9DB2FF; }
-:root[data-theme="dark"] .isl-sw[data-sw="violet"] { background: #BB98FF; }
-:root[data-theme="dark"] .isl-sw[data-sw="lamp"]   { background: #F2D06B; }
+/* 공작 */
+:root[data-accent="peacock"]:not([data-theme="dark"]) {
+  --hue: 185;
+  --bg: #EFF3F1; --surface: #FAFCFB; --surface-2: #E6ECE9; --surface-3: #DBE3DF;
+  --border: #C3CEC9; --border-soft: #D1DAD6;
+  --text: #091210; --text-muted: #404E4A; --control-quiet: #7C8A86;
+  --accent: #0F6E62; --accent-ink: #0B4A42; --on-accent: #FFFFFF; --accent-soft: #DDEFEA;
+  --g1: #0F7B6C; --g2: #1A8AA6; --g3: #3E5FD9;
+  --f1: #0B5C4E; --f2: #155F86; --f3: #3048B0;
+  --code-bg: #E5EBE8; --code-bar: #DAE2DE; --code-rule: #C3CEC9; --code-ink: #3D4A46;
+}
+:root[data-accent="peacock"][data-theme="dark"] {
+  --hue: 185;
+  --bg: #121B1B; --surface: #182423; --surface-2: #1E2B2A; --surface-3: #263534;
+  --border: #40524F; --border-soft: #314341;
+  --text: #EBF5F2; --text-muted: #A8BAB5; --control-quiet: #728682;
+  --accent: #5CD6C0; --accent-ink: #8FE8D6; --on-accent: #062420; --accent-soft: #1C3634;
+  --g1: #3FD0B0; --g2: #4FB8E8; --g3: #8A9BFF;
+  --f1: #5CD6B8; --f2: #5CC4E0; --f3: #9AA8FF;
+  --code-bg: #1B2726; --code-bar: #23312F; --code-rule: #40524F; --code-ink: #B3C5C0;
+}
+.isl-sw { background: linear-gradient(135deg, #3B1E8A, #2A7FB5, #4FF0B4); }
+.isl-sw[data-sw="bloom"] { background: linear-gradient(135deg, #4A1F8F, #B83A86, #FFC2E0); }
+.isl-sw[data-sw="mango"] { background: linear-gradient(135deg, #FFC24B, #FF8A3D, #8E1F4A); }
+.isl-sw[data-sw="peacock"] { background: linear-gradient(135deg, #0B5C4E, #1C9BB8, #3E5FD9); }
+:root[data-theme="dark"] .isl-sw { background: linear-gradient(135deg, #8C7CF5, #4FB8E8, #4FF0B4); }
+:root[data-theme="dark"] .isl-sw[data-sw="bloom"] { background: linear-gradient(135deg, #9A5CE0, #E05297, #FFC2E0); }
+:root[data-theme="dark"] .isl-sw[data-sw="mango"] { background: linear-gradient(135deg, #FFC24B, #FF8A3D, #F2545B); }
+:root[data-theme="dark"] .isl-sw[data-sw="peacock"] { background: linear-gradient(135deg, #3FD0B0, #4FB8E8, #8A9BFF); }
 
 /* ── 연구 축 popup ────────────────────────────────────────────────────── */
 /* What an axis chip opens (`pillar.js`): a card under the chip, a sheet from

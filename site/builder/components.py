@@ -246,6 +246,9 @@ def mark(size: int, wardrobe: bool = False) -> str:
     return (
         f'<svg class="probe-mark" width="{size}" height="{size}" '
         'viewBox="0 0 96 96" aria-hidden="true" focusable="false">'
+        '<defs><linearGradient id="probe-sweep" gradientUnits="userSpaceOnUse" '
+        'x1="17" y1="12" x2="79" y2="92"><stop class="sw1" offset="0"/>'
+        '<stop class="sw2" offset=".55"/><stop class="sw3" offset="1"/></linearGradient></defs>'
         '<ellipse class="shadow" cx="48" cy="90" rx="20" ry="4"/>'
         '<g class="rig">'
         f"{_SPROUT}"
@@ -653,12 +656,13 @@ def _current(key: str, here: str) -> str:
 
 
 # The palettes a reader can pick, in the card's order: the name, and the key
-# `site.css` reads off `data-accent` (인디고 is the default and has none).
+# `site.css` reads off `data-accent` (오로라 is the default and has none).
 # A palette is a light and a dark, and its swatch is drawn by `site.css` from
 # the same key, so a palette's colours are written once, there.
-ACCENTS = (("인디고", ""),
-           ("바이올렛", "violet"),
-           ("등불", "lamp"))
+ACCENTS = (("오로라", ""),
+           ("블룸", "bloom"),
+           ("망고", "mango"),
+           ("공작", "peacock"))
 
 
 def _seg(label: str, title: str, items: str) -> str:
