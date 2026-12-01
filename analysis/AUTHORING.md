@@ -137,7 +137,7 @@ telling the reader nothing.
 
 ---
 
-## 2. Body Rules (R1–R15)
+## 2. Body Rules (R1–R17)
 
 Free-form Korean markdown under a fixed four-act spine. There is no section
 schema beyond the acts — a rigid spine would turn a re-telling back into a form
@@ -595,6 +595,92 @@ restoration floor is not reachable without it. Typically it holds:
   than one meant.
 - Appendix detail is exactly what `::: details` (R3) is for. Collapsing it is
   fine; leaving it out is not.
+
+### 2-14. R16 — Terms: the field's word, not the dictionary's
+
+A term of art is written the way Korean researchers in this field say it. The
+failure is the **dictionary calque**: an English term of art replaced by the
+everyday Korean word for its literal sense. The reader has to translate it
+back before they recognise the concept, and every sentence that carries it
+reads as a translation — the flow breaks on the noun.
+
+| The paper writes | Calque — never | Write |
+|---|---|---|
+| attention head, action head | 머리, 행동 머리 | 헤드, 행동 헤드 |
+| frozen backbone, freeze the encoder | 얼린 백본, 인코더를 얼린다 | 고정한 백본, 인코더를 고정한다 (동결) |
+| backbone | 뼈대, 등뼈 | 백본 |
+| attention, cross-attention | 주의, 교차 주의 | 어텐션, 교차 어텐션 |
+| prompt | 지시문 | 프롬프트 |
+
+**The test is the lab meeting**: the word a Korean researcher in this field
+would say aloud, or print in a Korean paper. It sorts every term into one of
+three cases:
+
+1. **An established Korean term** — the one a Korean textbook prints: 정책,
+   보상, 잔차, 사전학습, 증류, 교사·학생 모델, 파지. Write the Korean.
+2. **A term the field speaks in English** — 헤드, 백본, 어텐션, 토큰, 임베딩,
+   그리퍼, 롤아웃. Write the loanword in Hangul; an acronym stays in Latin
+   (VLA, MLP, KL). Torn between this case and the first, take the loanword: a
+   reader recognises 헤드 at once and has to decode 머리.
+3. **The literal, everyday sense** — the robot's head camera, a mug's handle.
+   Ordinary Korean: 머리 카메라, 손잡이. A word translates when it means the
+   thing itself.
+
+- **A name stays a name.** A method or module the paper names is written as
+  the paper spells it where it is used as a name (`Next-Interaction Head`);
+  described in a sentence, its head noun follows the three cases (다음
+  상호작용 헤드).
+- **One form per term, across the whole file** — 상세, 요약, captions, term
+  bodies, quizzes. 미세조정 and 파인튜닝, or 그리퍼 and 집게, in one rewrite
+  read as two different things.
+- **The English rides once.** The term anchor's `title` (R4) and the `###`
+  keyword line (R2) carry the paper's English; prose does not repeat it in a
+  parenthesis at every use (`헤드(head)`).
+
+### 2-15. R17 — Korean that reads as written
+
+A rewrite is read as Korean, never checked against the English. The patterns
+below are what makes Korean read as machine-translated or machine-written —
+adapted from the taxonomy of
+[epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai) (MIT; its
+pattern IDs in the last column), cut to what a technical rewrite in 합쇼체
+runs into. It binds both surfaces, 요약's narrative as much as the body. Four
+guards come first, because a fix that breaks one is worse
+than the pattern it removed:
+
+1. **Meaning is fixed.** A fix never changes a number, a name, a quoted word,
+   a causal claim or the **strength of a claim** — the paper's "~일 수
+   있습니다" does not become "~합니다", nor the reverse. Fidelity (R3, §1)
+   outranks this rule.
+2. **Fix the span, not the paragraph.** A pattern is rewritten where it
+   stands; a paragraph without one is left alone.
+3. **A pattern counts when it repeats.** One "~에 대해" is Korean; three in a
+   paragraph are a translation. The rows marked *once* count on the first
+   occurrence.
+4. **Removal only.** A fix does not plant a new stock phrase or metaphor
+   where the old one was, and does not raise the register.
+
+| Pattern | Reads like | Write | im-not-ai |
+|---|---|---|---|
+| A preposition rendered as a postposition phrase | X에 대해 학습한다, X를 통해 얻는다, X에 있어서, X와 관련하여, X에 기반하여 | the particle itself: X를 학습한다, X로 얻는다, X에서 | A-1–A-6 |
+| A double particle | 시뮬레이션에서의 성능, 실물로의 전이 | the plain particle or a clause: 시뮬레이션 성능, 실물로 옮길 때 | A-19 |
+| An English passive (*once*) | 정책에 의해 생성된 궤적, 판단되어진다 | the agent as subject: 정책이 만든 궤적; a single passive: 판단된다 | A-8, A-9 |
+| have / make / give + noun (*once*) | 높은 일반화 능력을 가지고 있습니다 | the verb or adjective: 일반화가 잘 됩니다 | A-7 |
+| An inanimate subject with an all-purpose verb | 이 결과는 ~를 보여 줍니다, 이 설계는 ~를 가능하게 합니다 | name the cause: 이 결과로 ~를 알 수 있습니다, 이 설계 덕분에 ~합니다 | A-15 |
+| A modifier of three phrases or more before the noun | 손끝 촉각을 매 단계 읽어 들이는 별도의 인코더 | split it: 별도 인코더가 매 단계 손끝 촉각을 읽습니다 | A-18 |
+| A pronoun opening sentence after sentence | 이는 ~입니다. 이는 ~때문입니다. | repeat the noun, or drop the subject | A-16, H-3 |
+| A significance stamp (*once*) | 시사하는 바가 큽니다, 주목할 만합니다, 결론적으로 | delete it, or state the result it stands for | D-1, D-2 |
+| A cleft or an inverted close | 핵심은 X입니다, ~하는 이유입니다 | subject and predicate joined: X가 핵심입니다, 그래서 ~합니다 | D-8, D-10 |
+| A formal-noun close | ~라는 것입니다, ~라는 점입니다 | close on the predicate: ~입니다 | I-1–I-3 |
+| "A가 아니라 B" in a chain | three contrasts in a section | keep the strongest one; state the others directly | C-8 |
+| A metaphor where the plain word would do | 세 축으로 나뉩니다, 하나 짚어 둘 것은, 설계 전체를 받칩니다, 이 렌즈로 보면, ~의 결 | 세 가지로 나뉩니다, 덧붙일 것은, 설계 전체의 전제입니다 — the literal axis of a joint or a plot stays | D-14 |
+| One ending four sentences running | ~합니다. ~합니다. ~합니다. ~합니다. | vary the ending (~였습니다, ~니까요, ~지요) or join two sentences | E-2 |
+| Every sentence the same length | a paragraph of even, mid-length sentences | one short sentence, one long one joined from two neighbours — no new content | E-1 |
+| Bold on every sentence | `**` in most lines of a paragraph | bold the one point the paragraph exists for | J-1 |
+| A dash aside in sentence after sentence | ~입니다 — ~. ~합니다 — ~. | a comma, a parenthesis or its own sentence | J-3 |
+
+What these patterns never touch: a term R16 settled, a number, a name, the
+paper's quoted words, a code identifier.
 
 ---
 
