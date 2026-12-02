@@ -1,17 +1,21 @@
 /* 형광펜 — the reader's own marks on a rewrite's 상세, kept in this browser.
  *
  * Select a passage and a 형광펜 button appears under it; press it and the
- * passage takes an accent ground (`::highlight(probe-hl)`). Press a marked
+ * passage takes the band 요약 draws under a stanza's lead. Press a marked
  * passage and the button offers 지우기 instead. The memo panel lists every
  * mark on the page, and a mark in the list takes the reader back to it.
  *
  * Scope of "local" is the memo layer's: `localStorage`, this browser profile
  * on this device, so a cleared site or a second browser starts empty.
  *
- * The marks are painted with the CSS Custom Highlight API, so the article's
- * markup is never rewrapped — a term link, a formula or a quiz keeps exactly
- * the nodes the build wrote, and the contents, scroll-spy and memo anchor see
- * the page they always see. A browser without the API gets no button at all.
+ * A mark is drawn by wrapping its text in `<mark class="hl-m">`, which takes
+ * `.gn-lead`'s band. Only text nodes are wrapped, a segment per node, so no
+ * element the build wrote moves or loses its id; each repaint unwraps every
+ * mark first, so the article between marks is the markup the build wrote.
+ * A formula is one unit: KaTeX positions the boxes inside it, so a mark that
+ * touches an inline formula wraps the whole formula rather than the text in
+ * it, and the band runs on under it. A display equation is a block of its
+ * own and is never wrapped; a mark across one is the text on either side.
  *
  * A mark is stored as the text it covers plus the text on either side, not
  * as a DOM path: a rewrite is proofread and republished, and a path into last
@@ -25,11 +29,10 @@
 
 const view = document.querySelector("#p-full .view");
 const memo = document.querySelector("[data-memo-root]");
-if (!view || !memo || !(window.CSS && CSS.highlights) || typeof Highlight !== "function") return;
+if (!view || !memo) return;
 
 const paperId = memo.dataset.paperId;
 const KEY = `probe.hl.v1.${paperId}`;
-const NAME = "probe-hl";
 const CTX = 32;          // characters of context kept on each side
 const MIN = 2;           // a shorter selection is a stray click, not a mark
 
@@ -87,19 +90,47 @@ function offsetsOf(range) {
   return end - start >= MIN ? { start, end } : null;
 }
 
-function rangeOf(start, end) {
-  const at = (off, isEnd) => {
-    for (const { node, start: s } of nodes) {
-      const e = s + node.data.length;
-      if (isEnd ? off <= e && off > s : off < e) return [node, off - s];
+// Wrap `text[start:end]` in marks, one per text node it crosses and one per
+// inline formula it touches. The segments are collected before any node is
+// split, since a split changes the list being walked; a segment of
+// whitespace alone is left out, because a mark between two blocks would open
+// a line box of its own.
+function wrap(start, end, id) {
+  const segs = [];
+  for (const { node, start: s } of nodes) {
+    const e = s + node.data.length;
+    if (e <= start || s >= end) continue;
+    const k = node.parentElement.closest(".katex");
+    if (k) {
+      if (!k.closest(".katex-display") && segs[segs.length - 1] !== k) segs.push(k);
+      continue;
     }
-    return null;
-  };
-  const a = at(start, false), b = at(end, true);
-  if (!a || !b) return null;
-  const r = new Range();
-  r.setStart(a[0], a[1]); r.setEnd(b[0], b[1]);
-  return r;
+    const a = Math.max(start, s) - s, b = Math.min(end, e) - s;
+    if (node.data.slice(a, b).trim()) segs.push([node, a, b]);
+  }
+  return segs.map((seg) => {
+    let part = seg;
+    if (Array.isArray(seg)) {
+      const [node, a, b] = seg;
+      if (b < node.data.length) node.splitText(b);
+      part = a > 0 ? node.splitText(a) : node;
+    }
+    const m = document.createElement("mark");
+    m.className = "hl-m";
+    m.dataset.hl = id;
+    part.replaceWith(m);
+    m.appendChild(part);
+    return m;
+  });
+}
+
+function unwrap() {
+  const parents = new Set();
+  view.querySelectorAll("mark.hl-m").forEach((m) => {
+    parents.add(m.parentNode);
+    m.replaceWith(...m.childNodes);
+  });
+  parents.forEach((p) => p.normalize());
 }
 
 // Where a stored mark sits now: its old offset if the quote is still there,
@@ -136,19 +167,27 @@ function sectionAt(node) {
 
 /* ── Paint ─────────────────────────────────────────────────────────── */
 let items = Store.load();
-let ranges = new Map();          // item.id → Range, for the ones found
+let marks = new Map();           // item.id → its <mark> elements, for the ones found
 
 function paint() {
+  unwrap();
   index();
-  ranges = new Map();
-  for (const it of items) {
+  const found = items.filter((it) => {
     const at = locate(it);
-    if (at < 0) continue;
-    it.start = at;
-    const r = rangeOf(at, at + it.quote.length);
-    if (r) ranges.set(it.id, r);
+    if (at >= 0) it.start = at;
+    return at >= 0;
+  });
+  marks = new Map();
+  // Wrapping splits text nodes but changes no text, so each mark's offsets
+  // still hold; only the node list is read again.
+  for (const it of found) {
+    index();
+    const els = wrap(it.start, it.start + it.quote.length, it.id);
+    if (!els.length) continue;
+    els[0].classList.add("hl-s");
+    els[els.length - 1].classList.add("hl-e");
+    marks.set(it.id, els);
   }
-  CSS.highlights.set(NAME, new Highlight(...ranges.values()));
   renderList();
 }
 
@@ -161,12 +200,11 @@ function add(range) {
   let { start, end } = off;
   items = items.filter((it) => {
     const s = it.start, e = it.start + it.quote.length;
-    if (!ranges.has(it.id) || e < start || s > end) return true;
+    if (!marks.has(it.id) || e < start || s > end) return true;
     start = Math.min(start, s); end = Math.max(end, e);
     return false;
   });
-  const r = rangeOf(start, end);
-  const sec = sectionAt(r ? r.startContainer : range.startContainer);
+  const sec = sectionAt(range.startContainer);
   items.push({
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     quote: text.slice(start, end),
@@ -241,23 +279,15 @@ document.addEventListener("selectionchange", () => {
   }, 180);
 });
 
-// A press on a mark, with nothing selected, offers to take it away.
+// A press on a mark, with nothing selected, offers to take it away. The
+// button goes under the line that was pressed, not under the whole mark.
 view.addEventListener("click", (e) => {
   if (selectionInView() || e.target.closest("a, button, summary, input, label")) return;
-  const pos = document.caretPositionFromPoint
-    ? document.caretPositionFromPoint(e.clientX, e.clientY)
-    : document.caretRangeFromPoint && document.caretRangeFromPoint(e.clientX, e.clientY);
-  if (!pos) return hide();
-  const node = pos.offsetNode || pos.startContainer;
-  const off = pos.offset !== undefined ? pos.offset : pos.startOffset;
-  for (const [id, r] of ranges) {
-    if (r.isPointInRange(node, off)) {
-      const rects = [...r.getClientRects()];
-      const hit = rects.find((b) => e.clientY >= b.top && e.clientY <= b.bottom) || rects[rects.length - 1];
-      return show("remove", hit, { id });
-    }
-  }
-  hide();
+  const m = e.target.closest("mark.hl-m");
+  if (!m) return hide();
+  const rects = [...m.getClientRects()];
+  const hit = rects.find((b) => e.clientY >= b.top && e.clientY <= b.bottom) || rects[rects.length - 1];
+  show("remove", hit, { id: m.dataset.hl });
 });
 document.addEventListener("pointerdown", (e) => {
   if (pending && pending.kind === "remove" && e.target !== tool) hide();
@@ -285,7 +315,7 @@ function renderList() {
   count.textContent = items.length ? String(items.length) : "";
   list.replaceChildren(...items.map((it) => {
     const li = document.createElement("li");
-    const found = ranges.has(it.id);
+    const found = marks.has(it.id);
     const go = document.createElement("button");
     go.type = "button";
     go.className = "memo-hl-go";
@@ -310,15 +340,14 @@ function renderList() {
 }
 
 function jump(id) {
-  const r = ranges.get(id);
-  if (!r) return;
+  const els = marks.get(id);
+  if (!els) return;
   const close = memo.querySelector("[data-memo-close]");
   if (close) close.click();
   const tab = document.querySelector('[data-tab="full"]');
   if (tab && document.getElementById("p-full").hidden) tab.click();
   requestAnimationFrame(() => {
-    const el = r.startContainer.parentElement;
-    el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    els[0].scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
 }
 

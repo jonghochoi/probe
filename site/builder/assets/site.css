@@ -2625,18 +2625,18 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
    a bold the browser smears out of it fills the counters of every syllable
    it touches. A band of the accent under the lower part of the line, broken
    with the line, marks the sentence at the face's own weight. */
-.gn-lead {
+.gn-lead, mark.hl-m {
   padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   background: linear-gradient(transparent 58%, color-mix(in oklab, var(--accent) 22%, transparent) 58%);
 }
-/* The reader's own 형광펜 (`highlight.js`) on a 상세. A highlight paints
-   only colour and decoration, and its decoration lands on top of the
-   glyphs, so the lead's lower band cannot be copied without fading the
-   letters it crosses; the ground behind the whole line can. It is the
-   accent, as the lead's band is, so a mark reads as the site's own. */
-::highlight(probe-hl) {
-  background-color: color-mix(in oklab, var(--accent) 24%, transparent);
-}
+/* The reader's own 형광펜 (`highlight.js`) on a 상세 is the lead's band: one
+   mark on the site, one look. `<mark>`'s yellow and black are the
+   browser's, not this page's. */
+mark.hl-m { color: inherit; cursor: pointer; }
+/* A mark across a bold run or a link is several segments; the lead's side
+   padding goes on the passage's two ends only, or each seam opens a gap. */
+mark.hl-m:not(.hl-s) { padding-left: 0; }
+mark.hl-m:not(.hl-e) { padding-right: 0; }
 .hl-tool {
   position: absolute; z-index: var(--z-raised);
   height: var(--ctl-md); padding: 0 .9rem; border: 0; border-radius: var(--radius-pill);
