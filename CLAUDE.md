@@ -13,8 +13,8 @@ all three.
 `/distinguish` and `/adapt` write only outside the repo, and `/ideate` writes
 nothing into it — it answers in chat and on a private page packed outside the
 repo. A weekly routine, `/follow`, keeps the dates in `context/EVENTS.md` —
-the one file in `context/` an agent writes — and another, `/venue`, records
-in each rewrite's front matter where its paper was accepted.
+the one file in `context/` an agent writes — and another, `/find-venue`,
+records in each rewrite's front matter where its paper was accepted.
 `README.md` carries the motivation; this file is the contributor reference for
 **commit hygiene and document style**.
 

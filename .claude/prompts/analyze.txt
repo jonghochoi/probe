@@ -132,7 +132,7 @@ PROCEDURE
    The venue comes last, once the file exists — the title must be in it:
      python3 -I -S site/builder/venues.py --id <id>
    Write the pair AUTHORING §1's venue rule admits with `--set`, as the
-   venue routine does (`.claude/prompts/venue.txt` step 3): a `→` line as
+   venue routine does (`.claude/prompts/find-venue.txt` step 3): a `→` line as
    printed, or an arXiv record that states the acceptance in words. Anything
    else leaves both keys out — the weekly routine finds the paper when its
    venue publishes the list. Redoing a rewrite, carry an existing pair over

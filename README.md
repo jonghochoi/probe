@@ -34,7 +34,7 @@ holds one pillar's open questions, tracked literature and anti-topics.
 `context/EVENTS.md` lists the venues you follow; a weekly routine keeps their
 dates from each venue's own site ([setup](scouting/SETUP.md) · `/follow`), and
 another reads their accepted-paper lists to record where each rewritten paper
-was accepted (`/venue`).
+was accepted (`/find-venue`).
 
 | Track | You run in [Claude Code](https://claude.com/claude-code) | It writes |
 |:---:|---|---|
