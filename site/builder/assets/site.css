@@ -2151,6 +2151,32 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .memo-actions .danger:hover { background: var(--wash-ten); color: var(--red); }
 .memo-actions .spacer { flex: 1; }
 
+/* 형광펜 in the panel: every mark on the page, in reading order, each a way
+   back to its passage. A quote runs two lines at most; the section it sits
+   in is the line under it. */
+.memo-hl { padding: .75rem 1.15rem 0; }
+.memo-hl h4 { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted); margin: 0 0 .4rem; }
+.memo-hl-n { font-family: var(--num); color: var(--accent-ink); }
+.memo-hl ol { list-style: none; margin: 0; padding: 0; max-height: 34dvh; overflow-y: auto; }
+.memo-hl li { display: flex; align-items: flex-start; gap: .4rem; border-top: 1px solid var(--border-soft); }
+.memo-hl li:first-child { border-top: 0; }
+.memo-hl-go {
+  flex: 1; min-width: 0; display: grid; gap: .15rem; padding: .5rem 0; text-align: left;
+  font: inherit; color: var(--text); background: none; border: 0; cursor: pointer;
+}
+.memo-hl-go:disabled { cursor: default; opacity: .6; }
+.memo-hl-q {
+  font-size: var(--fs-xs); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.memo-hl-go:not(:disabled):hover .memo-hl-q { color: var(--accent-ink); }
+.memo-hl-w { font-size: var(--fs-3xs); color: var(--text-muted); }
+.memo-hl-x {
+  flex: none; margin-top: .45rem; padding: .15rem .5rem; border: 0; border-radius: var(--radius-pill);
+  font: inherit; font-size: var(--fs-3xs); color: var(--text-muted); background: none; cursor: pointer;
+}
+.memo-hl-x:hover { color: var(--red); background: var(--wash-ten); }
+
 .scrim {
   position: fixed; inset: 0; z-index: var(--z-scrim);
   background: var(--scrim);
@@ -2603,6 +2629,22 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
   padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   background: linear-gradient(transparent 58%, color-mix(in oklab, var(--accent) 22%, transparent) 58%);
 }
+/* The reader's own 형광펜 (`highlight.js`) on a 상세. A highlight paints
+   only colour and decoration, and its decoration lands on top of the
+   glyphs, so the lead's lower band cannot be copied without fading the
+   letters it crosses; the ground behind the whole line can. It is the
+   accent, as the lead's band is, so a mark reads as the site's own. */
+::highlight(probe-hl) {
+  background-color: color-mix(in oklab, var(--accent) 24%, transparent);
+}
+.hl-tool {
+  position: absolute; z-index: var(--z-raised);
+  height: var(--ctl-md); padding: 0 .9rem; border: 0; border-radius: var(--radius-pill);
+  font: inherit; font-size: var(--fs-2xs); font-weight: 600;
+  color: var(--on-accent); background: var(--grad-fill); box-shadow: var(--shadow-overlay);
+  cursor: pointer;
+}
+.hl-tool[data-kind="remove"] { color: var(--red); background: var(--surface); }
 @media (max-width: 560px) {
   .gn-move { display: block; }
   .gn-mark { position: static; display: flex; padding-top: 0; margin-bottom: .45rem; }

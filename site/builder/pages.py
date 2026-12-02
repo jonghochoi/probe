@@ -841,7 +841,7 @@ def paper_page(paper: Paper, katex, decisions: dict,
         description=paper.preview,
         body=body,
         depth=2,
-        scripts=["paper.js", "memo.js", "shelf.js"] + (["lineage.js"] if lin_n else []),
+        scripts=["paper.js", "memo.js", "highlight.js", "shelf.js"] + (["lineage.js"] if lin_n else []),
         # The source an agent should read instead of this page's markup.
         extra_head=(
             f'<link rel="alternate" type="text/markdown" href="{c.RAW_URL}/analysis/{paper.stem}.md">'

@@ -127,9 +127,16 @@ if (root) {
     if (!anchorEl) return;
     if (!anchor) { anchorEl.hidden = true; return; }
     const el = document.getElementById(anchor);
-    const label = el ? el.textContent.trim() : anchor;
+    // A section heading carries its English keyword line as `.en` inside the
+    // same element; the label is the Korean title alone, as the contents
+    // print it. Built as nodes, so a title with `<` in it stays text.
+    const en = el && el.querySelector(".en");
+    const label = el ? (en ? el.textContent.replace(en.textContent, "") : el.textContent).trim() : anchor;
+    const link = document.createElement("a");
+    link.href = `#${anchor}`;
+    link.textContent = label;
     anchorEl.hidden = false;
-    anchorEl.innerHTML = `📍 <a href="#${anchor}">${label}</a> 을(를) 읽던 중`;
+    anchorEl.replaceChildren("📍 ", link, " 을(를) 읽던 중");
   }
 
   function flush() {
