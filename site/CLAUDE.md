@@ -55,9 +55,10 @@ that the corpus has no rewrite of. There is no page of the whole graph and no
 ranking of what to read. A partial build (`--only`) prints neither, since a
 corner of the corpus shows every paper's ancestors as missing.
 
-**Reader state never reaches the build.** 즐겨찾기, the 읽음 mark, 책갈피, memos
-and the ids this browser has been shown live in that browser's `localStorage`
-under `assets/shelf.js` and `assets/memo.js`; the analysis list's page size
+**Reader state never reaches the build.** 즐겨찾기, the 읽음 mark, 책갈피, memos,
+the 형광펜 marks on a 상세 and the ids this browser has been shown live in that
+browser's `localStorage` under `assets/shelf.js`, `assets/memo.js` and
+`assets/highlight.js`; the analysis list's page size
 — a view setting rather than a mark on a paper — under `probe.view.v1`;
 the reader's colour under `probe.accent`; and the newest piece and the
 scouting run the first screen's mascot has already announced under
