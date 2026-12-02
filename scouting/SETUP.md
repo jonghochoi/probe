@@ -1,7 +1,8 @@
 # Scheduled Routines Setup
 
 Deploying the scheduled routines — cloud sessions that commit straight to
-`main`: the scouting routine (§1–§4) and the follow routine (§5). The
+`main`: the scouting routine (§1–§4), the follow routine (§5) and the venue
+routine (§6). The
 on-demand commands need none of this and run from any Claude Code session.
 
 | | Scheduled scouting routine |
@@ -193,3 +194,71 @@ Use **Run now** and open the transcript:
       §5-1 line missing, and the push notification named it.
 - [ ] Every added or corrected row's `출처` is a page on the venue's own site.
 - [ ] A run with nothing to change made no commit.
+
+## 6. Venue routine
+
+A third routine records where each rewritten paper was accepted — `venue:`
+and `venue_source:` in its front matter, under the venue rule of
+`analysis/AUTHORING.md` §1 — from each venue's own list of accepted papers
+or program, the publisher's record of the published paper, and the paper's
+arXiv record.
+
+| | Venue routine |
+|---|---|
+| **Durable asset** | The prompt `.claude/prompts/venue.txt` and `site/builder/venues.py`, which reads the lists. The venues it reads are the venues table in `context/EVENTS.md` |
+| **Retrieval** | The venues' own sites and programs, the publishers' records on Crossref and arXiv's API, through `venues.py` — no project page, no citation index, no search |
+| **Output** | One commit, `venues: update YYYY-MM-DD (+a ~c)`, pushed with `git push origin HEAD:main` — only in a week a venue was recorded or corrected. A quiet week commits nothing |
+
+### 6-1. Network allowlist
+
+The hosts of §5-1, plus `export.arxiv.org`, `openaccess.thecvf.com`,
+`ras.papercept.net` and `api.crossref.org`. `venues.py`
+reads these:
+
+| Venue | Where the list is |
+|---|---|
+| NeurIPS · ICLR · ICML · CVPR | The conference platform's data file for each edition, `/static/virtual/data/<venue>-<year>-orals-posters.json`, falling back to `/virtual/<year>/papers.html` |
+| CVPR | The CVF's open-access proceedings, `openaccess.thecvf.com/CVPR<year>`, which link each paper's arXiv id — matched by id, not title |
+| CoRL | `/program/accepted-papers` — the current edition only |
+| RSS | `/<year>/program/papers/` |
+| ICRA · IROS · Humanoids | The PaperCept program, `ras.papercept.net/conferences/conferences/<CODE><yy>/program/` — open for a while around the edition, then closed (`403`) |
+| Any venue, ECCV, ICCV, RA-L and T-RO included | The publisher's record on Crossref, found by title once the proceedings or the journal issue are out |
+
+A closed PaperCept program is the publisher record's to cover: IEEE
+registers each paper's DOI once the proceedings are out. A host the
+allowlist refuses is named in the report's `허용 주소 추가 필요:` line.
+
+DBLP and OpenReview keep their records behind a bot check that a script
+cannot pass, so allowing their hosts does not help the routine.
+
+CoRL's site carries only its current edition, and CoRL's proceedings carry
+no DOI, so a CoRL paper whose arXiv record says nothing is found only in the
+year its edition is current — weeks the routine runs then catch it.
+
+### 6-2. Routine
+
+| Form field | Value |
+|---|---|
+| Name | `probe-venue` |
+| Prompt (Instructions) | `Read .claude/prompts/venue.txt and run it`. Model → **Sonnet** |
+| Repositories | This repo |
+| Environment | The one from §5, with §6-1's hosts |
+| Trigger | Weekly, a different morning from §5 — lists appear a few times a year, and a week's delay costs nothing |
+| Connectors | None |
+| Notifications | Push on — the first line carries the week's counts, then the rewrites a person has to settle (`?`) |
+| Permissions | Nothing to set, as §3 |
+
+`/venue` (`.claude/commands/venue.md`) runs the same thing from an
+interactive session.
+
+### 6-3. First run
+
+Use **Run now** and open the transcript:
+
+- [ ] Every followed venue with a reader printed `entries` for at least one
+      edition under `== lists`, and no `blocked:` line.
+- [ ] The check in step 5 of the prompt exited 0, and the diff touched only
+      `venue:` and `venue_source:` lines.
+- [ ] Every `?` line in the report is a case for a person — a retitled
+      camera-ready, two venues claiming one title, or arXiv words that name
+      no single venue.

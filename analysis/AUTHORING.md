@@ -41,6 +41,8 @@ authors: <first authors et al. (affiliation)>
 pillars: P<a>, P<b>              # ours — most relevant first; the site files it under two
 links: [arxiv|<url>, code|<url>]
 published: YYYY-MM-DD            # the paper's date, from arXiv
+venue: <VENUE> <YEAR>            # optional — where it was accepted; omit until a source says (the venue rule)
+venue_source: <url>              # with `venue`, the page that says it
 generated: YYYY-MM-DD HH:MM      # yours — the clock as you write it
 generator: analyze/v3
 proofread: none                  # `/proofread` rounds this version has been through
@@ -66,6 +68,7 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 | `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only: the chips its row prints, the axes the analysis list's axis line counts it in, and what a click on those counts returns. A third is harmless and does not publish. The paper page's header prints the same two as its axis chips; empty → 미분류, which beats a wrong pillar |
 | `links` | `kind\|url` pairs — kinds and sourcing rules in R10 |
 | `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The analysis list **orders the corpus by the commit that lands the file** — its add, or the `analysis: update <id> rewrite` that redoes it — so 최근 is the order a reader watched rewrites appear. `generated` dates a rewrite that has not landed yet and separates two that land in one commit, which is why it carries the clock time. The build reports a value it cannot read |
+| `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule below; a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. The page header prints it beside the arXiv id, linked to `venue_source`, and `corpus.json` carries it. `/analyze` writes it when it writes the rewrite; the venue routine (`.claude/prompts/venue.txt`) adds and corrects it later, touching those two keys and nothing else |
 | `arxiv_html` / `arxiv_src` / `arxiv_fetched` | the exact version read, and when. `arxiv_html` when the original was the HTML edition, `arxiv_src` when it was the LaTeX source (the source contract below) — exactly one of the two, because it is what every later reader of the rewrite goes back to |
 | `figures` | cited figure ids, verbatim from the original as `arxiv.py` reports them. **One list for both surfaces** — the build matches it both ways against every figure id cited anywhere in the file (body and 요약) and reports an id in one and not the other. `[]` on a rewrite read from the LaTeX source, which has no figure to cite (R6) |
 | `appendix` | the appendix sections this rewrite drew on (`[A, B, D.2, G]`), or `none` for a paper without one. Required — the build reports a missing key (R15). Never leave it empty: "I looked and there was nothing" and "I never looked" are the two cases this key exists to separate, and only `none` says the first |
@@ -88,6 +91,51 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
    "our quantized hand state policy" yields nothing.
 4. Otherwise **omit the key.** A descriptive title whose method is never given
    a name of its own gets no alias; one is never invented.
+
+**The venue rule.** `venue:` records an acceptance, and only three sources
+state one, each outranking the next:
+
+1. **The venue's own list** — its accepted papers or its program: the
+   page on the host its row in `context/EVENTS.md` links, that site's own
+   data for it, the program system it publishes through (PaperCept for the
+   IEEE RAS conferences), or its official proceedings (the CVF's open
+   access). An entry is this paper when it links the rewrite's arXiv id, or
+   when its title equals — once case, spacing and punctuation are set
+   aside — the rewrite's `title:` or the title arXiv carries for that id
+   now, which is where a camera-ready retitling usually shows. A near title
+   is not a match, however close: a retitling arXiv has not caught up with
+   and a different paper look the same from here, and a person settles
+   which. A program's late-breaking, workshop and keynote sessions present
+   no paper of the venue's own. `venue_source` is the entry's own page where
+   the list links one, else the list's page.
+2. **The publisher's record** of the published paper — the DOI the venue's
+   publisher registered with Crossref, whose title equals one of the same
+   two titles and whose container is the venue's proceedings or journal.
+   It reaches every venue, followed or not, but only once the proceedings
+   or the issue are out, and it is how a journal (`RA-L`, `T-RO`) is
+   placed. `venue_source` is `https://doi.org/<DOI>`.
+3. **The paper's own arXiv record**, when it states the acceptance in words —
+   the comment field's `Accepted to/at/by`, `To appear in/at`, `Published
+   in/at`, or a `journal_ref` naming the venue. `venue_source` is the abstract
+   page of the version that says it, `https://arxiv.org/abs/<id>v<n>`. A bare
+   venue tag (`CoRL 2026`, `[ICRA 2026]`) and `Submitted to`/`Under review`
+   state no acceptance.
+
+Nothing else is a source — not a project page, a citation index (Semantic
+Scholar, DBLP), a search result, a tweet or what you remember. An index that
+names a venue is a lead a person follows to one of the three sources. Where
+two sources name the same venue, `venue_source` is the stronger one's page;
+where they name different venues — an RA-L paper presented at ICRA is the
+common case — a person decides. A **workshop** paper has no `venue:`; the
+key names a main conference track or a journal.
+
+The value is `<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or
+` (Highlight)` appended when the source states that tier — a poster is the
+default and says nothing. `<VENUE>` is the name the venues table of
+`context/EVENTS.md` uses (`CoRL`, `RA-L`); a venue that table does not follow
+takes its own short name (`ECCV`, `T-RO`). `<YEAR>` is the edition's year,
+which is not always the arXiv date's. The build reports a `venue:` in another
+shape, and either key without the other.
 
 **Source contract.** Facts come from the paper's arXiv original; *the axis
 view* — `D#` impact, tensions, what the research axes would check — comes from

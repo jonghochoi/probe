@@ -110,7 +110,7 @@ post's confetti, the night's sleep), every one hidden until `home.js` names a
 costume, so the bare mark it draws is the one those copies redraw. A prop
 changed in a track icon is changed in the wardrobe too.
 
-**Three modules serve the prompts as well as the build.** `builder/arxiv.py`
+**Four modules serve the prompts as well as the build.** `builder/arxiv.py`
 (its CLI: `site/README.md`) reads a paper's HTML edition, falling back to
 `builder/arxivsrc.py` for the LaTeX source, and raises `Unavailable` only when
 there is neither — `/analyze`'s stop condition — and
@@ -121,6 +121,12 @@ build. `arxiv.py` also runs from the repo root as
 `builder.arxiv`'s own `_main`: run as a second module, it would raise an
 `Unavailable` its handler cannot catch. The build's one use of `arxiv.py` is
 `builder/scoutfigs.py`.
+
+The fourth, `builder/venues.py`, serves `/venue` and `/analyze` — it reads the
+venues' accepted lists, the publisher records and arXiv records, and
+`--set` writes the `venue:`/`venue_source:` pair. It runs from the repo root on the standard
+library, and the build imports only its `VENUE_RE`, the shape it checks
+`venue:` against; the build never fetches a list.
 
 **The distinction track draws with four pieces of this folder.**
 `distinction/render-distinction.py` draws the private versus notes, reports

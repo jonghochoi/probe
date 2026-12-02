@@ -5,7 +5,8 @@
 > list is human-owned; the dates are kept by the weekly follow routine
 > (`.claude/prompts/follow.txt`), the one agent that writes into `context/`,
 > and a person may add or correct a row by hand as well. Read by
-> `site/builder/events.py`.
+> `site/builder/events.py`; its venues table is also the list the venue
+> routine (`.claude/prompts/venue.txt`) reads accepted papers from.
 
 ## Venues
 

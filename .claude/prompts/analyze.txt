@@ -129,6 +129,15 @@ PROCEDURE
    wrote, stop and go back to the paper: that is the failure AUTHORING G1
    names, and it is invisible on the page.
 
+   The venue comes last, once the file exists — the title must be in it:
+     python3 -I -S site/builder/venues.py --id <id>
+   Write the pair AUTHORING §1's venue rule admits with `--set`, as the
+   venue routine does (`.claude/prompts/venue.txt` step 3): a `→` line as
+   printed, or an arXiv record that states the acceptance in words. Anything
+   else leaves both keys out — the weekly routine finds the paper when its
+   venue publishes the list. Redoing a rewrite, carry an existing pair over
+   unless the evidence now says otherwise.
+
 7. VERIFY before reporting done:
      python3 site/build-site.py --only <id> --out /tmp/probe-check --strict
      python3 linters/check-decision-refs.py
