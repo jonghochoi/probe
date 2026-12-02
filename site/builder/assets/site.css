@@ -732,6 +732,14 @@ html.js .isl { display: block; }
   text-decoration: none; margin-left: .15rem; font-variant-numeric: tabular-nums;
 }
 .ph-id:hover { color: var(--accent-ink); text-decoration: underline; }
+/* Where the paper was accepted — a quiet framed tag beside the id, linked to
+   the page that says so. */
+.ph-venue {
+  font-family: var(--num); font-size: var(--fs-2xs); font-weight: 600;
+  color: var(--text-muted); text-decoration: none; white-space: nowrap;
+  padding: .1rem .45rem; border: 1px solid var(--border); border-radius: var(--radius-pill);
+}
+.ph-venue:hover { color: var(--accent-ink); border-color: currentColor; }
 .ph-date {
   margin-left: auto; font-family: var(--num); font-size: var(--fs-2xs);
   color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;

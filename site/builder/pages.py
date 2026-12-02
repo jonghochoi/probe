@@ -1200,12 +1200,17 @@ def _header(paper: Paper, tagline: str = "") -> str:
     is the rewrite's own, at the line's far end: when the paper itself appeared
     is already in its id. Beside it, how many `/proofread` rounds the
     rewrite has been through, or 교정 전 — a reader is told which they read.
+    After the id, the venue that accepted the paper, when one is on record,
+    linked to the page that says so; a preprint prints nothing there.
 
     The title is the paper's own. The thesis heads the 요약 tab directly below,
     and the links out and the 서재 pair sit at the right end of the tab strip.
     """
     chips = c.pillar_chips([p for p in paper.filed if p != corpus.UNCLASSIFIED])
     checked = f"교정 {paper.proofread}회" if paper.proofread else "교정 전"
+    venue = (f'<a class="ph-venue" href="{c.esc(paper.venue_source)}" target="_blank" '
+             f'rel="noopener" title="게재처 — 출처 열기">{c.esc(paper.venue)}</a>'
+             if paper.venue else "")
     date = (f'<span class="ph-date">작성 {c.esc(paper.date)} · {checked}</span>'
             if paper.date else f'<span class="ph-date">{checked}</span>')
     return f"""<header class="paper-head">
@@ -1213,6 +1218,7 @@ def _header(paper: Paper, tagline: str = "") -> str:
     <div class="ph-line">
       {chips}
       <a class="ph-id" href="{_arxiv_href(paper.stem)}" target="_blank" rel="noopener">{c.esc(paper.stem)}</a>
+      {venue}
       {date}
     </div>
     <h1 class="paper-title">{c.esc(paper.title)}</h1>

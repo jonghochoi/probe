@@ -325,6 +325,20 @@ class Paper:
         return self.front.get("alias", "").strip()
 
     @property
+    def venue(self) -> str:
+        """Where the paper was accepted (`CoRL 2026 (Oral)`), or "" for a preprint.
+
+        Set only under `analysis/AUTHORING.md`'s venue rule — the venue's own
+        accepted list, or the paper's arXiv record stating the acceptance —
+        and always with `venue_source`, the page that says it.
+        """
+        return self.front.get("venue", "").strip()
+
+    @property
+    def venue_source(self) -> str:
+        return self.front.get("venue_source", "").strip()
+
+    @property
     def metric(self) -> str:
         """The result the paper is remembered by, in one printable fragment.
 
@@ -631,6 +645,7 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
                 f"{front.get('proofread', '')!r} — write the number of "
                 f"`/proofread` rounds this version has been through, or `none`"
             )
+        problems += _venue_problems(path.name, front)
         problems += _source_coverage(path.name, front, body)
 
         article, surfaces = split_surfaces(body)
@@ -707,6 +722,32 @@ _FIG_ID = re.compile(r'^\s*\{\s*"id"\s*:\s*"([^"]+)"', re.M)
 # list is checked against both surfaces at once — one list, or a figure shown
 # on the glance quietly stops being part of what the rewrite says it read.
 _FIG_REF = re.compile(r'"figure"\s*:\s*"([^"]+)"')
+
+
+def _venue_problems(name: str, front: dict[str, str]) -> list[str]:
+    """`venue:` and `venue_source:` come as a pair, each in its shape.
+
+    A venue without the page that says it is an acceptance nobody can check,
+    and a source without a venue is a pair half-removed.
+    """
+    from .venues import VENUE_RE
+
+    venue = front.get("venue", "").strip()
+    source = front.get("venue_source", "").strip()
+    if not venue and not source:
+        return []
+    if not venue or not source:
+        return [f"analysis/{name}: `venue` and `venue_source` come as a pair — "
+                f"write both or neither"]
+    out = []
+    if not VENUE_RE.match(venue):
+        out.append(f"analysis/{name}: `venue` is {venue!r} — write "
+                   f"`<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or "
+                   f"` (Highlight)` when the source states the tier")
+    if not re.match(r"^https://\S+$", source):
+        out.append(f"analysis/{name}: `venue_source` is {source!r} — the https "
+                   f"page that states the acceptance")
+    return out
 
 
 def _source_coverage(name: str, front: dict, body: str) -> list[str]:
