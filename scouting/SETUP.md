@@ -205,7 +205,7 @@ arXiv record.
 
 | | Venue routine |
 |---|---|
-| **Durable asset** | The prompt `.claude/prompts/venue.txt` and `site/builder/venues.py`, which reads the lists. The venues it reads are the venues table in `context/EVENTS.md` |
+| **Durable asset** | The prompt `.claude/prompts/find-venue.txt` and `site/builder/venues.py`, which reads the lists. The venues it reads are the venues table in `context/EVENTS.md` |
 | **Retrieval** | The venues' own sites and programs, the publishers' records on Crossref and arXiv's API, through `venues.py` — no project page, no citation index, no search |
 | **Output** | One commit, `venues: update YYYY-MM-DD (+a ~c)`, pushed with `git push origin HEAD:main` — only in a week a venue was recorded or corrected. A quiet week commits nothing |
 
@@ -239,8 +239,8 @@ year its edition is current — weeks the routine runs then catch it.
 
 | Form field | Value |
 |---|---|
-| Name | `probe-venue` |
-| Prompt (Instructions) | `Read .claude/prompts/venue.txt and run it`. Model → **Sonnet** |
+| Name | `probe-find-venue` |
+| Prompt (Instructions) | `Read .claude/prompts/find-venue.txt and run it`. Model → **Sonnet** |
 | Repositories | This repo |
 | Environment | The one from §5, with §6-1's hosts |
 | Trigger | Weekly, a different morning from §5 — lists appear a few times a year, and a week's delay costs nothing |
@@ -248,7 +248,7 @@ year its edition is current — weeks the routine runs then catch it.
 | Notifications | Push on — the first line carries the week's counts, then the rewrites a person has to settle (`?`) |
 | Permissions | Nothing to set, as §3 |
 
-`/venue` (`.claude/commands/venue.md`) runs the same thing from an
+`/find-venue` (`.claude/commands/find-venue.md`) runs the same thing from an
 interactive session.
 
 ### 6-3. First run

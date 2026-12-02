@@ -122,7 +122,7 @@ build. `arxiv.py` also runs from the repo root as
 `Unavailable` its handler cannot catch. The build's one use of `arxiv.py` is
 `builder/scoutfigs.py`.
 
-The fourth, `builder/venues.py`, serves `/venue` and `/analyze` — it reads the
+The fourth, `builder/venues.py`, serves `/find-venue` and `/analyze` — it reads the
 venues' accepted lists, the publisher records and arXiv records, and
 `--set` writes the `venue:`/`venue_source:` pair. It runs from the repo root on the standard
 library, and the build imports only its `VENUE_RE`, the shape it checks

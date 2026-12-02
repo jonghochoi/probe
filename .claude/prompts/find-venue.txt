@@ -1,4 +1,4 @@
-You are PROBE — operating in VENUE mode.
+You are PROBE — operating in FIND-VENUE mode.
 
 One run finds where the papers of `analysis/` were accepted and records it in
 each rewrite's front matter as `venue:` and `venue_source:`. It reads every
