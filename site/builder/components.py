@@ -656,13 +656,13 @@ def _current(key: str, here: str) -> str:
 
 
 # The palettes a reader can pick, in the card's order: the name, and the key
-# `site.css` reads off `data-accent` (오로라 is the default and has none).
+# `site.css` reads off `data-accent` (상아 is the default and has none).
 # A palette is a light and a dark, and its swatch is drawn by `site.css` from
 # the same key, so a palette's colours are written once, there.
-ACCENTS = (("오로라", ""),
-           ("블룸", "bloom"),
-           ("망고", "mango"),
-           ("공작", "peacock"))
+ACCENTS = (("상아", ""),
+           ("빙하", "glacier"),
+           ("숲빛", "forest"),
+           ("노을", "terracotta"))
 
 
 def _seg(label: str, title: str, items: str) -> str:

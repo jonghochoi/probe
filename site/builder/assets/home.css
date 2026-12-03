@@ -165,9 +165,22 @@
 
 /* 일정 */
 .hm-evs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .7rem; }
+/* Every card is topped by the poster's strip, and the nearest one rises from
+   the poster's masses the way a 요약 card does — a glow from each top corner
+   on the card's own ground, so it leads the row without outshouting it and
+   its lines keep the card's ink. */
 .hm-ev {
   display: grid; gap: .25rem; padding: .8rem .9rem; border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft); background: var(--card-bg, var(--surface));
+  position: relative; overflow: hidden;
+}
+.hm-ev::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--strip); }
+.hm-evs > .hm-ev:first-child {
+  border-color: var(--accent-line);
+  background:
+    radial-gradient(ellipse 90% 140% at 100% 0%, color-mix(in oklab, var(--m2) 40%, transparent), transparent 70%),
+    radial-gradient(ellipse 70% 120% at 0% 0%, color-mix(in oklab, var(--m1) 30%, transparent), transparent 70%),
+    var(--card-bg, var(--surface));
 }
 .hm-ev:hover { border-color: var(--accent); }
 .hm-ev b { font-size: var(--fs-sm); }
@@ -196,9 +209,6 @@
   .hm-mk { width: 56px; height: 56px; }
   .hm-mk .probe-mark { width: 52px; height: 52px; }
 }
-
-/* The top glow, a step stronger here than on the other pages. */
-body[data-home]::before { --glow: 30%; }
 
 /* The first time in a session the groups settle in one after another, then
    their rows, each from a short blur — the whole screen in about 0.6s. The
