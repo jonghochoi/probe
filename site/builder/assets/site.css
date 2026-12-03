@@ -765,15 +765,16 @@ html.js .isl { display: block; }
   font-family: var(--num); font-size: var(--fs-2xs); color: var(--pp-ink);
   text-decoration: none; margin-left: .15rem; font-variant-numeric: tabular-nums;
 }
-.ph-id:hover { color: var(--accent-ink); text-decoration: underline; }
+.ph-id:hover { text-decoration: underline; }
 /* Where the paper was accepted — a quiet framed tag beside the id, linked to
    the page that says so. */
 .ph-venue {
   font-family: var(--num); font-size: var(--fs-2xs); font-weight: 600;
-  color: var(--text-muted); text-decoration: none; white-space: nowrap;
-  padding: .1rem .45rem; border: 1px solid var(--border); border-radius: var(--radius-pill);
+  color: var(--pp-muted); text-decoration: none; white-space: nowrap;
+  padding: .1rem .45rem; border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--pp-muted) 45%, transparent);
 }
-.ph-venue:hover { color: var(--accent-ink); border-color: currentColor; }
+.ph-venue:hover { color: var(--pp-ink); border-color: currentColor; }
 .ph-date {
   margin-left: auto; font-family: var(--num); font-size: var(--fs-2xs);
   color: var(--pp-muted); font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -991,10 +992,12 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 .pm-3 { color: var(--act3); }
 
 /* The tagline answers the question printed above it, so it sits in the header
-   with it rather than under the thesis further down. */
+   with it rather than under the thesis further down — on the poster, so it
+   takes the poster's ink, never the page's: a palette may print a dark
+   poster on a light page. */
 .cmp-tagline {
   max-width: 46rem; margin: .9rem 0 0; padding-bottom: 1.4rem;
-  font-size: var(--fs-md); line-height: 1.65; color: var(--text);
+  font-size: var(--fs-md); line-height: 1.65; color: var(--pp-ink);
 }
 
 /* The fork at full size: `common:` as the trunk, the paper cards as its
@@ -1073,7 +1076,7 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
    ground rather than its answer. */
 .cmp-problem-l {
   display: block; font-size: var(--fs-2xs); font-weight: 700;
-  color: var(--accent-ink); margin-bottom: .2rem;
+  color: var(--pp-muted); margin-bottom: .2rem;
 }
 /* The stance in everyday words — a second register under the stance, never
    louder than it. */
