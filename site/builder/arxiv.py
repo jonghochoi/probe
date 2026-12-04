@@ -65,6 +65,17 @@ _DROP = {"script", "style", "noscript"}
 _HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
 _VERSIONED = re.compile(r"^(\d{4}\.\d{4,5})(v\d+)?$")
 _APPENDIX_ID = re.compile(r"^A\d+\b")
+# A superscript of digits, signs or parentheses rises to its Unicode form
+# (`RT²C`, `M²`); one with a character that has no such form stays on the line
+# whole, since half-raised text reads as neither. One rule for a title from
+# the HTML edition (`<sup class="ltx_sup">`) and from arXiv's metadata
+# (`arxivtitles.plain_title`), so the same paper prints the same name.
+_SUPER = str.maketrans("0123456789+-=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ")
+
+
+def rise(body: str) -> str:
+    raised = body.translate(_SUPER)
+    return raised if all(ch != o for ch, o in zip(raised, body)) else body
 
 
 class Unavailable(RuntimeError):
@@ -201,6 +212,9 @@ class _Extractor(HTMLParser):
         self._tbl_rows: list[list[str]] = []
         self._cell: list[str] | None = None
         self._in_table = 0
+        # Open `<sup class="ltx_sup">` runs, innermost last: their text is
+        # held back until the tag closes and `rise` decides its form.
+        self._sups: list[list[str]] = []
 
     # -- helpers ---------------------------------------------------------
     @staticmethod
@@ -218,7 +232,9 @@ class _Extractor(HTMLParser):
         return self._by_id.get(self._stack[-1]) if self._stack else None
 
     def _emit(self, text: str) -> None:
-        if self._cell is not None:
+        if self._sups:
+            self._sups[-1].append(text)
+        elif self._cell is not None:
             self._cell.append(text)
         elif self._mode:
             self._buf.append(text)
@@ -255,6 +271,12 @@ class _Extractor(HTMLParser):
             if alt:
                 self._emit(f"${alt}$")
             self._skip += 1
+            return
+
+        if tag == "sup" and "ltx_sup" in cls:
+            # `\textsuperscript{2}` arrives as a tag, not as `<math>`, and its
+            # text read flat turns `RT²C` into `RT2C`.
+            self._sups.append([])
             return
 
         if tag == "section":
@@ -324,6 +346,10 @@ class _Extractor(HTMLParser):
         if self._skip:
             if tag in _DROP or tag == "math":
                 self._skip -= 1
+            return
+
+        if tag == "sup" and self._sups:
+            self._emit(rise("".join(self._sups.pop())))
             return
 
         if tag in _HEADINGS and self._mode.startswith(("title", "doctitle")):
