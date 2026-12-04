@@ -12,7 +12,7 @@ The run is three kinds of agent, and this file holds all three parts:
             Parses the pillars, dispatches the others, plans each report from
             their results, writes the run file, commits once.
   PART II   A PILLAR AGENT — one per pillar, dispatched by the master. Each
-            reads ONE pillar's context, so no agent carries nine pillars in
+            reads ONE pillar's context, so no agent carries every pillar in
             its window. Two phases: SCOUT, then WRITE.
   PART III  THE PAPER JUDGE — one agent, dispatched by the master. Scores
             Methodology, Real and Reproducibility once per paper for every
@@ -45,13 +45,13 @@ hand off, and how to commit.
 PART I — THE MASTER
 ════════════════════════════════════════════════════════════════════════
 
-INPUT: the pillars, as numbers — `0 1 2 3 4 5 6 7 8`, `1 3`, or `P1 P3`. With none
+INPUT: the pillars, as numbers — `1 3` or `P1 P3`. With none
 given, every pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
 
 1. RESOLVE, once, before any network call:
      git pull --rebase origin main
      TZ=Asia/Seoul date +%Y-%m-%d          → the run date
-     RUN=/tmp/probe-scout/<run date>; rm -rf "$RUN"; mkdir -p "$RUN/arxiv"
+     RUN=/tmp/probe-scout/<run date>; rm -rf "$RUN"; mkdir -p "$RUN/arxiv" "$RUN/s2"
      python3 -c 'import datetime as d,sys;e=d.date.fromisoformat(sys.argv[2]);r=d.date.fromisoformat(sys.argv[1]);n=(r-e).days//14;s=e+d.timedelta(14*n);print("ABCD"[n%4],s,s+d.timedelta(13))' <run date> <the anchor date context/MASTER.md §5 names>
                                            → the 🌱 slot: letter, first day, last day,
                                              and §5 names the letter's field
@@ -72,8 +72,9 @@ given, every pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
       uses it with `RUN=/tmp/probe-scout/<date>;`. You are agent <i> of
       <k>: wait <i×20> seconds before your first network call, inside
       that same Bash call."
-   The stagger and the shared `$RUN/arxiv/` cache keep the pillar
-   agents from tripping the APIs' rate limits together. Each returns one
+   The stagger and the shared `$RUN/arxiv/` cache space the agents' arXiv
+   calls; every Semantic Scholar call of the run queues behind one lock
+   (SHARED — RETRIEVAL). Each returns one
    status line and leaves `$RUN/P<n>.candidates.json`. When all have
    returned, run `ls "$RUN"/P*.candidates.json`: a pillar with no file there
    is FAILED, with its agent's error verbatim; the run goes on.
@@ -268,26 +269,48 @@ the cloud where local MCP servers are unreachable. Parse arXiv responses
 
 Endpoints:
 - arXiv:  `https://export.arxiv.org/api/query`
-- Semantic Scholar Graph: `https://api.semanticscholar.org/graph/v1`
-  Send `-H "x-api-key: $SEMANTIC_SCHOLAR_API_KEY"` when the variable is set;
-  omit the header when it is empty — the API still works, rate-limited.
-- Sleep ~3 s between calls to either API, inside the same Bash call as
-  the curl — a standalone foreground sleep may be blocked.
-- On HTTP 429 or 5xx, wait and retry up to 3 times with backoff. Always
-  pass `--fail --silent --show-error` and inspect the HTTP status.
+- Semantic Scholar Graph: `https://api.semanticscholar.org/graph/v1` —
+  called ONLY through the run's gate, never by `curl` directly:
+    sh scouting/s2-get.sh /tmp/probe-scout/<date> '<url>' /tmp/probe-scout/<date>/s2/<file>
+  One gate call per Bash call, with the Bash tool's timeout at 600000 —
+  never in a loop, a pipeline or in parallel. The script queues every
+  Semantic Scholar call of the run behind one lock, sends the
+  `x-api-key` header when `SEMANTIC_SCHOLAR_API_KEY` is set, spaces
+  calls 3 s and backs off on 429 and 5xx inside the lock: keyless
+  requests share one pool with every other client, so a 429 arrives at
+  any spacing and the whole run waits it out together. An output file
+  that already holds a body is the run's cache and the call is skipped.
+  Exit 1 is a final failure; exit 75 means the queue held the call past
+  its limit — issue it once more, and a second 75 is a failure.
+- arXiv: sleep ~3 s between calls, inside the same Bash call as the
+  curl — a standalone foreground sleep may be blocked. On HTTP 429 or
+  5xx, wait and retry up to 3 times with backoff. Always pass
+  `--fail --silent --show-error` and inspect the HTTP status.
 
 TWO PASSES, ranked by signal — 1 above 2:
 
 1. **Citation-Graph Expansion** — the pinned papers are every paper in
    `## 3. Tracked Literature`: the §3-1 corpus rewrites, whose arXiv id is
-   the `analysis/<id>.md` name, and the §3-2 pins. For each, use its arXiv
-   id directly as the paper id:
-     `.../graph/v1/paper/arXiv:XXXX.XXXXX/citations?fields=title,year,publicationDate,externalIds,abstract&limit=100&offset=<n>`
-   Page with `&offset=` by 100 while the response carries `next`, at most
-   1,000 citations per pin. Citations come unsorted, so the date filter
-   applies after paging: keep the citing papers from roughly the past 8
-   weeks; a pin cut at the cap is not a failure. Rank by semantic relevance to `## 1. Scope` and the
-   open questions, not keyword overlap.
+   the `analysis/<id>.md` name, and the §3-2 pins but those whose Role
+   carries `(no sweep)` — still pins, never expanded. For each, use its arXiv
+   id directly as the paper id, ONE gate call per pin and no paging:
+     sh scouting/s2-get.sh /tmp/probe-scout/<date> 'https://api.semanticscholar.org/graph/v1/paper/arXiv:XXXX.XXXXX/citations?fields=title,year,publicationDate,externalIds,abstract&limit=1000' /tmp/probe-scout/<date>/s2/XXXX.XXXXX.citations.json
+   One call returns up to 1,000 citing papers, the cap; a response that
+   carries `next` was cut there, which is not a failure. A pin two pillars
+   share is fetched once — the second call finds the file.
+   A response stays on disk and is never printed: a widely cited pin's
+   reaches megabytes, more than an agent's window holds. Reduce the
+   pillar's pins at once, in one Bash call, to one line per citing paper
+   of the past 8 weeks that has an arXiv id — id, date, title, no
+   abstract — each paper once however many pins it cites:
+     RUN=/tmp/probe-scout/<date>; since=$(date -d '<date> -56 days' +%F)
+     for id in <the pillar's pin ids>; do cat "$RUN/s2/$id.citations.json"; done | jq -r --arg s "$since" '.data[].citingPaper | select((.publicationDate // "") >= $s and .externalIds.ArXiv != null) | [.externalIds.ArXiv, .publicationDate, .title] | @tsv' | sort -u -t "$(printf '\t')" -k1,1 > "$RUN/P<n>.cited.tsv"; wc -l < "$RUN/P<n>.cited.tsv"
+   Drop the de-duplicated ids (step 2 of PHASE SCOUT) from that file
+   before reading it, then read it in slices of at most 250 lines
+   (`sed -n '1,250p'`, then the next). Rank the titles by semantic
+   relevance to `## 1. Scope` and the open questions, not keyword
+   overlap; a title that passes reaches scoring with its abstract from
+   THE ARXIV RECORD below, never from the Semantic Scholar response.
 2. **Keyword Sweep & topic-watch** — query arXiv for cs.RO + cs.LG, newest
    first — four to six queries worded from the pillar's
    `## 1. Scope` and its open questions, plus one for the 🌱 slot's field
@@ -313,7 +336,9 @@ keep is fetched once:
 
 `$RUN/arxiv/` holds only the `<id>.xml` files this curl writes; search
 responses are not cached. Every other file an agent writes in `$RUN` starts
-with its pillar, `P<n>.`, so the pillar agents never overwrite each other.
+with its pillar, `P<n>.`, so the pillar agents never overwrite each other —
+except `$RUN/s2/`, the gate's cache, and the gate's own `s2.lock` and
+`s2.log`.
 
 Keep TWO fields verbatim in the candidate: `<arxiv:comment>` — where authors
 put "Code: https://github.com/…", "Project page: …", "will be released upon
@@ -396,7 +421,7 @@ Three steps, each its OWN Bash call — never chained with `&&`, `;` or a
 loop into one command:
 
   1. git add scouting/runs/<run date>.md scouting/P*/<run date>.md
-     git commit -m "scout: report <run date> (<pillars written, e.g. P0 P1 P3>)"
+     git commit -m "scout: report <run date> (<pillars written, e.g. P0 P1 P3>)" -m "<the S2 line>"
   2. git push origin HEAD:main
   3. git push origin HEAD:refs/heads/<dev branch>
 
@@ -417,6 +442,11 @@ below is the same step issued again as its own call, never a shell loop.
   anything else. No `git add .`, no `git add -A`, no `commit -a`.
 - The subject names the pillars whose reports the commit carries; a failed
   pillar is named in the body with its error.
+- The body's S2 line counts the run's Semantic Scholar traffic from the
+  gate's log, so the 429 rate is on record run by run:
+    awk '$2=="FAIL"{f++;next}{a++}$2==429{r++}END{printf "S2: %d attempts, %d HTTP 429, %d failed\n",a,r,f}' /tmp/probe-scout/<date>/s2.log
+  With no log — no pillar reached Semantic Scholar — the line is
+  `S2: no calls`.
 - If a push fails on a transient network error, retry it up to 4 times with
   exponential backoff (2s, 4s, 8s, 16s).
 - If step 2 is rejected as non-fast-forward, `git pull --rebase origin main`

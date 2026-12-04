@@ -36,13 +36,14 @@ file the row points at.
 |---|---|---|
 | `README.md` | human | Project front door — motivation, the pipeline, which track to run for what |
 | `context/MASTER.md` | human | Global anchor — cross-cutting content only |
-| `context/P{0..8}.md` | human | One per pillar — its Open Questions, Tracked Literature and Anti-topics. A run reads one |
+| `context/P<n>.md` | human | One per pillar — its Open Questions, Tracked Literature and Anti-topics. A run reads one |
 | `context/EVENTS.md` | human · `/follow` | The venues followed (human) and their dates (the follow routine), which the site's first screen counts down to |
 | `context/_TEMPLATE.md` | human | The skeleton a new pillar is copied from — the pillar section spine |
 | `context/CLAUDE.md` | human | Rules for `context/` — the read-only boundary, the open-question entry format, adding a pillar |
 | `scouting/` | agent | One run per date — a report per pillar, `P#/YYYY-MM-DD.md`, and the run file `runs/YYYY-MM-DD.md`, filling `scouting/templates/` — the site merges a run into one page |
 | `scouting/AUTHORING.md` | human | Format contract for scouting reports |
 | `scouting/SETUP.md` | human | Operator guide for the scheduled routines — scouting, the follow routine (§5) and the venue routine (§6) |
+| `scouting/s2-get.sh` | human | The gate every scouting agent calls Semantic Scholar through — one queue per run, backoff on 429, a log the commit body counts |
 | `analysis/` | agent | The site's corpus — one `<arxiv-id>.md` per paper from `/analyze`, a Korean rewrite of the arXiv original (HTML edition, else LaTeX source) |
 | `analysis/AUTHORING.md` | human | Format contract for `analysis/<id>.md` |
 | `comparison/` | agent | One `<slug>.md` per comparison from `/compare` — two or three rewritten papers under one question |
