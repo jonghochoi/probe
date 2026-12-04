@@ -97,19 +97,19 @@ html.js .pline {
 }
 .pline .rail-item { width: auto; padding: .3rem .55rem; border-radius: var(--radius-pill);
                     font-size: var(--fs-xs); color: var(--text); align-items: baseline; }
-.pline .rail-item .sw { align-self: center; }
+.pline .rail-item .sw { align-self: center; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pi, transparent) 35%, transparent); }
 .pline .rail-item .rn { font-size: var(--fs-2xs); }
 html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .pline[data-filters] .pline-items::-webkit-scrollbar { display: none; }
 .pline[data-filters] .rail-item { flex: none; }
-.pline .rail-item[data-p="P0"] .sw { background: var(--p0-ink); }
-.pline .rail-item[data-p="P1"] .sw { background: var(--p1-ink); }
-.pline .rail-item[data-p="P2"] .sw { background: var(--p2-ink); }
-.pline .rail-item[data-p="P3"] .sw { background: var(--p3-ink); }
-.pline .rail-item[data-p="P4"] .sw { background: var(--p4-ink); }
-.pline .rail-item[data-p="P5"] .sw { background: var(--p5-ink); }
-.pline .rail-item[data-p="P6"] .sw { background: var(--p6-ink); }
-.pline .rail-item[data-p="P7"] .sw { background: var(--p7-ink); }
+.pline .rail-item[data-p="P0"] .sw { --pi: var(--p0-ink); background: var(--p0-dot); }
+.pline .rail-item[data-p="P1"] .sw { --pi: var(--p1-ink); background: var(--p1-dot); }
+.pline .rail-item[data-p="P2"] .sw { --pi: var(--p2-ink); background: var(--p2-dot); }
+.pline .rail-item[data-p="P3"] .sw { --pi: var(--p3-ink); background: var(--p3-dot); }
+.pline .rail-item[data-p="P4"] .sw { --pi: var(--p4-ink); background: var(--p4-dot); }
+.pline .rail-item[data-p="P5"] .sw { --pi: var(--p5-ink); background: var(--p5-dot); }
+.pline .rail-item[data-p="P6"] .sw { --pi: var(--p6-ink); background: var(--p6-dot); }
+.pline .rail-item[data-p="P7"] .sw { --pi: var(--p7-ink); background: var(--p7-dot); }
 .pline .rail-item[data-p="P8"] .sw { background: var(--p8-face); box-shadow: 0 0 0 1px var(--p8-rim), 0 0 4px var(--p8-halo); }
 .pline .rail-item[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--on-accent); }
 .rail-item {
