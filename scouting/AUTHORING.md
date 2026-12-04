@@ -190,10 +190,13 @@ badge**, color-coded by category:
 | `P5` | `c9e4fb` (pale blue) | pillar palette |
 | `P6` | `dfdcfb` (pale violet) | pillar palette |
 | `P7` | `f4d5eb` (pale magenta) | pillar palette |
+| `P8` | `dccaa8` (champagne) | pillar palette |
 | every `D#` | `d97706` (amber) | single shared question color |
 
 A pillar's hex is its light `--p<n>` tint in `site/builder/assets/site.css`,
 written in sRGB, so a badge on GitHub and a chip on the site are one color.
+P8's chip is a metal face rather than one tint, and its badge takes the
+face's middle band, which is what `--p8` holds.
 
 Badge URL: `https://img.shields.io/badge/<CODE>-<hex>.svg` (label-only, no
 message).
