@@ -40,11 +40,12 @@ the paper alone.
 `builder/comparisons.py` holds that line: every paper's own detail stays on its
 own page, and the comparison links out.
 
-**A band is its eyebrow and its title, and nothing beside them.**
+**A masthead is its eyebrow and its title, and nothing beside them.**
 `components.mast()` prints those two lines and no more: whatever sits next to
-the title either repeats the list under the band or argues for it, and the
-list makes its own case one scroll down. The four bands are one height, so
-moving between them in the nav moves nothing but the words.
+the title either repeats the list under the card or argues for it, and the
+list makes its own case one scroll down. The four mastheads are one card of
+one height, the same poster card a paper's header is, so moving between them
+in the nav moves nothing but the words.
 
 **계보 is read, never written.** `builder/lineage.py` draws only what the
 rewrites already say — a `probe-lineage` rail entry and an arXiv link in the

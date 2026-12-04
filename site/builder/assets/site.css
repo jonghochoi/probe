@@ -321,6 +321,14 @@
 
   /* ── Metrics ────────────────────────────────────────────────────────── */
   --nav-h:       56px;
+  /* The empty room between a page's poster card — a list's masthead, a
+     paper's or a comparison's header — and the first thing drawn under it,
+     the same on every page so moving between them moves nothing. It is one
+     step wider than the gaps inside a list, so the card reads as the head of
+     what follows rather than as one more item in it. Each page sets its
+     first element's offset from this, less whatever room that element keeps
+     above its own ink; a phone narrows it with the card's padding. */
+  --head-gap:    1.5rem;
   /* The viewport, as much of it as is actually free. A phone's virtual keyboard
      covers part of `100vh` and never shrinks it, so a panel measured against
      `vh` runs its own footer under the keyboard the moment its input takes
@@ -1005,7 +1013,9 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
    from introducing anybody — so each leads with the name the fork, the matrix
    and the prose all use, and its stance, and keeps the full title as
    reference. */
-.cmp-cards { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 0; }
+.cmp-cards { max-width: 1180px; margin: 0 auto; padding: var(--head-gap) 1.5rem 0; }
+/* The trunk is unframed text, so it starts the room above its glyphs early. */
+.cmp-cards.has-trunk { padding-top: calc(var(--head-gap) - .25rem); }
 .cmp-trunk {
   display: flex; justify-content: center; align-items: baseline; gap: .55rem;
   font-size: var(--fs-sm); line-height: 1.5; color: var(--text); text-align: center;
@@ -2326,6 +2336,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .split:has(.sp-card:nth-child(3)) { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
+  :root { --head-gap: 1.125rem; }
   body { font-size: 14.5px; }
   .shell { padding: 1.25rem .9rem 5rem; }
   .paper-head { padding-inline: .9rem; }
@@ -2391,7 +2402,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 html:has(.tabs-wrap) { --tabs-h: 3.3rem; }
 .tabs-wrap {
   position: sticky; top: var(--nav-h); z-index: calc(var(--z-raised) + 1);
-  margin-top: .5rem; background: var(--bg);
+  /* The strip has no frame, so its first ink is a label — a tab's top
+     padding below the strip's edge — and the strip starts that much early. */
+  --ink-top: .7rem;
+  margin-top: calc(var(--head-gap) - var(--ink-top)); background: var(--bg);
 }
 .tabs {
   max-width: 1240px; margin: 0 auto; padding: 0 1.25rem; height: var(--tabs-h);
@@ -2414,6 +2428,7 @@ html:has(.tabs-wrap) { --tabs-h: 3.3rem; }
 .tab { white-space: nowrap; }
 @media (max-width: 560px) {
   html:has(.tabs-wrap) { --tabs-h: 3.1rem; }
+  .tabs-wrap { --ink-top: .75rem; }
   .tabs { padding: 0 .9rem; gap: .4rem; }
   .tab { padding: .6rem .5rem .65rem; }
   .tab-tools { gap: .3rem; }
