@@ -152,7 +152,7 @@ def _pager(total: int) -> str:
 
 # ── 첫 화면 ─────────────────────────────────────────────────────────────────
 # The site's front door at its root: what came in lately, the axes it is
-# filed under, and the dates coming up. No band and no title — the nav names
+# filed under, and the dates coming up. No masthead and no title — the nav names
 # the site, and the mascot's one line says where to start.
 _COUNT_WORD = {2: "두", 3: "세", 4: "네", 5: "다섯", 6: "여섯", 7: "일곱"}
 
@@ -2038,9 +2038,9 @@ def scout_split(run) -> tuple[list, list]:
     return first, more
 
 
-# The band every scouting page opens on. It names the surface and what it
-# does, as the other bands do; which run is on screen is the date line's
-# business, under the band, so the band is the same on every run.
+# The masthead every scouting page opens on. It names the surface and what
+# it does, as the other mastheads do; which run is on screen is the date
+# line's business, under the card, so the card is the same on every run.
 SCOUT_EYEBROW = "Across the research axes"
 SCOUT_TITLE = "탐색, 읽을 논문을 먼저 고릅니다"
 

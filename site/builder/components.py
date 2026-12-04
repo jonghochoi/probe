@@ -262,18 +262,20 @@ def mark(size: int, wardrobe: bool = False) -> str:
 
 
 def mast(*, eyebrow: str, title: str, count: str = "") -> str:
-    """The band every list page opens on.
+    """The masthead card every list page opens on.
 
     One frame for the four destinations the nav names, because they are one
-    level of the site and a band that changed shape between them would say
-    otherwise. Two things and no third: what this surface is, and what it does.
-    Nothing sits beside the title — the list under the band is what the page
+    level of the site and a card that changed shape between them would say
+    otherwise — and the same poster card a paper's header is, so a list and
+    the page it opens stand on one panel. Two things and no third: what this
+    surface is, and what it does.
+    Nothing sits beside the title — the list under the card is what the page
     is for, and anything set there either repeats that list or argues for it,
     when the list makes its own case one scroll down.
 
     `count` is the exception the analysis list earns — the pair it prints beside its
     title for a reader whose filter bar has not arrived — and it is the only
-    number any band carries, because it is the only one the build has. What
+    number any masthead carries, because it is the only one the build has. What
     this browser has kept is not a fact this generator holds.
     """
     count_html = f'<p class="mast-count">{esc(count)}</p>' if count else ""

@@ -3,7 +3,7 @@
    Loaded after `index.css`, whose axis line (`.pline`) and `.rail-item` the
    date line borrows so the two lines stand at the same place and size. */
 
-.sn { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.25rem 5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; min-width: 0; }
+.sn { max-width: 1240px; margin: 0 auto; padding: var(--head-gap) 1.25rem 5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; min-width: 0; }
 .sn a { color: inherit; text-decoration: none; }
 
 /* ── The date line ────────────────────────────────────────────────────── */
@@ -187,7 +187,7 @@ html.sd-on { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sd-bg, .sd-p { animation: none; } }
 
 @media (max-width: 680px) {
-  .sn { padding: 1.1rem .9rem 4rem; }
+  .sn { padding: var(--head-gap) .9rem 4rem; }
   .sn-calw { padding: 0 .4rem 0 .2rem; }
   .sn-lab { padding: .3rem .45rem .3rem .6rem; }
   .sn-lab-n { display: none; }

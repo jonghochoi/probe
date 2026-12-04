@@ -4,25 +4,26 @@
    real surface color instead of a tint. */
 
 /* ── Masthead ─────────────────────────────────────────────────────────── */
-/* A band, not a hero: full width, stacked between the nav and the line the
-   list is filtered from. The list is what the page is for, so the title
-   states what this is in one line and gets out of the way — which is why the
-   brand arrives as the poster the band is painted with (`--poster`) rather
-   than as a block of its own, its title in the panel's own ink. Nothing sits
-   beside that line: a picture there either repeats the list under the band
-   or argues for it, and the list is one scroll away making its own case. */
-.mast {
-  position: relative; isolation: isolate;
-  background: var(--poster); color: var(--pp-ink);
-}
-/* The band is a heading for the list, not a pause before it, so it takes
-   only the room its two lines need. One box for all four bands, whatever
+/* A card, not a hero: the same poster card a paper's header is, on the flat
+   ground with its edges on the column's, so a list and the paper it opens
+   stand on one panel, and the card lines up with the filter line and the
+   list under it. The list is what the page is for, so the title states what
+   this is in one line and gets out of the way — which is why the brand
+   arrives as the poster the card is painted with (`--poster`) rather than as
+   a block of its own, its title in the panel's own ink. Nothing sits beside
+   that line: a picture there either repeats the list under the card or
+   argues for it, and the list is one scroll away making its own case. */
+.mast { position: relative; isolation: isolate; padding-inline: 1.25rem; }
+/* The card is a heading for the list, not a pause before it, so it takes
+   only the room its two lines need. One box for all four mastheads, whatever
    width the list under each one reads at: the nav names four destinations at
-   one level, and a band that changed shape between them would say they are
-   not. */
+   one level, and a card that changed shape between them would say they are
+   not. Its box is `.paper-head-inner`'s, so moving from a list to a paper
+   moves nothing but what the card holds. */
 .mast-inner {
   position: relative;
-  max-width: 1240px; margin: 0 auto; padding: 1.9rem 1.25rem 1.6rem;
+  max-width: calc(1240px - 2.5rem); margin: 1.4rem auto 0; padding: 1.6rem 1.8rem 1.5rem;
+  border-radius: 18px; background: var(--poster); color: var(--pp-ink);
 }
 .mast-text { min-width: 0; }
 .mast-line { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
@@ -64,16 +65,15 @@ html.js .mast-count { display: none; }
 }
 
 /* ── Deck: the axis line over the list ────────────────────────────── */
-.deck { max-width: 1240px; margin: 1.4rem auto 0; padding: 1.5rem 1.25rem 5rem; }
+.deck { max-width: 1240px; margin: 0 auto; padding: var(--head-gap) 1.25rem 5rem; }
 /* One card over the list: a tinted icon cell names it, the axes follow as
    pills on one row, and the count the filter leaves sits at the right end. A
    pill is its code and count — the name is its tooltip — so a growing axis
    set lengthens the row instead of stacking a second one; past the card's
    width the row scrolls sideways under the fade. The edge is a
    firm hairline and one thin shadow — a wide soft shadow melts into the page's
-   glow and the card loses its border. It stands above the band's fade, which
-   reaches below the title. With no script the axes would be inert, so the
-   line leaves. */
+   glow and the card loses its border. With no script the axes would be
+   inert, so the line leaves. */
 .pline { display: none; }
 html.js .pline {
   position: relative; z-index: 1;
@@ -420,6 +420,10 @@ html.js .pager[hidden] { display: none; }
    underline — each with its own icon, and the ⋯ menu at the row's end. */
 .hub { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
 .shelf { --tl-cols: 3.4rem 5.6rem minmax(0, 1fr) 7.8rem; display: grid; gap: .9rem; }
+/* The tab row has no frame: its first ink is a tab's star, a button's top
+   padding and its centring below the row's edge, so the shelf rises by that
+   much to keep `--head-gap` the room a reader sees. */
+.shelf > .sh-tabs:first-child { --ink-top: 1.1rem; margin-top: calc(-1 * var(--ink-top)); }
 .sh-tabs { display: flex; align-items: stretch; gap: .2rem; border-bottom: 1px solid var(--border); }
 .sh-tabs > button {
   display: inline-flex; align-items: center; gap: .4rem; padding: .7rem .8rem .65rem; flex: none;
@@ -490,6 +494,7 @@ html.js .sh-more { display: block; }
 }
 @media (max-width: 680px) {
   .sh-tabs > button { padding: .65rem .55rem .6rem; gap: .3rem; }
+  .shelf > .sh-tabs:first-child { --ink-top: .95rem; }
   .shelf .tl-id { display: inline-block; margin: 0 .5rem .2rem 0; }
 }
 
@@ -521,11 +526,15 @@ html.js .notfound-find { display: inline-block; }
 }
 .notfound-list a:hover { color: var(--accent-ink); }
 
+/* The phone card takes `.paper-head`'s inset at `.paper-head`'s width. */
+@media (max-width: 640px) {
+  .mast { padding-inline: .9rem; }
+  .mast-inner { padding: 1.2rem 1.1rem; }
+}
 @media (max-width: 680px) {
-  .mast-inner { padding: 1.2rem .9rem 1rem; }
   .mast-line { flex-wrap: wrap; gap: .4rem; }
   .mast h1 { white-space: normal; }
-  .deck { padding: 1.1rem .9rem 4rem; }
+  .deck { padding: var(--head-gap) .9rem 4rem; }
   /* A five-column row cannot survive a phone, so it becomes a block: title
      and one line under it, with the numbers folded onto one trailing row. */
   .listhead { display: none; }
