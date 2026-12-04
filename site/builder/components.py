@@ -104,8 +104,11 @@ _ICON_PATHS = {
     "close": '<path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>',
     # More — the three dots a menu of the rarer actions opens from.
     "more": '<circle cx="3.6" cy="8" r=".7"/><circle cx="8" cy="8" r=".7"/><circle cx="12.4" cy="8" r=".7"/>',
-    # 탐색 회차 — a month page, the cell the date line opens its calendar from.
+    # 탐색 회차 — a month page, the icon cell that names the date line.
     "calendar": '<rect x="2.4" y="3.4" width="11.2" height="10.4" rx="1.6"/><path d="M2.4 6.6h11.2M5.6 1.8v2.8M10.4 1.8v2.8"/>',
+    # A fold that opens below — the date line's calendar button; its CSS
+    # turns it over while the calendar is open.
+    "chevron": '<path d="m4 6 4 4 4-4"/>',
     # 목차 — three lines, the last one short: a list of headings.
     "list": '<path d="M2.6 4h10.8M2.6 8h10.8M2.6 12h6.4"/>',
     # 메모 — a pencil, because the button opens a place to write.

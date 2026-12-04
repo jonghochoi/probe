@@ -8,35 +8,62 @@
 
 /* ── The date line ────────────────────────────────────────────────────── */
 /* The analysis list's axis line, with links for its items, so it stands with
-   no script as well. It does not clip: the calendar drops out of its first
-   cell, so that cell keeps its own corners instead. */
+   no script as well. It does not clip: the calendar drops out of its right
+   end, so the icon cell keeps its own corners instead. */
 .sn .pline.sn-dline {
   position: relative; z-index: var(--z-raised); display: flex; align-items: stretch; margin: 0; min-width: 0;
   border-radius: var(--radius); background: var(--surface); overflow: visible;
   border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 8%, transparent);
 }
-.sn-dline .rail-item { gap: .35rem; text-decoration: none; }
+/* One row however many runs there are: the line scrolls sideways (a wheel
+   turns into that scroll, `scout.js`), and each edge fades while more of the
+   line is off past it. */
+.sn-dline .pline-items { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.sn-dline .pline-items::-webkit-scrollbar { display: none; }
+.sn-dline.more-r .pline-items {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent);
+}
+.sn-dline.more-l .pline-items {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.6rem);
+          mask-image: linear-gradient(90deg, transparent, #000 2.6rem);
+}
+.sn-dline.more-l.more-r .pline-items {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.6rem, #000 calc(100% - 2.6rem), transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 2.6rem, #000 calc(100% - 2.6rem), transparent);
+}
+.sn-dline .rail-item { flex: none; gap: .35rem; text-decoration: none; }
 .sn-dline .rail-item b { font-variant-numeric: tabular-nums; }
 .sn-dline .rail-item:hover { background: var(--surface-2); }
 .sn-dline .rail-item[aria-current="page"] { background: var(--grad-fill); }
 .sn-dline .rail-item[aria-current="page"] b,
 .sn-dline .rail-item[aria-current="page"] .rn { color: var(--on-accent); opacity: 1; }
 
-/* The calendar cell is the calendar's button: a native disclosure, so it
-   opens with no script; `scout.js` closes it on a click elsewhere. */
-.sn-calw { flex: none; display: flex; }
+/* The icon cell names the line, as the analysis list's does, and the right
+   end carries its count — here the calendar's button: a native disclosure,
+   so it opens with no script; `scout.js` closes it on a click elsewhere and
+   counts the older runs off past the line's edge into it. The line does
+   not clip, so the icon cell keeps its own corners. */
+.sn-dline .pline-ic { border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px); }
+.sn-calw { flex: none; display: flex; align-items: center; padding: 0 .5rem 0 .3rem; }
 .sn-lab {
-  display: grid; place-items: center; width: 2.9rem; cursor: pointer; list-style: none;
-  background: var(--accent-soft); color: var(--accent-ink);
-  border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
-  transition: background var(--dur-short) var(--ease-out);
+  display: flex; align-items: center; gap: .3rem; padding: .3rem .55rem .3rem .7rem; cursor: pointer; list-style: none;
+  border-radius: var(--radius-pill); white-space: nowrap;
+  font-size: var(--fs-2xs); color: var(--accent-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  transition: background var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
 }
 .sn-lab::-webkit-details-marker { display: none; }
-.sn-lab:hover, .sn-calw[open] > .sn-lab { background: color-mix(in srgb, var(--accent) 18%, var(--accent-soft)); }
-.sn-lab:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.sn-lab-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.sn-lab .ico { flex: none; transition: transform var(--dur-short) var(--ease-out); }
+.sn-lab:hover, .sn-calw[open] > .sn-lab {
+  background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.sn-calw[open] > .sn-lab .ico { transform: rotate(180deg); }
+.sn-lab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sn-cal {
-  position: absolute; left: 0; top: calc(100% + .4rem); z-index: var(--z-raised); width: 21rem; max-width: calc(100vw - 1.8rem);
+  position: absolute; right: 0; top: calc(100% + .4rem); z-index: var(--z-raised); width: 21rem; max-width: calc(100vw - 1.8rem);
   display: grid; gap: 1rem; padding: .9rem .9rem .8rem; border-radius: var(--radius); background: var(--surface);
   box-shadow: var(--shadow-overlay);
 }
@@ -161,17 +188,10 @@ html.sd-on { overflow: hidden; }
 
 @media (max-width: 680px) {
   .sn { padding: 1.1rem .9rem 4rem; }
-  .sn-dline .pline-items { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .sn-dline .pline-items::-webkit-scrollbar { display: none; }
-  .sn-dline .rail-item { flex: none; }
-  .sn-lab { width: 2.5rem; }
-  .sn-dline::after {
-    content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 2.6rem; pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--surface) 75%);
-    border-radius: 0 var(--radius) var(--radius) 0; transition: opacity var(--dur-mid) var(--ease-out);
-  }
-  .sn-dline.at-end::after { opacity: 0; }
-  .sn-cal { width: auto; right: 0; max-width: none; }
+  .sn-calw { padding: 0 .4rem 0 .2rem; }
+  .sn-lab { padding: .3rem .45rem .3rem .6rem; }
+  .sn-lab-n { display: none; }
+  .sn-cal { width: auto; left: 0; max-width: none; }
   .card-fig { height: 130px; }
   .card .card-title, .card .card-tags { display: none; }
   .sn .tl-head + .tl { margin-top: 0; }
