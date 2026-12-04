@@ -609,7 +609,7 @@ Venue breaks ties only; it never gates and never overrides the rubric.
 ### 5-4. One paper, one judgement of what does not depend on the pillar
 
 The same paper reaches several pillars' reports — that is what a single
-release looks like from five axes — and a reader comparing them must not find
+release looks like from several axes — and a reader comparing them must not find
 two answers about the paper itself.
 
 - One run scores Methodology, Real and Reproducibility **once per paper**,

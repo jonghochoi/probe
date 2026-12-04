@@ -46,9 +46,16 @@ unchecking it breaks GitHub/registry access.
 Same dialog, under **Environment variables**, `.env` format, no quotes.
 
 - **Prefer keyless.** S2 does not issue keys to free-domain emails, and an
-  unapproved key makes the API return 403 *while keyless works*. With the
-  variable empty the prompt omits the header, sleeps ~3 s between calls and
-  backs off on HTTP 429.
+  unapproved key makes the API return 403 *while keyless works*. Every S2
+  call of a run goes through `scouting/s2-get.sh`, which sends the header
+  only when the variable is set, queues the run's agents behind one lock,
+  spaces calls ~3 s and backs off on HTTP 429.
+- **Keyless 429s come at any spacing.** Unauthenticated requests share one
+  pool with every other keyless client, so the 429 rate follows outside
+  traffic, not the run's own pace — the gate's backoff, not its spacing,
+  is what gets a call through. Each scouting commit's body carries the
+  run's `S2:` line (attempts, 429s, final failures), the record to judge
+  a key or a longer spacing against.
 - There is no secret store — environment variables are readable by anyone who
   can edit the environment.
 
@@ -84,7 +91,7 @@ reaches the next run with nothing re-pasted.
 | Form field | Value |
 |---|---|
 | Name | `probe-scout` |
-| Prompt (Instructions) | `Read .claude/prompts/scout.txt and run PART I with pillars: 0 1 2 3 4 5 6 7 8` — the pillar numbers are the one argument. Model → **Sonnet**; every agent the run dispatches runs on it |
+| Prompt (Instructions) | `Read .claude/prompts/scout.txt and run PART I` — with no pillar named, a run takes every `context/P#.md`, so a new pillar joins the next run with nothing re-pasted. Model → **Sonnet**; every agent the run dispatches runs on it |
 | Repositories | This repo |
 | Environment | The one from §2 |
 | Trigger | A recurring cadence of your choosing (the form takes local time → UTC, min interval 1 h) |
@@ -94,14 +101,18 @@ reaches the next run with nothing re-pasted.
 - The session is the master: it dispatches one pillar agent per pillar in
   parallel, one paper judge, then the pillar agents again to write, and
   commits once (`.claude/prompts/scout.txt`). A run therefore lasts about
-  as long as its slowest pillar plus the judge, not nine pillars end to end.
+  as long as its slowest pillar plus the judge, not every pillar end to end
+  — except Semantic Scholar, which takes one call per pinned paper,
+  one call at a time across the run, so the pin count across all pillars
+  sets its share of the run time.
 - Set the environment to **at most one active session** — two runs of one
   date would write the same files. The prompt keeps a `git pull --rebase`
   retry as a backstop.
-- Fewer pillars is a different argument, not a different routine:
-  `… with pillars: 1 3` runs P1 and P3, and the run file lists only those.
-- `/scout 0 1 2 3 4 5 6 7 8` (`.claude/commands/scout.md`) runs the same thing from an
-  interactive session.
+- Fewer pillars is an argument, not a different routine:
+  `… run PART I with pillars: 1 3` runs P1 and P3, and the run file lists
+  only those.
+- `/scout` (`.claude/commands/scout.md`) runs the same thing from an
+  interactive session, `/scout 1 3` the two pillars.
 - Of `context/MASTER.md` the run reads §4 Venue Priority and §5
   Cross-pollination Budget alone, there, so an edit to either reaches the
   next run with nothing else to change.
@@ -120,6 +131,8 @@ gates fired, and that the environment is sound:
       here — CI on `main` only reports after the fact.
 - [ ] The `Papers scanned:` header discloses **no** `curl` 403 / network-block
       error. One there means the Custom allowlist is missing.
+- [ ] The commit body carries an `S2:` line, and its failed count matches
+      the Semantic Scholar failures the `Papers scanned:` lines disclose.
 - [ ] The per-paper briefs come from the paper's introduction — the
       transcript shows `site/builder/arxiv.py` fetching each 🥇 🥈 🥉 🌱
       paper's section tree, and no (d) opens on `HTML 원문 없음` for a paper

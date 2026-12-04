@@ -1,7 +1,7 @@
 # context/CLAUDE.md
 
 Rules for the human-owned research context. `context/MASTER.md` is the global
-anchor; `context/P{0..8}.md` are the pillars a run actually reads. Repo-wide
+anchor; `context/P<n>.md` are the pillars a run actually reads. Repo-wide
 rules — commits, contributor-doc style, the local checks — are in the root
 `CLAUDE.md`.
 
@@ -27,7 +27,7 @@ never touched by the routine.
 Ownership inside the folder is just as fixed. The Open Questions, Tracked
 Literature and Anti-topics are **owned by the relevant `P#.md`**;
 `MASTER.md` holds only what crosses pillars — Purpose, Long-term Context,
-the P0–P8 overview, Venue, Cross-pollination. Edit the
+the pillar overview, Venue, Cross-pollination. Edit the
 `P#.md` for pillar content and `MASTER.md` only for global content; the same
 fact in both is one of them going stale.
 
@@ -131,6 +131,13 @@ every pillar keeps the same, so the pillar files read as one document:
   (`**tier 1**`, or `**tier 1 · ego**` where a kind beside the tier helps),
   then an em dash, what the paper is and what it bears on, and ends with the
   questions it anchors in parentheses (`(D8EJ, D9NB)`).
+- **A pin whose citers rarely reach the pillar carries `(no sweep)`** right
+  after its tier (`**tier <n>** (no sweep) — …`). It stays the reference its
+  questions cite, and the scouting run's citation pass skips it. The mark
+  is measured, not judged from a pin's standing: set the pin's citers over
+  the reports' de-duplication window against the papers those reports
+  listed, and mark it when few of its citers were listed, or when the ones
+  listed are reached through another pin the pillar keeps swept.
 
 ## Pillar introduction
 
@@ -167,8 +174,8 @@ end to end; a half-added pillar silently drops out of the index and the lints:
 - [ ] **Add a row** to `context/MASTER.md` §3's pillar table — what the pillar
       owns in one line, its question count, and its file. The scope itself
       belongs in the pillar file and is not restated there.
-- [ ] **Create `scouting/P<N>/`** and add `<N>` to the scouting routine's
-      pillar argument (`scouting/SETUP.md` §3).
+- [ ] **Create `scouting/P<N>/`** — the scouting routine names no pillar
+      and takes every pillar file (`scouting/SETUP.md` §3).
 - [ ] **Extend the pillar-keyed tooling** — four surfaces, one entry each,
       because none of them can read the pillar set from another:
       `PILLAR_NAMES` in `site/builder/corpus.py` (the build's source of truth —
