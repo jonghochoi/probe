@@ -52,6 +52,7 @@ const PILLARS: Record<string, string> = {
   P5: "action expert decomposition (by body part, skill, modality or rate)",
   P6: "action timing and motion quality (control rate, execution speed, retiming, chunk-boundary smoothness)",
   P7: "memory and long-horizon structure (observation history, subtask decomposition, task progress, recovery from a slip)",
+  P8: "agentic robotics (code as policy, tool-calling agents, skill libraries, a learned policy called by an agent)",
 };
 const PILLAR_IDS = Object.keys(PILLARS);
 

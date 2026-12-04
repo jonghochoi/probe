@@ -207,11 +207,27 @@
      P2 is the one exception. Yellow at that chroma reads as khaki, so its
      chip holds 2.4× the chroma at 100° rather than 110°, 35° from orange and
      55° from green; and since no yellow reaches 5.2:1 on a light chip, its
-     ink sits at 90°, an ochre kept 25° clear of orange's brown. */
+     ink sits at 90°, an ochre kept 25° clear of orange's brown.
+     P8 stands beside the flow the rainbow follows, so it takes no place on
+     the wheel and is told apart by material instead of hue: a champagne
+     metal face lit from the upper left, a bronze rim and a soft gold halo,
+     its label a dark bronze. Gold sits between P1 and P2 on the wheel, so the
+     label keeps to chroma 0.035 at 36% — 0.14 from either ink — and is
+     solved for 5.2:1 on the face's darkest band. A face, a rim and a glow
+     are not one colour, so P8 carries `--p8-face`, `--p8-rim`, `--p8-glow`
+     and `--p8-halo` beside its tint and ink; its tint is the face's middle
+     band, the one the scouting badge prints. */
   --p0: oklch(90.6% 0.046 22);  --p1: oklch(90.6% 0.047 66);
   --p2: oklch(90.6% 0.110 100); --p3: oklch(90.6% 0.046 153);
   --p4: oklch(90.6% 0.044 198); --p5: oklch(90.6% 0.043 244);
   --p6: oklch(90.6% 0.043 291); --p7: oklch(90.6% 0.044 337);
+  --p8: oklch(84.5% 0.050 83);
+  --p8-face: linear-gradient(135deg, oklch(94.5% 0.022 83) 0%, oklch(84.5% 0.050 83) 38%,
+             oklch(96.0% 0.019 83) 58%, oklch(78.9% 0.057 81) 100%);
+  --p8-rim:  oklch(71.1% 0.066 81);
+  --p8-glow: inset 0 1px 0 #fff, 0 0 0 1px oklch(91.7% 0.053 87),
+             0 0 7px 1px oklch(77.6% 0.101 82 / .55);
+  --p8-halo: oklch(77.6% 0.101 82 / .8);
   /* Each pillar's ink: its tint's hue at text strength, for the chip's frame
      and label. Its lightness is solved for 5.2:1 on its chip over every
      palette's card, so every label reads alike; an ink takes chroma 0.140 where sRGB holds it at
@@ -220,6 +236,7 @@
   --p2-ink: oklch(49.9% 0.101 90);  --p3-ink: oklch(48.3% 0.119 155);
   --p4-ink: oklch(48.8% 0.082 200); --p5-ink: oklch(49.4% 0.124 245);
   --p6-ink: oklch(50.8% 0.140 290); --p7-ink: oklch(51.2% 0.140 335);
+  --p8-ink: oklch(36.0% 0.035 80);
   --pna:  oklch(91.0% 0.009 56);
   --dref: oklch(49.5% 0.131 58);   /* D# amber */
 
@@ -395,15 +412,25 @@
      tints' hues further, and every ink holds 7:1 on its chip over every
      palette's card. P2's
      chip takes the most chroma sRGB holds at its lightness, its ink the
-     same 90°. */
+     same 90°. P8 turns from the metal face to a black glass one, its rim
+     and label champagne and its halo a gold glow, the label at 10:1 on the
+     glass. */
   --p0: oklch(39.9% 0.065 30);  --p1: oklch(39.9% 0.071 69);
   --p2: oklch(39.9% 0.081 98);  --p3: oklch(39.9% 0.066 145);
   --p4: oklch(39.9% 0.057 189); --p5: oklch(39.9% 0.049 240);
   --p6: oklch(39.9% 0.049 295); --p7: oklch(39.9% 0.056 346);
+  --p8: oklch(17.8% 0.003 68);
+  --p8-face: linear-gradient(160deg, oklch(27.9% 0.008 75), oklch(17.8% 0.003 68) 60%,
+             oklch(22.8% 0.005 68));
+  --p8-rim:  oklch(90.4% 0.058 85);
+  --p8-glow: 0 0 0 1px oklch(90.4% 0.058 85 / .35), 0 0 8px 1px oklch(88.6% 0.076 84 / .55),
+             inset 0 0 6px oklch(88.6% 0.076 84 / .25);
+  --p8-halo: oklch(88.6% 0.076 84 / .9);
   --p0-ink: oklch(82.5% 0.100 20);  --p1-ink: oklch(82.3% 0.110 65);
   --p2-ink: oklch(81.9% 0.110 90);  --p3-ink: oklch(80.8% 0.110 155);
   --p4-ink: oklch(81.1% 0.110 200); --p5-ink: oklch(82.0% 0.110 245);
   --p6-ink: oklch(82.5% 0.110 290); --p7-ink: oklch(82.7% 0.110 335);
+  --p8-ink: oklch(87.4% 0.056 84);
   --pna:  oklch(32.7% 0.013 58);
   --dref: oklch(76.5% 0.139 73);
 
@@ -830,6 +857,7 @@ html.js .isl { display: block; }
 .chip.pillar[data-p="P5"] { --pi: var(--p5-ink); background: color-mix(in oklab, var(--p5) 50%, var(--surface)); }
 .chip.pillar[data-p="P6"] { --pi: var(--p6-ink); background: color-mix(in oklab, var(--p6) 50%, var(--surface)); }
 .chip.pillar[data-p="P7"] { --pi: var(--p7-ink); background: color-mix(in oklab, var(--p7) 50%, var(--surface)); }
+.chip.pillar[data-p="P8"] { --pi: var(--p8-ink); background: var(--p8-face); border-color: var(--p8-rim); box-shadow: var(--p8-glow); }
 .chip.na { background: color-mix(in srgb, var(--red) 12%, transparent); border-color: transparent; }
 
 /* ── Links out and the 서재 pair ───────────────────────────────────────── */
@@ -975,6 +1003,7 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 [data-lane="P5"] { --lane: var(--p5-ink); }
 [data-lane="P6"] { --lane: var(--p6-ink); }
 [data-lane="P7"] { --lane: var(--p7-ink); }
+[data-lane="P8"] { --lane: var(--p8-ink); }
 .near-frame {
   overflow-x: auto; background: var(--surface);
   border: 1px solid var(--border-soft); border-radius: var(--radius);
@@ -3075,6 +3104,8 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 html.axp-on .chip.pillar[data-p] { cursor: pointer; position: relative; z-index: 2; }
 html.axp-on .chip.pillar[data-p]:hover,
 html.axp-on .chip.pillar[data-p]:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--pi, var(--accent)) 35%, transparent); }
+html.axp-on .chip.pillar[data-p="P8"]:hover,
+html.axp-on .chip.pillar[data-p="P8"]:focus-visible { box-shadow: var(--p8-glow), 0 0 0 2px color-mix(in srgb, var(--pi) 35%, transparent); }
 html.axp-lock { overflow: hidden; }
 /* It grows out of the chip — `pillar.js` puts the transform origin on the
    chip's edge, above or below — and shrinks back into it on the way out: the
