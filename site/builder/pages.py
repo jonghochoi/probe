@@ -2000,15 +2000,21 @@ def _scout_calendar(runs: list, here: str, href) -> str:
                    f'<h2>{y}년 {m}월</h2>'
                    '<button type="button" class="sn-nav" data-cal="-1" aria-label="다음 달">›</button>'
                    f'</div><div class="sn-grid">{"".join(cells)}</div></div>')
+    total = len(runs)
     return (f'<details class="sn-calw" data-scout-cal>'
-            f'<summary class="sn-lab" title="달력으로 보기" aria-label="달력으로 보기">'
-            f'{c.icon("calendar", 20)}</summary>'
+            f'<summary class="sn-lab" title="달력으로 보기" aria-label="달력으로 보기, 전체 {total}회">'
+            f'<span data-cal-word>전체</span> <b class="sn-lab-n"><span data-cal-n>{total}</span>회</b>'
+            f'{c.icon("chevron", 12)}</summary>'
             f'<div class="sn-cal" data-here="{here[:7]}">{"".join(out)}</div></details>')
 
 
 def _scout_dates(runs: list, here: str, href) -> str:
     """The date line: one link a run, newest first, its paper count beside it.
-    It stands where the analysis list's axis line stands, at the same size."""
+    It stands where the analysis list's axis line stands, at the same size and
+    in the same three parts — a quiet icon cell, the items, and at the right
+    end the count, which here is the calendar's button. It keeps to one row
+    however many runs there are: the rest scroll sideways, and the button
+    says how many older runs are off past the edge."""
     items = "".join(
         f'<a class="rail-item" href="{href(r.date)}"'
         + (' aria-current="page"' if r.date == here else "")
@@ -2016,8 +2022,9 @@ def _scout_dates(runs: list, here: str, href) -> str:
         f'<b>{_md_date(r.date)}</b><span class="rn">{len(r.papers)}</span></a>'
         for r in runs)
     return (f'<nav class="pline sn-dline" aria-label="탐색 회차">'
-            f'{_scout_calendar(runs, here, href)}'
-            f'<div class="pline-items" data-pline>{items}</div></nav>')
+            f'<span class="pline-ic" aria-hidden="true">{c.icon("calendar", 20)}</span>'
+            f'<div class="pline-items" data-pline>{items}</div>'
+            f'{_scout_calendar(runs, here, href)}</nav>')
 
 
 def scout_split(run) -> tuple[list, list]:

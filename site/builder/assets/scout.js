@@ -77,18 +77,41 @@ function showMonth(i) {
 if (months.length) showMonth(shown);
 
 /* ── The date line ────────────────────────────────────────────────────── */
-/* On a phone it scrolls sideways: the run on screen is brought into view,
- * and the edge fades while more of the line is off to the right. */
+/* One row that scrolls sideways: the run on screen is brought into view,
+ * each edge fades while more of the line is off past it, and a mouse wheel
+ * over the line scrolls it until it runs out, then the page again. The
+ * calendar's button counts the older runs off past the right edge — 이전 N회
+ * — and, with none there, every run: 전체 N회. */
 const line = root.querySelector(".sn-dline");
 const items = line && line.querySelector("[data-pline]");
 if (items) {
   const on = items.querySelector('[aria-current="page"]');
   if (on && items.scrollWidth > items.clientWidth)
-    items.scrollLeft = Math.max(0, on.offsetLeft - items.clientWidth / 2 + on.offsetWidth / 2);
-  const edge = () => line.classList.toggle("at-end",
-    items.scrollLeft + items.clientWidth >= items.scrollWidth - 4);
+    items.scrollLeft = Math.max(0, on.offsetLeft - items.offsetLeft
+      - items.clientWidth / 2 + on.offsetWidth / 2);
+  const word = line.querySelector("[data-cal-word]");
+  const num = line.querySelector("[data-cal-n]");
+  const runs = [...items.children];
+  const edge = () => {
+    line.classList.toggle("more-l", items.scrollLeft > 4);
+    line.classList.toggle("more-r", items.scrollLeft + items.clientWidth < items.scrollWidth - 4);
+    if (!word || !num) return;
+    const right = items.getBoundingClientRect().right - 8;
+    const older = runs.filter((a) => a.getBoundingClientRect().right > right).length;
+    word.textContent = older ? "이전" : "전체";
+    num.textContent = String(older || runs.length);
+  };
   items.addEventListener("scroll", edge, { passive: true });
   addEventListener("resize", edge);
+  addEventListener("load", edge);
+  items.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    const max = items.scrollWidth - items.clientWidth;
+    const to = items.scrollLeft + e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    if (max <= 0 || (to <= 0 && items.scrollLeft <= 0) || (to >= max && items.scrollLeft >= max)) return;
+    e.preventDefault();
+    items.scrollLeft = to;
+  }, { passive: false });
   edge();
 }
 
