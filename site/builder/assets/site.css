@@ -723,11 +723,19 @@ html.js .isl { display: block; }
 .isl-q, .isl-b {
   height: var(--ctl-md); border: 0; background: none; color: inherit; cursor: pointer;
   border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center;
-  transition: background var(--dur-short) var(--ease-out);
+  transition: color var(--dur-short) var(--ease-out);
 }
 .isl-q { gap: .45rem; padding: 0 .55rem; }
 .isl-b { width: var(--ctl-md); }
-.isl-q:hover, .isl-b:hover, .isl.is-open .isl-b { background: var(--accent-soft); color: var(--accent-ink); }
+/* No ground behind a glyph: a disc inside the pill sits off its ring and
+   beside the hairline, so it reads as a second shape. The glyph takes the
+   accent, the open pill takes it on its ring, and a press shrinks the glyph. */
+.isl-q:hover, .isl-b:hover, .isl.is-open .isl-b { color: var(--accent-ink); }
+.isl-q:hover kbd { color: var(--accent-ink); border-color: var(--accent); }
+.isl-q .ico, .isl-b .ico { transition: transform var(--dur-press) var(--ease-out); }
+.isl-q:active .ico, .isl-b:active .ico { transform: scale(.86); }
+.isl-pill { transition: box-shadow var(--dur-short) var(--ease-out); }
+.isl.is-open .isl-pill { box-shadow: inset 0 0 0 1px var(--accent); }
 .isl-q kbd {
   font-family: var(--mono); font-size: var(--fs-3xs); line-height: 1;
   padding: .2rem .35rem; border: 1px solid var(--border); border-radius: var(--radius-xs);
@@ -793,18 +801,18 @@ html.js .isl { display: block; }
 .isl-chip .nav-badge { margin-left: .25rem; }
 .isl-chip[aria-current="page"] .nav-badge { background: var(--on-accent); color: var(--accent); }
 
-/* A colour is picked from a card of its own gradient. The picked one takes
-   a ring and a check that pops in. */
+/* A colour is picked from a card of its own gradient, its name written on
+   the card in the site's type with no ground under it: each swatch sets
+   `--sw-ink`, the ink that reads on its own lower-left corner. The picked
+   card takes a ring and a check that pops in. */
 .isl-pals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
 .isl-pal {
   position: relative; height: 60px; border: 0; padding: 0; cursor: pointer;
   border-radius: var(--radius); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08);
+  font: inherit; font-size: var(--fs-xs); line-height: 1.3; text-align: left;
 }
 .isl-pal[aria-checked="true"] { box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--accent); }
-.isl-pal-name {
-  position: absolute; left: 7px; bottom: 7px; padding: 3px 8px; border-radius: 7px;
-  background: var(--surface); color: var(--text); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.3;
-}
+.isl-pal-name { position: absolute; left: 10px; bottom: 7px; color: var(--sw-ink); }
 .isl-pal-chk {
   position: absolute; top: 7px; right: 7px; width: 20px; height: 20px; border-radius: 50%;
   display: grid; place-items: center; background: var(--surface); color: var(--accent);
@@ -824,8 +832,9 @@ html.js .isl { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   .isl-card, .isl.is-open .isl-card { transform: none; filter: none; }
-  .isl-card, .isl-ic, .isl-chip, .isl-pal, .isl-chip::before, .isl-pal-chk, .isl-tt .ico { transition: none; }
-  .isl-ic:active, .isl-chip:active, .isl-pal:active { transform: none; }
+  .isl-card, .isl-ic, .isl-chip, .isl-pal, .isl-chip::before, .isl-pal-chk, .isl-tt .ico,
+  .isl-q .ico, .isl-b .ico { transition: none; }
+  .isl-ic:active, .isl-chip:active, .isl-pal:active, .isl-q:active .ico, .isl-b:active .ico { transform: none; }
 }
 
 /* ── Paper header ─────────────────────────────────────────────────────── */
@@ -3141,10 +3150,10 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
   --pp-ink: #FFEDE4; --pp-muted: #F1CDC2;
   --code-bg: #21162A; --code-bar: #2A1D31; --code-rule: #56405A; --code-ink: #CDB5BD;
 }
-.isl-sw { background: radial-gradient(circle at 80% 15%, #A89A8C, transparent 65%), linear-gradient(150deg, #FAF6EC, #E6D8C8 50%, #3A3732); }
-.isl-sw[data-sw="glacier"] { background: radial-gradient(circle at 80% 15%, #2861FF, transparent 65%), linear-gradient(150deg, #E6FBFF, #7EE6FF 50%, #C9A6FF); }
-.isl-sw[data-sw="forest"] { background: radial-gradient(circle at 80% 15%, #D9A652, transparent 65%), linear-gradient(150deg, #0B2D1B, #4E7A4A 50%, #EEF1D6); }
-.isl-sw[data-sw="terracotta"] { background: radial-gradient(circle at 80% 15%, #C85A49, transparent 65%), linear-gradient(150deg, #FFE6D9, #FF8A6B 50%, #5B2E56); }
+.isl-sw { --sw-ink: #2E2A26; background: radial-gradient(circle at 80% 15%, #A89A8C, transparent 65%), linear-gradient(150deg, #FAF6EC, #E6D8C8 50%, #3A3732); }
+.isl-sw[data-sw="glacier"] { --sw-ink: #0B2850; background: radial-gradient(circle at 80% 15%, #2861FF, transparent 65%), linear-gradient(150deg, #E6FBFF, #7EE6FF 50%, #C9A6FF); }
+.isl-sw[data-sw="forest"] { --sw-ink: #FFFFFF; background: radial-gradient(circle at 80% 15%, #D9A652, transparent 65%), linear-gradient(150deg, #0B2D1B, #4E7A4A 50%, #EEF1D6); }
+.isl-sw[data-sw="terracotta"] { --sw-ink: #3E1328; background: radial-gradient(circle at 80% 15%, #C85A49, transparent 65%), linear-gradient(150deg, #FFE6D9, #FF8A6B 50%, #5B2E56); }
 
 /* ── 연구 축 popup ────────────────────────────────────────────────────── */
 /* What an axis chip opens (`pillar.js`): a card under the chip, a sheet from
