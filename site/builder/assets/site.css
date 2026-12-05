@@ -6,7 +6,11 @@
 
    A palette's grounds, inks and accent are written as the hex values they
    were solved to: each was walked along OKLCH lightness, hue and chroma
-   held, until it cleared the targets in "Reader colour" below. The colours
+   held, until it cleared the targets in "Reader colour" below. In light
+   the grounds sit near white: each keeps its palette's hue at a low chroma,
+   the page at about 98% OKLCH lightness, so a palette tints the page rather
+   than dyeing it, and the accent, the sweep and the poster carry the rest
+   of its colour. The colours
    every palette shares — the semantic five, the acts, the pillar chips — are
    written in OKLCH, so they can still be moved on one axis without dragging
    the other two. Dark mode is one [data-theme] override block per
@@ -21,11 +25,11 @@
    grey — a zero-chroma neutral reads flat next to warm paper — and no ground
    is pure white.
 
-   Separation: the grounds are far enough apart that a card reads as a card on
-   a desktop panel, not only on a bright phone screen. `--border` and
-   `--border-soft` carry that edge and are measured too: both clear 1.35:1
-   against the card, which is what keeps a hairline visible at desktop viewing
-   distance — `--border` is the rule that frames, `--border-soft` the one that
+   Separation: in light the page sits only a hair under the card, so the
+   edge and `--shadow` (Shape, below), not the ground, are what make a card
+   read as a card on a desktop panel. `--border` and `--border-soft` carry that edge and are measured
+   too: both clear 1.35:1 against the card, which is what keeps a hairline
+   visible at desktop viewing distance — `--border` is the rule that frames, `--border-soft` the one that
    divides rows inside a frame. A control that is nothing but its glyph — a
    list row's star — takes `--control-quiet`, the faintest ink that still
    clears the 3:1 a control needs against the page. */
@@ -44,21 +48,21 @@
      temperature and not in hue alone — a warm paper needs a deeper ink than
      a cool one to read as dark. `--hue` is what is left of the derivation: the cast the shadows,
      the scrim and the figure pad take, set per palette.
-     The page is a step darker than a card in light and a step lifted off
-     black in dark, so a card reads as a card and a thin Gowun stroke does
-     not bloom on a black ground. Every palette clears the same reading
-     targets against `--bg`: body 16.5:1 and muted 7.5:1 in light, 15.5:1
-     and 8.2:1 in dark; links 8.8:1 and 10:1. */
+     The page is a hair under a card and near white in light, and a step
+     lifted off black in dark, so a thin Gowun stroke does not bloom on a
+     black ground. Every palette clears the same reading targets against
+     `--bg`: body 17.7:1 and muted 8.2:1 in light, 15.5:1 and 8.2:1 in
+     dark; links 9.5:1 and 10:1. */
   --hue:         70;
   color-scheme: light;
 
   /* ── Ground and ink ─────────────────────────────────────────────────── */
-  --bg:          #F5F0E6;   /* paper */
-  --surface:     #FCFAF5;   /* card ground, not #fff */
-  --surface-2:   #EDE6DA;   /* tinted panel */
-  --surface-3:   #E2DACC;   /* hover / pressed ground */
-  --border:      #CDC2B2;
-  --border-soft: #DBD1C3;
+  --bg:          #FAF8F4;   /* paper */
+  --surface:     #FFFEFE;   /* card ground, not #fff */
+  --surface-2:   #F4F1EC;   /* tinted panel */
+  --surface-3:   #EBE8E2;   /* hover / pressed ground */
+  --border:      #CBC5BB;
+  --border-soft: #DAD3CB;
   --text:        #13110E;
   --text-muted:  #4D473F;
   --control-quiet: #8B8378;
@@ -82,7 +86,7 @@
   /* A card is opaque, so the ground its text sits on is the one it was
      measured on. */
   --card-bg:     var(--surface);
-  --accent-soft: #ECE3D5;
+  --accent-soft: #F4EEE6;
   /* The accent as a line — a focused field's edge, a connector, a hit's rim
      — mixed toward the border so it sits a step under the brand value and
      never competes with the 2px focus ring, while still clearing 3:1 on the
@@ -186,9 +190,9 @@
   --syn-error:   var(--red);
 
   /* ── Grounds that are not the page ──────────────────────────────────── */
-  --code-bg:     #ECE6DB;
-  --code-bar:    #E2DBCF;
-  --code-rule:   #CDC2B2;
+  --code-bg:     #F3F1EC;
+  --code-bar:    #EBE8E4;
+  --code-rule:   #CBC5BB;
   --code-ink:    #4A443C;   /* muted ink, measured on the bar */
   --scrim:       oklch(21.0% 0.018 var(--hue) / .34);
   /* arXiv figures are white PNGs, so the pad matches the file's own ground
@@ -286,15 +290,27 @@
   --fs-display: 3rem;      /* the 404 numeral */
 
   /* ── Shape ──────────────────────────────────────────────────────────── */
-  /* Cards round at 12px and chips are pills. A surface sits on the page by
-     its hairline and a faint shadow; `--shadow-lg` is for what really is
-     above the page — an overlay or a drawer — and nothing else. */
+  /* Cards round at 12px and chips are pills. A card sits on the page by
+     its hairline and `--shadow`: in light, a shade two layers deep — a
+     tight one under the edge, a wide one a few pixels down — that lifts
+     the card off a page only a hair darker than it; in dark, none, since
+     the ground steps there already. A component inside the article flow —
+     a table, a figure, a fold, an aside — takes no `--shadow`: it is part
+     of the page, not set on it. A poster card — a masthead, a paper's
+     header — has no border of its own, and its palest corner is the page's
+     own colour, so in light it takes `--poster-ring` inside its edge: the ink
+     at 20%, laid over the poster so it reads as a hairline of a card's
+     weight on a pale poster and sinks into a deep one. In dark the poster
+     already stands off the night ground and the ring is clear.
+     `--shadow-lg` is for what really is above the page — an overlay or a
+     drawer — and nothing else. */
   --radius-xs:   4px;
   --radius-sm:   8px;
   --radius:      12px;
   --radius-pill: 999px;
-  --shadow:      0 0 0 transparent;
+  --shadow:      0 1px 2px oklch(21% 0.018 var(--hue) / .06), 0 4px 14px oklch(21% 0.018 var(--hue) / .05);
   --shadow-sm:   0 1px 0 oklch(21% 0.018 var(--hue) / .06);
+  --poster-ring: inset 0 0 0 1px color-mix(in srgb, var(--text) 20%, transparent);
   --shadow-lg:   0 14px 40px oklch(21% 0.018 var(--hue) / .18), 0 0 0 1px oklch(21% 0.018 var(--hue) / .04);
 
   /* ── Overlays ───────────────────────────────────────────────────────── */
@@ -453,6 +469,7 @@
 
   --shadow:    0 0 0 transparent;
   --shadow-sm: 0 1px 0 oklch(0% 0 0 / .4);
+  --poster-ring: inset 0 0 0 transparent;
   --shadow-lg: 0 16px 44px oklch(0% 0 0 / .6), 0 0 0 1px oklch(30% 0.017 var(--hue) / .6);
 }
 
@@ -806,6 +823,7 @@ html.js .isl { display: block; }
 .paper-head-inner {
   max-width: calc(1240px - 2.5rem); margin: 1.4rem auto 0; padding: 1.6rem 1.8rem 1.5rem;
   border-radius: 18px; background: var(--poster); color: var(--pp-ink);
+  box-shadow: var(--poster-ring), var(--shadow);
 }
 /* A paper's first line: its axis chips, its arXiv id, and the rewrite's date
    at the far end. It wraps rather than scrolls, so nothing on it is cut. */
@@ -983,7 +1001,7 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 .rel-item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto;
   gap: .1rem .8rem; align-items: baseline;
-  background: var(--surface); border: 1px solid var(--border);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
   border-radius: var(--radius); padding: .7rem .9rem;
   text-decoration: none; color: inherit;
   transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
@@ -1090,7 +1108,7 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
   position: relative;
   display: flex; flex-direction: column; gap: .3rem;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: .85rem .95rem .8rem;
+  border-radius: var(--radius); padding: .85rem .95rem .8rem; box-shadow: var(--shadow);
   text-decoration: none; color: inherit;
   transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out),
               opacity var(--dur-short) var(--ease-out);
@@ -2678,7 +2696,7 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
 
 .g-hub {
   background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 1.15rem 1.35rem; margin-bottom: 1.2rem;
+  box-shadow: var(--shadow); padding: 1.15rem 1.35rem; margin-bottom: 1.2rem;
   display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
   gap: 1.4rem; align-items: start;
 }
@@ -3017,17 +3035,17 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 }
 :root[data-accent="glacier"]:not([data-theme="dark"]) {
   --hue: 262;
-  --bg: #EEF0F8; --surface: #FAFBFE; --surface-2: #E5E8F3; --surface-3: #DADEEC;
-  --border: #C3C8DA; --border-soft: #D2D6E5;
+  --bg: #F7F8FB; --surface: #FEFEFF; --surface-2: #F1F2F7; --surface-3: #E9EBF0;
+  --border: #C7CAD5; --border-soft: #D6D8E1;
   --text: #0B0D2C; --text-muted: #444967; --control-quiet: #80859F;
-  --accent: #2861FF; --accent-ink: #1433A7; --on-accent: #FFFFFF; --accent-soft: #E2E8FC;
+  --accent: #2861FF; --accent-ink: #1433A7; --on-accent: #FFFFFF; --accent-soft: #EEF2FE;
   --g1: #1689B0; --g2: #2861FF; --g3: #8656E8;
   --f1: #0B6A8A; --f2: #1F50E0; --f3: #6A3CCF;
   --m1: #7EE6FF; --m2: #9FBEFE; --m4: #F4FEFF;
   --pp-base: linear-gradient(120deg, #F2FDFF 0%, #D6F5FF 38%, #C9D6FF 72%, #DCCBFF 100%);
   --pp-a: rgb(126 230 255 / .75); --pp-b: #2861FF; --pp-c: rgb(201 166 255 / .55); --pp-d: rgb(255 255 255 / .85);
   --pp-ink: #1E1946; --pp-muted: #3F3A6B;
-  --code-bg: #E6E9F2; --code-bar: #DCE0EC; --code-rule: #C3C8DA; --code-ink: #424763;
+  --code-bg: #F2F3F6; --code-bar: #EAECF1; --code-rule: #C7CAD5; --code-ink: #424763;
 }
 :root[data-accent="glacier"][data-theme="dark"] {
   --hue: 262;
@@ -3051,17 +3069,17 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 }
 :root[data-accent="forest"]:not([data-theme="dark"]) {
   --hue: 140;
-  --bg: #F0F1E4; --surface: #FBFBF4; --surface-2: #E8EADA; --surface-3: #DDE0CC;
-  --border: #C5CAB0; --border-soft: #D4D8C2;
+  --bg: #F8F9F4; --surface: #FFFFFE; --surface-2: #F3F3ED; --surface-3: #EAECE4;
+  --border: #C8CBBB; --border-soft: #D7D9CC;
   --text: #031409; --text-muted: #424E3E; --control-quiet: #838B79;
-  --accent: #2E6A3A; --accent-ink: #1B4826; --on-accent: #FFFFFF; --accent-soft: #E0EAD2;
+  --accent: #2E6A3A; --accent-ink: #1B4826; --on-accent: #FFFFFF; --accent-soft: #EDF3E5;
   --g1: #245A34; --g2: #4E7A4A; --g3: #A86E14;
   --f1: #0B2D1B; --f2: #3A6638; --f3: #8A5810;
   --m1: #9BCA96; --m2: #E9B562; --m4: #F4F6E0;
   --pp-base: linear-gradient(150deg, #1C4529 0%, #0F3320 50%, #0B2D1B 100%);
   --pp-a: rgb(78 122 74 / .55); --pp-b: #D9A652; --pp-c: rgb(30 74 45 / .6); --pp-d: rgb(190 210 140 / .55);
   --pp-ink: #EEF1D6; --pp-muted: #C9D1B0;
-  --code-bg: #E7E9D9; --code-bar: #DCDFCB; --code-rule: #C5CAB0; --code-ink: #3F4A3A;
+  --code-bg: #F2F3EC; --code-bar: #EAEBE3; --code-rule: #C8CBBB; --code-ink: #3F4A3A;
 }
 :root[data-accent="forest"][data-theme="dark"] {
   --hue: 140;
@@ -3085,17 +3103,17 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 }
 :root[data-accent="terracotta"]:not([data-theme="dark"]) {
   --hue: 20;
-  --bg: #F9F0EB; --surface: #FEFAF8; --surface-2: #F1E5DF; --surface-3: #E8D8D1;
-  --border: #D6C1B9; --border-soft: #E2D1CA;
+  --bg: #FBF8F6; --surface: #FFFEFE; --surface-2: #F4F0ED; --surface-3: #EDE6E3;
+  --border: #D1C5C0; --border-soft: #DED4D0;
   --text: #1C0D1A; --text-muted: #563E4E; --control-quiet: #937E8A;
-  --accent: #C85A49; --accent-ink: #772434; --on-accent: #FFFFFF; --accent-soft: #FBE2D8;
+  --accent: #C85A49; --accent-ink: #772434; --on-accent: #FFFFFF; --accent-soft: #FCEDE7;
   --g1: #D9583A; --g2: #B5473E; --g3: #6E3268;
   --f1: #B23E26; --f2: #963436; --f3: #5B2E56;
   --m1: #FF9D83; --m2: #FF9C8A; --m4: #FFEDE4;
   --pp-base: linear-gradient(120deg, #FFEFE7 0%, #FFD3C2 40%, #FFB29A 75%, #F09A84 100%);
   --pp-a: rgb(255 230 217 / .9); --pp-b: #5B2E56; --pp-c: rgb(255 138 107 / .45); --pp-d: rgb(255 240 232 / .8);
   --pp-ink: #2E1129; --pp-muted: #55304C;
-  --code-bg: #F0E4DE; --code-bar: #E7D8D1; --code-rule: #D6C1B9; --code-ink: #523B4A;
+  --code-bg: #F4EFEC; --code-bar: #ECE6E3; --code-rule: #D1C5C0; --code-ink: #523B4A;
 }
 :root[data-accent="terracotta"][data-theme="dark"] {
   --hue: 20;
