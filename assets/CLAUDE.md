@@ -88,7 +88,8 @@ carries no external stylesheet, so every motion lives in the file's own
 `site/builder/components.py`'s `mark()` redrawn: change `mark()` and these
 change with it. The site's first screen dresses `mark()` in the four track
 icons' props — the same drawings on the same grid — so a prop changed here
-is changed in its wardrobe too.
+is changed in its wardrobe too, and its intro replays each icon's beat, so a
+beat changed here is changed there as well.
 
 ## The hero
 

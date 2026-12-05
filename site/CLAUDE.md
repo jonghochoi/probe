@@ -109,7 +109,11 @@ of those into step. The first screen draws it with `wardrobe=True`: the
 README track icons' props plus three of its own (a deadline's sweat, a new
 post's confetti, the night's sleep), every one hidden until `home.js` names a
 costume, so the bare mark it draws is the one those copies redraw. A prop
-changed in a track icon is changed in the wardrobe too.
+changed in a track icon is changed in the wardrobe too. The intro the first
+screen opens on once a session borrows that one mark rather than drawing a
+second, so the wardrobe's ids stay the page's only ones, and plays each track
+icon's beat in a two-second slot: an icon's beat changed is changed there
+too.
 
 **Four modules serve the prompts as well as the build.** `builder/arxiv.py`
 (its CLI: `site/README.md`) reads a paper's HTML edition, falling back to

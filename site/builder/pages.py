@@ -222,6 +222,32 @@ def _mascot(line: str, ordered: list[Paper], cmps: list, run, monday: str) -> st
             f'<p class="hm-bubble">{"".join(says)}</p></div>')
 
 
+def _intro(ordered: list[Paper], cmps: list, run) -> str:
+    """The stage the first screen opens on once a session — the mark tries
+    on the four tracks' costumes, each under the file that track writes.
+
+    The stage holds no mark of its own: `home.js` lends it the mascot row's
+    one for the twelve seconds and walks it home after, so the page draws a
+    single mark and its wardrobe's ids stay the page's only ones. Each file
+    is the newest real one of its kind, so every costume is a file a reader
+    can open; ideation writes none, and its line says so. With no script,
+    less motion or a later visit in the session the stage never shows
+    (`home.css`).
+    """
+    report = run.reports[0] if run and run.reports else None
+    files = [
+        ("scout", f"scouting/{report.pillar}/{report.date}.md" if report else "scouting/P#/<date>.md"),
+        ("analysis", f"analysis/{ordered[0].stem}.md" if ordered else "analysis/<id>.md"),
+        ("compare", f"comparison/{cmps[0].slug}.md" if cmps else "comparison/<slug>.md"),
+        ("idea", "(파일 없음 · 채팅)"),
+    ]
+    spans = "".join(f'<span data-file="{k}" hidden>{c.esc(f)}</span>' for k, f in files)
+    return ('<div class="hm-in" data-intro><div class="hm-in-stage">'
+            '<div class="hm-in-art" aria-hidden="true"><span class="hm-mk hm-in-mk"></span>'
+            f'<code class="hm-in-file">{spans}</code></div>'
+            '<button class="hm-in-skip" type="button">건너뛰기</button></div></div>')
+
+
 def _cmp_line(comp, papers_by_id: dict) -> str:
     """A comparison's fork on one line, as HTML — each paper's alias and its stance.
 
@@ -319,9 +345,11 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
         line = (f'이번 주엔 <b>{c.esc(display_alias(p))}</b>부터 읽어 보세요.'
                 + (f" “{c.esc(_md_plain(thesis))}”" if thesis else ""))
     mascot = _mascot(line, ordered, cmps, run, monday) if line else ""
+    intro = _intro(ordered, cmps, run) if mascot else ""
     n_axes = _COUNT_WORD.get(len(PILLAR_NAMES), str(len(PILLAR_NAMES)))
 
     body = f"""<main class="hm">
+  {intro}
   {mascot}
   <div class="hm-two">
     <section class="hm-blk"><h2 class="hm-h">최근<span class="hm-sub">분석 · 탐색 · 비교</span></h2>
