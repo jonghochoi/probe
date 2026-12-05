@@ -43,8 +43,10 @@ own page, and the comparison links out.
 **A masthead is its eyebrow and its title, and nothing beside them.**
 `components.mast()` prints those two lines and no more: whatever sits next to
 the title either repeats the list under the card or argues for it, and the
-list makes its own case one scroll down. The four mastheads are one card of
-one height, the same poster card a paper's header is, so moving between them
+list makes its own case one scroll down. The one exception is the analysis
+list's `count` — the number of rewrites and the newest date, for a reader
+whose filter bar has not arrived, and the only number the build holds. The
+four mastheads are one card of one height, the same poster card a paper's header is, so moving between them
 in the nav moves nothing but the words.
 
 **계보 is read, never written.** `builder/lineage.py` draws only what the
@@ -61,7 +63,8 @@ the 형광펜 marks on a 상세 and the ids this browser has been shown live in 
 browser's `localStorage` under `assets/shelf.js`, `assets/memo.js` and
 `assets/highlight.js`; the analysis list's page size
 — a view setting rather than a mark on a paper — under `probe.view.v1`;
-the reader's colour under `probe.accent`; and the newest piece and the
+the reader's colour and light or dark choice under `probe.accent` and
+`probe.theme` (`assets/theme.js`); and the newest piece and the
 scouting run the first screen's mascot has already announced under
 `probe.home.seen.v1` and `probe.home.run.v1` (`assets/home.js`), with
 `probe.home.entered` in `sessionStorage` marking a session that has watched
