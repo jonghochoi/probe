@@ -1,4 +1,5 @@
-/* 첫 화면 — the mascot's line, 최근 and 연구 축 side by side, then 일정.
+/* 첫 화면 — the intro, once a session, then the mascot's line, 최근 and
+   연구 축 side by side, then 일정.
    No band: the page opens on the line. Every heading is a short noun with a
    grey line after it, the same heading 탐색's detail uses. */
 
@@ -216,13 +217,13 @@
    (`html.hm-entered`), and that one opens still: this is the page a reader
    comes back to most, and an entrance seen twice is a wait. */
 @keyframes hm-up { from { opacity: 0; transform: translateY(6px); filter: blur(6px); } }
-html:not(.hm-entered) .hm > *,
+html:not(.hm-entered) .hm > :not(.hm-in),
 html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
   animation: hm-up var(--dur-enter) var(--ease-out) both;
   animation-delay: calc(var(--hm-g, 0) * 40ms + var(--hm-i, -1) * 30ms + 30ms);
 }
-.hm > :nth-child(2) { --hm-g: 1; }
-.hm > :nth-child(3) { --hm-g: 2; }
+.hm > .hm-two { --hm-g: 1; }
+.hm > [data-events] { --hm-g: 2; }
 :is(.hm-feed li, .hm-pl li, .hm-evs > *) { --hm-g: 2; }
 :is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(1) { --hm-i: 0; }
 :is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(2) { --hm-i: 1; }
@@ -231,3 +232,189 @@ html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
 :is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(5) { --hm-i: 4; }
 :is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(n+6) { --hm-i: 5; }
 @media (prefers-reduced-motion: reduce) { .hm *, .hm > * { animation: none !important; } }
+
+/* The intro — a screen of its own over the first screen, once a session
+   (`pages._intro`, timed by `home.js`). The wordmark stands on the dusk
+   ground with the mark as its O, while the corpus's arXiv ids drift right to
+   left behind it. The mark wears each track's costume for one slot, and
+   each slot builds to its track icon's beat at 70 % (`assets/CLAUDE.md`):
+   탐색 lights five ids as they pass, 분석 lifts one from below and reads
+   it, 비교 sets a second beside it and rings a bar in each, and the idea is
+   a dashed card whose ????.????? gives way to a bar as the bulb lights and
+   the mark beams. The ground and its inks are the intro's own, the same in
+   both themes, since it is the site's poster rather than a page of it.
+   The screen shows only to a scripted first visit in the session that has
+   not asked for less motion. It covers the page from the first paint,
+   before the deferred script lends it the mark; if the script never takes
+   it over (`is-live`), it gets out of the way by itself. */
+.hm-in { display: none; }
+html.js:not(.hm-entered) .hm-in {
+  --in-ground: #1B1120; --in-ink: #FFEDE4; --in-ghost: #5A4361; --in-ghost-b: #33243A;
+  --in-dim: #8E7484; --in-soft: #C9AEB4; --in-edge: #4E3550; --in-coral: #FF8A6B; --in-gold: #F5B700;
+  --hull1: #FFE6D9; --hull2: #FF8A6B; --hull3: #C85A49; --mark-iris: #FFF8F4; --mark-pupil: #2A1226;
+  position: fixed; inset: 0; z-index: calc(var(--z-cmdk) + 10); display: block; overflow: hidden;
+  background: radial-gradient(ellipse 70% 55% at 50% 115%, #3E1F40, transparent 70%), var(--in-ground);
+  color: var(--in-ink); animation: in-bail .3s ease 2.5s forwards; transition: opacity .6s ease;
+}
+html.js:not(.hm-entered) .hm-in.is-live { animation: none; }
+html.js .hm-in.is-done { opacity: 0; pointer-events: none; }
+html.js .hm-in[hidden] { display: none; }
+/* The page under it holds still, and gives up its scrollbar's gutter while
+   it does, so the screen reaches the viewport's edge. */
+html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
+.hm-in-art { position: absolute; inset: 0; }
+
+/* The index: eleven lanes, each its row of ids twice over so the loop never
+   shows a seam, thinned around the wordmark and the reading spot below it. */
+.hm-in-lanes {
+  position: absolute; inset: 0; font: 400 13px var(--mono);
+  --in-fade: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent),
+             radial-gradient(ellipse 46% 20% at 50% 38%, rgba(0, 0, 0, .12) 35%, #000 100%),
+             radial-gradient(ellipse 40% 16% at 50% 67%, rgba(0, 0, 0, .18) 30%, #000 100%);
+  -webkit-mask-image: var(--in-fade); -webkit-mask-composite: source-in;
+  mask-image: var(--in-fade); mask-composite: intersect;
+}
+.hm-in-lane {
+  position: absolute; left: 0; top: var(--top); display: flex; align-items: center; width: max-content;
+  opacity: var(--o); animation: in-flow var(--dur) linear var(--delay) infinite;
+}
+.hm-in-lane.is-far { font-size: 11px; }
+.hm-in-it { display: flex; align-items: center; gap: 12px; margin-right: 64px; color: var(--in-ghost); }
+.hm-in-b { flex: none; height: 5px; border-radius: 3px; background: var(--in-ghost-b); }
+
+/* The five ids the mark picks out. Each rides its lane on a ground of its
+   own (`home.js` moves it), lit when scouted, and opens into reading lines
+   or a bar chart once it is lifted to the reading spot. */
+.hm-in-hit { position: absolute; left: 0; top: 0; width: 300px; transform: translate(-50%, -10px); opacity: 0; font: 400 13px var(--mono); }
+.hm-in-row {
+  display: flex; align-items: center; gap: 12px; width: max-content;
+  background: var(--in-ground); box-shadow: 0 0 12px 8px var(--in-ground);
+}
+.hm-in-hit .hm-in-id { color: var(--in-ghost); transition: color .5s; }
+.hm-in-hit.seen .hm-in-id { color: var(--in-ink); }
+.hm-in-hit .hm-in-b { background: #3A2A41; transition: background .5s; }
+.hm-in-hit.seen .hm-in-b { background: var(--in-dim); }
+.hm-in-hit.pick .hm-in-b { background: var(--in-coral); }
+.hm-in-rule { height: 1px; margin-top: 8px; background: var(--in-coral); transform: scaleX(0); transform-origin: left;
+  transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+.hm-in-hit.seen .hm-in-rule { transform: scaleX(1); }
+.hm-in[data-p="scout"] .hm-in-row { animation: in-pulse 6s linear both; }
+.hm-in-fold { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .7s ease, opacity .5s ease; }
+.hm-in-hit.read .hm-in-lines, .hm-in-hit.cmp .hm-in-chart { max-height: 64px; opacity: 1; }
+.hm-in-lines { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
+.hm-in-lines > span { height: 4px; border-radius: 2px; background: var(--in-dim); transform: scaleX(0); transform-origin: left;
+  transition: transform .9s cubic-bezier(.16, 1, .3, 1); }
+.hm-in-lines > :nth-child(1) { width: 100%; background: var(--in-soft); }
+.hm-in-lines > :nth-child(2) { width: 88%; transition-delay: .35s; }
+.hm-in-lines > :nth-child(3) { width: 94%; transition-delay: .7s; }
+.hm-in-lines > :nth-child(4) { width: 56%; transition-delay: 1.05s; }
+.hm-in-hit.read .hm-in-lines > span { transform: scaleX(1); }
+.hm-in-chart { padding-top: 12px; }
+.hm-in-chart svg { display: block; overflow: visible; }
+.hm-in-chart rect { fill: var(--in-dim); }
+.hm-in-chart rect:nth-of-type(3) { fill: var(--in-soft); }
+.hm-in-ring { fill: none; stroke: var(--w-alert, #E5484D); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.hm-in[data-p="compare"] .hm-in-ring { animation: in-draw 6s ease-out both; }
+.hm-in:is([data-p="idea"], [data-p="fade"]) .hm-in-ring { stroke-dashoffset: 0; opacity: 1; }
+
+/* The idea: the id nobody has written yet, until the bulb lights. */
+.hm-in-idea {
+  position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); opacity: 0;
+  padding: 14px 18px; border: 1px dashed var(--in-gold); border-radius: 4px;
+  font: 400 14px var(--mono); letter-spacing: .04em;
+}
+.hm-in-idea > div { position: relative; }
+.hm-in-q { display: block; color: #F5D27A; }
+.hm-in-bar { position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px;
+  background: var(--in-gold); transform: scaleX(0); transform-origin: left; }
+.hm-in[data-p="idea"] .hm-in-idea { animation: in-born 5.5s ease-out both; }
+.hm-in[data-p="idea"] .hm-in-bar { animation: in-bar 5.5s cubic-bezier(.16, 1, .3, 1) both; }
+.hm-in[data-p="idea"] .hm-in-q { animation: in-q 5.5s ease-in both; }
+.hm-in[data-p="fade"] .hm-in-idea { animation: in-gone .9s ease both; }
+.hm-in[data-p="fade"] .hm-in-bar { transform: scaleX(1); }
+.hm-in[data-p="fade"] .hm-in-q { opacity: 0; }
+
+/* The wordmark, the mark standing in for its O. The mark keeps its own
+   96-unit box; the slot is sized to the hull and sprout, so the box hangs
+   past it on every side. */
+.hm-in-word {
+  position: absolute; left: 0; right: 0; top: 38%; transform: translateY(-50%); margin: 0;
+  text-align: center; font: 200 clamp(88px, 14vw, 216px) / 1 var(--mono); letter-spacing: .02em; white-space: nowrap;
+}
+.hm-in .hm-in-mk { display: inline-block; position: relative; width: .87em; height: 1em; margin: 0 .04em; vertical-align: -.03em; }
+.hm-in .hm-in-mk .probe-mark { position: absolute; left: -.197em; top: -.092em; width: 1.263em; height: 1.263em; }
+.hm-in .probe-mark .shadow { display: none; }
+
+.hm-in-skip {
+  position: absolute; right: max(40px, env(safe-area-inset-right)); bottom: max(36px, env(safe-area-inset-bottom));
+  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; cursor: pointer;
+  color: var(--in-soft); background: var(--in-ground); box-shadow: 0 0 16px 10px var(--in-ground);
+  border: 1px solid var(--in-edge); border-radius: var(--radius-pill, 999px); transition: color .2s, border-color .2s;
+}
+.hm-in-skip path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hm-in-skip:hover, .hm-in-skip:focus-visible { color: var(--in-ink); border-color: #8A5C78; outline: none; }
+
+/* The costumes' beats, each over its whole slot — six seconds, the idea's
+   five and a half. A rule matches only while its costume is on, so its
+   keyframes start with it. Under 탐색 the eyes follow the id just lit
+   (`--in-px`, `--in-py`). */
+.hm-in .hm-mk .probe-mark:is([data-w="scout"], [data-w="compare"], [data-w="idea"]) :is(.pupil, .joy) {
+  transform-box: fill-box; transform-origin: center;
+}
+.hm-in .hm-mk .probe-mark[data-w="scout"] .pupil {
+  transform: translate(var(--in-px, 0px), var(--in-py, 0px)); animation: in-shrink 6s ease-out both;
+}
+.hm-in .hm-mk .probe-mark[data-w="scout"] .w-glass { animation: in-flash 6s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="scout"] .rig { animation: in-shake 6s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="analysis"] .w-slide { animation: in-slide 6s ease-in-out both; }
+.hm-in .hm-mk .probe-mark[data-w="analysis"] .w-flap {
+  transform-box: fill-box; transform-origin: 50% 0; animation: in-flap 6s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+.hm-in .hm-mk .probe-mark[data-w="analysis"] .w-bangt { animation: in-bang 6s ease-out both; }
+.hm-in .hm-mk .probe-mark[data-w="compare"] .pupil { animation: in-dart 6s ease-in-out both; }
+.hm-in .hm-mk .probe-mark[data-w="compare"] .w-ring { animation: in-draw 6s ease-out both; }
+.hm-in .hm-mk .probe-mark[data-w="compare"] .rig { animation: in-hop 6s cubic-bezier(.3, 1.5, .6, 1) both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .w-bulbglass { animation: in-glow 5.5s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .w-ray { animation: in-rays 5.5s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .pupil { animation: in-eureka 5.5s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .joy { animation: in-joy 5.5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .lid { animation: none; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .rig { animation: in-hop 5.5s cubic-bezier(.3, 1.5, .6, 1) both; }
+
+@keyframes in-flow   { to { transform: translateX(-50%); } }
+@keyframes in-pulse  { 0%, 69% { scale: 1; } 73% { scale: 1.08; } 80%, 100% { scale: 1; } }
+@keyframes in-born   { 0%, 12% { opacity: 0; scale: .94; } 24%, 100% { opacity: 1; scale: 1; } }
+@keyframes in-bar    { 0%, 70% { transform: scaleX(0); } 80%, 100% { transform: scaleX(1); } }
+@keyframes in-q      { 0%, 68% { opacity: 1; transform: none; } 72%, 100% { opacity: 0; transform: translateY(-4px); } }
+@keyframes in-gone   { from { opacity: 1; } to { opacity: 0; } }
+@keyframes in-flash  { 0%, 68% { fill-opacity: .42; } 70% { fill-opacity: 1; } 76% { fill-opacity: .5; }
+                       80% { fill-opacity: .95; } 90%, 100% { fill-opacity: .42; } }
+@keyframes in-shake  { 0%, 70%, 86%, 100% { translate: 0 0; } 72% { translate: -1.2px 0; } 75% { translate: 1.2px 0; }
+                       78% { translate: -.9px 0; } 81% { translate: .9px 0; } 84% { translate: -.4px 0; } }
+@keyframes in-shrink { 0%, 69% { scale: 1; } 74%, 100% { scale: .55; } }
+@keyframes in-slide  { 0%, 8% { translate: 0 0; } 64%, 100% { translate: 20px 0; } }
+@keyframes in-flap   { 0%, 69% { scale: 1 1; translate: 0 0; } 76% { scale: 1 .5; translate: 0 -2px; }
+                       84%, 100% { scale: 1 .65; translate: 0 -1px; } }
+@keyframes in-bang   { 0%, 69% { opacity: 0; scale: .3; } 74% { opacity: 1; scale: 1.3; } 80%, 100% { opacity: 1; scale: 1; } }
+@keyframes in-dart   { 0%, 12% { transform: translate(-4px, 2.6px); scale: 1; } 20%, 32% { transform: translate(4px, 2.6px); }
+                       39%, 47% { transform: translate(-4px, 2.6px); } 53%, 58% { transform: translate(4px, 2.6px); }
+                       63%, 66% { transform: translate(-4px, 2.6px); } 69% { transform: translate(0, 2.6px); scale: 1; }
+                       74%, 100% { transform: translate(0, 2.6px); scale: .6; } }
+@keyframes in-draw   { 0%, 69% { stroke-dashoffset: 100; opacity: 0; } 70% { opacity: 1; } 86%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes in-hop    { 0%, 72% { translate: 0 0; } 80% { translate: 0 -7px; } 88% { translate: 0 0; }
+                       94% { translate: 0 -2px; } 100% { translate: 0 0; } }
+@keyframes in-glow   { 0%, 18% { fill: var(--w-paper); } 22% { fill: var(--w-bulb); } 26% { fill: var(--w-paper); }
+                       38% { fill: var(--w-bulb); } 41% { fill: var(--w-paper); } 52% { fill: var(--w-bulb); }
+                       55%, 66% { fill: var(--w-paper); } 70%, 100% { fill: var(--w-bulb); } }
+@keyframes in-rays   { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
+@keyframes in-eureka { 0%, 69% { opacity: 1; } 71%, 100% { opacity: 0; } }
+@keyframes in-joy    { 0%, 69% { opacity: 0; scale: .6; } 73% { opacity: 1; scale: 1.15; } 80%, 100% { opacity: 1; scale: 1; } }
+@keyframes in-bail   { to { opacity: 0; visibility: hidden; } }
+
+@media (max-width: 680px) {
+  .hm-in-hit { width: 40vw; font-size: 11px; }
+  .hm-in-hit .hm-in-b { max-width: 14vw; }
+  .hm-in-chart svg { width: 48px; height: 30px; }
+  .hm-in-skip { right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { html.js:not(.hm-entered) .hm-in { display: none; } }

@@ -24,7 +24,9 @@ weight files are cut to a ~230-glyph Latin-only cmap) ships a ~1,180-glyph
 cmap per weight, wide enough to cover ordinary paper notation; `emit()` also
 reports any `mono_charset` character that full cmap still lacks, so a rare
 symbol (a circled digit, a blackboard-bold letter) is a build warning instead
-of a silent tofu box on a reader's phone.
+of a silent tofu box on a reader's phone. A third, ExtraLight cut carries only
+`WORDMARK` — the four letters the first screen's intro sets around the mark,
+which stands in for the O.
 
 Everything degrades: if `node_modules/` or `fonttools` is absent, no font files
 are written and the generated `fonts.css` carries only the system fallback
@@ -40,7 +42,9 @@ _HERE = Path(__file__).resolve().parent
 _MODULES = _HERE / "node_modules"
 _PRETENDARD = _MODULES / "pretendard" / "dist" / "public" / "variable" / "PretendardVariable.ttf"
 _JBM = _MODULES / "jetbrains-mono" / "fonts" / "webfonts"
-_JBM_FACES = {400: "Regular", 700: "Bold"}
+_JBM_FACES = {400: "Regular", 700: "Bold", 200: "ExtraLight"}
+# The ExtraLight cut sets the intro's wordmark and nothing else (`home.css`).
+WORDMARK = "PRBE"
 # Gowun Dodum, the display and body face. Fontsource ships it as ~100 woff2
 # pieces split by character range; the pieces the corpus touches are each cut
 # to the corpus and merged back into one file, so a page still fetches one
@@ -229,7 +233,7 @@ def emit(dest: Path, charset: set[str], mono_charset: set[str] | None = None) ->
         )
 
     for weight in _JBM_FACES:
-        data = subset_mono(weight, mono_charset)
+        data = subset_mono(weight, set(WORDMARK) if weight == 200 else mono_charset)
         if not data:
             continue
         name = f"jetbrains-mono-{weight}.woff2"

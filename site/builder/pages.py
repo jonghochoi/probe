@@ -222,6 +222,75 @@ def _mascot(line: str, ordered: list[Paper], cmps: list, run, monday: str) -> st
             f'<p class="hm-bubble">{"".join(says)}</p></div>')
 
 
+def _intro(ordered: list[Paper], cmps: list) -> str:
+    """The intro, a screen of its own over the first screen once a session —
+    the wordmark, its O the mark, over arXiv ids drifting right to left.
+
+    The mark scouts the lanes and lights five ids as they pass, reads one, sets
+    a second beside it and charts both, then finds the id no paper has yet;
+    `home.js` times it and `home.css` draws it. The ids are the corpus's own,
+    and the two it reads and charts are the newest comparison's pair, or the
+    two newest rewrites while there is no comparison.
+
+    The screen holds no mark of its own: `home.js` lends it the mascot row's
+    one for the run and lands it back in the row after, so the page draws a
+    single mark and its wardrobe's ids stay the page's only ones. With no
+    script, less motion or a later visit in the session the screen never
+    shows (`home.css`).
+    """
+    import math
+    ids = [p.stem for p in ordered]
+    if not ids:
+        return ""
+
+    def r(i: int) -> float:
+        x = math.sin(i * 45.164 + 2.3) * 43758.5453
+        return x - math.floor(x)
+
+    def item(pid: str, w: int) -> str:
+        return (f'<span class="hm-in-it"><span class="hm-in-id">{c.esc(pid)}</span>'
+                f'<span class="hm-in-b" style="width:{w}px"></span></span>')
+
+    lanes = []
+    for i in range(11):
+        far = i % 3 == 1
+        row = "".join(item(ids[(i * 7 + j * 5) % len(ids)], round(50 + r(i * 40 + j) * 150))
+                      for j in range(12))
+        style = (f"--top:{5 + i * 8.7:.1f}%;--o:{.4 if far else .55 + r(i + 500) * .35:.2f};"
+                 f"--dur:{140 if far else 90 + r(i + 700) * 40:.1f}s;--delay:-{r(i + 900) * 120:.1f}s")
+        lanes.append(f'<div class="hm-in-lane{" is-far" if far else ""}" style="{style}">{row}{row}</div>')
+
+    pair = (cmps[0].paper_ids[:2] if cmps else ids[:2]) + ids[:2]
+    rest = [pid for pid in ids if pid not in pair[:2]] + ids
+    picks = [rest[0], pair[0], rest[1], pair[1], rest[2]]
+    spots = [(2, 30, 150, (14, 22, 30)), (9, 34, 180, (12, 20, 32)), (5, 92, 130, (18, 10, 24)),
+             (8, 86, 170, (12, 20, 9)), (6, 30, 120, (20, 14, 26))]
+
+    def chart(bars: tuple) -> str:
+        rects = "".join(f'<rect x="{4 + 16 * k}" y="{36 - h}" width="9" height="{h}" rx="1.5"/>'
+                        for k, h in enumerate(bars))
+        return (f'<svg viewBox="0 0 64 40" width="64" height="40">{rects}'
+                '<ellipse class="hm-in-ring" cx="40.5" cy="24" rx="10" ry="18" pathLength="100"/></svg>')
+
+    hits = "".join(
+        f'<div class="hm-in-hit" data-lane="{lane}" data-x="{x}">'
+        f'<div class="hm-in-row"><span class="hm-in-id">{c.esc(pid)}</span>'
+        f'<span class="hm-in-b" style="width:{w}px"></span></div>'
+        '<div class="hm-in-rule"></div>'
+        '<div class="hm-in-fold hm-in-lines"><span></span><span></span><span></span><span></span></div>'
+        f'<div class="hm-in-fold hm-in-chart">{chart(bars)}</div></div>'
+        for pid, (lane, x, w, bars) in zip(picks, spots))
+    skip = ('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">'
+            '<path d="M5.5 5 L13 10 L5.5 15 Z"/><path d="M15 5 V15"/></svg>')
+    return ('<div class="hm-in" data-intro data-p="plain"><div class="hm-in-art" aria-hidden="true">'
+            f'<div class="hm-in-lanes">{"".join(lanes)}</div>{hits}'
+            '<div class="hm-in-idea"><div><span class="hm-in-q">????.?????</span>'
+            '<span class="hm-in-bar"></span></div></div>'
+            '<p class="hm-in-word">PR<span class="hm-mk hm-in-mk"></span>BE</p></div>'
+            f'<button class="hm-in-skip" type="button" aria-label="인트로 건너뛰기" title="건너뛰기">{skip}</button>'
+            '</div>')
+
+
 def _cmp_line(comp, papers_by_id: dict) -> str:
     """A comparison's fork on one line, as HTML — each paper's alias and its stance.
 
@@ -242,8 +311,8 @@ def _cmp_line(comp, papers_by_id: dict) -> str:
 
 def home_page(papers: list[Paper], comps: list, runs: list, events: list,
               today: str) -> str:
-    """첫 화면 — one line from the mascot, then 최근 and 연구 축 side by
-    side, then 일정.
+    """첫 화면 — the intro once a session, one line from the mascot, then
+    최근 and 연구 축 side by side, then 일정.
 
     최근 is one of each kind first — the newest rewrite, the run's first
     recommendation, the newest comparison — and on a wide screen the rest of
@@ -319,9 +388,11 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
         line = (f'이번 주엔 <b>{c.esc(display_alias(p))}</b>부터 읽어 보세요.'
                 + (f" “{c.esc(_md_plain(thesis))}”" if thesis else ""))
     mascot = _mascot(line, ordered, cmps, run, monday) if line else ""
+    intro = _intro(ordered, cmps) if mascot else ""
     n_axes = _COUNT_WORD.get(len(PILLAR_NAMES), str(len(PILLAR_NAMES)))
 
     body = f"""<main class="hm">
+  {intro}
   {mascot}
   <div class="hm-two">
     <section class="hm-blk"><h2 class="hm-h">최근<span class="hm-sub">분석 · 탐색 · 비교</span></h2>
