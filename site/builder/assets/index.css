@@ -24,6 +24,7 @@
   position: relative;
   max-width: calc(1240px - 2.5rem); margin: 1.4rem auto 0; padding: 1.6rem 1.8rem 1.5rem;
   border-radius: 18px; background: var(--poster); color: var(--pp-ink);
+  box-shadow: var(--poster-ring), var(--shadow);
 }
 .mast-text { min-width: 0; }
 .mast-line { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
@@ -70,17 +71,17 @@ html.js .mast-count { display: none; }
    pills on one row, and the count the filter leaves sits at the right end. A
    pill is its code and count — the name is its tooltip — so a growing axis
    set lengthens the row instead of stacking a second one; past the card's
-   width the row scrolls sideways under the fade. The edge is a
-   firm hairline and one thin shadow — a wide soft shadow melts into the page's
-   glow and the card loses its border. With no script the axes would be
-   inert, so the line leaves. */
+   width the row scrolls sideways under the fade. The edge is a firm
+   hairline, a thin shadow under it and the card's `--shadow`, so the line
+   sits on the page as the cards under it do. With no script the axes would
+   be inert, so the line leaves. */
 .pline { display: none; }
 html.js .pline {
   position: relative; z-index: 1;
   display: flex; align-items: stretch; margin: 0 0 1rem; min-width: 0;
   border-radius: var(--radius); background: var(--surface); overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 8%, transparent), var(--shadow);
 }
 .pline-ic {
   flex: none; display: grid; place-items: center; width: 2.9rem;
@@ -571,7 +572,7 @@ html.js .notfound-find { display: inline-block; }
   flex: 1 1 calc((100% - (var(--cols) - 1) * 1rem) / var(--cols)); min-width: 0;
   display: flex; flex-direction: column; gap: .45rem; padding: 1.1rem 1.15rem 1rem; cursor: pointer; color: inherit; text-decoration: none;
   background: var(--card-bg, var(--surface)); border: 1px solid var(--border-soft); border-radius: var(--radius);
-  box-shadow: var(--shadow-sm); transition: border-color var(--dur-short), box-shadow var(--dur-short);
+  box-shadow: var(--shadow-sm), var(--shadow); transition: border-color var(--dur-short), box-shadow var(--dur-short);
 }
 .card:hover, .card.is-open { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-soft)); }
 .card.is-open { box-shadow: 0 0 0 3px var(--accent-soft); }

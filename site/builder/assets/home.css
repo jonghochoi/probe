@@ -172,7 +172,7 @@
 .hm-ev {
   display: grid; gap: .25rem; padding: .8rem .9rem; border-radius: var(--radius-sm);
   border: 1px solid var(--border-soft); background: var(--card-bg, var(--surface));
-  position: relative; overflow: hidden;
+  box-shadow: var(--shadow); position: relative; overflow: hidden;
 }
 .hm-ev::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--strip); }
 .hm-evs > .hm-ev:first-child {

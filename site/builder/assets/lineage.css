@@ -29,7 +29,7 @@
 /* The walk: the older papers, the paper, the newer ones. */
 .lt-frame {
   overflow-x: auto; background: var(--card-bg, var(--surface));
-  border: 1px solid var(--border-soft); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-soft); border-radius: var(--radius); box-shadow: var(--shadow-sm), var(--shadow);
 }
 .lt {
   position: relative; display: grid; align-items: center; min-width: 720px;
