@@ -26,10 +26,10 @@
  * its value unkept, so the news waits for a quieter visit rather than being
  * spent behind a deadline.
  *
- * The first visit in a session opens on the intro: the mark is lent to a
- * stage above the row for twelve seconds and tries on the four tracks'
- * costumes, each under the file that track writes, then comes home and is
- * dressed as above.
+ * The first visit in a session opens on the intro, a screen of its own over
+ * this one: the mark is lent to it for twelve seconds and tries on the four
+ * tracks' costumes, each under the file that track writes, then lands in
+ * its row and is dressed as above.
  *
  * The first screen settles in as it opens once a session; this marks the
  * session (`probe.home.entered`, sessionStorage) so the head's boot script
@@ -125,11 +125,12 @@ function dress() {
   }
 }
 
-// The intro (`home.css`, `pages._intro`): the mark is lent to the stage,
-// runs its twelve seconds on the half-second grid, and walks home to the
-// row before `dress()` picks the day's costume. Only on the first visit in a
-// session, in a tab the reader is looking at; the skip button, a click on
-// the stage, Escape or leaving the tab ends it at once.
+// The intro (`home.css`, `pages._intro`): the mark is lent to the screen,
+// runs its twelve seconds on the half-second grid while the page under it
+// holds still, and lands in its row before `dress()` picks the day's
+// costume. Only on the first visit in a session, in a tab the reader is
+// looking at; the skip button, a click on the screen, Escape or leaving the
+// tab ends it at once, fading the screen rather than wiping it.
 const stage = document.querySelector("[data-intro]");
 const first = !document.documentElement.classList.contains("hm-entered");
 if (stage && first && !still && !document.hidden) intro();
@@ -152,7 +153,11 @@ function intro() {
   const wearIn = (k) => { phase(k); mark.dataset.w = k; label(k); squash(); };
   let over = false;
 
+  const skip = stage.querySelector(".hm-in-skip");
   stage.querySelector(".hm-in-mk").appendChild(mark);
+  stage.classList.add("is-live");
+  document.documentElement.classList.add("in-lock");
+  skip.focus({ preventScroll: true });
   phase("outline");
   at(500, () => phase("clay"));
   at(1000, () => { phase("colour"); squash(); });
@@ -162,24 +167,29 @@ function intro() {
   at(8000, () => wearIn("idea"));
   at(10000, () => { wearIn("party"); label(""); });
   at(11200, () => phase("wipe"));
-  at(11800, done);
+  at(11800, () => done(true));
 
-  function done() {
+  function done(wiped) {
     if (over) return;
     over = true;
     timers.forEach(clearTimeout);
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("visibilitychange", onHide);
+    document.documentElement.classList.remove("in-lock");
+    if (document.activeElement === skip) skip.blur();
     home.appendChild(mark);
     mark.dataset.w = "";
-    stage.classList.add("is-done");
-    setTimeout(() => { stage.hidden = true; }, 450);
+    if (wiped === true) stage.hidden = true;
+    else {
+      stage.classList.add("is-done");
+      setTimeout(() => { stage.hidden = true; }, 300);
+    }
     dress();
     squash();
   }
   function onKey(e) { if (e.key === "Escape") done(); }
   function onHide() { if (document.hidden) done(); }
-  stage.addEventListener("click", done);
+  stage.addEventListener("click", () => done());
   document.addEventListener("keydown", onKey);
   document.addEventListener("visibilitychange", onHide);
 }

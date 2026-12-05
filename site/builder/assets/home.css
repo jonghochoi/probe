@@ -3,7 +3,7 @@
    No band: the page opens on the line. Every heading is a short noun with a
    grey line after it, the same heading 탐색's detail uses. */
 
-.hm { --hm-gap: 2.2rem; max-width: 1240px; margin: 0 auto; padding: 2.4rem 1.25rem 5rem; display: grid; gap: var(--hm-gap); }
+.hm { max-width: 1240px; margin: 0 auto; padding: 2.4rem 1.25rem 5rem; display: grid; gap: 2.2rem; }
 .hm a { color: inherit; text-decoration: none; }
 .hm-blk { display: grid; gap: .8rem; align-content: start; min-width: 0; }
 .hm-h { margin: 0; display: flex; align-items: baseline; gap: .5rem; font-size: var(--fs-sm); font-weight: 700; }
@@ -205,7 +205,7 @@
 /* A date `home.js` dropped as ended stays dropped, extra or not. */
 .hm-evs > .hm-ev[hidden] { display: none; }
 @media (max-width: 680px) {
-  .hm { --hm-gap: 1.6rem; padding: 1.6rem .9rem 4rem; }
+  .hm { padding: 1.6rem .9rem 4rem; gap: 1.6rem; }
   .hm-pn { display: none; }
   .hm-mk { width: 56px; height: 56px; }
   .hm-mk .probe-mark { width: 52px; height: 52px; }
@@ -217,7 +217,7 @@
    (`html.hm-entered`), and that one opens still: this is the page a reader
    comes back to most, and an entrance seen twice is a wait. */
 @keyframes hm-up { from { opacity: 0; transform: translateY(6px); filter: blur(6px); } }
-html:not(.hm-entered) .hm > *,
+html:not(.hm-entered) .hm > :not(.hm-in),
 html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
   animation: hm-up var(--dur-enter) var(--ease-out) both;
   animation-delay: calc(var(--hm-g, 0) * 40ms + var(--hm-i, -1) * 30ms + 30ms);
@@ -233,41 +233,47 @@ html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
 :is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(n+6) { --hm-i: 5; }
 @media (prefers-reduced-motion: reduce) { .hm *, .hm > * { animation: none !important; } }
 
-/* The intro — the stage the first screen opens on once a session
+/* The intro — a screen of its own over the first screen, once a session
    (`pages._intro`, timed by `home.js`). The mark goes from its outline to
    clay to colour, tries on the four tracks' costumes two seconds each, every
    one building to its track icon's own beat at 1.4 s (`assets/CLAUDE.md`),
-   and a reading line wipes the stage before the mark walks home to the row
-   below. Every change lands on the half second the script keeps. The stage
-   shows only to a scripted first visit in the session that has not asked for
-   less motion, so a reader who sees it never waits on it twice; the rest of
-   the screen settles in under it as usual and stays usable. */
+   and a reading line sweeps down the screen, uncovering the first screen as
+   it goes, before the mark lands in its place in the row. Every change lands
+   on the half second the script keeps. The screen shows only to a scripted
+   first visit in the session that has not asked for less motion, so a
+   reader who sees it never waits on it twice. It covers the page from the
+   first paint, before the deferred script lends it the mark; if the script
+   never takes it over (`is-live`), it gets out of the way by itself. */
 .hm-in { display: none; }
 html.js:not(.hm-entered) .hm-in {
-  display: grid; grid-template-rows: 1fr;
-  transition: grid-template-rows .45s var(--ease-out), margin-bottom .45s var(--ease-out), opacity .3s ease;
+  position: fixed; inset: 0; z-index: calc(var(--z-cmdk) + 10);
+  display: grid; place-items: center; background: var(--bg);
+  animation: in-bail .3s ease 2.5s forwards; transition: opacity .3s ease;
 }
-.hm-in.is-done { grid-template-rows: 0fr; margin-bottom: calc(-1 * var(--hm-gap)); opacity: 0; }
+html.js:not(.hm-entered) .hm-in.is-live { animation: none; }
+html.js .hm-in.is-done { opacity: 0; pointer-events: none; }
 html.js .hm-in[hidden] { display: none; }
-.hm-in-stage { position: relative; min-height: 0; overflow: hidden; display: grid; place-items: center; }
-/* The grid the outline is drawn on, faded out toward the stage's edges. */
+html.in-lock { overflow: hidden; }
+.hm-in-stage { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+/* The grid the outline is drawn on, faded out toward the screen's edges. */
 .hm-in-stage::before {
   content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .4s ease;
   background-image: linear-gradient(var(--border-soft) 1px, transparent 1px),
                     linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
-  background-size: 16px 16px; background-position: center;
-  mask-image: radial-gradient(ellipse 34% 62% at 50% 46%, #000 35%, transparent 100%);
+  background-size: 20px 20px; background-position: center;
+  mask-image: radial-gradient(ellipse 30% 42% at 50% 46%, #000 30%, transparent 100%);
 }
 .hm-in[data-phase="outline"] .hm-in-stage::before { opacity: 1; }
-.hm-in-art { position: relative; display: grid; justify-items: center; gap: .5rem; padding: 1.4rem 3rem .6rem; }
-.hm-in .hm-in-mk { width: 200px; height: 200px; }
-.hm-in .hm-in-mk .probe-mark { width: 184px; height: 184px; }
+.hm-in-art { --in-size: clamp(150px, 42vh, 320px); position: relative; display: grid; justify-items: center; gap: 1rem; }
+.hm-in .hm-in-mk { width: var(--in-size); height: var(--in-size); }
+.hm-in .hm-in-mk .probe-mark { width: 92%; height: 92%; }
 /* The file the costume's track writes, typed out as it goes on. */
-.hm-in-file { min-height: 1.6em; font: 500 var(--fs-sm) var(--mono); color: var(--text-muted); white-space: nowrap; }
+.hm-in-file { min-height: 1.6em; font: 500 var(--fs-md) var(--mono); color: var(--text-muted); white-space: nowrap; }
 .hm-in-file > span:not([hidden]) { display: inline-block; animation: in-type .5s steps(24, end) both; }
 .hm-in-skip {
-  position: absolute; top: .3rem; right: 0; padding: .2rem .75rem; cursor: pointer;
-  font: inherit; font-size: var(--fs-2xs); color: var(--text-muted);
+  position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right));
+  min-height: var(--ctl-md); padding: 0 .9rem; cursor: pointer;
+  font: inherit; font-size: var(--fs-xs); color: var(--text-muted);
   background: none; border: 1px solid var(--border-soft); border-radius: var(--radius-pill);
 }
 .hm-in-skip:hover, .hm-in-skip:focus-visible { color: var(--text); border-color: var(--border); }
@@ -318,13 +324,13 @@ html.js .hm-in[hidden] { display: none; }
 .hm-in .hm-mk .probe-mark[data-w="idea"] .lid { animation: in-squint 2s ease-out both; }
 .hm-in .hm-mk .probe-mark[data-w="party"] .eR .lid { animation: in-wink 1.2s ease-in-out both; }
 
-/* The reading line sweeps down, and what it passes is gone. */
-.hm-in-art::after {
-  content: ""; position: absolute; left: -3rem; right: -3rem; top: 0; height: 2px;
+/* The reading line sweeps down, and what it has passed is the first screen. */
+.hm-in::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
   background: var(--accent); opacity: 0;
 }
-.hm-in[data-phase="wipe"] .hm-in-art { animation: in-wipe .6s linear forwards; }
-.hm-in[data-phase="wipe"] .hm-in-art::after { animation: in-line .6s linear forwards; }
+html.js:not(.hm-entered) .hm-in.is-live[data-phase="wipe"] { animation: in-wipe .6s linear forwards; }
+.hm-in[data-phase="wipe"]::after { animation: in-line .6s linear forwards; }
 
 @keyframes in-type   { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes in-spring { from { rotate: 55deg; } to { rotate: -5deg; } }
@@ -350,13 +356,11 @@ html.js .hm-in[hidden] { display: none; }
 @keyframes in-rays   { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes in-squint { 0%, 70% { transform: scaleY(1); } 78%, 100% { transform: scaleY(.45); } }
 @keyframes in-wink   { 0%, 45% { transform: scaleY(1); } 55%, 80% { transform: scaleY(.08); } 92%, 100% { transform: scaleY(1); } }
-@keyframes in-wipe   { from { clip-path: inset(0 -3rem -3rem); } to { clip-path: inset(100% -3rem -3rem); } }
+@keyframes in-wipe   { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
+@keyframes in-bail   { to { opacity: 0; visibility: hidden; } }
 @keyframes in-line   { from { top: 0; opacity: 1; } to { top: 100%; opacity: 1; } }
 
 @media (max-width: 680px) {
-  .hm-in .hm-in-mk { width: 156px; height: 156px; }
-  .hm-in .hm-in-mk .probe-mark { width: 144px; height: 144px; }
-  .hm-in-art { padding: 2.2rem 1rem .4rem; }
-  .hm-in-file { font-size: var(--fs-2xs); }
+  .hm-in-file { font-size: var(--fs-xs); }
 }
-@media (prefers-reduced-motion: reduce) { html.js .hm-in { display: none; } }
+@media (prefers-reduced-motion: reduce) { html.js:not(.hm-entered) .hm-in { display: none; } }

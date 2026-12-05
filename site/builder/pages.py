@@ -223,16 +223,17 @@ def _mascot(line: str, ordered: list[Paper], cmps: list, run, monday: str) -> st
 
 
 def _intro(ordered: list[Paper], cmps: list, run) -> str:
-    """The stage the first screen opens on once a session — the mark tries
-    on the four tracks' costumes, each under the file that track writes.
+    """The intro, a screen of its own over the first screen once a session
+    — the mark tries on the four tracks' costumes, each under the file that
+    track writes.
 
-    The stage holds no mark of its own: `home.js` lends it the mascot row's
-    one for the twelve seconds and walks it home after, so the page draws a
-    single mark and its wardrobe's ids stay the page's only ones. Each file
-    is the newest real one of its kind, so every costume is a file a reader
-    can open; ideation writes none, and its line says so. With no script,
-    less motion or a later visit in the session the stage never shows
-    (`home.css`).
+    The screen holds no mark of its own: `home.js` lends it the mascot row's
+    one for the twelve seconds and lands it back in the row after, so the
+    page draws a single mark and its wardrobe's ids stay the page's only
+    ones. Each file is the newest real one of its kind, so every costume is
+    a file a reader can open; ideation writes none, and its line says so.
+    With no script, less motion or a later visit in the session the screen
+    never shows (`home.css`).
     """
     report = run.reports[0] if run and run.reports else None
     files = [
