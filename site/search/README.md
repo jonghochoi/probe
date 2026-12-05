@@ -86,7 +86,11 @@ python3 site/build-site.py --search-api https://<project>.functions.insforge.app
 2. **Deploy the function** as `search`, with `OPENROUTER_API_KEY`,
    `INSFORGE_BASE_URL` and `ANON_KEY` in its environment, plus
    `PROBE_REWRITE_MODEL` if the query-reading step below is wanted. The
-   OpenRouter key is the one InsForge provisions. CI never uploads it: after
+   OpenRouter key is the one InsForge provisions. `PROBE_EMBED_MODEL` is
+   optional and read on both sides — here and by `indexer.py` — so set it
+   on both or neither, at the width `schema.sql` declares (`VECTOR(1536)`):
+   a query embedded by another model ranks nothing and the page falls back
+   without a sign. CI never uploads the function: after
    every merge that changes `function/search.ts`, upload it again and empty
    the query cache — `SETUP.md` walks the steps.
 3. **Index** — the two commands above, once by hand.
