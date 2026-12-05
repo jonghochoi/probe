@@ -333,8 +333,8 @@
   --ctl-lg:      44px;
 
   /* ── Motion ─────────────────────────────────────────────────────────── */
-  /* One easing for entrances, one for state changes, and the durations
-     below; a timing outside them belongs only to the mascot's acting and to
+  /* One easing for entrances, one for state changes, one that overshoots
+     for a press or a pick, and the durations below; a timing outside them belongs only to the mascot's acting and to
      a loop that waits, which keep their own clocks.
      A transition names the properties it moves: `all` also animates whatever
      the next rule adds, which is how a hover ends up fading its own border
@@ -342,10 +342,14 @@
   --ease-out:    cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --ease-track:  cubic-bezier(.3, 0, .2, 1);   /* the pupil after the pointer */
+  --ease-pop:    cubic-bezier(.34, 1.56, .64, 1); /* a press, a pick: overshoots a hair and settles */
   --dur-micro:   120ms;
   --dur-short:   150ms;
   --dur-mid:     200ms;
   --dur-long:    280ms;
+  /* A press dips at once; what it set springs into place over longer. */
+  --dur-press:   70ms;
+  --dur-spring:  360ms;
   /* A popover or menu opens a beat slower than it closes: arriving, the eye
      has to find it; leaving, it only has to get out of the way. */
   --dur-pop-in:  150ms;
@@ -696,49 +700,26 @@ h1, h2, .paper-title, .row-title, .rel-title {
 .icon-btn:hover { color: var(--accent-ink); background: var(--accent-soft); }
 
 /* The way out to the repository on an unscripted page, where there is no
-   pill and no card to carry it. A scripted page has it as the card's last
+   pill and no card to carry it. A scripted page has it in the card's top
    line, so the glyph leaves the row. */
 .nav-repo { text-decoration: none; }
 html.js .nav-repo { display: none; }
 
 /* ── The nav's pill and its card ──────────────────────────────────────── */
-/* `components.nav_island()` prints both and `nav.js` grows one into the
-   other. `.isl` keeps the pill's box in the row — the script sizes it to the
-   pill — and the shell over it is what grows: its top and right edges stay
-   pinned, so the card opens down and to the left from the place that was
-   pressed. Each face sits at the shell's top right at its own natural size
-   and the shell's clip reveals it, which is what makes the card read as the
-   pill grown rather than as a box dropped beneath it. Without a script there
-   is no pill: the row keeps its links and `.nav-repo`. */
-.isl { position: relative; flex: none; display: none; width: 76px; height: 36px; }
+/* `components.nav_island()` prints both and `nav.js` opens one from the
+   other. The pill stays in the row; the card drops from under it, pinned
+   to the pill's right edge and opened from that corner, so it reads as
+   coming out of the button that was pressed and leaves the row's links in
+   view. Without a script there is no pill: the row keeps its links and
+   `.nav-repo`. */
+.isl { position: relative; flex: none; display: none; }
 html.js .isl { display: block; }
 .isl.is-open { z-index: var(--z-panel); }
-.isl-shell {
-  position: absolute; top: 0; right: 0; width: 100%; height: 100%; overflow: hidden;
+.isl-pill {
+  display: flex; align-items: center; height: 36px; padding: 0 2px; color: var(--text);
   border-radius: var(--radius-pill); background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--border);
-  transition: background-color var(--dur-long) var(--ease-out),
-              box-shadow var(--dur-long) var(--ease-out);
 }
-/* Open, the pill grows into a card on the same ground and lifts off the bar:
-   the card holds text to read and choices to make. */
-.isl.is-open .isl-shell {
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-lg);
-}
-.isl-face {
-  position: absolute; top: 0; right: 0; width: max-content;
-  opacity: 0; transform: scale(.94); transform-origin: top right; filter: blur(4px);
-  pointer-events: none;
-  transition: opacity var(--dur-micro) ease, transform var(--dur-mid) var(--ease-out),
-              filter var(--dur-short) ease;
-}
-.isl-face.is-on {
-  opacity: 1; transform: none; filter: none; pointer-events: auto;
-  transition-delay: calc(var(--dur-micro) / 2);
-}
-
-.isl-rest { display: flex; align-items: center; height: 36px; padding: 0 2px; color: var(--text); }
 .isl-q, .isl-b {
   height: var(--ctl-md); border: 0; background: none; color: inherit; cursor: pointer;
   border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center;
@@ -746,7 +727,7 @@ html.js .isl { display: block; }
 }
 .isl-q { gap: .45rem; padding: 0 .55rem; }
 .isl-b { width: var(--ctl-md); }
-.isl-q:hover, .isl-b:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.isl-q:hover, .isl-b:hover, .isl.is-open .isl-b { background: var(--accent-soft); color: var(--accent-ink); }
 .isl-q kbd {
   font-family: var(--mono); font-size: var(--fs-3xs); line-height: 1;
   padding: .2rem .35rem; border: 1px solid var(--border); border-radius: var(--radius-xs);
@@ -755,52 +736,81 @@ html.js .isl { display: block; }
 .isl-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; flex: none; }
 .isl-b .ico-menu { display: none; }
 
+/* The card pops from the pill's corner on a curve that overshoots a hair,
+   so it lands, and closes faster than it opened: arriving, the eye has to
+   find it; leaving, it only has to get out of the way. */
 .isl-card {
-  width: 18rem; padding: .35rem .5rem .5rem; display: grid; gap: .1rem;
-  color: var(--text); outline: none;
+  position: absolute; top: calc(100% + 8px); right: 0; width: 18.75rem;
+  padding: .6rem .75rem .85rem; display: grid; gap: .6rem; box-sizing: border-box;
+  border-radius: calc(var(--radius) + 6px); background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-overlay); outline: none;
+  transform-origin: top right; opacity: 0; visibility: hidden;
+  transform: translateY(-6px) scale(.92); filter: blur(3px);
+  transition: opacity var(--dur-pop-out) ease, transform var(--dur-pop-out) ease, filter var(--dur-pop-out) ease,
+              visibility 0s linear var(--dur-pop-out);
 }
-.isl-top {
-  display: flex; align-items: center; justify-content: space-between;
-  height: 2rem; padding-left: .5rem; font-size: var(--fs-xs); font-weight: 700;
+.isl.is-open .isl-card {
+  opacity: 1; visibility: visible; transform: none; filter: none;
+  transition: opacity var(--dur-mid) ease, transform var(--dur-spring) var(--ease-pop), filter var(--dur-mid) ease;
 }
-.isl-x {
+.isl-top { display: flex; align-items: center; gap: .15rem; height: 2.25rem; }
+.isl-top > span { margin-right: auto; padding-left: .3rem; font-size: var(--fs-sm); font-weight: 700; }
+.isl-ic {
   width: var(--ctl-md); height: var(--ctl-md); border: 0; background: none; cursor: pointer;
   border-radius: var(--radius-pill); color: var(--text-muted); display: grid; place-items: center;
 }
-.isl-x:hover { background: var(--accent-soft); color: var(--accent-ink); }
-.isl-sec { display: grid; gap: .35rem; padding: .35rem .1rem; }
-.isl-h { font-size: var(--fs-3xs); color: var(--text-muted); padding-left: .4rem; }
-/* A row that picks one of several is a track with a light indicator under
-   the marked item, and `nav.js` slides the indicator when the mark moves —
-   the same row whether it picks a theme, a colour or, on a phone, a place. */
-.isl-seg {
-  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
-  padding: 3px; border-radius: var(--radius); background: var(--surface-2);
+/* A finger leaves a hover behind after the tap, so only a pointer gets one. */
+@media (hover: hover) { .isl-ic:hover { background: var(--accent-soft); color: var(--accent-ink); } }
+/* 화면 is one button that shows the theme it is in: the sun turns away and
+   the moon turns in. */
+.isl-tt { position: relative; }
+.isl-tt .ico { grid-area: 1 / 1; transition: transform var(--dur-spring) var(--ease-pop), opacity var(--dur-mid) ease; }
+.isl-tt .ico-moon, :root[data-theme="dark"] .isl-tt .ico-sun { opacity: 0; transform: rotate(90deg) scale(.4); }
+:root[data-theme="dark"] .isl-tt .ico-moon { opacity: 1; transform: none; }
+
+/* Every control in the card dips under the press and springs back. */
+.isl-ic, .isl-chip, .isl-pal {
+  transition: transform var(--dur-long) var(--ease-pop), background-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out), box-shadow var(--dur-long) var(--ease-out);
 }
-.isl-blob {
-  position: absolute; left: 0; top: 0; width: 0; height: 0;
-  border-radius: calc(var(--radius) - 3px); background: var(--surface);
-  box-shadow: var(--shadow-sm), 0 0 0 1px var(--border);
-  opacity: 0; pointer-events: none; transition: opacity var(--dur-short) var(--ease-out);
+.isl-ic:active, .isl-chip:active, .isl-pal:active { transform: scale(.93); transition-duration: var(--dur-press); }
+
+/* On a phone the card carries the destinations: a pill each, and the page
+   the reader is on fills with the accent from its middle. */
+.isl-go { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375rem; }
+.isl-chip {
+  position: relative; overflow: hidden; height: 36px; isolation: isolate;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--border);
+  font-size: var(--fs-sm); color: var(--text); text-decoration: none; white-space: nowrap;
 }
-.isl-i {
-  position: relative; z-index: 1; height: 32px; padding: 0 .5rem;
-  display: flex; align-items: center; justify-content: center; gap: .4rem;
-  border: 0; background: none; border-radius: calc(var(--radius) - 3px); cursor: pointer;
-  font: inherit; font-size: var(--fs-xs); color: var(--text-muted); text-decoration: none; white-space: nowrap;
-  transition: color var(--dur-short) var(--ease-out);
+.isl-chip::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--accent);
+  opacity: 0; transform: scale(.2, .5); transition: transform var(--dur-spring) var(--ease-pop), opacity var(--dur-mid) ease;
 }
-.isl-i:hover, .isl-i[aria-checked="true"], .isl-i[aria-current="page"] { color: var(--text); }
-.isl-i[aria-current="page"] { font-weight: 700; }
-.isl-sw { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-.isl-go { display: none; }
-.isl-go .nav-badge { margin-left: .2rem; }
-.isl-out {
-  display: flex; align-items: center; gap: .55rem; padding: .6rem;
-  border-radius: var(--radius-sm); font-size: var(--fs-xs); color: var(--text-muted); text-decoration: none;
+.isl-chip[aria-current="page"] { color: var(--on-accent); font-weight: 700; }
+.isl-chip[aria-current="page"]::before { opacity: 1; transform: none; }
+.isl-chip .nav-badge { margin-left: .25rem; }
+.isl-chip[aria-current="page"] .nav-badge { background: var(--on-accent); color: var(--accent); }
+
+/* A colour is picked from a card of its own gradient. The picked one takes
+   a ring and a check that pops in. */
+.isl-pals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+.isl-pal {
+  position: relative; height: 60px; border: 0; padding: 0; cursor: pointer;
+  border-radius: var(--radius); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08);
 }
-.isl-out:hover { background: var(--surface-2); color: var(--text); }
-.isl-arr { margin-left: auto; }
+.isl-pal[aria-checked="true"] { box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4.5px var(--accent); }
+.isl-pal-name {
+  position: absolute; left: 7px; bottom: 7px; padding: 3px 8px; border-radius: 7px;
+  background: var(--surface); color: var(--text); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.3;
+}
+.isl-pal-chk {
+  position: absolute; top: 7px; right: 7px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--surface); color: var(--accent);
+  opacity: 0; transform: scale(.2); transition: transform var(--dur-spring) var(--ease-pop), opacity var(--dur-mid) ease;
+}
+.isl-pal[aria-checked="true"] .isl-pal-chk { opacity: 1; transform: none; }
 
 /* A phone has no keyboard to name and no room for the row's destinations, so
    the pill is two glyphs and its second button opens a card that carries the
@@ -810,10 +820,12 @@ html.js .isl { display: block; }
   .isl-b .ico-menu { display: block; }
   .isl-q { width: var(--ctl-md); padding: 0; }
   .isl-go { display: grid; }
-  .isl-card { width: min(19rem, calc(100vw - 1.8rem)); }
+  .isl-card { width: min(20rem, calc(100vw - 1.8rem)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .isl-shell, .isl-face, .isl-blob { transition: none; }
+  .isl-card, .isl.is-open .isl-card { transform: none; filter: none; }
+  .isl-card, .isl-ic, .isl-chip, .isl-pal, .isl-chip::before, .isl-pal-chk, .isl-tt .ico { transition: none; }
+  .isl-ic:active, .isl-chip:active, .isl-pal:active { transform: none; }
 }
 
 /* ── Paper header ─────────────────────────────────────────────────────── */

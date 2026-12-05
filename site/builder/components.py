@@ -534,8 +534,8 @@ def page(
     # a render. Shared state goes on `window.ProbeMemo` instead of exports.
     #
     # The unconditional ones are the ones every page carries: theme.js drives
-    # the nav card's 화면 and 색 테마 rows, nav.js
-    # the pill and the card it grows into, and the ⌘K palette is
+    # the nav card's 화면 button and colours, nav.js
+    # the pill and the card it opens, and the ⌘K palette is
     # reachable from anywhere — so its index, its matching rule and the script
     # itself ride along too, and so does `pillar.js`, since an axis chip on any
     # page opens its axis's popup. `defer` runs them in this order, which is
@@ -608,8 +608,8 @@ def repo_link() -> str:
     The site publishes one half of this project — the rewrites and the
     comparisons — and the other half is the part that produced them: the
     prompts, the human's `context/`, the format contracts, this generator. A
-    scripted page carries the link as the last line of the nav's settings
-    card (`nav_island()`); an unscripted page has no card, so the link stands
+    scripted page carries the link as a glyph in the top line of the nav's
+    settings card (`nav_island()`); an unscripted page has no card, so the link stands
     in the row on its own, drawn as an outlined glyph and named in `title`
     and `aria-label`. `site.css` keeps it off a scripted page.
     """
@@ -670,14 +670,6 @@ ACCENTS = (("상아", ""),
            ("노을", "terracotta"))
 
 
-def _seg(label: str, title: str, items: str) -> str:
-    """One row of the card that picks one of several: a track, the items,
-    and the indicator `nav.js` slides under whichever item is marked."""
-    tip = f' title="{title}"' if title else ""
-    return (f'<div class="isl-seg" role="radiogroup" aria-label="{label}"{tip}>'
-            f'<span class="isl-blob" aria-hidden="true"></span>{items}</div>')
-
-
 def nav_island(up: str, here: str = "") -> str:
     """The nav's right end on a scripted page: one pill, and the card it opens.
 
@@ -688,47 +680,46 @@ def nav_island(up: str, here: str = "") -> str:
     sliders glyph on a desktop, ☰ on a phone, because on a phone the card also
     carries the destinations the row hands over.
 
-    The card is the pill grown in place rather than a box dropped under it, so
-    the thing that opened is visibly the thing that was pressed. `nav.js`
-    animates the grow and the indicator in each row; `theme.js` owns what the
-    화면 and 색 테마 rows set. Every control in it is printed here, so the
-    script only moves what already exists.
+    The card drops from under the pill, out of its right corner, so the row's
+    links stay in view while it is open. Its top line is its name and three
+    glyphs: the repository, 화면 (one button that shows the theme it is in)
+    and ✕. Below it, on a phone, the destinations as a row of pills; then the
+    colours, each a card of its own gradient. Nothing in it carries a row
+    heading: each row is named by what it holds and by its `aria-label`.
+    `nav.js` opens and closes the card; `theme.js` owns what 화면 and the
+    colours set. Every control in it is printed here, so the scripts only
+    toggle what already exists.
 
     None of it works without a script, so `site.css` keeps the whole pill off
     an unscripted page, which falls back to the row of links and
     `repo_link()`.
     """
     go = "".join(
-        f'<a class="isl-i" href="{up}{href}"{_current(key, here)}>'
+        f'<a class="isl-chip" href="{up}{href}"{_current(key, here)}>'
         f'{label}{_badge(key)}</a>'
         for key, href, label in DESTINATIONS)
-    theme = (f'<button type="button" class="isl-i" role="radio" data-theme-set="light" '
-             f'aria-checked="false">{icon("sun", 14)}라이트</button>'
-             f'<button type="button" class="isl-i" role="radio" data-theme-set="dark" '
-             f'aria-checked="false">{icon("moon", 14)}다크</button>')
     accents = "".join(
-        f'<button type="button" class="isl-i" role="radio" data-accent-pick="{key}" '
-        f'aria-checked="false"><i class="isl-sw" data-sw="{key}"></i>{name}</button>'
+        f'<button type="button" class="isl-pal isl-sw" role="radio" data-sw="{key}" '
+        f'data-accent-pick="{key}" aria-checked="false"><span class="isl-pal-name">{name}</span>'
+        f'<span class="isl-pal-chk" aria-hidden="true">{icon("check", 12)}</span></button>'
         for name, key in ACCENTS)
     return f"""<div class="isl" data-isl>
-    <div class="isl-shell">
-      <div class="isl-face isl-rest is-on" data-isl-face="rest">
-        <button type="button" class="isl-q" data-cmdk-open aria-label="논문 찾기 (Ctrl K)"
-                title="논문 찾기 (Ctrl K)">{icon("search", 14)}<kbd data-cmdk-key>Ctrl K</kbd></button>
-        <span class="isl-sep" aria-hidden="true"></span>
-        <button type="button" class="isl-b" data-isl-open aria-expanded="false" aria-controls="isl-card"
-                aria-label="설정" title="설정">{icon("sliders", 15)}{icon("menu", 15)}</button>
-      </div>
-      <div class="isl-face isl-card" id="isl-card" data-isl-face="card" role="dialog"
-           aria-label="설정" tabindex="-1" inert>
-        <div class="isl-top"><span>설정</span>
-          <button type="button" class="isl-x" data-isl-close aria-label="닫기">{icon("close", 14)}</button></div>
-        <nav class="isl-sec isl-go" aria-label="이동"><span class="isl-h">이동</span>
-          <div class="isl-seg">{'<span class="isl-blob" aria-hidden="true"></span>'}{go}</div></nav>
-        <div class="isl-sec"><span class="isl-h">화면</span>{_seg("화면", "다크 모드 전환 (Ctrl+Shift+L)", theme)}</div>
-        <div class="isl-sec"><span class="isl-h">색 테마</span>{_seg("색 테마", "", accents)}</div>
-        <a class="isl-out" href="{REPO_URL}" target="_blank" rel="noopener noreferrer">{_github(15)}GitHub 저장소<span class="isl-arr" aria-hidden="true">↗</span></a>
-      </div>
+    <div class="isl-pill">
+      <button type="button" class="isl-q" data-cmdk-open aria-label="논문 찾기 (Ctrl K)"
+              title="논문 찾기 (Ctrl K)">{icon("search", 14)}<kbd data-cmdk-key>Ctrl K</kbd></button>
+      <span class="isl-sep" aria-hidden="true"></span>
+      <button type="button" class="isl-b" data-isl-open aria-expanded="false" aria-controls="isl-card"
+              aria-label="설정" title="설정">{icon("sliders", 15)}{icon("menu", 15)}</button>
+    </div>
+    <div class="isl-card" id="isl-card" role="dialog" aria-label="설정" tabindex="-1" inert>
+      <div class="isl-top"><span>설정</span>
+        <a class="isl-ic" href="{REPO_URL}" target="_blank" rel="noopener noreferrer"
+           aria-label="GitHub (새 탭)" title="GitHub">{_github(15)}</a>
+        <button type="button" class="isl-ic isl-tt" data-theme-toggle aria-pressed="false"
+                aria-label="다크 모드" title="다크 모드 전환 (Ctrl+Shift+L)">{icon("sun", 15)}{icon("moon", 15)}</button>
+        <button type="button" class="isl-ic" data-isl-close aria-label="닫기">{icon("close", 14)}</button></div>
+      <nav class="isl-go" aria-label="이동">{go}</nav>
+      <div class="isl-pals" role="radiogroup" aria-label="색 테마">{accents}</div>
     </div>
   </div>"""
 
