@@ -17,7 +17,7 @@ comment of the file that draws it.
 
 | Path | Role |
 |---|---|
-| `build-site.py` | Build entry point — `--out`, `--only <id>`, `--check`, `--strict`, `--serve`, `--index <file>`, `--search-api <url>`, `--scout-figures`, `--gap-titles` (see `--help`). A full build also writes `corpus.json` and `llms.txt` at the root and a `card.json` beside each paper page; `--only` writes none of them |
+| `build-site.py` | Build entry point — `--out`, `--only <id>`, `--check`, `--strict`, `--serve [--port]`, `--index <file>`, `--search-api <url>`, `--scout-figures`, `--gap-titles` (see `--help`). A full build also writes `corpus.json` and `llms.txt` at the root and a `card.json` beside each paper page; `--only` writes none of them |
 | `builder/corpus.py` | Rewrite discovery and order (by the commit that landed each rewrite), front-matter validation, pillar names, the analysis list's haystacks, and `score` — the one neighbour rule every surface ranks by |
 | `builder/frontmatter.py` | The flat `---` front-matter parser rewrites and comparisons are read with — no PyYAML |
 | `builder/render.py` | Markdown → HTML, the rule checks with no other home (its row in `analysis/AUTHORING.md` §5, and a comparison's fence and length rules), and the 재작성본 sibling marker |
