@@ -40,7 +40,6 @@ a row once it has ended.
 
 | 시작 | 끝 | 종류 | 이름 | 장소 | 출처 |
 |---|---|---|---|---|---|
-| 2026-12-04 | 2026-12-04 | 마감 | RSS 2027 초록 마감 | AoE | https://roboticsconference.org/ |
 | 2026-12-06 | 2026-12-09 | 학회 | Humanoids 2026 | Santa Clara | https://2026.ieee-humanoids.org/ |
 | 2026-12-06 | 2026-12-12 | 학회 | NeurIPS 2026 | Sydney | https://neurips.cc/ |
 | 2026-12-16 | 2026-12-16 | 발표 | ICLR 2027 결과 발표 | | https://iclr.cc/Conferences/2027/Dates |
