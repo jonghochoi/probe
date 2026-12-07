@@ -262,7 +262,9 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
 
     pair = (cmps[0].paper_ids[:2] if cmps else ids[:2]) + ids[:2]
     rest = [pid for pid in ids if pid not in pair[:2]] + ids
-    picks = [rest[0], pair[0], rest[1], pair[1], rest[2]]
+    # A partial build can hold fewer ids than the three rest picks, so they
+    # cycle the way the lanes above do.
+    picks = [rest[0], pair[0], rest[1 % len(rest)], pair[1], rest[2 % len(rest)]]
     spots = [(2, 30, 150, (14, 22, 30)), (9, 34, 180, (12, 20, 32)), (5, 92, 130, (18, 10, 24)),
              (8, 86, 170, (12, 20, 9)), (6, 30, 120, (20, 14, 26))]
 
