@@ -13,7 +13,6 @@ ships no runtime Python, no CDN request and no math JavaScript.
     python3 site/build-site.py --serve               # build + preview
     python3 site/build-site.py --check               # lint, write nothing
     python3 site/build-site.py --check --strict      # lint, fail on any warning
-    python3 site/build-site.py --index chunks.jsonl  # search index, no pages
 
 Requires `pip install -r site/requirements.txt`, plus Node with
 `npm install --no-save --prefix site/builder katex@0.16.22` for the math,
@@ -25,7 +24,6 @@ from __future__ import annotations
 import argparse
 import html as htmllib
 import json
-import os
 import re
 import shutil
 import sys
@@ -70,9 +68,6 @@ def build(args) -> int:
         if not papers:
             sys.stderr.write(f"error: no rewrite matched {args.only}\n")
             return 2
-
-    if args.index:
-        return write_index(Path(args.index), papers, problems)
 
     papers_by_id = {p.stem: p for p in papers}
     # A partial build cannot judge a comparison: `--only` drops papers a
@@ -138,7 +133,7 @@ def build(args) -> int:
 
     # Before a page is rendered, because every asset URL a page prints carries
     # a token hashed over what this build ships (`assets_out.version`).
-    index_js = pages.corpus_index(papers, comps, pillar_cards(), args.search_api)
+    index_js = pages.corpus_index(papers, comps, pillar_cards())
     assets_out.register("corpus-index.js", index_js)
 
     rendered: dict[Path, str] = {}
@@ -232,7 +227,7 @@ def build(args) -> int:
         )
     if agent_json:
         (out / "corpus.json").write_text(agent_json + "\n", encoding="utf-8")
-        (out / "llms.txt").write_text(catalog.llms_txt(cat, args.search_api),
+        (out / "llms.txt").write_text(catalog.llms_txt(cat),
                                       encoding="utf-8")
         for stem, card in cards.items():
             (out / "p" / stem).mkdir(parents=True, exist_ok=True)
@@ -240,7 +235,7 @@ def build(args) -> int:
                 json.dumps(card, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     # Every built rewrite, cut at its H3s beside its page for an agent that
     # has only the site. The anchors come from the renderer the page is built
-    # with, which is what lets a search hit name its section's file.
+    # with, so a section's file is named by the anchor its page carries.
     for paper in papers:
         renderer = DocRenderer(TocOnlyRenderer())
         renderer.render(paper.article or paper.body)
@@ -292,34 +287,6 @@ def build(args) -> int:
     return 0
 
 
-def write_index(path: Path, papers, problems: list[str]) -> int:
-    """Cut the rewrites into chunks and write them as JSONL.
-
-    Chunking needs the renderer — a chunk carries the anchor of the section it
-    deep-links into, and that comes from the `DocRenderer` the page is built
-    with rather than from a second slug parser. Nothing here reaches the
-    network: embedding and upload are `site/search/indexer.py`, so this half
-    runs in CI with no key.
-    """
-    from search import chunks as chunk_mod
-
-    out = []
-    for paper in papers:
-        renderer = DocRenderer(TocOnlyRenderer())
-        renderer.render(paper.article or paper.body)
-        out += chunk_mod.from_rewrite(paper, renderer.toc)
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as fh:
-        for chunk in out:
-            fh.write(json.dumps(chunk.as_dict(), ensure_ascii=False) + "\n")
-    print(f"build-site --index: {len(out)} chunk(s) "
-          f"across {len(papers)} rewrite(s) → {path}")
-    for line in problems:
-        sys.stderr.write(f"warning: {line}\n")
-    return 0
-
-
 def serve(out: Path, port: int) -> None:
     """Preview under the same `/probe/` prefix Pages will use.
 
@@ -357,8 +324,6 @@ def main() -> int:
     ap.add_argument("--out", default=".site", help="output directory (default: .site)")
     ap.add_argument("--only", nargs="*", help="build only these arXiv ids")
     ap.add_argument("--check", action="store_true", help="lint only; write nothing")
-    ap.add_argument("--index", metavar="FILE",
-                    help="write the search index (JSONL) and build no pages")
     ap.add_argument("--strict", action="store_true", help="fail on any warning")
     ap.add_argument("--scout-figures", action="store_true",
                     help="fetch each scouted paper's overview figure from arXiv "
@@ -368,9 +333,6 @@ def main() -> int:
                          "(cached in .site-cache/)")
     ap.add_argument("--serve", action="store_true", help="serve --out after building")
     ap.add_argument("--port", type=int, default=8000)
-    ap.add_argument("--search-api", default=os.environ.get("PROBE_SEARCH_API", ""),
-                    metavar="URL",
-                    help="semantic-search endpoint; omitted, the site makes no requests")
     args = ap.parse_args()
 
     code = build(args)

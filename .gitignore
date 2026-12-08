@@ -12,8 +12,6 @@ venv/
 # installed on demand with `npm install --no-save`.
 .site/
 .site-cache/
-# The search chunks `build-site.py --index` writes for `site/search/indexer.py`.
-.search/
 site/builder/node_modules/
 # …and anywhere else a stray `npm install` puts them.
 node_modules/

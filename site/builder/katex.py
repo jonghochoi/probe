@@ -157,8 +157,8 @@ class KatexRenderer:
 
 class TocOnlyRenderer:
     """A stand-in for `KatexRenderer` when only a document's headings are
-    wanted — the section files and the search chunks cut a rewrite at its
-    H3s and never publish its math. Each formula becomes an empty element
+    wanted — the section files cut a rewrite at its H3s and never publish
+    its math. Each formula becomes an empty element
     carrying its TeX, so nothing runs Node.
     """
 

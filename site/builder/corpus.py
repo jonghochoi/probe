@@ -509,7 +509,7 @@ def plain_text(md: str, limit: int = 240) -> str:
 # built instead from the parts of a rewrite that *name* things: headings, term
 # panels, figure captions, the summary in full. The prose that explains them is
 # left out; it is where lexical matching pays the most bytes for the least
-# recall, and it is what the semantic index is for.
+# recall.
 #
 # Two fields per paper, because where a word appears is itself a signal:
 # `search_key` is the identity (title, tagline, authors, metric, id, axes), and

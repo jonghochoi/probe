@@ -1,8 +1,8 @@
 # site/CLAUDE.md
 
 Rules for the reading site's generator. `site/README.md` maps what is in the
-folder and how to build it locally; `site/search/README.md` does the same for
-semantic search. This file is only the invariants a change here must not break.
+folder and how to build it locally. This file is only the invariants a change
+here must not break.
 Repo-wide rules are in the root `CLAUDE.md`.
 
 ## The build implements contracts it does not own
@@ -153,11 +153,6 @@ what its cache holds: a paper it lacks shows no figure, or its rail name with
 no title. A paper arXiv cannot reach is not remembered, so the next fetch asks
 again.
 
-**Search is an enhancement.** A build without `--search-api` carries no
-endpoint in `assets/corpus-index.js`, so the ⌘K palette shows no 의미 tab and
-the site makes no request. `site/search/verify.py` needs a key and egress, so it
-is run by hand and never in CI.
-
 **`corpus.json` carries front matter and relations, never bodies.** It exists
 to fit one context window beside an agent's question, so a record points at the
 raw Markdown rather than holding it, and the build refuses the file past
@@ -173,20 +168,18 @@ it is `corpus.score`, the rule the page's own neighbour row ranks by.
 **Section files are the page's own headings, never a second parser.** A full
 build writes each rewrite's H3s as `p/<id>/s/<anchor>.md` with
 `p/<id>/sections.json` beside the page, cut by `catalog.section_files` and
-named by the anchors `DocRenderer` gives the page — the anchors a search hit
-returns. No reader surface links them; the page stays one page.
+named by the anchors `DocRenderer` gives the page. No reader surface links
+them; the page stays one page.
 
 **`query.py` runs with the standard library.** An agent in a checkout has not
 run `pip install`, so `query.py` and every `builder/` module it imports —
 `catalog`, `corpus`, `comparisons`, `decisions` and theirs —
-keep a third-party import out of module scope. `query.py search` is the one
-subcommand that touches the network, and it points at `catalog --match` when
-the endpoint cannot be reached.
+keep a third-party import out of module scope, and no subcommand touches the
+network.
 
 **The pillar set is hard-coded, not read.** `PILLAR_NAMES` and `PILLAR_LABELS`
-in `builder/corpus.py` (the build refuses to start when the two disagree),
-`PILLARS` in `search/function/search.ts` and the `--p<n>` tokens in the CSS each
-carry it. Adding a pillar walks the checklist in `context/CLAUDE.md`.
+in `builder/corpus.py` (the build refuses to start when the two disagree) and
+the `--p<n>` tokens in the CSS each carry it. Adding a pillar walks the checklist in `context/CLAUDE.md`.
 
 ## What each build command sees
 
