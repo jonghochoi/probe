@@ -219,6 +219,15 @@ def equation(data: dict, katex_block, inline_md) -> str:
                 f"probe-eq[{tex[:32]}…]: each symbol needs at least `sym` "
                 f"(got {entry!r})"
             )
+        if "$" in str(entry["sym"]) or "`" in str(entry["sym"]):
+            # The cell is wrapped as math below, so a `sym` that brings its own
+            # delimiters nests one math span inside another and KaTeX prints
+            # the source in red.
+            raise FenceError(
+                f"probe-eq: the `sym` of {entry.get('name', '')!r} carries its "
+                f"own math delimiters — write it as raw LaTeX like `tex`; the "
+                f"build adds the delimiters"
+            )
         rows += (
             '<div class="sym-row">'
             # The corpus math dialect is GitHub's `$`X`$`, so the symbol cell

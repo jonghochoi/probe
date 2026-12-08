@@ -475,13 +475,16 @@ explains it; an Act 2 with no figure while the paper has one is wrong.
 ### 2-7. R7 — Math
 
 - Inline math is `` $`X`$ ``. Display math goes in a `probe-eq` fence, which
-  carries its reading line and symbol table with it. `tex` is raw LaTeX with no
-  delimiters. Full dialect and its failure modes: §3-1.
+  carries its reading line and symbol table with it. `tex` and each `sym` are
+  raw LaTeX with no delimiters — the build sets a `sym` as inline math itself,
+  so a `sym` written `` $`X`$ `` nests one span in another and publishes its
+  source in red, and the build refuses it. Two symbols in one cell are one
+  LaTeX string (`K_{p},\ K_{d}`). Full dialect and its failure modes: §3-1.
 
       ```probe-eq
       {"read": "<이 식을 한국어 문장으로 읽으면>",
        "tex": "<LaTeX, 구분자 없이>",
-       "symbols": [{"sym": "<기호>", "name": "<이름>", "note": "<설명>"},
+       "symbols": [{"sym": "<LaTeX, 구분자 없이>", "name": "<이름>", "note": "<설명>"},
                    {"sym": "<기호>", "name": "<이름>", "note": "<설명>"}]}
       ```
 

@@ -61,6 +61,7 @@ class KatexRenderer:
         self._cache: dict[str, str] = {}
         self._pending: dict[str, tuple[str, bool]] = {}
         self.warnings: list[dict] = []
+        self._warned: set[str] = set()
         self.rendered = 0
         self._load_cache()
 
@@ -89,6 +90,12 @@ class KatexRenderer:
         h = _key(tex, display)
         if h not in self._cache:
             self._pending[h] = (tex, display)
+        elif h not in self._warned and 'class="katex-error"' in self._cache[h]:
+            # A warm cache skips the render that would report the parse
+            # error, so a cached one is reported from its stored HTML.
+            self._warned.add(h)
+            self.warnings.append({"h": h, "tex": tex, "code": "parse",
+                                  "msg": "KaTeX parse error (cached render)"})
         return f"<!--K:{h}-->"
 
     def inline(self, tex: str) -> str:
@@ -134,7 +141,9 @@ class KatexRenderer:
 
         result = json.loads(proc.stdout)
         self._cache.update(result["html"])
-        self.warnings.extend(result.get("warnings", []))
+        for warning in result.get("warnings", []):
+            self._warned.add(warning["h"])
+            self.warnings.append(warning)
         self.rendered += len(self._pending)
         self._pending.clear()
 

@@ -1895,6 +1895,28 @@ _WORD = re.compile(r"[가-힣A-Za-z0-9]{2,}")
 
 
 _CAP_MATH = re.compile(r"\$([^$]+)\$")
+_XCOLOR = re.compile(r"\\(color|textcolor)\[(rgb|RGB|HTML|gray)\]\{([^{}]*)\}")
+
+
+def _xcolor(m: re.Match[str]) -> str:
+    """xcolor's `\\color[model]{spec}` as the `\\color{#rrggbb}` KaTeX reads.
+
+    KaTeX takes no colour model, so a caption LaTeXML kept in xcolor's form
+    is a parse error; a spec this cannot read is left for KaTeX to report."""
+    cmd, model, spec = m.groups()
+    try:
+        if model == "HTML":
+            rgb = [int(spec.strip()[i:i + 2], 16) for i in (0, 2, 4)]
+        elif model == "gray":
+            rgb = [round(float(spec) * 255)] * 3
+        else:
+            parts = [float(v) for v in spec.split(",")]
+            if len(parts) != 3:
+                return m.group(0)
+            rgb = [round(v * 255) if model == "rgb" else round(v) for v in parts]
+    except ValueError:
+        return m.group(0)
+    return f"\\{cmd}{{#{''.join(f'{max(0, min(255, v)):02x}' for v in rgb)}}}"
 
 
 def _caption(text: str, katex) -> str:
@@ -1905,7 +1927,7 @@ def _caption(text: str, katex) -> str:
     out, at = [], 0
     for m in _CAP_MATH.finditer(text):
         out.append(c.esc(text[at:m.start()]))
-        tex = m.group(1).strip()
+        tex = _XCOLOR.sub(_xcolor, m.group(1).strip())
         out.append(katex.inline(tex) if katex is not None else c.esc(tex))
         at = m.end()
     return "".join(out) + c.esc(text[at:])

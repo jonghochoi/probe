@@ -282,6 +282,10 @@ def build(args) -> int:
         )
     for line in problems:
         sys.stderr.write(f"warning: {line}\n")
+    for item in getattr(katex, "warnings", []):
+        sys.stderr.write(f"warning: katex {item.get('code')}: "
+                         f"{str(item.get('tex', ''))[:80]!r} — "
+                         f"{htmllib.unescape(str(item.get('msg', '')))[:160]}\n")
     if args.strict and (problems or warn):
         sys.stderr.write("error: --strict and the build was not clean\n")
         return 1
