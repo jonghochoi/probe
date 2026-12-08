@@ -4,8 +4,10 @@
 // stdout: {"html": {"<hash>": "<span class=\"katex\">…"}, "warnings": [...]}
 //
 // `throwOnError: false` renders a broken macro red-and-visible instead of
-// aborting the build, so a render failure stays visible. Every failure is still reported on `warnings` so `--strict` can
-// fail the build on a *new* one.
+// aborting the build, so a render failure stays visible. A parse error under
+// that option neither throws nor reaches `strict`: it comes back as a
+// `katex-error` span, so the output is scanned for one. Every failure is
+// reported on `warnings` so `--strict` can fail the build on a *new* one.
 
 import { readFileSync } from "node:fs";
 import katex from "katex";
@@ -27,6 +29,10 @@ for (const { h, tex, display } of input.items) {
       output: "html",
       trust: false,
     });
+    const parseError = out.match(/<span class="katex-error" title="([^"]*)"/);
+    if (parseError) {
+      warnings.push({ h, tex, code: "parse", msg: parseError[1] });
+    }
   } catch (err) {
     warnings.push({ h, tex, code: "fatal", msg: String(err && err.message) });
     // Keep the raw TeX visible rather than emitting nothing.
