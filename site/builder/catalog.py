@@ -160,8 +160,8 @@ def section_files(paper: Paper, toc: list[dict]) -> list[dict]:
     own headings, linked from no reader surface.
 
     `toc` is the page renderer's (`DocRenderer.toc`), so a section file is
-    named by the anchor the page carries and a semantic-search hit, which
-    returns that anchor, names its file directly. The H3s here and the toc's
+    named by the anchor the page carries, so a link to a section names its
+    file directly. The H3s here and the toc's
     are the same headings in the same order; a body where they disagree yields
     nothing rather than files under the wrong names.
     """
@@ -338,13 +338,12 @@ def tiers(cat: dict) -> tuple[dict, dict[str, dict]]:
     return head | {"urls": URLS, "papers": papers, "comparisons": comps}, cards
 
 
-def llms_txt(cat: dict, search_api: str = "") -> str:
+def llms_txt(cat: dict) -> str:
     """`llms.txt` — the one URL an agent is handed, saying where the rest is.
 
     Descriptive only: what the corpus is, where each kind of file lives and one
     line per document. How to *use* it for a task is a procedure, and
-    procedures live in `.claude/prompts/`. `search_api` is the build's
-    semantic-search endpoint; given one, its contract is listed too.
+    procedures live in `.claude/prompts/`.
     """
     site, src = cat["site"], cat["source"]
     lines = [
@@ -389,23 +388,6 @@ def llms_txt(cat: dict, search_api: str = "") -> str:
         f"- In a checkout, `python3 site/query.py --help` answers the same "
         "questions from the repo, standard library only.",
         "",
-    ]
-    if search_api:
-        lines += [
-            "## Search",
-            "",
-            f"Semantic search over the rewrites' sections, terms and figure captions "
-            f"(comparisons are not indexed), Korean or English: `POST {search_api}` "
-            "with JSON `{\"q\": \"...\", \"limit\": 12, \"pillars\": [\"P5\"]}` "
-            "(`limit` at most 24, `pillars` optional). It answers `{\"hits\": [...], "
-            "\"expanded\": [...]}`; a hit carries `paperId`, `kind`, `title`, "
-            "`anchor` and a 240-character `snippet` — passages to open, not the "
-            "text itself. `p/<paperId>/s/<anchor>.md` is the section a hit points "
-            "into. 30 requests a minute; `python3 site/query.py search` asks it "
-            "from a checkout.",
-            "",
-        ]
-    lines += [
         "## Pillars",
         "",
     ]

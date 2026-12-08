@@ -37,7 +37,7 @@ CORPUS_INDEX_BUDGET = 100 * 1024
 
 
 def corpus_index(papers: list[Paper], comps: list | None = None,
-                 axes: dict | None = None, search_api: str = "") -> str:
+                 axes: dict | None = None) -> str:
     """`assets/corpus-index.js` — the corpus, as much of it as a row needs.
 
     One file for the whole site rather than a blob inlined into every page: the
@@ -74,10 +74,6 @@ def corpus_index(papers: list[Paper], comps: list | None = None,
     page already carries this file. A paper's `d` is the `D#` codes it cites,
     which is how a `D#` card lists the other rewrites that cite the same
     question; a paper that cites none carries no key.
-
-    `searchApi` is the semantic-search endpoint, present only when the build
-    was given one: the palette's 의미 tab asks it, and every page carries the
-    palette. Absent, the palette shows no tab and the site makes no request.
     """
     ordered = sorted(papers, key=lambda p: p.order_key, reverse=True)
     ranked = sorted(comps or [], key=lambda x: x.order_key, reverse=True)
@@ -98,8 +94,6 @@ def corpus_index(papers: list[Paper], comps: list | None = None,
             for x in ranked
         ],
     }
-    if search_api:
-        payload["searchApi"] = search_api
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     return f"window.ProbeIndex={body};\n"
 

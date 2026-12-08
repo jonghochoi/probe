@@ -109,9 +109,7 @@ PROCEDURE
      is shared vocabulary (its row lists the `D#` codes behind it), `cites` /
      `mentions` are the rewrite's own reaching, and `compared_with` and
      `nearby_comparison` are questions already argued.
-   - A TOPIC: `search "<the topic as written>"` first (semantic; when it
-     cannot reach the endpoint, go on without it), then `catalog --match`
-     with two to four terms, Korean and English both
+   - A TOPIC: `catalog --match` with two to four terms, Korean and English both
      (`"지연|latency|asynchronous"`), narrowed by `--pillar` / `--decision`.
      Keep at most eight, and say for each which field matched.
    - SET: no search widens the set. `show` and `related` each member in

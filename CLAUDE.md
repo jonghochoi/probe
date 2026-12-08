@@ -65,10 +65,8 @@ file the row points at.
 | `site/` | human | The reading site's generator. Folder map: `site/README.md` |
 | `site/query.py` | human | The agent's standard-library query CLI over a checkout |
 | `site/CLAUDE.md` | human | Rules for `site/` — the invariants a build change must not break |
-| `site/search/` | human | Semantic search over the rewrites. Folder map: `site/search/README.md` |
-| `site/search/SETUP.md` | human | Operator guide for redeploying the search function after a merge — upload, empty the query cache, verify |
 | `linters/` | human | One gate per rule set — each script's docstring says what it checks; "Local checks" below says when to run it |
-| `.github/workflows/` | human | Every lint on PRs (`check-commit-style` reads **every commit subject** the PR carries, since a rebase merge lands each as written), `check-scouting-format` also on `push` to `main`, and `deploy-site.yml` — PR build, Pages deploy, semantic re-index |
+| `.github/workflows/` | human | Every lint on PRs (`check-commit-style` reads **every commit subject** the PR carries, since a rebase merge lands each as written), `check-scouting-format` also on `push` to `main`, and `deploy-site.yml` — PR build and Pages deploy |
 
 ## Commit message style
 
@@ -222,7 +220,6 @@ the ones your change touches before pushing.
 | `distinction/render-distinction.py`, `site/builder/charts.py`, `site/builder/decisions.py`, `site.css` tokens or `charts.css` | `python3 -I -S distinction/render-distinction.py <a versus note, report or code note> -o <scratch>.html` (`-S` proves the standard library suffices) |
 | `site/query.py`, `site/builder/catalog.py` | `python3 -I -S site/query.py catalog >/dev/null` (`-S` proves the standard library suffices) |
 | `assets/build-art.py` | `python3 assets/build-art.py --check` |
-| `site/search/function/` | `npx esbuild@0.28.2 site/search/function/search.ts --loader:.ts=ts --outfile=/dev/null` |
 
 The site build is the only one with dependencies — `pip install -r
 site/requirements.txt`, and for the full build the Node packages
