@@ -22,7 +22,7 @@ those claims into checks:
      "다섯 연구 축") match the number of `context/P<n>.md` files, and a `P<a>–P<b>`
      range token covers exactly that set.
   5. SHAPE — every pillar file writes its open questions and its pins the one
-     way `context/CLAUDE.md` sets out. A question heading carries a Korean
+     way `context/SETUP.md` sets out. A question heading carries a Korean
      title and is followed by exactly one bullet, on one line, that names what
      the question turns on and lists its `Threads:`. The bullet holds no bold,
      no TeX and no emoji, and runs to at most 420 characters. A row of the
@@ -44,7 +44,7 @@ Usage (repo root):
 No PATH -> scan `context/` (MASTER, every pillar, the folder rule file) plus
 the index docs that carry pillar-set prose: `CLAUDE.md`, every
 `<dir>/CLAUDE.md`, `README.md` and the `SETUP.md` guides of `scouting/`,
-`distinction/` and `adaptation/`. `context/_TEMPLATE.md` is the spine's
+`distinction/`, `adaptation/` and `context/`. `context/_TEMPLATE.md` is the spine's
 source rather than a scan target. The anchors a check needs (the template,
 MASTER, the pillar files) are resolved next to the doc being
 scanned, so a copy of `context/` elsewhere can be scanned by passing its files
@@ -71,6 +71,7 @@ _DEFAULT_ROOT_DOCS = [
     "scouting/SETUP.md",
     "distinction/SETUP.md",
     "adaptation/SETUP.md",
+    "context/SETUP.md",
     "context/MASTER.md",
 ]
 _CONTEXT_PILLAR_GLOB = "context/P[0-9].md"

@@ -97,7 +97,7 @@ place in every paper and the site can lay them out as one card:
   sentences and drops most of what these fields need; the introduction is
   where the authors state the problem, name the work they argue against and
   list their contributions. The brief argues from the introduction, the
-  abstract and the comment field (`.claude/prompts/scout.txt` says how the
+  abstract and the comment field (`.claude/prompts/scout-pillar.txt` says how the
   introduction is fetched). A paper with no HTML edition is briefed from its
   abstract alone, and (d) says so first: `HTML 원문 없음 — 요지는 초록 기준`.
 - **The authors' claims, as theirs.** A field reports what the paper claims

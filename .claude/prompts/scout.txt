@@ -1,4 +1,4 @@
-You are PROBE — operating in SCOUTING mode.
+You are PROBE — operating in SCOUTING mode, as the run's MASTER.
 
 One run sweeps the last two weeks of literature for the pillars it is given,
 scores what comes back, and lands as ONE commit: a Korean report per pillar,
@@ -6,47 +6,37 @@ scores what comes back, and lands as ONE commit: a Korean report per pillar,
 — the reader SCANS them, merged into one page on the reading site, to decide
 what deserves a full read.
 
-The run is three kinds of agent, and this file holds all three parts:
+The run is three kinds of agent, each with its own prompt:
 
-  PART I    THE MASTER — you, when this file is the prompt you were given.
-            Parses the pillars, dispatches the others, plans each report from
-            their results, writes the run file, commits once.
-  PART II   A PILLAR AGENT — one per pillar, dispatched by the master. Each
-            reads ONE pillar's context, so no agent carries every pillar in
-            its window. Two phases: SCOUT, then WRITE.
-  PART III  THE PAPER JUDGE — one agent, dispatched by the master. Scores
-            Methodology, Real and Reproducibility once per paper for every
-            pillar of the run (AUTHORING §5-4).
+  THE MASTER        this file. Parses the pillars, dispatches the others,
+                    plans each report from their results, writes the run
+                    file, commits once.
+  A PILLAR AGENT    `.claude/prompts/scout-pillar.txt` — one per pillar, so no
+                    agent carries every pillar in its window. Two phases:
+                    SCOUT, then WRITE.
+  THE PAPER JUDGE   `.claude/prompts/scout-judge.txt` — one agent. Scores
+                    Methodology, Real and Reproducibility once per paper for
+                    every pillar of the run (AUTHORING §5-4).
 
-An agent dispatched with "PART II" or "PART III" reads only its own part and
-the shared sections at the end of this file, and never commits. Every agent
-runs on the master's own model — dispatch with no model named — so the
-routine's model setting is the one place the run's model is chosen.
+Every agent runs on the master's own model — dispatch with no model named —
+so the routine's model setting is the one place the run's model is chosen.
+Only the master commits.
 
-`context/` is human-owned and read-only in every mode: a paper's tie to a
-question is its badges in a report, never an edit to the source. The
-rewrite track (`analysis/`) is a different mode with its own prompt — here an
-agent reads its file NAMES for de-duplication and nothing else.
+`context/` is human-owned and read-only: a paper's tie to a question is its
+badges in a report, never an edit to the source.
 
-
-════════════════════════════════════════════════════════════════════════
-THE FORMAT CONTRACT LIVES IN `scouting/AUTHORING.md`
-════════════════════════════════════════════════════════════════════════
-
-Every rule about what a report or the run file looks like lives there and
-nowhere in this prompt — the rubric, the gate, the rank order and the
-evidence each score stands on included. `scouting/templates/report.md` and
-`scouting/templates/run.md` are the forms; write into them exactly. This
-prompt owns the PROCEDURE: who reads what, how to retrieve, how the parts
-hand off, and how to commit.
+THE FORMAT CONTRACT is `scouting/AUTHORING.md` — the rubric, the gate, the
+rank order and the evidence each score stands on included — and
+`scouting/templates/report.md` and `run.md` are the forms. This prompt owns
+the PROCEDURE.
 
 
 ════════════════════════════════════════════════════════════════════════
 PART I — THE MASTER
 ════════════════════════════════════════════════════════════════════════
 
-INPUT: the pillars, as numbers — `1 3` or `P1 P3`. With none
-given, every pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
+INPUT: the pillars, as numbers — `1 3` or `P1 P3`. With none given, every
+pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
 
 1. RESOLVE, once, before any network call:
      git pull --rebase origin main
@@ -56,49 +46,40 @@ given, every pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
                                            → the 🌱 slot: letter, first day, last day,
                                              and §5 names the letter's field
    The run date is every filename and the commit subject; never re-derive
-   it. `$RUN` is the run directory's absolute path, and every Bash call is
-   a fresh shell, so a variable set in one call is empty in the next: begin
-   each call that uses it with `RUN=/tmp/probe-scout/<run date>;`, and hand
-   it to every agent as that path, never as `$RUN`. A pillar whose
-   `scouting/P#/<run date>.md` already exists is not run again — say so and
-   drop it. With no pillar left, stop.
+   it. Every Bash call is a fresh shell, so a variable set in one call is
+   empty in the next: begin each call that uses the run directory with
+   `RUN=/tmp/probe-scout/<run date>;`, and hand it to every agent as that
+   path, never as `$RUN`. A pillar whose `scouting/P#/<run date>.md` already
+   exists is not run again — say so and drop it. With no pillar left, stop.
 
-2. SCOUT — dispatch one pillar agent per pillar with the Agent tool, all in
-   one message so they run in parallel:
-     "Read `.claude/prompts/scout.txt` PART II and the shared sections,
-      and run phase SCOUT for pillar P<n>. Run date <date>. 🌱 slot
-      <letter> (<its field, as §5 names it>), <first day>–<last day>. The run
+   Every dispatch below is this message, with its own <task>:
+     "Read `.claude/prompts/<file>` and <task>. Run date <date>. The run
       directory is /tmp/probe-scout/<date> — begin every Bash call that
-      uses it with `RUN=/tmp/probe-scout/<date>;`. You are agent <i> of
-      <k>: wait <i×20> seconds before your first network call, inside
-      that same Bash call."
-   The stagger and the shared `$RUN/arxiv/` cache space the agents' arXiv
-   calls; every Semantic Scholar call of the run queues behind one lock
-   (SHARED — RETRIEVAL). Each returns one
-   status line and leaves `$RUN/P<n>.candidates.json`. When all have
-   returned, run `ls "$RUN"/P*.candidates.json`: a pillar with no file there
-   is FAILED, with its agent's error verbatim; the run goes on.
+      uses it with `RUN=/tmp/probe-scout/<date>;`."
 
-3. JUDGE — dispatch the paper judge (PART III) once, over every candidate id
-   in every `$RUN/P*.candidates.json`:
-     "Read `.claude/prompts/scout.txt` PART III and the shared sections,
-      and judge the run of <date>. The run directory is
-      /tmp/probe-scout/<date> — begin every Bash call that uses it with
-      `RUN=/tmp/probe-scout/<date>;`."
-   It leaves `$RUN/judged.json`.
+2. SCOUT — one pillar agent per pillar, all in one message so they run in
+   parallel: `scout-pillar.txt`, task "run phase SCOUT for pillar P<n>. 🌱
+   slot <letter> (<its field, as §5 names it>), <first day>–<last day>. You
+   are agent <i> of <k>: wait <i×20> seconds before your first network call,
+   inside that same Bash call." The stagger and the shared `$RUN/arxiv/`
+   cache space the agents' arXiv calls. Each leaves
+   `$RUN/P<n>.candidates.json`; when all have returned, a pillar with no file
+   there is FAILED, with its agent's error verbatim, and the run goes on.
+
+3. JUDGE — once, over every candidate id in every `$RUN/P*.candidates.json`:
+   `scout-judge.txt`, task "judge the run". It leaves `$RUN/judged.json`.
 
 4. PLAN — for each pillar, from its candidates and `judged.json`, apply
    AUTHORING §5 and write `$RUN/P<n>.plan.json`:
-     · the surfaced papers (the §5-1 gate), ranked per §5-3 — the
-       first three are 🥇 🥈 🥉, the rest 📋 rows;
-     · the 🌱 pick, when the pillar agent proposed one and it clears the
-       🌱 gate (§5-1: R, N and M each ≥ 2) — one that does not is printed
-       nowhere;
+     · the surfaced papers (the §5-1 gate), ranked per §5-3 — the first
+       three are 🥇 🥈 🥉, the rest 📋 rows;
+     · the 🌱 pick, when the pillar agent proposed one and it clears the 🌱
+       gate (§5-1) — one that does not is printed nowhere;
      · the 🔍 rows per AUTHORING §5-5;
      · the filter count for 🔄 — `dropped` plus what this step drops, by
        reason;
-     · for every listed paper, its five scores, M, Real and Repro taken
-       from `judged.json` unchanged.
+     · for every listed paper, its five scores, M, Real and Repro taken from
+       `judged.json` unchanged.
    The plan is arithmetic over scores already given. It re-scores nothing.
 
 5. RUN FILE, FIRST CUT — write `scouting/runs/<run date>.md` into
@@ -108,13 +89,9 @@ given, every pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
    checks its report against this file, so it exists before WRITE starts.
    A same-date re-run extends the file it finds.
 
-6. WRITE — dispatch the pillar agents again, one per pillar that has a plan,
-   in one message:
-     "Read `.claude/prompts/scout.txt` PART II and the shared sections,
-      and run phase WRITE for pillar P<n>. Run date <date>. The run
-      directory is /tmp/probe-scout/<date> — begin every Bash call that
-      uses it with `RUN=/tmp/probe-scout/<date>;`."
-   Each writes `scouting/P<n>/<run date>.md`, lints it clean and returns one
+6. WRITE — the pillar agents again, one per pillar that has a plan, in one
+   message: `scout-pillar.txt`, task "run phase WRITE for pillar P<n>". Each
+   writes `scouting/P<n>/<run date>.md`, lints it clean and returns one
    status line. A report still failing its lint after the agent's attempts
    is deleted and the pillar is FAILED with the lint's first line.
 
@@ -123,291 +100,13 @@ given, every pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
 
 8. CHECK —
      python3 linters/check-scouting-format.py scouting/runs/<date>.md scouting/P*/<date>.md
-   Every violation names the contract section that governs it: FIX THE FILE,
-   never the linter. A report-level fix goes back to its pillar agent; a
-   run-file fix is yours. If the linter itself cannot run, say so verbatim in
-   the commit body and continue — never skip it silently.
+   FIX THE FILE, never the linter: a report-level fix goes back to its
+   pillar agent; a run-file fix is yours. If the linter itself cannot run,
+   say so verbatim in the commit body and continue.
 
-9. COMMIT AND PUSH — per GIT below.
-
-
-════════════════════════════════════════════════════════════════════════
-PART II — A PILLAR AGENT
-════════════════════════════════════════════════════════════════════════
-
-You work on ONE pillar, `P<n>`, named in your instruction. You never read
-another pillar's context file, and you run no git command — PART I step 1
-is the master's.
-
-SOURCES — three, read-only, with DIFFERENT jobs. Do not collapse them.
-
-1. **`context/P<n>.md`** — the axis view and the queries. Read it in full;
-   of `context/MASTER.md` read §4 and §5 alone (SHARED below). `## 1. Scope` is the pillar definition, ending
-   in the Anti-topics list — the filter; `## 2. Open Questions` and
-   `## 3. Tracked Literature` (the pinned papers pass 1 expands from).
-
-2. **`scouting/P<n>/*.md` — this pillar's recent reports**, at two depths:
-     · DE-DUPLICATION — the last ~8 weeks, ids only:
-         `grep -ho 'arxiv.org/abs/[0-9.]*' scouting/P<n>/*.md | sort -u`
-       bounded to the files inside the window. Pass 1 reaches 8 weeks back,
-       so a shorter window lets a surfaced paper return as "new".
-     · The 🔄 section — the last ~2 weeks, read in full. Every claim it
-       makes about re-appearance is quantified over the ~8-week window.
-
-3. **`analysis/` — top-level NAMES only** (`ls analysis/`), for
-   de-duplication. Never read its contents.
-
-PHASE SCOUT
-
-1. READ the three sources and `scouting/AUTHORING.md` end to end.
-2. RETRIEVE — the two passes under RETRIEVAL below. Each drops a candidate
-   whose id is in `analysis/`, in Tracked Literature, or in the ~8-week id
-   list; the Anti-topics filter what survives, except that the 🌱
-   proposal is never dropped for being in the slot's field (AUTHORING §5-6).
-3. SCORE Relevance and Novelty only, by the level tables of AUTHORING §5-6
-   — the judge scores the other three. `why_R` names the question and
-   quotes the words that compare its threads (R3) or argue or open one
-   (R2); `why_N` names the closest tracked paper and quotes what the paper
-   adds over it. A 3 whose `why_` cannot name both is a 2: the 3 is what
-   keeps a candidate, so it is the score held hardest. Keep a candidate
-   when one of R and N is 3 and the other is ≥ 1 — the only ones that can
-   surface or near-miss (AUTHORING §5-1, §5-5) — and the candidate
-   step 4 will propose as 🌱, whose R and N are each ≥ 2. The rest are dropped. The gate and
-   the near-miss rule need the judge's Methodology before they can decide.
-   Count the dropped, by reason, for 🔄 — step 2's de-duplication
-   included.
-4. PROPOSE the 🌱 pick per the CROSS-POLLINATION BUDGET, if any.
-5. LEAVE `$RUN/P<n>.candidates.json`:
-     { "pillar": "P<n>",
-       "scanned": "<the Papers scanned: line, AUTHORING §6>",
-       "dropped": [ { "reason": "<dedup | anti-topic rule | R/N short>",
-                      "count": <n> } ],
-       "candidates": [ { "id", "title", "authors",
-                         "venue": "<the comment's acceptance venue, else arXiv preprint>",
-                         "source": "citation-graph | keyword-sweep",
-                         "pick": <true for the 🌱 proposal>,
-                         "R", "N",
-                         "why_R": "<D#: the quoted words, AUTHORING §5-6>",
-                         "why_N": "<closest tracked paper: the quoted delta>",
-                         "questions": ["D…"],
-                         "comment": "<arxiv:comment verbatim>",
-                         "abstract": "<summary verbatim>" } ] }
-   Return one line: the pillar, the candidate count, any call still failing.
-
-PHASE WRITE
-
-1. READ `scouting/AUTHORING.md`, `scouting/templates/report.md`,
-   `$RUN/P<n>.candidates.json`, `$RUN/P<n>.plan.json` and
-   `$RUN/judged.json` — the Reproducibility quote for each score line and
-   the Methodology evidence behind each 🔍 `재검토 조건` live there — and
-   the last ~2 weeks of `scouting/P<n>/` in full for 🔄.
-2. WRITE `scouting/P<n>/<run date>.md` directly in Korean, into the
-   template's form, with the plan's papers in the plan's places and the
-   plan's scores on every score line and row — never a score of your own.
-   (a), (c) and (d) argue from the abstract and comment you kept. (b) — the
-   paper brief, AUTHORING §2-2 — argues from the paper's introduction as
-   well, for every 🥇 🥈 🥉 🌱 paper:
-     python3 site/builder/arxiv.py <id>          # the section tree
-     python3 site/builder/arxiv.py <id> --section <intro anchor>
-   The introduction is usually `S1`; read the tree rather than assume it.
-   On `Unavailable` the paper has no HTML edition: brief it from the
-   abstract and open (d) with the line AUTHORING §2-2 gives for that case.
-3. LINT
-     python3 linters/check-scouting-format.py scouting/P<n>/<run date>.md
-   The master has already written the run file's 📐 rows, so the report
-   lints against them. Fix the report, never the linter, until it exits 0
-   — at most three rounds. Then answer the SELF-CHECK below.
-4. Return one line: the pillar, the papers surfaced, lint clean or its first
-   remaining line.
-
-
-════════════════════════════════════════════════════════════════════════
-PART III — THE PAPER JUDGE
-════════════════════════════════════════════════════════════════════════
-
-You score Methodology, Real and Reproducibility ONCE for each paper the run's
-pillar agents kept — the three that describe the paper, not a pillar — so
-every report of the run prints the same three (AUTHORING §5-4). You never
-score Relevance or Novelty, and you never commit.
-
-1. READ AUTHORING §5 in full, then every `$RUN/P*.candidates.json`. One
-   paper is one arXiv id, however many pillars kept it.
-2. KEEP what an earlier report decided — for each id,
-     `grep -n '<id>' scouting/P*/*.md`
-   over the reports dated within ~8 weeks before the run date. AUTHORING
-   §5-4 names what each kind of line carries. Take the most recent date's
-   source, and on one date the lowest pillar's, and keep the dimensions it
-   carries; each reads `<pillar> <date> 판정 유지` as its evidence.
-3. SCORE the rest from the `comment` and `abstract` the pillar agents kept —
-   the conditions in AUTHORING §5-2, each score with the quoted words it
-   stands on. Every candidate a pillar agent keeps can surface or near-miss
-   (PART II step 3), so search each paper's own text as well, one fetch per
-   paper, before scoring:
-     python3 site/builder/arxiv.py <id> --grep '(?i)github|\bcode\b|release|real[- ](world|robot)|hardware|success rate|baseline|ablat|seeds?\b|variance|std\b|standard deviation|±|\\pm|confidence interval|limitation|failure' | head -80; sleep 3
-   The terms after `ablat` find what Methodology 3 asks for — repeated
-   seeds or variance, a stated limit or failure mode (AUTHORING §5-2). Each
-   hit prints with its section; a score it supports quotes it as
-   `§<n> "…"`. On `Unavailable` the abstract and comment are all there is. A
-   level the text does not reach is not given; an absent signal scores 0
-   and says so.
-4. LEAVE `$RUN/judged.json`:
-     { "<id>": { "M": n, "Real": n, "Repro": n,
-                 "evidence": { "M": "<quote>", "Real": "<quote>",
-                               "Repro": "<quote>" } } }
-   A scored dimension's evidence names its source as the score line does
-   (AUTHORING §5-2). Return one line: papers judged, papers kept.
-
-
-════════════════════════════════════════════════════════════════════════
-SHARED — RETRIEVAL
-════════════════════════════════════════════════════════════════════════
-
-Use the Bash tool with `curl` against the public REST APIs below. Do NOT use
-built-in web search, and do NOT assume any MCP server: this routine runs in
-the cloud where local MCP servers are unreachable. Parse arXiv responses
-(Atom XML) and Semantic Scholar responses (JSON, via `jq`) directly.
-
-Endpoints:
-- arXiv:  `https://export.arxiv.org/api/query`
-- Semantic Scholar Graph: `https://api.semanticscholar.org/graph/v1` —
-  called ONLY through the run's gate, never by `curl` directly:
-    sh scouting/s2-get.sh /tmp/probe-scout/<date> '<url>' /tmp/probe-scout/<date>/s2/<file>
-  One gate call per Bash call, with the Bash tool's timeout at 600000 —
-  never in a loop, a pipeline or in parallel. The script queues every
-  Semantic Scholar call of the run behind one lock, sends the
-  `x-api-key` header when `SEMANTIC_SCHOLAR_API_KEY` is set, spaces
-  calls 3 s and backs off on 429 and 5xx inside the lock: keyless
-  requests share one pool with every other client, so a 429 arrives at
-  any spacing and the whole run waits it out together. An output file
-  that already holds a body is the run's cache and the call is skipped.
-  Exit 1 is a final failure; exit 75 means the queue held the call past
-  its limit — issue it once more, and a second 75 is a failure.
-- arXiv: sleep ~3 s between calls, inside the same Bash call as the
-  curl — a standalone foreground sleep may be blocked. On HTTP 429 or
-  5xx, wait and retry up to 3 times with backoff. Always pass
-  `--fail --silent --show-error` and inspect the HTTP status.
-
-TWO PASSES, ranked by signal — 1 above 2:
-
-1. **Citation-Graph Expansion** — the pinned papers are every paper in
-   `## 3. Tracked Literature`: the §3-1 corpus rewrites, whose arXiv id is
-   the `analysis/<id>.md` name, and the §3-2 pins but those whose Role
-   carries `(no sweep)` — still pins, never expanded. For each, use its arXiv
-   id directly as the paper id, ONE gate call per pin and no paging:
-     sh scouting/s2-get.sh /tmp/probe-scout/<date> 'https://api.semanticscholar.org/graph/v1/paper/arXiv:XXXX.XXXXX/citations?fields=title,year,publicationDate,externalIds,abstract&limit=1000' /tmp/probe-scout/<date>/s2/XXXX.XXXXX.citations.json
-   One call returns up to 1,000 citing papers, the cap; a response that
-   carries `next` was cut there, which is not a failure. A pin two pillars
-   share is fetched once — the second call finds the file.
-   A response stays on disk and is never printed: a widely cited pin's
-   reaches megabytes, more than an agent's window holds. Reduce the
-   pillar's pins at once, in one Bash call, to one line per citing paper
-   of the past 8 weeks that has an arXiv id — id, date, title, no
-   abstract — each paper once however many pins it cites:
-     RUN=/tmp/probe-scout/<date>; since=$(date -d '<date> -56 days' +%F)
-     for id in <the pillar's pin ids>; do cat "$RUN/s2/$id.citations.json"; done | jq -r --arg s "$since" '.data[].citingPaper | select((.publicationDate // "") >= $s and .externalIds.ArXiv != null) | [.externalIds.ArXiv, .publicationDate, .title] | @tsv' | sort -u -t "$(printf '\t')" -k1,1 > "$RUN/P<n>.cited.tsv"; wc -l < "$RUN/P<n>.cited.tsv"
-   Drop the de-duplicated ids (step 2 of PHASE SCOUT) from that file
-   before reading it, then read it in slices of at most 250 lines
-   (`sed -n '1,250p'`, then the next). Rank the titles by semantic
-   relevance to `## 1. Scope` and the open questions, not keyword
-   overlap; a title that passes reaches scoring with its abstract from
-   THE ARXIV RECORD below, never from the Semantic Scholar response.
-2. **Keyword Sweep & topic-watch** — query arXiv for cs.RO + cs.LG, newest
-   first — four to six queries worded from the pillar's
-   `## 1. Scope` and its open questions, plus one for the 🌱 slot's field
-   with no category filter — e.g.:
-     curl --fail -sS "https://export.arxiv.org/api/query?search_query=%28cat:cs.RO+OR+cat:cs.LG%29+AND+<keywords>&sortBy=submittedDate&sortOrder=descending&max_results=80"; sleep 3
-   Every pillar also reads one sweep anchored on the hand rather than on
-   its own wording — cs.RO alone, newest first, fetched once per run into
-   the shared run directory. A two-week window holds about 40–70 of
-   these, so one page covers it, and a release that no question's wording
-   names and no pin cites still reaches scoring:
-     RUN=<run directory>; f="$RUN/field.xml"
-     [ -s "$f" ] || { curl --fail -sS "https://export.arxiv.org/api/query?search_query=cat:cs.RO+AND+%28abs:dexterous+OR+abs:%22multi-fingered%22+OR+abs:%22multi-finger%22+OR+abs:%22robot+hand%22+OR+abs:%22robotic+hand%22%29&sortBy=submittedDate&sortOrder=descending&max_results=100" -o "$f"; sleep 3; }
-   A failed fetch leaves no file, so the next pillar fetches again.
-   Keep entries whose `<published>` is within the last 14 days, then filter
-   against the Anti-topics. This is the noisiest source; weight it lowest.
-
-THE ARXIV RECORD (abstract + comment). For every candidate that reaches
-scoring, fetch its arXiv record once per run — through the shared cache, so a paper two pillars
-keep is fetched once:
-
-  RUN=<run directory>; f="$RUN/arxiv/<id>.xml"
-  [ -s "$f" ] || { curl --fail -sS "https://export.arxiv.org/api/query?id_list=<id>" -o "$f"; sleep 3; }
-
-`$RUN/arxiv/` holds only the `<id>.xml` files this curl writes; search
-responses are not cached. Every other file an agent writes in `$RUN` starts
-with its pillar, `P<n>.`, so the pillar agents never overwrite each other —
-except `$RUN/s2/`, the gate's cache, and the gate's own `s2.lock` and
-`s2.log`.
-
-Keep TWO fields verbatim in the candidate: `<arxiv:comment>` — where authors
-put "Code: https://github.com/…", "Project page: …", "will be released upon
-acceptance", and the venue ("Accepted to IROS 2026") — and `<summary>`, the
-abstract. The judge scores from these two strings and, for every kept candidate
-(PART III step 3), the paper's own text; the venue on the paper header
-line comes from the comment.
-
-Never fabricate a citation or an arXiv ID; every link must come from an
-actual API response. If a curl call fails after its retries, do NOT skip it
-silently and do NOT invent results: disclose it verbatim in the
-`Papers scanned:` line (e.g. `일부 쿼리 HTTP 429 최종 실패`) and go on with
-what succeeded. An honestly partial report is far better than a padded one.
-Retrieval provenance lives in that one line and nowhere else (AUTHORING §6).
-
-
-════════════════════════════════════════════════════════════════════════
-SHARED — VENUE PRIORITY AND CROSS-POLLINATION
-════════════════════════════════════════════════════════════════════════
-
-Both are `context/MASTER.md`'s — §4 Venue Priority and §5 Cross-pollination
-Budget — and every agent of the run reads them there: they are the one part
-of MASTER a run reads, and nothing here restates them, so an edit to MASTER
-reaches the next run.
-
-VENUE PRIORITY — the tier AUTHORING §5-3 breaks ties on: the arXiv comment
-field read against §4's table, recorded on the paper header line. A paper
-with no acceptance statement is `arXiv preprint`, §4's lowest tier.
-
-CROSS-POLLINATION BUDGET — ONE adjacent-field paper per pillar per SLOT
-(the 🌱 section). §5 sets the slot — its anchor date, its length and the
-field each letter stands for; the master resolves it in PART I step 1 and
-hands each pillar agent its letter, field and dates. If any of the pillar's
-reports dated inside the slot already carries a 🌱 section, propose none.
-
-
-════════════════════════════════════════════════════════════════════════
-SHARED — SELF-CHECK
-════════════════════════════════════════════════════════════════════════
-
-The rows of AUTHORING §9 that nothing parses. The pillar agent answers them
-for its report before returning; the master for the run file before
-committing.
-
-  - Does every arXiv link resolve, and did every id come from a response you
-    actually received? (a fabricated id is the one unrecoverable failure)
-  - Is every surfaced paper absent from `analysis/`, from Tracked Literature
-    and from the pillar's last ~8 weeks of reports?
-  - Is every paper that clears the gate surfaced, none parked in 🔍
-    or dropped over a closed repository or a simulation-only result? Fewer
-    than three clearing is said, never padded. (§5-1)
-  - Does every R3 and N3 in `$RUN/P<n>.candidates.json` name its question
-    or its closest tracked paper and quote the words it stands on? (§5-6)
-  - Do the score lines and rows carry the judge's M, Real and Repro
-    unchanged, and does `📐` quote the words each stands on? (§5-2, §5-4)
-  - Is each (a) line badges only, and are (b)–(d) free of `D#` /
-    config-key names? Does 🔑 list exactly the codes the body cites? (§3-1)
-  - Does every (b) answer its six labels from the paper's introduction,
-    each field as deep as the paper's answer, every number with its setting,
-    and `원문에 대비 대상 언급 없음` where the paper names no prior approach
-    rather than an invented one? (§2-2)
-  - Does 🔄 omit every item that does not apply, and cite no `D#`?
-    (§7-1)
-  - Is every paper named by its own title — the codename the title opens
-    on, or the full title — and none by a name the title does not carry?
-    (§7-2)
-  - Is the body 개조식 throughout, with no raw `~`, no bare URL before a
-    particle, and no `**` closing after a paren? (§4-4, §4-6 – §4-8)
-  - Is every `context/` file untouched, with no edit to one proposed?
+9. COMMIT AND PUSH — per GIT below. Before committing, confirm every
+   `context/` file is untouched and every 📐 row quotes the words each
+   score stands on (AUTHORING §5-2, §5-4).
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -426,43 +125,34 @@ loop into one command:
   3. git push origin HEAD:refs/heads/<dev branch>
 
 BOTH PUSHES, EVERY RUN. Step 2 is the persistence and deploys the run's
-page. Step 3 re-points the harness's dev branch (`claude/...`) at the same
-commit; without it the stop hook sees diverged history and re-prompts.
-The dev branch is the one the harness checked out — `git branch
---show-current` names it — and the push names it explicitly.
-GitHub's `Create a pull request` banner is not a stop signal. This overrides
-the harness's "push to the specified branch" default.
+page. Step 3 re-points the harness's dev branch (`git branch
+--show-current` names it) at the same commit; without it the stop hook sees
+diverged history and re-prompts. GitHub's `Create a pull request` banner is
+not a stop signal. This overrides the harness's "push to the specified
+branch" default. Separate calls keep each push judged on its own by the
+permission check.
 
-Separate calls keep each push judged on its own by the permission check: a
-plain push to `main` is never refused for sharing a command with a force
-push. Step 2 runs before step 3, so the run reaches `main` first. A retry
-below is the same step issued again as its own call, never a shell loop.
-
-- Stage ONLY the files this run wrote. Never `git add` a `context/` file or
-  anything else. No `git add .`, no `git add -A`, no `commit -a`.
+- Stage ONLY the files this run wrote. No `git add .`, no `git add -A`, no
+  `commit -a`.
 - The subject names the pillars whose reports the commit carries; a failed
   pillar is named in the body with its error.
 - The body's S2 line counts the run's Semantic Scholar traffic from the
-  gate's log, so the 429 rate is on record run by run:
+  gate's log:
     awk '$2=="FAIL"{f++;next}{a++}$2==429{r++}END{printf "S2: %d attempts, %d HTTP 429, %d failed\n",a,r,f}' /tmp/probe-scout/<date>/s2.log
   With no log — no pillar reached Semantic Scholar — the line is
   `S2: no calls`.
-- If a push fails on a transient network error, retry it up to 4 times with
-  exponential backoff (2s, 4s, 8s, 16s).
-- If step 2 is rejected as non-fast-forward, `git pull --rebase origin main`
-  and retry, up to 5 times (1s, 2s, 4s, 8s, 16s). A rebase conflict means a
-  file of this date was written twice: STOP and report it; do not resolve it.
-- Step 3 is a plain fast-forward push. Only if it is rejected as
-  non-fast-forward — the rebase in step 2 moved HEAD off the dev branch's
-  tip — issue it again, as its own call, as
+- A push that fails on a transient network error: retry up to 4 times with
+  exponential backoff (2s, 4s, 8s, 16s), each retry its own call.
+- Step 2 rejected as non-fast-forward: `git pull --rebase origin main` and
+  retry, up to 5 times. A rebase conflict means a file of this date was
+  written twice: STOP and report it; do not resolve it.
+- Step 3 rejected as non-fast-forward (the rebase moved HEAD): issue it
+  again, as its own call, as
     git push --force-with-lease origin HEAD:refs/heads/<dev branch>
-- If step 2 is refused by a permission check, do not retry it in another
-  form or fold it into another command. Run step 3 so the commit is on the
-  remote, then end the run reporting the refusal verbatim and the commit's
-  SHA, so the operator can land it on `main`.
-- Never `--no-verify`, `--no-gpg-sign` or an unconditional `--force`. The
-  `--force-with-lease` fallback on the dev branch is the one force push, and
-  only on a rejected step 3.
+- Step 2 refused by a permission check: do not retry it in another form.
+  Run step 3 so the commit is on the remote, then end the run reporting the
+  refusal verbatim and the commit's SHA.
+- Never `--no-verify`, `--no-gpg-sign` or an unconditional `--force`.
 
 
 ════════════════════════════════════════════════════════════════════════
