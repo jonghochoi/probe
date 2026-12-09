@@ -98,9 +98,10 @@ reaches the next run with nothing re-pasted.
 | Connectors | None — retrieval is `curl`, not a connector |
 | Permissions | Nothing to set. A run pushes where its prompt says — `main` here — and a routine's auto mode allows a push to the default branch; only a GitHub branch protection rule or ruleset on `main` can refuse it ([routines](https://code.claude.com/docs/en/routines)). Keep `main` open to the GitHub access you connected |
 
-- The session is the master: it dispatches one pillar agent per pillar in
-  parallel, one paper judge, then the pillar agents again to write, and
-  commits once (`.claude/prompts/scout.txt`). A run therefore lasts about
+- The session is the master (`.claude/prompts/scout.txt`): it dispatches
+  one pillar agent per pillar in parallel (`scout-pillar.txt`), one paper
+  judge (`scout-judge.txt`), then the pillar agents again to write, and
+  commits once. A run therefore lasts about
   as long as its slowest pillar plus the judge, not every pillar end to end
   — except Semantic Scholar, which takes one call per pinned paper,
   one call at a time across the run, so the pin count across all pillars

@@ -91,7 +91,7 @@ paper when the agent's own part of the system is what it varies or measures.
 Each pillar file owns its own scope, scouting lens, anti-topics, open questions
 and tracked literature. This table is the index — what a pillar owns in one
 line, how many questions it holds, and where the rest of it lives. The ids
-themselves are mapped in `context/CLAUDE.md`. A pillar's scope restated here
+themselves are the `#### [D…]` headings of each pillar file. A pillar's scope restated here
 is a second copy to keep in step, so it is not restated.
 
 | Pillar | Owns | Questions | File |

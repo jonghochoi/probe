@@ -85,7 +85,7 @@ already says.
 > long as it anchors its question. A pin that earns a rewrite moves to 3-1 and
 > frees its slot. A pin whose citers rarely reach the pillar carries
 > `(no sweep)` after its tier, and the scouting run does not expand its
-> citations (`context/CLAUDE.md`).
+> citations (`context/SETUP.md` §3).
 > **Format rule**: every entry carries
 > `[arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX)` (DOI/official URL if no
 > preprint; `[no public link]` if neither). Never fabricate arXiv IDs.

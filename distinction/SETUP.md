@@ -85,7 +85,7 @@ code: <absolute path>                 optional; else the `code` symlink
 ```
 
 A claim is one `####` heading and one bullet, like an open-question entry
-(`context/CLAUDE.md`): `#### [C1] <title>` then the claim, its 반증 조건 and
+(`context/SETUP.md` §1): `#### [C1] <title>` then the claim, its 반증 조건 and
 the `D#` — the open question — it answers. The pillar files keep the
 questions; the operator's answers to them live here and nowhere public. Three to five claims is the working range — the
 scoreboard has one row per claim, and more rows than the basket can fill leaves
@@ -217,7 +217,13 @@ runs only while the user is logged in unless `loginctl enable-linger` is on.
 The log is the place to read a run that no one watched. When the private
 folder is a git repository of its own — the way to keep its history — its
 `.gitignore` lists the log, `.scratch/`, `CODEMAP.md` (regenerated each run)
-and `code`.
+and `code`, and its commits take one of two subjects, which
+`linters/check-commit-style.py` reads like this repo's:
+
+```
+run: record YYYY-MM-DD                          # what one run date wrote
+versus: add <arxiv-id> × <scope> (<alias>)      # one code note; `update` when redone
+```
 
 One run at a time: the report reads the previous run's state block, and two
 runs reading the same block write two reports against one baseline.

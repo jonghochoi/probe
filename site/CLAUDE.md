@@ -179,7 +179,7 @@ network.
 
 **The pillar set is hard-coded, not read.** `PILLAR_NAMES` and `PILLAR_LABELS`
 in `builder/corpus.py` (the build refuses to start when the two disagree) and
-the `--p<n>` tokens in the CSS each carry it. Adding a pillar walks the checklist in `context/CLAUDE.md`.
+the `--p<n>` tokens in the CSS each carry it. Adding a pillar walks the checklist in `context/SETUP.md` §5.
 
 ## What each build command sees
 

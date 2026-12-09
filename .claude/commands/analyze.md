@@ -3,7 +3,5 @@ description: 논문 한 편의 arXiv 원문을 읽어 사이트에 발행되는 
 argument-hint: <arXiv id>
 ---
 
-- **실행** — `.claude/prompts/analyze.txt` 를 읽고 그대로 실행 (로직 복제·변경 금지).
-- **출력 형식** — 프롬프트가 아니라 `analysis/AUTHORING.md` 가 정본. 쓰기 전에 끝까지 읽는다.
-- **인자** — `$ARGUMENTS` = 재작성할 논문의 arXiv id (재작성본이 이미 있으면 그 자리에서 다시 쓴다).
-- **빈 인자 시** — arXiv id 를 사용자에게 묻고 중단 (직접 선택 금지).
+- **실행** — `.claude/prompts/analyze.txt` 를 읽고 그대로 실행. 출력 형식의 정본은 `analysis/AUTHORING.md`.
+- **인자** — `$ARGUMENTS` = arXiv id (재작성본이 있으면 그 자리에서 다시 쓴다). 비어 있으면 묻고 멈춘다.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check commit subjects against the CLAUDE.md commit style.
+"""Check commit subjects against the root CLAUDE.md commit style.
 
 CLAUDE.md ("Commit message style") pins an exact subject grammar and calls
 the imperative-verb rule "the one that drifts most easily". This lint
@@ -12,13 +12,13 @@ Accepted shapes:
 
   <type>(<scope>): <description>        type in feat|fix|refactor|docs|chore|
   <type>: <description>                 style|deps
-  scout: report YYYY-MM-DD (P# …)      generated routine commits, formats per
-  analysis: add|update <id> rewrite …  CLAUDE.md "generated routine commits"
+  scout: report YYYY-MM-DD (P# …)      generated routine commits, each format
+  analysis: add|update <id> rewrite …  stated by the prompt that writes it
   compare: add|update <slug>            (the scouting routine, /analyze,
   events: update YYYY-MM-DD (+a -d ~c)  /compare, the follow routine,
   venues: update YYYY-MM-DD (+a ~c)     the venue routine)
   run: record YYYY-MM-DD                the operator's commits of what
-  versus: add|update <id> × <scope> …    /distinguish wrote in its private folder
+  versus: add|update <id> × <scope> …    /distinguish wrote (distinction/SETUP.md §4)
 
 Checked for the human shapes: allowed type; a scope, when present, from the
 CLAUDE.md set; description starts lowercase; no trailing period; ≤72 chars
@@ -74,7 +74,7 @@ _NON_IMPERATIVE = {
     "new",
 }
 
-# Imperative, but too vague to say what changed (CLAUDE.md "Bad" examples).
+# Imperative, but too vague to say what changed.
 _VAGUE = {"update"}
 
 

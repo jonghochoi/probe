@@ -1,7 +1,7 @@
 """Harvest the open questions so a bare `D<n>` in prose can carry its title.
 
 The open questions live per pillar in `context/P<m>.md`, one entry shaped
-`#### [D<n>] <title> (P<m>)` (context/CLAUDE.md "Open-question entry format"). The site
+`#### [D<n>] <title> (P<m>)` (`context/SETUP.md` §1). The site
 reads it to turn every `D<n>` citation in a rewrite into a tooltip naming the
 question the citation bears on.
 
@@ -71,7 +71,7 @@ def retired_decisions() -> set[str]:
 
 
 # A pillar's optional Korean introduction: one blockquote in its file whose
-# first line opens `> **소개** —` (context/CLAUDE.md "Pillar introduction").
+# first line opens `> **소개** —` (`context/SETUP.md` §4).
 _INTRO = re.compile(r"^> \*\*소개\*\* —[ \t]*(.*(?:\n>.*)*)", re.MULTILINE)
 _OWNER = re.compile(r"\s*\(P\d\)\s*$")
 

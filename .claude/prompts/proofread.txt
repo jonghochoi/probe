@@ -168,13 +168,22 @@ A ROUND
         plus the count already there when it is a number (`none` adds
         nothing). Verify as in step 5 and commit as in step 6.
      b. Print the message the rewrite lands under, in a fenced block, in
-        English, per the root `CLAUDE.md` ("Generated routine commits"):
-        the subject — `add` when `main` does not carry `analysis/<id>.md`
-        yet, `update` when it does — a short paragraph on what the rounds
-        settled, the `Proofread:` line, and every fix from the round logs
-        as one `- <lens>/<rule> — …` line, a fix two rounds touched listed
-        once. The operator squashes the loop's commits under it, so it is
-        the only record of the rounds that reaches `main`.
+        English. The operator squashes the loop's commits under it, so it
+        is the only record of the rounds that reaches `main`, and
+        `python3 site/query.py proofread` counts its fix lines across
+        rewrites:
+
+          analysis: <add|update> <id> rewrite (<alias>)
+
+          <a short paragraph on what the rounds settled>
+
+          Proofread: <n> rounds against <arxiv version>[ and <owner>/<repo>]
+
+          - <lens>/<rule> — <what was wrong> → <what settled it>
+
+        `add` when `main` does not carry `analysis/<id>.md` yet, `update`
+        when it does. One fix line per fix from the round logs, a fix two
+        rounds touched listed once.
      c. Close in Korean: what changed by lens, what the code added, and the
         questions still open.
 

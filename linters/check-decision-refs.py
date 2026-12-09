@@ -2,7 +2,7 @@
 """Check that D# citations in agent outputs resolve to the pillars' open questions.
 
 The open questions are allocated per pillar (a section of `context/P#.md`, entries shaped
-`#### [D<n>] <title> (P<m>)` — see context/CLAUDE.md "Open-question entry format"), and
+`#### [D<n>] <title> (P<m>)` — see `context/SETUP.md` §1), and
 analysis / scouting outputs cite them constantly (`P5 / D9ZP`,
 `[![D6JW]](…)`, "feeds P2 D9QJ"). A mistyped id, or a decision moved between
 pillars, is invisible on the page, so this lint runs three checks:
@@ -10,7 +10,7 @@ pillars, is invisible on the page, so this lint runs three checks:
   1. EXISTENCE — every `D<n>` token cited in a scanned doc must exist in some
      pillar's open questions. An id on `context/MASTER.md`'s `Retired:` line is
      named as retired: a folded question's citations are rewritten to the id
-     it folded into (`context/CLAUDE.md`), so none stays published.
+     it folded into (`context/SETUP.md` §2), so none stays published.
   2. ALLOCATION — every explicit `P<m> / D<n>` pairing must agree with the
      owning pillar of `D<id>` (a `P5 / D9KS` tie is wrong when D9KS belongs to
      P4).
