@@ -61,7 +61,7 @@ ALIAS_MAX = 24
 # query against.
 PILLAR_NAMES = {
     "P0": "Retargeting & Data Collection",
-    "P1": "VLA Datasets & Benchmarks",
+    "P1": "Datasets & Benchmarks",
     "P2": "Pretraining & Adaptation",
     "P3": "Observation Design",
     "P4": "Forward Prediction",
