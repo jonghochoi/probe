@@ -37,7 +37,7 @@ const PAPERS = Array.isArray(data.papers) ? data.papers : [];
 const COMPARISONS = Array.isArray(data.comparisons) ? data.comparisons : [];
 if (!PAPERS.length && !COMPARISONS.length) return;
 const PILLAR_NAMES = data.pillars || {};
-const PILLAR_LABELS = data.pillarLabels || {};
+const PILLAR_GLOSS = data.pillarGloss || {};
 
 /* Where the site's root is, seen from whatever depth this page sits at. Read
  * off this script's own resolved `src` rather than printed into every page: it
@@ -93,7 +93,7 @@ function build(doc, kind) {
     name: [key, doc.title].map(match.compact).filter(Boolean),
     filed: [...(doc.pillars || []),
             ...(doc.pillars || []).map((p) => PILLAR_NAMES[p] || ""),
-            ...(doc.pillars || []).map((p) => PILLAR_LABELS[p] || ""), ...of]
+            ...(doc.pillars || []).map((p) => PILLAR_GLOSS[p] || ""), ...of]
            .map(match.compact).filter(Boolean),
     line: [match.compact(doc.tagline)].filter(Boolean),
     head: match.compact(doc.title),

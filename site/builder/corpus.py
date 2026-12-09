@@ -52,42 +52,41 @@ def split_surfaces(source: str) -> tuple[str, dict[str, str]]:
 METRIC_MAX = 40
 ALIAS_MAX = 24
 
-# Pillar names mirror context/MASTER.md §3. This dict is the pillar set for the
-# whole build: the display order is its declaration order and the id pattern is
-# built from its keys, so adding a pillar is one entry here. An id outside it
-# lands the paper in 미분류. The names themselves are what the search box and
-# ⌘K match a query against — every surface a reader *reads* prints
-# `PILLAR_LABELS` — so a query in the paper's own English still finds its
-# axis.
+# Pillar names mirror the pillar files' H1s and context/MASTER.md §3. This dict
+# is the pillar set for the whole build: the display order is its declaration
+# order and the id pattern is built from its keys, so adding a pillar is one
+# entry here. An id outside it lands the paper in 미분류. A name is what every
+# reader-facing surface prints for its axis — the axis-line chip, the home
+# axis list, the `연구 축별` separator — and what the search box and ⌘K match a
+# query against.
 PILLAR_NAMES = {
-    "P0": "Retargeting & Human-in-the-Loop Data Collection",
+    "P0": "Retargeting & Data Collection",
     "P1": "VLA Datasets & Benchmarks",
-    "P2": "Pretraining for Data-Efficient Adaptation",
+    "P2": "Pretraining & Adaptation",
     "P3": "Observation Design",
     "P4": "Forward Prediction",
-    "P5": "Heterogeneous Action Expert Decomposition",
+    "P5": "Heterogeneous Action Experts",
     "P6": "Action Timing & Motion Quality",
     "P7": "Memory & Long-Horizon Structure",
-    "P8": "Robot-Use and Robot-Dev Agents",
+    "P8": "Robot-Use & Robot-Dev Agents",
 }
-# What every reader-facing surface prints for an axis — the axis-line chip and the
-# `연구 축별` separator. Short enough to sit on one line in a 13.5rem column,
-# and the axis as a reader would name it rather than as the pillar file titles
-# it. Its keys are PILLAR_NAMES's; the build refuses to start on a mismatch, so
-# a pillar cannot be added to one and forgotten in the other.
-PILLAR_LABELS = {
+# What an axis is in Korean — the subtitle under the name in an axis chip's
+# popup, and a search term beside the name, so a query in Korean still finds
+# its axis. Its keys are PILLAR_NAMES's; the build refuses to start on a
+# mismatch, so a pillar cannot be added to one and forgotten in the other.
+PILLAR_GLOSS = {
     "P0": "리타게팅 · 데이터 수집",
     "P1": "데이터셋 · 벤치마크",
     "P2": "사전학습 · 적응",
     "P3": "관측 설계",
     "P4": "미래 예측",
-    "P5": "행동 전문가 분해",
+    "P5": "이종 행동 전문가",
     "P6": "실행 타이밍 · 모션 품질",
     "P7": "기억 · 장기 과제",
     "P8": "로봇 사용·개발 에이전트",
 }
-if PILLAR_LABELS.keys() != PILLAR_NAMES.keys():
-    raise RuntimeError("PILLAR_LABELS and PILLAR_NAMES name different pillars")
+if PILLAR_GLOSS.keys() != PILLAR_NAMES.keys():
+    raise RuntimeError("PILLAR_GLOSS and PILLAR_NAMES name different pillars")
 
 PILLAR_ORDER = [*PILLAR_NAMES, UNCLASSIFIED]
 PILLAR_RE = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, PILLAR_NAMES)))
@@ -417,7 +416,7 @@ class Paper:
             self.stem, self.title, self.tagline, self.authors, self.metric,
             *self.filed,
             *(PILLAR_NAMES[p] for p in self.filed if p in PILLAR_NAMES),
-            *(PILLAR_LABELS[p] for p in self.filed if p in PILLAR_LABELS),
+            *(PILLAR_GLOSS[p] for p in self.filed if p in PILLAR_GLOSS),
         ])
 
     @property
@@ -550,7 +549,7 @@ def _fragments(paper: "Paper") -> list[str]:
         paper.stem, paper.title, paper.tagline, paper.authors, paper.metric,
         *paper.filed,
         *(PILLAR_NAMES[p] for p in paper.filed if p in PILLAR_NAMES),
-        *(PILLAR_LABELS[p] for p in paper.filed if p in PILLAR_LABELS),
+        *(PILLAR_GLOSS[p] for p in paper.filed if p in PILLAR_GLOSS),
         plain_text(paper.summary_md, limit=10_000),
     ]
     # Headings carry both languages — `### 한글 제목 | English · Subtitle` — and

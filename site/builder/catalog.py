@@ -48,7 +48,7 @@ import re
 
 from . import components as c
 from . import corpus
-from .corpus import PILLAR_LABELS, PILLAR_NAMES, Paper
+from .corpus import PILLAR_GLOSS, PILLAR_NAMES, Paper
 
 SITE = c.SITE
 RAW = c.RAW_URL
@@ -292,7 +292,7 @@ def records(papers: list[Paper], comps: list, decisions: dict,
         "schema": 1,
         "site": SITE,
         "source": f"https://github.com/{c.REPO}",
-        "pillars": {k: {"name": PILLAR_NAMES[k], "label": PILLAR_LABELS.get(k, "")}
+        "pillars": {k: {"name": PILLAR_NAMES[k], "gloss": PILLAR_GLOSS.get(k, "")}
                     for k in PILLAR_NAMES},
         "decisions": {d: ({"pillar": f"P{decisions[d][0]}", "title": decisions[d][1]}
                           if d in decisions and d not in retired else

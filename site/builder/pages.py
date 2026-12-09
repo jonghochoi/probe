@@ -10,7 +10,7 @@ from collections import Counter
 from . import components as c
 from . import corpus, primers, scouting, glance as glance_mod
 from . import lineage
-from .corpus import PILLAR_LABELS, PILLAR_NAMES, PILLAR_ORDER, Paper, main_figure
+from .corpus import PILLAR_GLOSS, PILLAR_NAMES, PILLAR_ORDER, Paper, main_figure
 from .render import DocRenderer, _decorate_refs
 
 # Pages serves a project site under /<repo>/. 404.html and `build-site.py
@@ -79,7 +79,7 @@ def corpus_index(papers: list[Paper], comps: list | None = None,
     ranked = sorted(comps or [], key=lambda x: x.order_key, reverse=True)
     payload = {
         "pillars": PILLAR_NAMES,
-        "pillarLabels": PILLAR_LABELS,
+        "pillarGloss": PILLAR_GLOSS,
         "axes": axes or {},
         "papers": [
             {"id": p.stem, "title": p.title, "tagline": p.tagline,
@@ -352,11 +352,11 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
     week = Counter(k for p in ordered if p.date >= monday for k in p.filed)
     scouted = Counter(k for p in (run.papers if run else []) for k in p.pillars)
     pillars = "".join(
-        f'<li><span class="hm-pchip">{c.pillar_chips([k])}</span><b>{c.esc(PILLAR_LABELS[k])}</b>'
+        f'<li><span class="hm-pchip">{c.pillar_chips([k])}</span><b>{c.esc(PILLAR_NAMES[k])}</b>'
         + (f'<span class="hm-pnew">이번 주 +{week[k]}</span>' if week[k]
            else '<span class="hm-pnew is-zero">이번 주 0</span>')
         + f'<span class="hm-pn">분석 {filed[k]} · 이번 탐색 {scouted[k]}</span></li>'
-        for k in PILLAR_ORDER if k in PILLAR_LABELS and filed.get(k))
+        for k in PILLAR_ORDER if k in PILLAR_NAMES and filed.get(k))
 
     upcoming = [e for e in events if e.end >= today][:6]
 
@@ -464,7 +464,7 @@ def _axis_chip(key: str, n: int) -> str:
     The axis name rides in the tooltip and the accessible name rather than the
     chip, so the line holds every axis on one row at any width.
     """
-    label = PILLAR_LABELS.get(key, "축 미지정")
+    label = PILLAR_NAMES.get(key, "축 미지정")
     return (f'<button type="button" class="rail-item pillar" data-p="{c.esc(key)}" '
             f'data-facet-pillar="{c.esc(key)}" aria-pressed="false" '
             f'title="{c.esc(f"{key} · {label}")}" aria-label="{c.esc(f"{key} {label} {n}편")}">'

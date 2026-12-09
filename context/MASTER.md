@@ -96,15 +96,15 @@ is a second copy to keep in step, so it is not restated.
 
 | Pillar | Owns | Questions | File |
 |---|---|---|---|
-| P0 — Retargeting & Human-in-the-Loop Data Collection | how human motion becomes robot training data — the retargeting map, its yield, the human-in-the-loop handover, where operator time goes, how few human inputs reach a running robot | 5 | `context/P0.md` |
+| P0 — Retargeting & Data Collection | how human motion becomes robot training data — the retargeting map, its yield, the human-in-the-loop handover, where operator time goes, how few human inputs reach a running robot | 5 | `context/P0.md` |
 | P1 — VLA Datasets & Benchmarks | the corpora, which demonstrations they keep, and the instruments that measure on them | 4 | `context/P1.md` |
-| P2 — Pretraining for Data-Efficient Adaptation | the questions upstream of deploy — corpus × recipe × adaptation — and what they cost to protect afterwards | 5 | `context/P2.md` |
+| P2 — Pretraining & Adaptation | the questions upstream of deploy — corpus × recipe × adaptation — and what they cost to protect afterwards | 5 | `context/P2.md` |
 | P3 — Observation Design | what happens to sensing before it reaches the policy — spatial registration, per-finger contact attribution, the encoder, where in the view the policy reads | 5 | `context/P3.md` |
 | P4 — Forward Prediction | how a predictive model of dynamics folds into the stack — role, integration, prediction space (latents and pixels to touch and wrench), conditioning | 4 | `context/P4.md` |
-| P5 — Heterogeneous Action Expert Decomposition | how the action decoder is split into more than one expert, and the questions that stand split or not | 3 | `context/P5.md` |
+| P5 — Heterogeneous Action Experts | how the action decoder is split into more than one expert, and the questions that stand split or not | 3 | `context/P5.md` |
 | P6 — Action Timing & Motion Quality | the action's time axis — the rate signals arrive and actions leave at, where execution speed is set, how chunks join | 3 | `context/P6.md` |
 | P7 — Memory & Long-Horizon Structure | what a policy carries across steps and how a long task is staged — memory, decomposition, progress, recovery | 4 | `context/P7.md` |
-| P8 — Robot-Use and Robot-Dev Agents | a system a robot-use or robot-dev agent composes in place of one learned policy — where the learned layers end, when the agent acts, what it reads to revise, what carries to the next task, what the two are compared on, how fast the build loop turns | 6 | `context/P8.md` |
+| P8 — Robot-Use & Robot-Dev Agents | a system a robot-use or robot-dev agent composes in place of one learned policy — where the learned layers end, when the agent acts, what it reads to revise, what carries to the next task, what the two are compared on, how fast the build loop turns | 6 | `context/P8.md` |
 
 Retired: **D17**, **D18**, **D6ZD**, **D4NT**, **D5QT**, **D4QX**, **D5SH**, **D5DQ**, **D8SD**, **D9WZ**, **D7VC**, **D5ZL**.
 A retired id is never re-issued. When a question folds into another, every
