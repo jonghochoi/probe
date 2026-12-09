@@ -96,7 +96,7 @@ the lints.
 - [ ] **Create `scouting/P<N>/`** — the scouting routine takes every pillar
       file (`scouting/SETUP.md` §3).
 - [ ] **Extend the pillar-keyed tooling**: `PILLAR_NAMES` and
-      `PILLAR_LABELS` in `site/builder/corpus.py`, and the `--p<n>` token
+      `PILLAR_GLOSS` in `site/builder/corpus.py`, and the `--p<n>` token
       pair plus its `[data-p]` rules in `site/builder/assets/site.css` and
       `index.css` — the one source of a pillar's colour. The lints glob the
       pillar files and need no edit.

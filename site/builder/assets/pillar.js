@@ -20,8 +20,8 @@
 const index = window.ProbeIndex;
 const AXES = index && index.axes;
 if (!AXES) return;
-const LABELS = index.pillarLabels || {};
 const NAMES = index.pillars || {};
+const GLOSS = index.pillarGloss || {};
 const PHONE = matchMedia("(max-width: 720px)");
 const X = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" ' +
   'stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg>';
@@ -41,10 +41,10 @@ function card(code) {
     `<span class="axp-dc">${esc(id)}</span></li>`).join("");
   const seeds = (a.seeds || []).map(([id, name]) =>
     `<a class="axp-seed" href="${esc(ROOT)}p/${esc(id)}/index.html" title="${esc(name)}">${esc(name)}</a>`).join("");
-  return `<div class="axp-p" role="dialog" aria-label="${esc(`${code} ${LABELS[code] || ""}`)}" ` +
+  return `<div class="axp-p" role="dialog" aria-label="${esc(`${code} ${NAMES[code] || ""}`)}" ` +
     `style="--pc:var(--${code.toLowerCase()})">` +
     `<header class="axp-h"><span class="chip pillar" data-p="${esc(code)}">${esc(code)}</span>` +
-    `<div class="axp-names"><b>${esc(LABELS[code] || code)}</b><span>${esc(NAMES[code] || "")}</span></div>` +
+    `<div class="axp-names"><b>${esc(NAMES[code] || code)}</b><span>${esc(GLOSS[code] || "")}</span></div>` +
     `<button type="button" class="axp-x" data-axp-close aria-label="닫기">${X}</button></header>` +
     (a.intro ? `<p class="axp-intro">${esc(a.intro)}</p>` : "") +
     (seeds ? `<section class="axp-decs"><h3>스카우팅 씨앗<span>${a.seeds.length}</span></h3>` +
@@ -121,7 +121,7 @@ function dcard(el) {
   return `<div class="axp-p axp-d" role="dialog" aria-label="${esc(code)}" style="--pc:var(--${pc})">` +
     `<header class="axp-h">` +
     (d ? `<span class="chip pillar" data-p="${esc(d.p)}">${esc(d.p)}</span>` : "") +
-    `<div class="axp-names"><span class="axp-code">${esc(code)}${d ? ` · ${esc(LABELS[d.p] || "")}` : ""}</span>` +
+    `<div class="axp-names"><span class="axp-code">${esc(code)}${d ? ` · ${esc(NAMES[d.p] || "")}` : ""}</span>` +
     `<b>${esc(d ? d.t : el.dataset.tip || "")}</b></div>` +
     `<button type="button" class="axp-x" data-axp-close aria-label="닫기">${X}</button></header>` +
     (items ? `<section class="axp-decs"><h3>같은 질문을 다룬 글<span>${others.length}</span></h3><ul>${items}</ul></section>` : "") +

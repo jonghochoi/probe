@@ -160,7 +160,7 @@ run `pip install`, so `query.py` and every `builder/` module it imports —
 keep a third-party import out of module scope, and no subcommand touches the
 network.
 
-**The pillar set is hard-coded, not read.** `PILLAR_NAMES` and `PILLAR_LABELS`
+**The pillar set is hard-coded, not read.** `PILLAR_NAMES` and `PILLAR_GLOSS`
 in `builder/corpus.py` (the build refuses to start when the two disagree) and
 the `--p<n>` tokens in the CSS each carry it. Adding a pillar walks the checklist in `context/SETUP.md` §5.
 
