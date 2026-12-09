@@ -21,17 +21,12 @@ SOURCES
 ════════════════════════════════════════════════════════════════════════
 
 1. **The arXiv original — the source of FACT**, exactly as
-   `.claude/prompts/analyze.txt` SOURCES defines it: the HTML edition, or the
-   LaTeX source for a rewrite whose front matter records `arxiv_src:`. Fetch
-   it the same way:
-
-       python3 site/builder/arxiv.py <id>
-
-   and, from the repo root, `sys.path.insert(0, 'site')` then
-   `from builder.arxiv import load` for the text. Re-read it every round —
+   `.claude/prompts/analyze.txt` SOURCES defines it (the HTML edition, or the
+   LaTeX source for a rewrite whose front matter records `arxiv_src:`),
+   fetched and loaded the way it says. Re-read it every round —
    a round that proofreads the rewrite against itself only polishes prose.
    `arxiv.Unavailable` → stop the loop and say so. A rewrite read from the
-   LaTeX source (`arxiv_src:`) whose paper has since gained an HTML edition is not proofread
+   LaTeX source whose paper has since gained an HTML edition is not proofread
    into it — it is redone with `/analyze <id>`; say so and stop.
 
    **The version.** Round 1 compares the front matter's `arxiv_html:` with
@@ -85,23 +80,18 @@ all seven:
      "효과적" without the number or the comparison it rests on, no hedge
      the original does not make.
   E. READABILITY — Korean that reads as written, not translated: the
-     patterns of AUTHORING R17 (a preposition rendered as 에 대해 · 를 통해,
-     a double particle, an English passive, a stock phrase, a metaphor where
-     the plain word would do, one ending four sentences running), plus word
-     order, one point per paragraph and parallel lists. A pattern counts
-     when it repeats; a fix removes it without planting another and never
-     moves the strength of a claim. Never trade a precise term for a vague
-     one to make a sentence flow.
+     patterns of AUTHORING R17, plus word order, one point per paragraph and
+     parallel lists. A fix rewrites the span where the pattern stands and
+     leaves a paragraph without one alone; it removes the pattern without
+     planting another stock phrase or raising the register, and never moves
+     the strength of a claim. Never trade a precise term for a vague one to
+     make a sentence flow.
   F. CODE — what the code settles that the original does not, written in
      where it changes what the reader understands, in the form AUTHORING §1
      ("Code is a second source") sets.
-  G. TERMS — every term of art in the form Korean researchers in the field
-     say it (AUTHORING R16): no dictionary calque that sends the reader back
-     to the English (머리 for head, 얼린 for frozen, 주의 for attention), one
-     form per term, and the English carried by the term anchor rather than
-     repeated in parentheses. Grep the file for every form of a term before
-     fixing it: a term changes in every place it appears — 상세, 요약,
-     captions, term bodies, quizzes, table cells — or the fix leaves two
+  G. TERMS — AUTHORING R16. Grep the file for every form of a term before
+     fixing it: a term changes in every place it appears (상세, 요약,
+     captions, term bodies, quizzes, table cells) or the fix leaves two
      forms where there was one.
 
 Each round leads with ONE lens so consecutive rounds do not re-read the same

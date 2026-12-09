@@ -17,12 +17,6 @@ run file for the run as a whole (§8). The run lands as one commit. There is
 no English twin: titles, arXiv links and `P#/D#` tags stay verbatim (§4-1),
 which is what de-duplication across reports keys on.
 
-The reading site publishes the reports by date: every pillar's report of one
-run date on one page, one row per arXiv id (`site/builder/scouting.py`). A
-paper several pillars surfaced is one row with each pillar's rank and reading
-side by side. The page orders the rows by score and prints none of them
-(§5-3).
-
 ---
 
 ## 2. Emoji System and Section Headers
@@ -61,11 +55,8 @@ story — tie → what the paper is → what it means for us → what to check:
 
 **(b) and (c) open on a headline.** Their first bullet is the whole point in
 one line — about 40 characters and never more than 50 — and the bullets
-after it carry the detail. The site prints the two headlines where a reader
-scans: (b)'s as the one line under the paper's name on its card or row, (c)'s
-as the pillar's line under `시사점` in the paper's detail, the rest of each
-under it. A headline that needs a clause for its evidence moves the evidence
-to the next bullet.
+after it carry the detail. A headline that needs a clause for its evidence
+moves the evidence to the next bullet.
 
 #### The paper brief
 
@@ -73,7 +64,7 @@ A reader deciding whether to open a paper asks the same questions of every
 one: what problem, what was wrong with what came before, how this paper
 answers, what sets it apart, what it showed, and why it matters. (b) answers
 them in that order, one labelled field each, so the answers sit in the same
-place in every paper and the site can lay them out as one card:
+place in every paper:
 
 | Label (verbatim) | Answers | Where the paper says it |
 |------------------|---------|-------------------------|
@@ -88,29 +79,21 @@ place in every paper and the site can lay them out as one card:
   `- **문제** — …`, after the headline and in the table's order. No label is
   added, dropped, renamed or repeated.
 - **Depth, not a cap.** A field opens with its answer in one line, and nested
-  `-` sub-bullets carry what the paper gives to back it — the prior
-  approaches by name and what each misses, the method's components, every
-  listed contribution with its numbers. A field is as long as the paper's
-  answer; there is no length limit. A field that would read the same for
-  any paper in its area is not an answer.
-- **Read from the introduction.** The abstract compresses the paper to a few
-  sentences and drops most of what these fields need; the introduction is
-  where the authors state the problem, name the work they argue against and
-  list their contributions. The brief argues from the introduction, the
-  abstract and the comment field (`.claude/prompts/scout-pillar.txt` says how the
-  introduction is fetched). A paper with no HTML edition is briefed from its
-  abstract alone, and (d) says so first: `HTML 원문 없음 — 요지는 초록 기준`.
-- **The authors' claims, as theirs.** A field reports what the paper claims
-  and shows. A number carries its setting — simulation or hardware, the
-  benchmark, the baseline it beats — and a comparison the paper does not make
-  is not drawn. Compression that changes a claim's scope is a wrong brief,
-  however short.
+  `-` sub-bullets carry what the paper gives to back it — prior approaches by
+  name and what each misses, the method's components, every listed
+  contribution with its numbers. There is no length limit; a field that would
+  read the same for any paper in its area is not an answer.
+- **Source.** The brief argues from the introduction, the abstract and the
+  comment field. A paper with no HTML edition is briefed from its abstract
+  alone, and (d) says so first: `HTML 원문 없음 — 요지는 초록 기준`.
+- **The authors' claims, as theirs.** A number carries its setting —
+  simulation or hardware, the benchmark, the baseline — and a comparison the
+  paper does not make is not drawn. Compression that changes a claim's scope
+  is a wrong brief.
 - **From the paper, not from us.** What the paper means for a pillar is (c);
-  `가치` states what the paper is worth to its field, never to a `P#` or
-  `D#`.
+  `가치` states its worth to its field, never to a `P#` or `D#`.
 - **An absent answer is said, not invented.** When the paper names no prior
-  approach, `기존 한계` and `차별점` read `원문에 대비 대상 언급 없음` — never a
-  gap the authors did not claim.
+  approach, `기존 한계` and `차별점` read `원문에 대비 대상 언급 없음`.
 
 ```markdown
 ### (b) 논문 요지
@@ -132,18 +115,11 @@ place in every paper and the site can lay them out as one card:
 
 ### 2-3. Rules
 
-- One emoji per `##` header, at the start, after `## ` and a space.
-- No emoji on `#`, on `###` or deeper, on table headers, in table cells, in
-  code blocks, or in body text.
-- Do not use an emoji not listed in §2-1.
-- Emojis are not translated — use the symbols exactly as listed.
-
-#### Incorrect example
-```markdown
-## 논문 1 🥇                             ← emoji at end, wrong
-### 🎯 (a) 관련 Pillar / 질문             ← emoji on H3, wrong (## only)
-The policy achieved ✨ great results.     ← emoji in body text, wrong
-```
+- One emoji per `##` header, at its start after `## ` and a space — never at
+  the end (`## 논문 1 🥇`).
+- No emoji anywhere else: not on `#` or `###` and deeper, nor in table
+  headers, table cells, code blocks or body text.
+- Only the emoji listed in §2-1, as listed.
 
 ---
 
@@ -232,7 +208,7 @@ shaped like a code (`D4RT`) goes in a code span, which the lint reads past.
 |----------|-----------|
 | Body prose | Korean **개조식** (명사형 종결) — register governed by §4-4 |
 | Paper titles | Keep original English title; add Korean description if helpful |
-| Technical terms | First occurrence: Korean term + English in parentheses. Subsequent: Korean only |
+| Technical terms | The field's word, as `analysis/AUTHORING.md` R16 tests it — never a dictionary calque. One form per term per report; the English rides once, in parentheses at first use |
 | Config / code names | Keep verbatim (`env_cfg.py`, `ObservationManager`, etc.) |
 | Formulas / numbers | Keep verbatim (`ε = 0.1`, `±2σ`, `< 15%`, etc.) |
 | P#, D# tags | Keep verbatim (`P3`, `D3AG`, etc.). |
@@ -241,49 +217,25 @@ shaped like a code (`D4RT`) goes in a code span, which the lint reads past.
 | arXiv links | Keep verbatim |
 | Section headers | Verbatim from §2-1 and §2-2 (§4-3) |
 
-### 4-2. Technical term glossary (standard translations)
+### 4-2. This pipeline's own terms
 
 | English | Korean |
 |---------|--------|
-| Sim-to-Real (Sim2Real) | Sim2Real (시뮬레이션-실환경 이전) |
-| Domain Randomization (DR) | 도메인 랜덤화 (DR) |
-| Reinforcement Learning (RL) | 강화학습 (RL) |
-| Imitation Learning (IL) | 모방 학습 (IL) |
-| Privileged teacher / student | 특권 교사 / 학생 |
-| Contact-rich | 접촉 집약적 |
-| In-hand manipulation | 인핸드 조작 |
-| Dexterous manipulation | 다지 조작 / 손재주 조작 |
-| Forward kinematics (FK) | 순방향 기구학 (FK) |
-| Compliance controller | 컴플라이언스 컨트롤러 |
-| Tactile sensing | 촉각 감지 |
-| Visuotactile | 비주오택타일 |
-| Deform Map | Deform Map (변형 맵) |
-| Latent space | 잠재 공간 |
-| Mixture of Experts (MoE) | 전문가 혼합 (MoE) |
-| Skill basis | 스킬 기저 |
-| Sticky routing | 스티키 라우팅 |
-| Cross-pollination | 크로스폴리네이션 |
+| Pillar (`P#`) | 연구 축 — never 필라 |
+| Open question | 열린 질문 |
 | Pinned paper | 핀 논문 |
 | Anti-topic | Anti-topic (배제 주제) |
-| Real-robot evidence | 실제 로봇 검증 |
-| Failure mode | 실패 모드 |
-| Decision implication | 의사결정 함의 |
-| Open question | 열린 질문 |
+| Cross-pollination | 크로스폴리네이션 |
 | Citation-graph expansion | Citation-Graph 확장 |
 | Keyword Sweep | Keyword Sweep (키워드 스윕) |
-| System0 / System1 | System0 / System1 (저수준 안정화 / 고수준 정책 계층) |
-| Structured input-modality binding | 구조적 입력-모달리티 결합 |
-| VLM pretraining preservation | VLM 사전학습 보존 |
-| Action expert | 액션 전문가 |
-| Flow matching | 플로우 매칭 |
-| Pillar (`P#`) | 연구 축 — never 필라 |
+| Real-robot evidence | 실제 로봇 검증 |
+| Decision implication | 의사결정 함의 |
 
 ### 4-3. Section headers are fixed strings
 
-Every `##` and `###` header is copied verbatim from §2-1 and §2-2. It is not
-translated back to English, reworded, or extended — no `(월 1회)` on 🌱, no
-paper name in a `###`. The English names the tables give are for this guide's
-prose only.
+Every `##` and `###` header is copied verbatim from §2-1 and §2-2 — not
+translated, reworded or extended (no `(월 1회)` on 🌱, no paper name in a
+`###`).
 
 ### 4-4. Register — 개조식 (outline form, 명사형 종결)
 
@@ -300,29 +252,17 @@ not 합니다/됩니다 paragraphs.
   ` — ` — a stage, a component, a dataset, a benchmark — is wrapped in `**`,
   in a nested sub-bullet as in a top-level one: `  - **1단계** — …`, never
   `  - 1단계 — …`. A bullet that names nothing is a phrase with no dash, and
-  (b)'s and (c)'s headline bullets carry no label. The site prints a short
-  plain label bold as well, so the page reads one way whatever a report
-  wrote; that is the page's fallback, and a report still writes the bold.
+  (b)'s and (c)'s headline bullets carry no label.
 - **One claim per bullet.** No `— …하기 위해` trailing-purpose tails; no
   hedging padding (`~할 수 있을 것으로 보입니다`). Speculation stays speculative
   in nominal form (`저하 우려` / `불필요 가능`), assertions stay assertive
   (단정↔추측 preserved).
-- **No semicolon chains in body.** A `;` joining two or three clauses reads as
-  an unstructured run-on. When a bullet carries multiple clauses, use a comma,
-  or — if they are genuinely parallel items — split into nested sub-bullets.
-- **Where it applies.** All body content — paper (a)–(d) and 🔄 synthesis. Exempt: table cells (a `;` may separate
-  distinct entries there) and verbatim English citation blockquotes.
+- **No semicolon chains in body** — a comma, or nested sub-bullets for
+  parallel items. Table cells and verbatim English blockquotes are exempt.
 
-Two surface conventions (markdown, not register):
-
-- Use bold (`**text**`) for the bullet label and for emphasis — and never
-  close it between a paren and a particle (§4-8).
-- Code blocks and inline code (`` `text` ``) are kept verbatim.
-
-**Meaning is never altered for style.** Restructuring prose into 개조식, a
-table or bullets (§4-5) must not add, drop, or reorder any fact, number, date,
-quotation, citation polarity, causal direction, or `P#`/`D#` / arXiv / formula
-token.
+**Meaning is never altered for style** — restructuring into 개조식, a table or
+bullets (§4-5) adds, drops or reorders no fact, number, date, quotation,
+causal direction or `P#`/`D#` / arXiv token.
 
 ### 4-5. Scannability — repetitive structure goes in a table
 
@@ -563,16 +503,6 @@ and a paper with nothing about code carries none — the cell stays empty:
 | 1 | `코드 공개 예정` |
 | 0 | none |
 
-The site prints no score. Beside the code label it prints what the paper's
-Real score says, in words — the one part of the rubric a reader decides by:
-
-| Real | Site label |
-|---|---|
-| 3 | `실물 정량, 다수 과제` |
-| 2 | `실물 정량 결과` |
-| 1 | `실물 시연만` |
-| 0 | `실물 결과 없음` |
-
 The label is the report's only priority marker — a header carries no stars or
 other grade. Rank by Relevance, then by the /15 total, then by venue tier —
 this order assigns the medals and orders the 📋 rows (§5-1). Real and
@@ -681,15 +611,14 @@ The block between the H1 and the first `---` is exactly two lines:
 **Papers surfaced (게이트 통과):** <integer>
 ```
 
-- **No `Run date:` or `Agent version:` line** — the H1 carries the date, the
-  commit the provenance.
+- **Nothing else in the block** — the H1 carries the date, the commit the
+  provenance.
 - **`Papers surfaced` is a bare integer** equal to the `## 🥇 / 🥈 / 🥉 / 🌱`
   sections plus the `## 📋` rows (§5-1); why it is low belongs in 🔄.
 - **`Papers scanned` is ≤ 400 characters** and the report's only provenance:
   the passes run, an order-of-magnitude count per pass, and any call still
-  failing at the end, verbatim as `… 최종 실패`. No per-query breakdown, no
-  funnel arithmetic (`661건 → 507편 → …`), no retry narration — a retry that
-  succeeded is a non-event.
+  failing at the end, verbatim as `… 최종 실패`. A retry that succeeded is a
+  non-event, so it goes unmentioned.
 
 ```markdown
 **Papers scanned:** citation-graph 8핀 280편 + keyword sweep 110편(14일 44편)
@@ -719,24 +648,22 @@ It cites no `D#` — a paper's questions are its (a) badges (§3-1).
 
 ### 7-2. Paper names must be unambiguous across reports
 
-A paper's name — its alias — is the one its own title gives it: the codename
-the title opens on (`WB-WAM: Heterogeneous …` → `WB-WAM`), and for a title
-that opens on none, the full title as written. A name the title does not
-carry — a coined acronym, a Korean label, a codename found only in the
-abstract — is never used: a reader searching arXiv for it finds nothing, and
-the site prints the alias as the paper's own name.
+A name nobody gave the paper — a coined acronym, a Korean label — is never
+used: a reader searching arXiv for it finds nothing.
 
 Codenames collide — two unrelated papers both self-titling `Faster-WAM` is an
 ordinary occurrence in this corpus, and the reports read side by side across
 pillars. A bare alias is only safe where a `Link` column resolves it in the
 same row.
 
-- **The alias** is the paper's own codename — the part of its title before
-  the colon — or else a two-to-four-word noun phrase from the title's own
-  words that reads complete on its own: never cut mid-phrase, never ending
-  on a preposition or an article (`Temporal Visuo-Tactile Grasp`, not
-  `Temporal Visuo-Tactile Learning for`). Plain text: no `$…$` math, and a Δ
-  is written as the character.
+- **The alias** is the name `analysis/AUTHORING.md` §1's alias ladder gives —
+  the title's prefix before the colon, an acronym the paper defines for
+  itself, or the name its authors give their method — so a report and a
+  rewrite call a paper the same thing. Where the ladder yields nothing, a
+  two-to-four-word noun phrase from the title's own words that reads
+  complete on its own (`Temporal Visuo-Tactile Grasp`, not `Temporal
+  Visuo-Tactile Learning for`). Plain text: no `$…$` math, and a Δ is
+  written as the character.
 - In **prose** (🔄), an alias carries its id on first use in the
   section: `Faster-WAM(2608.04404)`.
 - In the 📋 and 🔍 tables the `Paper` column stays alias-only — the `Link`

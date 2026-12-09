@@ -59,38 +59,34 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 
 | Key | Rule |
 |---|---|
-| `analysis_of` | must equal the file name — the build reports a mismatch. It catches the copy-paste that lands a rewrite under the wrong id |
+| `analysis_of` | must equal the file name — it catches the copy-paste that lands a rewrite under the wrong id |
 | `title` | required. The paper's title, as the card and the page header print it |
 | `alias` | **optional.** The paper's own codename, for surfaces with no room for a title — a reader sees `T-Rex` where an id says nothing. `comparison/` names every compared paper by it (`comparison/AUTHORING.md` §2-1), and a rewrite's commit subject carries it as `(<alias>)`. Resolved by the ladder below; under 24 characters |
-| `tagline` | required. **One line naming what the paper does**, printed under the paper's title in the page header and under the title on the analysis list. The H1 is our thesis, often a metaphor, and does not say which paper this is; the tagline is the sentence that does, under the paper's own title. **It never restates the paper's name** — `<코드명> — <무엇을 하는가>` under a title reading `<코드명>: <…>` spends its one line on the word directly above it. Open with what the paper does; the build reports the echo |
-| `summary` | required. 2–3 sentences, read cold. Not printed on the page — the 요약 tab says it at length. Flattened for the page's `<meta>` description and the paper's `p/<id>/card.json`. Authored as markdown — `**강조**` and `` $`math`$ `` are stripped there, and bold still marks the three or four phrases that carry the argument for a reader of the source (§3-2 applies) |
+| `tagline` | required. **One line naming what the paper does**, printed under the paper's title. The H1 is our thesis, often a metaphor, and does not say which paper this is; the tagline does. **It never restates the paper's name** — `<코드명> — <무엇을 하는가>` under a title reading `<코드명>: <…>` spends its one line on the word directly above it. Open with what the paper does |
+| `summary` | required. 2–3 sentences, read cold; not printed on the page (the 요약 tab says it at length) but flattened for the `<meta>` description and `card.json`. Authored as markdown — bold marks the three or four phrases that carry the argument for a reader of the source (§3-2 applies) |
 | `authors` | one line, as printed |
-| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only: the chips its row prints, the axes the analysis list's axis line counts it in, and what a click on those counts returns. A third is harmless and does not publish. The paper page's header prints the same two as its axis chips; empty → 미분류, which beats a wrong pillar |
+| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only; a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar |
 | `links` | `kind\|url` pairs — kinds and sourcing rules in R10 |
-| `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The analysis list **orders the corpus by the commit that lands the file** — its add, or the `analysis: update <id> rewrite` that redoes it — so 최근 is the order a reader watched rewrites appear. `generated` dates a rewrite that has not landed yet and separates two that land in one commit, which is why it carries the clock time. The build reports a value it cannot read |
-| `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule (below); a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. The page header prints it beside the arXiv id, linked to `venue_source`, and `corpus.json` carries it. `/analyze` writes it when it writes the rewrite; the venue routine (`.claude/prompts/find-venue.txt`) adds and corrects it later, touching those two keys and nothing else |
-| `arxiv_html` / `arxiv_src` / `arxiv_fetched` | the exact version read, and when. `arxiv_html` when the original was the HTML edition, `arxiv_src` when it was the LaTeX source (the source contract below) — exactly one of the two, because it is what every later reader of the rewrite goes back to |
-| `figures` | cited figure ids, verbatim from the original as `arxiv.py` reports them. **One list for both surfaces** — the build matches it both ways against every figure id cited anywhere in the file (body and 요약) and reports an id in one and not the other. `[]` on a rewrite read from the LaTeX source, which has no figure to cite (R6) |
-| `appendix` | the appendix sections this rewrite drew on (`[A, B, D.2, G]`), or `none` for a paper without one. Required — the build reports a missing key (R15). Never leave it empty: "I looked and there was nothing" and "I never looked" are the two cases this key exists to separate, and only `none` says the first |
+| `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The list orders the corpus by the commit that lands the file; `generated` dates a rewrite that has not landed yet and separates two landing in one commit, which is why it carries the clock time |
+| `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule (below); a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. `/analyze` writes it with the rewrite; the venue routine (`.claude/prompts/find-venue.txt`) adds and corrects it later, touching those two keys and nothing else |
+| `arxiv_html` / `arxiv_src` / `arxiv_fetched` | the exact version read, and when. `arxiv_html` when the original was the HTML edition, `arxiv_src` when it was the LaTeX source (the source contract below) — exactly one of the two, because every later reader of the rewrite goes back to it |
+| `figures` | cited figure ids, verbatim from the original as `arxiv.py` reports them. **One list for both surfaces** — it must match every figure id cited anywhere in the file (body and 요약), both ways. `[]` on a rewrite read from the LaTeX source, which has no figure to cite (R6) |
+| `appendix` | the appendix sections this rewrite drew on (`[A, B, D.2, G]`), or `none` for a paper without one. Required (R15), never empty: only `none` says "I looked and there was nothing" as opposed to "I never looked" |
 | `terms` | count of inline term anchors |
-| `metric` | **optional.** The one result the paper is remembered by, as a printable fragment — `<지표> <전> → <후> <단위>` for a number the paper moved, `<수치> <단위> · <함께 성립한 조건>` for one it holds under a constraint. A card cannot pull a number out of `summary`'s prose, so it is stated once here and printed in the foot of a comparison's paper card and in `corpus.json`. Under 40 characters (the build reports longer), no verb, no claim the paper does not make. A paper whose contribution is not a single number **omits the key** — an invented headline number is worse than none |
+| `metric` | **optional.** The one result the paper is remembered by, as a printable fragment — `<지표> <전> → <후> <단위>` for a number the paper moved, `<수치> <단위> · <함께 성립한 조건>` for one it holds under a constraint. A card cannot pull a number out of `summary`'s prose, so it is stated once here. Under 40 characters, no verb, no claim the paper does not make. A paper whose contribution is not a single number **omits the key** — an invented headline number is worse than none |
 | `generator` | `analyze/v3` |
-| `proofread` | required. How many `/proofread` rounds this version has been through, or `none`. `/analyze` writes `none` — on a redo too, since a redone rewrite is a new version nobody has checked — and `/proofread` writes the count when its loop ends, adding its rounds to any count already there. The page header prints it beside the date (교정 n회, or 교정 전) and `corpus.json` carries it, so a reader and a run that reads rewrites as sources both know which they have. `none` is an honest answer and never a defect: the key states whether the rewrite was checked, and requires no check |
+| `proofread` | required. How many `/proofread` rounds this version has been through, or `none`. `/analyze` writes `none` — on a redo too, since a redone rewrite is a new version nobody has checked — and `/proofread` writes the count when its loop ends, adding its rounds to any count already there. `none` is an honest answer and never a defect |
 
-**The `alias` ladder.** Take the first rung that yields a name:
+**The `alias` ladder.** The paper's own name for its method, never invented.
+Take the first rung that yields one:
 
-1. The prefix before the first colon in the paper's own title (`T-Rex`,
-   `Being-H0.7`).
-2. An acronym the paper defines for itself as `ACRONYM (Full Expansion)` in
-   the title, abstract or intro, whose expansion initials spell it
-   (`Human Universal Grasping` → `HUG`).
-3. The name the authors give their own method in their prose — introduced as
-   "we propose X" / "we call it X" / "our X" and used as its designator from
-   there on, **even when never expanded** (`DQ-RISE`). It qualifies only if it
-   reads as a proper name — capitals, digits or a hyphenated compound — so
-   "our quantized hand state policy" yields nothing.
-4. Otherwise **omit the key.** A descriptive title whose method is never given
-   a name of its own gets no alias; one is never invented.
+1. The prefix before the first colon in the paper's title (`T-Rex`, `Being-H0.7`).
+2. An acronym the paper defines as `ACRONYM (Full Expansion)` whose expansion
+   initials spell it (`Human Universal Grasping` → `HUG`).
+3. The proper name the authors give their method in prose ("we propose X",
+   "we call it X"), even when never expanded (`DQ-RISE`) — capitals, digits or
+   a hyphenated compound, so "our quantized hand state policy" yields nothing.
+4. Otherwise **omit the key.**
 
 **The venue value.** Which sources place a paper — the venue rule — is
 `.claude/prompts/find-venue.txt`, which both commands that write the pair
@@ -99,8 +95,7 @@ follow. The value is `<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or
 default and says nothing. `<VENUE>` is the name the venues table of
 `context/EVENTS.md` uses (`CoRL`, `RA-L`); a venue that table does not follow
 takes its own short name (`ECCV`, `T-RO`). `<YEAR>` is the edition's year,
-which is not always the arXiv date's. The build reports a `venue:` in another
-shape, and either key without the other.
+which is not always the arXiv date's.
 
 **Source contract.** Facts come from the paper's arXiv original; *the axis
 view* — `D#` impact, tensions, what the research axes would check — comes from
@@ -110,23 +105,21 @@ text the authors submitted, which the HTML edition is generated from, so it
 carries every section, table and equation the HTML would have. A paper with
 neither — a PDF-only submission — gets **no rewrite**, and nothing stands in:
 an abstract-based fallback would be indistinguishable on the page from a real
-one. A rewrite read from the source is one `/analyze` re-run away from its figures
-once arXiv builds the HTML edition (R6).
+one.
 
-**Stance.** Facts are the paper's. What the paper means for us is said
-against a `D#` — one of the pillars' open questions — and is what the paper
-adds to it: a thread it argues, two threads it measures against each other, a
-thread it opens, or a premise it unsettles. `context/` holds questions, not
-positions, so a rewrite never argues for or against an answer; where the paper
-bears on no question, relay without one. Subjective judgements
-take a hedge (`~인 것 같아요`); a flat assertion of an opinion reads as AI.
+**Stance.** Facts are the paper's; every claim keeps its owner (R18). What the
+paper means for us is said against a `D#` — one of the pillars' open
+questions — as what the paper adds to it: a thread it argues, two threads it
+measures against each other, a thread it opens, or a premise it unsettles.
+`context/` holds questions, not positions, so a rewrite never argues for or
+against an answer; where the paper bears on no question, relay without one.
+Our judgements take a hedge (`~인 것 같아요`); a flat opinion reads as AI.
 
 **Code is a second source, marked as code.** Where the paper's public code
-settles what the original leaves open, the fact enters marked as the code's,
-never as the paper's claim: `공개 코드(\`<file>\`)에서 보면 …` inline, or a
-`논문 대 공개 코드` table in a `::: details` when the differences are several.
-Name the file, and the identifier when it helps. A code fact never enters
-요약 (G6).
+settles what the original leaves open, the fact enters as the code's (R18):
+`공개 코드(\`<file>\`)에서 보면 …` inline, or a `논문 대 공개 코드` table in a
+`::: details` when the differences are several. Name the file, and the
+identifier when it helps. A code fact never enters 요약 (G6).
 
 **A `D#` is an anchor, never the subject.** The token is a join key — the lint,
 the pillar files and the site all resolve on it — not a name the reader knows.
@@ -165,10 +158,6 @@ to fill in.
 4 연구축에 무엇이 걸리나 — the axis layer: what the paper adds to which `D#`, and what it checks
 ```
 
-The page names each act by its number, not by the `##` text: a short noun and
-its question in grey — 문제 · 무엇이 막혔나, 방법 · 무엇을 바꿨나, 검증 · 정말 되는가,
-시사점 · 연구 축에 걸리는 것 (`ACT_NAMES` in `site/builder/components.py`).
-
 Section count varies per paper; the acts are always four. **Act 2 legitimately
 thins out** on a dataset, benchmark or survey paper — it then covers what was
 built and the choices behind it (collection protocol, annotation, splits,
@@ -178,14 +167,12 @@ it argues.
 
 ### 2-2. R2 — The heading spine
 
-Four levels, none of which renders as its own tag.
-
-| Level | Renders as | Carries |
-|---|---|---|
-| `#` | not printed — the 요약 tab's `probe-hub` states it (G3) | one sentence — **not** the paper's title |
-| `##` | a numbered divider band, named by the page (R1) | an act name, no content |
-| `###` | the page's `<h2>` + a TOC entry | a section title **and** its English keyword line |
-| `####` | a sub-point inside a section | — |
+| Level | Carries |
+|---|---|
+| `#` | one sentence — **not** the paper's title |
+| `##` | an act name, no content |
+| `###` | a section title **and** its English keyword line |
+| `####` | a sub-point inside a section |
 
 ```markdown
 # <thesis — the one sentence worth remembering>
@@ -196,15 +183,12 @@ Four levels, none of which renders as its own tag.
 
 - **`#` carries the thesis.** The header already prints the title from
   `title:`, so repeating it wastes the line. If the paper has a metaphor in it,
-  this is where it goes. Exactly one H1, before act 1. 상세 opens at act 1 and
-  does not print it; the 요약 tab's claim card carries the same sentence (G3)
-  and the first screen quotes it. Do not write a one-paragraph summary into
-  the body either — `summary:` is that paragraph.
-- **`##` keeps its act number.** The table of contents groups sections under it.
-- **`###` carries its English keyword line in the heading**, after a `|`.
-  Written as the paragraph below, it becomes body text, never reaches the
-  heading, and reads as a stray sentence — the build reports it. The table of
-  contents prints the Korean half only.
+  this is where it goes. Exactly one H1, before act 1; the 요약 tab's claim
+  card carries the same sentence (G3). Do not write a one-paragraph summary
+  into the body either — `summary:` is that paragraph.
+- **`##` keeps its act number.**
+- **`###` carries its English keyword line in the heading**, after a `|`;
+  written as the paragraph below, it reads as a stray sentence.
 - **Section titles describe *this* paper.** Template titles are banned:
   "왜 이 문제가 생기는가" or "무엇을 시사하는가" fit any paper and therefore say
   nothing. Skimming the titles alone must convey the argument. Aim for a claim,
@@ -226,9 +210,8 @@ and appendix detail** are collapsed, with a container:
     | … | … |
     :::
 
-NOT a hand-written `<details>` — the parser runs with `html=False`, so raw HTML
-is escaped and published as visible angle brackets. The container body is
-ordinary markdown, so tables and math work inside it.
+NOT a hand-written `<details>` (R13). The container body is ordinary markdown,
+so tables and math work inside it.
 
 The bar is the **restoration floor**: a reader who never opens the paper must
 be able to explain the mechanism, the evidence and the numbers. Naming a
@@ -255,13 +238,12 @@ by the renderer, with the definition body in a fence:
 | `title` | the term as the paper writes it |
 | `body` | one or two sentences — definition, then why it matters *here* |
 
-**The definition opens at the anchor, inside the paragraph** — wherever the
-fence sits after it (the renderer pre-scans them). So do not place a fence for
-visual reasons, and do not repeat an anchor to "bring the definition closer".
+**The definition opens at the anchor, inside the paragraph**, wherever the
+fence sits after it — so do not place a fence for visual reasons, and do not
+repeat an anchor to "bring the definition closer".
 
 Aim for 12–20 anchors and count them into `terms:`. Every anchor needs a
-definition and every definition an anchor — the build reports both halves,
-and a duplicate `id`.
+definition and every definition an anchor; each `id` is unique.
 
 ### 2-5. R5 — Context: five kinds, planted deliberately
 
@@ -269,9 +251,8 @@ These are what the original paper cannot give you; they come from reading
 across our corpus.
 
 **Three of them have a component and MUST use it.** Written as prose they
-satisfy the rule and show the reader nothing — which is how a page ends up
-reading flat however good the sentences are. **The build reports a rewrite
-that uses none of the three.**
+satisfy the rule and show the reader nothing. **A rewrite uses at least one of
+the three.**
 
 **1. 계보** — the line of work this sits in, in time order. If our corpus
 already covered a paper in that line, link it.
@@ -306,10 +287,9 @@ kind (a human baseline, a hardware limit, another paper we read).
                "us": true}]}
     ```
 
-`n` is the NUMBER — the bar is drawn from it, linearly, against the largest row
-— and `value` is how it prints; `us: true` marks this paper's row. Bars are
-linear on purpose: when our row is a stub next to the top of the range, the
-reader should see the stub.
+`n` is the NUMBER, drawn linearly against the largest row, and `value` is how
+it prints; `us: true` marks this paper's row. Bars are linear on purpose: when
+our row is a stub next to the top of the range, the reader should see it.
 
 **3. 대조** — two or three things held apart, or one object decomposed.
 
@@ -334,22 +314,16 @@ a region the paper names with a symbol is written as math — `` $`S^{L}`$ ``,
 `` 신원 $`e^{L}`$ `` — never as bare `S^L`, which prints its caret.
 
 **`us` marks 이 논문의 자리** — the one card holding the position this paper
-takes, and the only card with a color (like `us` on a `probe-scale` row and
-`current` on a lineage entry):
-
-- **At most one card, and often none.** Two peers held apart, two rejected
-  alternatives, two halves of the paper's own architecture — none is the
-  paper's position, and all render plain; the build reports a second `us`.
-  Reach for it when a card can be labelled `이 논문 — …`; where *we* stand
-  goes in `note`.
-- **Color is never card identity.** Cards are told apart by `title` and `tag`.
+takes (like `us` on a `probe-scale` row and `current` on a lineage entry).
+**At most one card, and often none**: two peers held apart, two rejected
+alternatives, or two halves of the paper's own architecture are not the
+paper's position. Reach for it when a card can be labelled `이 논문 — …`; where *we*
+stand goes in `note`. Cards are told apart by `title` and `tag`, never by color.
 
 **`state` is the rewrite's own word**, not a fixed vocabulary — how pinned
-down a region is, which channel or stage owns it — written as short parallel
-phrases. The fence colors each distinct state in first-appearance order, so
-rows in one state share a color: colors group, they never identify a row.
+down a region is, which channel or stage owns it — as short parallel phrases.
 **Every row carries a state, or none does**, and **at most four** distinct
-states — past four, merge them or make it a table. The build reports both.
+states — past four, merge them or make it a table.
 
 **4. 출처·배경** — where the technique came from, and why it arrives now. A
 `co-ctx` callout and term anchors.
@@ -372,10 +346,8 @@ carries the paper's central mechanism — the schedule, the pipeline, the
 architecture the rewrite is named after — is cited in the section that
 explains it; an Act 2 with no figure while the paper has one is wrong.
 
-- **A figure left out is a decision to be able to defend** — above all one
-  that shows a mechanism, a timeline, a rig or a task set. Appendix figures
-  count: they are usually the rig, the task set, the ablation curves and the
-  error analysis (R15).
+- **A figure left out is a decision to defend** — above all one that shows a
+  mechanism, a timeline, a rig or a task set. Appendix figures count (R15).
 - **"Unlinkable" means one thing**: LaTeXML drew the figure as inline `<svg>`
   (a TikZ/PGF picture), so there is no file behind it and `arxiv.py` reports
   an empty `url`. A figure exported to a standalone `.svg` and embedded with
@@ -394,18 +366,15 @@ explains it; an Act 2 with no figure while the paper has one is wrong.
   table and section numbers in a citation are the ones `arxiv.py` prints,
   counted in the source's own order as the PDF prints them.
 - **Never mirror an image into the repo** — hotlink only, on copyright
-  grounds. The build reports a relative `url`.
+  grounds; `url` is absolute.
 - Caption: translate the original caption to Korean. The origin goes in
   `source`, never in `caption`.
 - **A caption is plain text** — escaped, not parsed, so `**강조**` and
   `` $`math`$ `` publish as their own characters. Write Greek letters and
   symbols as themselves (`α`, `s_min`, `H−d`) and carry emphasis in the
-  paragraph next to the figure. The build reports the two most common cases,
-  not every one.
-- **`source` is split on its first comma** — the head becomes the
-  figure-number badge that leads the caption (`Figure 3 — …`), the tail the
-  muted origin at the end (`(원문 §3.2)`). Written as one run with no comma,
-  the whole thing prints as the origin with no badge.
+  paragraph next to the figure.
+- **`source` is `Figure <n>, 원문 §<x.y>`** — split on its first comma, the
+  head is the badge, the tail the origin; with no comma there is no badge.
 - Where the paper has NO corresponding figure and a sequence still needs
   showing, use `probe-flow` — never ASCII art, never raw HTML:
 
@@ -416,34 +385,29 @@ explains it; an Act 2 with no figure while the paper has one is wrong.
                  {"label": "<단계>"}]}
       ```
 
-  **`why` is required and prints under the diagram**: name which figure would
-  have covered the point and why it cannot serve (none exists / inline SVG
-  with no file). If the paper illustrates it, use `probe-figure`.
+  **`why` is required**: name which figure would have covered the point and
+  why it cannot serve (none exists / inline SVG with no file). If the paper
+  illustrates it, use `probe-figure`.
 
-  **A list says "then"; two shapes say more, and are drawn rather than
-  unrolled.** Work that runs side by side over the same input is one row of
-  `lanes` — the row before forks into it, the row after merges out of it.
-  A step that repeats from an earlier one carries a `loop` back to that row,
-  labelled with what repeats and how often:
+  **A list says "then"; two shapes say more.** Work that runs side by side
+  over the same input is one row of `lanes`; a step that repeats from an
+  earlier one carries a `loop` back to it:
 
       {"lanes": [{"label": "<갈래>", "note": "…"}, {"label": "<갈래>", "note": "…"}]}
       {"label": "<단계>", "note": "…", "loop": {"to": "<되돌아갈 앞 단계의 label>", "label": "<반복 조건>"}}
 
-  `hot: true` on a step puts it in the accent — what to look at first. Two
-  parallel paths written as consecutive steps, or a last step that says
-  `… 에서 반복`, is the list hiding the shape. `loop.to` names the earlier
-  step by its `label`, written exactly as it is. Limits: at most nine rows;
-  two or three lanes, a lane is one step; one loop per flow, both ends single
-  steps, its label at most 16 characters with the rest in the step's `note`;
-  at most two `hot`. Past those it is two flows.
+  `hot: true` marks what to look at first. Two parallel paths written as
+  consecutive steps, or a last step that says `… 에서 반복`, is the list hiding
+  the shape. `loop.to` is the earlier step's `label`, exactly. Limits: ≤9
+  rows; 2–3 lanes, each one step; 1 loop, both ends single steps, label ≤16
+  characters; ≤2 `hot`. Past those it is two flows.
 
 ### 2-7. R7 — Math
 
 - Inline math is `` $`X`$ ``. Display math goes in a `probe-eq` fence, which
   carries its reading line and symbol table with it. `tex` and each `sym` are
-  raw LaTeX with no delimiters — the build sets a `sym` as inline math itself,
-  so a `sym` written `` $`X`$ `` nests one span in another and publishes its
-  source in red, and the build refuses it. Two symbols in one cell are one
+  raw LaTeX with no delimiters — a `sym` written `` $`X`$ `` nests one span in
+  another. Two symbols in one cell are one
   LaTeX string (`K_{p},\ K_{d}`). Full dialect and its failure modes: §3-1.
 
       ```probe-eq
@@ -453,11 +417,8 @@ explains it; an Act 2 with no figure while the paper has one is wrong.
                    {"sym": "<기호>", "name": "<이름>", "note": "<설명>"}]}
       ```
 
-  The reading line is the point of the fence — the build reports an equation
-  without one. `read` prints above the formula; `symbols` prints as a
-  기호 / 이름 / 설명 grid with no header row, so do not add one. Formulas set
-  in the body font instead of KaTeX's are a build fault, never something to
-  work around in the source.
+  The reading line is the point of the fence — every equation carries one.
+  `symbols` is a grid with no header row, so do not add one.
 - **Explain DISPLAY equations only.** Inline symbols are handled by term
   anchors (R4).
 - **First occurrence only.** A symbol that returns later gets a back reference
@@ -474,10 +435,8 @@ configs, diffs. The info string carries two things:
 
     ```python 학습 스텝 — 계단 스케줄 + 앞부분 마스킹
 
-- **The language is mandatory** and prints as the chip on the block's header
-  bar.
-- **The caption is mandatory too** — everything after the first space, and the
-  build reports a block without one. One line naming what the block
+- **The language is mandatory** (it prints as the block's chip).
+- **The caption is mandatory too** — everything after the first space. One line naming what the block
   *demonstrates* is what turns transcribed pseudocode into an exhibit. Write it
   in Korean, as a noun phrase, and never name the language, which the chip
   already says.
@@ -490,15 +449,11 @@ configs, diffs. The info string carries two things:
   A note says what the line does for the method — a value, a reason, what
   is skipped — rather than restating the line, and the prose under the
   block cites lines by their number.
-- **The code font covers only the characters this corpus uses**
-  (`site/builder/fonts.py`), and the build reports one it cannot cover
-  (`mono font gap`). The paper's own Greek letters, arrows and operators
-  (τ, Δ, →, x̂) are covered. Avoid what is not: a precomposed accented letter
-  (ẑ, U+1E91) where the same block writes x̂ / z̄ as base letter plus combining
-  accent — match that form; and a symbol with an ASCII stand-in in pseudocode
-  (`||` for norm bars, not `‖`; `(1)`, `(2)`, not `①②`). Genuine paper
-  notation belongs in inline math (`` $`\mathcal N`$ ``, §3-1), which has no
-  such gap.
+- **The code font covers only the characters this corpus uses**; the build
+  reports a gap (`mono font gap`). Use an ASCII stand-in or base letter plus
+  combining accent (x̂ / z̄, not the precomposed ẑ; `||` for norm bars, not `‖`;
+  `(1)`, `(2)`, not `①②`). Genuine paper notation belongs in inline math
+  (§3-1), which has no such gap.
 
 ### 2-9. R9 — Callouts: five roles, mechanically applied
 
@@ -527,17 +482,13 @@ is used. Never write the `co-*` class by hand.
   after Act 4's verification plan — the authors' admission is an INPUT to our
   plan, not a footnote to it.
 - **One point per callout, and at most 400 printed characters** — counted on
-  what the reader sees; past that it is a section wearing a border. The build
-  reports an over-long body. A run of author-stated limitations is one clause
+  what the reader sees; past that it is a section wearing a border. A run of author-stated limitations is one clause
   each, with the elaboration in a `::: details` under it.
 
 ### 2-10. R10 — Resource links
 
-The header's resource links are built from `links:`. What you author is the
-`kind|url` pair; the labels, order and marks are the site's
-(`LINK_KINDS` in `site/builder/corpus.py`, `SRC_MARKS` in
-`site/builder/components.py`), and adding or renaming a kind is a code change
-in both plus the list below.
+What you author is the `kind|url` pair; labels, order and marks are the
+site's.
 
 - **Six kinds, and only these**: `arxiv` `code` `weights` `data` `site` `demo`.
   An unknown kind is dropped rather than guessed at.
@@ -549,8 +500,7 @@ in both plus the list below.
   guess a repository owner, never construct a model-hub path.
 - **Unconfirmed → leave the slot empty.** Do not write "없음". A short link row
   is itself reproducibility information.
-- Write them in any order — the cells sort themselves.
-- The header's axis chips come from `pillars:` — write no `P#` chip and no eyebrow into the body.
+- Write them in any order; write no `P#` chip and no eyebrow into the body.
 
 ### 2-11. R11 — Quizzes
 
@@ -564,25 +514,23 @@ Exactly one per section, three options, one correct.
 The explanation must say why the *other* two are wrong; one that only restates
 the answer teaches nothing. The quiz locks on the first click, so write three
 options a reader could plausibly hold, not two obvious throwaways beside the
-answer. The page prints each quiz folded to its question, so the question
-alone is what a reader decides to open it by. The build reports a section without exactly
-one quiz, and a quiz without exactly one correct option.
+answer. Each quiz prints folded to its question, so the question alone is what a
+reader decides to open it by.
 
 ### 2-12. R12–R14 — Implementation and authoring traps
 
 - **R12. Visual rules are the site's, not the author's** (`site/CLAUDE.md`).
   No inline styles, no `<style>`, and no blank paragraph, `&nbsp;` or `<br>`
   to open space — every component sets its own. Never re-add chrome the page
-  already prints: the hairline over every `###`, the act divider's rule, a component's title
-  band. A `###` prints no `#` link, so refer to another section in words where
-  that reads better than a `#id` link.
+  already prints: the hairline over every `###`, the act divider's rule, a
+  component's title band. A `###` prints no `#` link, so refer to another
+  section in words.
 - **R13. No raw HTML.** The parser runs with `html=False`, so a tag in the
-  source — `<br>` in a table cell, `<b>` in prose — prints as its own
-  characters. Emphasis is `**…**`; a table cell that needs two parts takes
+  source — `<br>` in a table cell, `<b>` in prose, a hand-written `<details>` —
+  prints as its own characters. Emphasis is `**…**`; a table cell that needs two parts takes
   ` / ` or a parenthesis (`Pull Tissue (Grasp / Place)`); anything larger is a
   component. A token or placeholder the paper itself spells in angle brackets
-  (`<SEG>`, `<object>`) is text and stays. The build reports the layout tags
-  (§5).
+  (`<SEG>`, `<object>`) is text and stays.
 - **R14. A `**` run cannot close between a closing paren and a Korean
   particle** — see §3-2.
 
@@ -602,14 +550,13 @@ restoration floor is not reachable without it. Typically it holds:
 | Algorithm listings | the method as executable steps — see R6 on transcribing them |
 | Per-task tables, ablation curves, error analysis | the numbers Act 3 argues from, and the figures that show their shape |
 
-- **A section with real content that the rewrite ignores is a decision to be
-  able to defend.**
+- **A section with real content that the rewrite ignores is a decision to
+  defend** (as with a figure, R6).
 - **Cite the section you took it from** — `(부록 D.2)`, `원문 부록 F.4` — in
   prose and in a figure's `source`. It is the only way a reader can go back,
   and it is how a mis-attribution gets caught.
-- **`appendix:` in the front matter lists what you drew on.** The build cannot
-  check it against the paper; the key makes the sweep a step performed rather
-  than one meant.
+- **`appendix:` in the front matter lists what you drew on** (§1) — the key
+  makes the sweep a step performed rather than one meant.
 - Appendix detail is exactly what `::: details` (R3) is for. Collapsing it is
   fine; leaving it out is not.
 
@@ -657,44 +604,37 @@ three cases:
 ### 2-15. R17 — Korean that reads as written
 
 A rewrite is read as Korean, never checked against the English. The patterns
-below are what makes Korean read as machine-translated or machine-written —
-adapted from the taxonomy of
-[epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai) (MIT; its
-pattern IDs in the last column), cut to what a technical rewrite in 합쇼체
-runs into. It binds both surfaces, 요약's narrative as much as the body. Four
-guards come first, because a fix that breaks one is worse
-than the pattern it removed:
+below are what makes Korean read as machine-translated or machine-written,
+cut to what a technical rewrite in 합쇼체 runs into (adapted from
+[epoko77-ai/im-not-ai](https://github.com/epoko77-ai/im-not-ai), MIT). They
+bind both surfaces, 요약's narrative as much as the body.
 
-1. **Meaning is fixed.** A fix never changes a number, a name, a quoted word,
-   a causal claim or the **strength of a claim** — the paper's "~일 수
-   있습니다" does not become "~합니다", nor the reverse. Fidelity (R18, §1)
-   outranks this rule.
-2. **Fix the span, not the paragraph.** A pattern is rewritten where it
-   stands; a paragraph without one is left alone.
-3. **A pattern counts when it repeats.** One "~에 대해" is Korean; three in a
-   paragraph are a translation. The rows marked *once* count on the first
-   occurrence.
-4. **Removal only.** A fix does not plant a new stock phrase or metaphor
-   where the old one was, and does not raise the register.
+- **Meaning is fixed.** Avoiding a pattern never changes a number, a name, a
+  quoted word, a causal claim or the **strength of a claim** — the paper's
+  "~일 수 있습니다" does not become "~합니다", nor the reverse. Fidelity
+  (R18, §1) outranks this rule.
+- **A pattern counts when it repeats.** One "~에 대해" is Korean; three in a
+  paragraph are a translation. The rows marked *once* count on the first
+  occurrence.
 
-| Pattern | Reads like | Write | im-not-ai |
-|---|---|---|---|
-| A preposition rendered as a postposition phrase | X에 대해 학습한다, X를 통해 얻는다, X에 있어서, X와 관련하여, X에 기반하여 | the particle itself: X를 학습한다, X로 얻는다, X에서 | A-1–A-6 |
-| A double particle | 시뮬레이션에서의 성능, 실물로의 전이 | the plain particle or a clause: 시뮬레이션 성능, 실물로 옮길 때 | A-19 |
-| An English passive (*once*) | 정책에 의해 생성된 궤적, 판단되어진다 | the agent as subject: 정책이 만든 궤적; a single passive: 판단된다 | A-8, A-9 |
-| have / make / give + noun (*once*) | 높은 일반화 능력을 가지고 있습니다 | the verb or adjective: 일반화가 잘 됩니다 | A-7 |
-| An inanimate subject with an all-purpose verb | 이 결과는 ~를 보여 줍니다, 이 설계는 ~를 가능하게 합니다 | name the cause: 이 결과로 ~를 알 수 있습니다, 이 설계 덕분에 ~합니다 | A-15 |
-| A modifier of three phrases or more before the noun | 손끝 촉각을 매 단계 읽어 들이는 별도의 인코더 | split it: 별도 인코더가 매 단계 손끝 촉각을 읽습니다 | A-18 |
-| A pronoun opening sentence after sentence | 이는 ~입니다. 이는 ~때문입니다. | repeat the noun, or drop the subject | A-16, H-3 |
-| A significance stamp (*once*) | 시사하는 바가 큽니다, 주목할 만합니다, 결론적으로 | delete it, or state the result it stands for | D-1, D-2 |
-| A cleft or an inverted close | 핵심은 X입니다, ~하는 이유입니다 | subject and predicate joined: X가 핵심입니다, 그래서 ~합니다 | D-8, D-10 |
-| A formal-noun close | ~라는 것입니다, ~라는 점입니다 | close on the predicate: ~입니다 | I-1–I-3 |
-| "A가 아니라 B" in a chain | three contrasts in a section | keep the strongest one; state the others directly | C-8 |
-| A metaphor where the plain word would do | 세 축으로 나뉩니다, 하나 짚어 둘 것은, 설계 전체를 받칩니다, 이 렌즈로 보면, ~의 결 | 세 가지로 나뉩니다, 덧붙일 것은, 설계 전체의 전제입니다 — the literal axis of a joint or a plot stays | D-14 |
-| One ending four sentences running | ~합니다. ~합니다. ~합니다. ~합니다. | vary the ending (~였습니다, ~니까요, ~지요) or join two sentences | E-2 |
-| Every sentence the same length | a paragraph of even, mid-length sentences | one short sentence, one long one joined from two neighbours — no new content | E-1 |
-| Bold on every sentence | `**` in most lines of a paragraph | bold the one point the paragraph exists for | J-1 |
-| A dash aside in sentence after sentence | ~입니다 — ~. ~합니다 — ~. | a comma, a parenthesis or its own sentence | J-3 |
+| Pattern | Reads like | Write |
+|---|---|---|
+| A preposition rendered as a postposition phrase | X에 대해 학습한다, X를 통해 얻는다, X에 있어서, X와 관련하여, X에 기반하여 | the particle itself: X를 학습한다, X로 얻는다, X에서 |
+| A double particle | 시뮬레이션에서의 성능, 실물로의 전이 | the plain particle or a clause: 시뮬레이션 성능, 실물로 옮길 때 |
+| An English passive (*once*) | 정책에 의해 생성된 궤적, 판단되어진다 | the agent as subject: 정책이 만든 궤적; a single passive: 판단된다 |
+| have / make / give + noun (*once*) | 높은 일반화 능력을 가지고 있습니다 | the verb or adjective: 일반화가 잘 됩니다 |
+| An inanimate subject with an all-purpose verb | 이 결과는 ~를 보여 줍니다, 이 설계는 ~를 가능하게 합니다 | name the cause: 이 결과로 ~를 알 수 있습니다, 이 설계 덕분에 ~합니다 |
+| A modifier of three phrases or more before the noun | 손끝 촉각을 매 단계 읽어 들이는 별도의 인코더 | split it: 별도 인코더가 매 단계 손끝 촉각을 읽습니다 |
+| A pronoun opening sentence after sentence | 이는 ~입니다. 이는 ~때문입니다. | repeat the noun, or drop the subject |
+| A significance stamp (*once*) | 시사하는 바가 큽니다, 주목할 만합니다, 결론적으로 | delete it, or state the result it stands for |
+| A cleft or an inverted close | 핵심은 X입니다, ~하는 이유입니다 | subject and predicate joined: X가 핵심입니다, 그래서 ~합니다 |
+| A formal-noun close | ~라는 것입니다, ~라는 점입니다 | close on the predicate: ~입니다 |
+| "A가 아니라 B" in a chain | three contrasts in a section | keep the strongest one; state the others directly |
+| A metaphor where the plain word would do | 세 축으로 나뉩니다, 하나 짚어 둘 것은, 설계 전체를 받칩니다, 이 렌즈로 보면, ~의 결 | 세 가지로 나뉩니다, 덧붙일 것은, 설계 전체의 전제입니다 — the literal axis of a joint or a plot stays |
+| One ending four sentences running | ~합니다. ~합니다. ~합니다. ~합니다. | vary the ending (~였습니다, ~니까요, ~지요) or join two sentences |
+| Every sentence the same length | a paragraph of even, mid-length sentences | one short sentence, one long one joined from two neighbours — no new content |
+| Bold on every sentence | `**` in most lines of a paragraph | bold the one point the paragraph exists for |
+| A dash aside in sentence after sentence | ~입니다 — ~. ~합니다 — ~. | a comma, a parenthesis or its own sentence |
 
 What these patterns never touch: a term R16 settled, a number, a name, the
 paper's quoted words, a code identifier.
@@ -729,7 +669,7 @@ which:
   코퍼스.
 - **One claim, one scope** — in every place the file restates it.
 
-R17's first guard keeps the strength the paper gave a claim; this rule keeps
+R17's "meaning is fixed" keeps the strength the paper gave a claim; this rule keeps
 everything else the paper attached to it.
 
 ---
@@ -738,8 +678,7 @@ everything else the paper attached to it.
 
 The failures below are not parse errors. The source is valid Markdown and the
 sentence still reads correctly in the file — the page just prints the notation
-instead of rendering it. The build reports each one; this section says what to
-write so it does not have to. Raw HTML fails the same way (R13).
+instead of rendering it. Raw HTML fails the same way (R13).
 
 ### 3-1. Math: three accepted forms, and nothing else
 
@@ -788,8 +727,6 @@ heading's English keyword, a `::: details` summary:
   `x₀`, `Aₜ₊₁`); a capital (`H_R`) or a word (`s_min`) keeps the underscore.
 - One field writes its subscripts one way: when any of them keeps its
   underscore, all of them do (`τ_a`, `τ_f`, never `τₐ`, `τ_f`).
-
-The build reports the first five of each page.
 
 KaTeX renders server-side at build time, so a macro that works in KaTeX works
 here. There is no macro whitelist to memorize.
@@ -846,16 +783,13 @@ the body renders, so nothing inside it reaches 상세:
 :::
 ````
 
-A file without the container is reported (the tab would publish empty).
 
 ### 4-1. G1 — Written from the original, like the body
 
-요약 draws on the same parsed original as the body and cites the same way. It
-is never written by shortening `analysis/<id>.md`: a digest of a digest
-inherits every choice the body made, ranks the material the body's way rather
-than its own, and goes stale when the body is edited. The two surfaces share
-the thesis line and the act order as inputs; **no sentence is copied from the
-body**.
+요약 is written from the original and cites it the same way, never by
+shortening the body: a digest of a digest inherits every choice the body made.
+The two surfaces share the thesis line and the act order; **no sentence is
+copied from the body**.
 
 ### 4-2. G2 — The spine, in this order
 
@@ -865,11 +799,9 @@ probe-hub      중심 주장 카드 — the thesis, one line, a few numbers, one
 probe-rail     팩트 레일 — 어떤 판본 · 무엇에 · 얼마나 · 어떤 조건에서
 ```
 
-Three parts, always, in that order. The reader's path is
-**claim → story → conditions**; reordering them makes the numbers arrive
-before the reason they matter. The evidence itself — figures, equations,
-per-row numbers — is the body's: 요약 is read for the story, and a card grid
-under it is skipped.
+Three parts, always, in that order — the reader's path is
+**claim → story → conditions**. The evidence itself (figures, equations,
+per-row numbers) is the body's.
 
 ### 4-3. G3 — `probe-hub`, the claim in one card
 
@@ -886,10 +818,9 @@ under it is skipped.
 - `facts` — **2 to 4**, and each must be a number the paper itself states. Past
   four they stop being headlines and become a table.
 - `figure` is optional and, when present, is the figure a reader would keep if
-  they could keep only one. It is cited by id, never by URL: the id resolves
-  through the body's own `probe-figure` (R6), which already declared where the
-  figure lives, so an id the body never declares publishes an empty frame and
-  the build reports it. The id also goes in `figures:` (§1).
+  they could keep only one. It is cited by id, never by URL, and the id must
+  be one the body's own `probe-figure` (R6) declares. It also goes in
+  `figures:` (§1).
 
 ### 4-4. G4 — The narrative
 
@@ -898,8 +829,8 @@ report. The body argues; this talks.
 
 | | |
 |---|---|
-| Length | **8–10 연**, 900–1,100 printed characters (about 1 분 40 초 읽기). The build reports outside **8–10 연 / 750–1,350 자** — "roughly" is the author's business, "a paragraph" and "the body again" are the build's |
-| Shape | stanzas of 2–4 sentences, one beat per stanza: 무슨 일 → 그 결과 → 이유. The stanza's **first sentence carries it** — the page marks it with a highlighter band, so a reader skimming the marked sentences reads the story |
+| Length | **8–10 연**, 900–1,100 printed characters (hard bounds 750–1,350) |
+| Shape | stanzas of 2–4 sentences, one beat per stanza: 무슨 일 → 그 결과 → 이유. The stanza's **first sentence carries it** — the page highlights it, so the marked sentences alone read as the story |
 | Moves | four, in order — **문제** (what was blocked, and why) → **방법** (what the paper changes) → **결과** (what the experiments show) → **한계** (the authors' own limits). The stanza a move starts on opens with its tag: `[문제] …`, `[방법] …`, `[결과] …`, `[한계] …` |
 | Register | 폴라이트-캐주얼 종결 (`~요` / `~ㅂ니다`), 괄호 방백 허용, 감탄은 진짜일 때만 |
 | Closing | the last stanza is a **한 줄 토** built from the paper's own stated limits, inside `[한계]` |
@@ -909,8 +840,7 @@ Hard constraints:
 - **Each tag exactly once, in order.** `[문제]` opens the first stanza and
   `[한계]` one of the last two; where 방법 and 결과 start is the author's
   call — the stanza's role decides it, not its first word (a stanza that
-  diagnoses the cause is still 문제 even when it opens on 그래서). The page
-  prints each name in the margin beside its move.
+  diagnoses the cause is still 문제 even when it opens on 그래서).
 - **No bullets, no headings, no numbered lists, no quote blocks.** A list here
   is a summary wearing prose clothes; the four tags are the only structure the
   prose carries.

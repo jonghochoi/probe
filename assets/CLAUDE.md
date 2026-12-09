@@ -43,38 +43,21 @@ person in `own.svg` is the probe's clay and shadow with no face and no sprout,
 and breathes on its own 4.6 s cycle rather than the probe's bob. The out-of-it
 probe is the same character dimmed, its sprout wilted and its eyes crossed; the
 only thing its eyes do is pulse, the two a half beat apart. A prop is placed or
-worn, never gripped: a handless probe holds nothing, so the page rides under
-its eyes, the mug stands on the ground beside it, the scouter hangs from the
-hull's edge, the deerstalker sits on its head with the reading stone lying on
-the page, and the bulb hangs over it where a thought would.
+worn, never gripped: a handless probe holds nothing.
 
 **Each track icon shows its track working, and its outline is what does the
 work.** At the 64 px a table cell gives them, the only thing that survives is
-the shape around the face: `probe-scouting.svg` takes a reading (a scouter over
-the right eye — a round green lens in a purple ring, the earpiece on the hull's
-edge, and on its antenna a green Wi-Fi mark of a dot and two arcs that never
-touch and light in turn — whose dial, dots in the ring's purple, fills one by
-one until the lens flashes, the scouter shakes and both pupils shrink),
-`probe-analysis.svg` reads like a detective (a tweed deerstalker whose ear
-flaps hang at the hull's sides, one wide page under the eyes and a reading
-stone sliding along its first line, until the stone stops, the flaps spring
-up and a red `!` pops over the cap), `probe-comparison.svg` spots the
-difference (two bar-chart pages standing side by side under the eyes, alike
-but for their third bar, the pupils and the hull turning from one to the
-other faster each time, until a red pen ring draws itself round the same
-spot on both pages, the probe hops and both pupils shrink), and
-`probe-ideation.svg` has an idea (pupils up at a bulb over the head that
-flickers like a tired tube, catches, and glows so bright the probe squints).
-A new track needs a new outline, not a variation on one of these.
+the shape around the face, so the four are told apart by outline — scouter,
+deerstalker, paired pages, bulb — and a new track needs a new outline, not a
+variation on one of these. Each icon's `<style>` is the source of its
+motion.
 
-**Every track icon builds to one beat.** The scouter's dial is the model:
-something mounts over the cycle and a single beat releases it — the flash,
-the `!`, the pen ring, the glare — so each icon lands a punchline
-rather than idling in a loop. Hues outside the clay come only with a prop
-and stay on it: the scouter's green and purple, which no other icon uses,
-the deerstalker's tweed, the bulb's yellow, and the red of the `!` and the
-pen ring. With motion off, an icon rests before its beat — the pages
-unmarked, the eyes open.
+**Every track icon builds to one beat.** Something mounts over the cycle and a
+single beat releases it — the flash, the `!`, the pen ring, the glare — so
+each icon lands a punchline rather than idling in a loop. Hues outside the
+clay come only with a prop and stay on it (the scouter's green and purple,
+the deerstalker's tweed, the bulb's yellow, the red of the `!` and the pen
+ring). With motion off, an icon rests before its beat.
 
 **An icon shares its track's cell, never a column of its own.** A table
 column that holds only an image has no minimum width — GitHub caps every image
@@ -94,21 +77,13 @@ beat changed here is changed there as well.
 ## The hero
 
 The right half runs one 25 s cycle in two scenes, so the contrast the Why
-table draws is on the first screen.
-
-- **The flood, 0–34 %.** The out-of-it probe, while loose papers fall where
-  the feed will stand — never on the probe — under the label
-  `arXiv · 50–100 A DAY`.
-- **The reader, 40–96 %.** The probe reading with its coffee, and the feed,
-  under `PROBE · 3–5 A WEEK`. The feed fades in with the reader, so nothing
-  is picked while the probe is out of it.
-
-A card is marked where it crosses a reading line, with nothing drawn at the
-line itself. Which rows are marked follows from the geometry, so moving the
-line, the rows or the speed moves the keyframes — which is why the hero is
-generated (`build-art.py` comments carry the constraints). The count lives in
-each scene's label, never in a line under both: that would show the result
-while the probe is still drowning.
+table draws is on the first screen: the flood (0–34 %, the out-of-it probe
+under falling papers, `arXiv · 50–100 A DAY`), then the reader (40–96 %, the
+probe reading with its feed, `PROBE · 3–5 A WEEK`). The count lives in each
+scene's label, never in a line under both: that would show the result while
+the probe is still drowning. Which cards are marked follows from the
+geometry, which is why the hero is generated (`build-art.py` comments carry
+the constraints).
 
 ## Who writes what
 

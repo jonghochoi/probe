@@ -21,8 +21,7 @@ on-demand commands need none of this and run from any Claude Code session.
 
 ## 2. Environment
 
-Both settings live in one dialog: routine → **Edit routine** → cloud icon →
-gear → **Update cloud environment**. Changes apply to **new sessions only** —
+Both settings live in the routine's cloud environment settings. Changes apply to **new sessions only** —
 the next scheduled run picks them up.
 
 ### 2-1. Network allowlist
@@ -98,14 +97,10 @@ reaches the next run with nothing re-pasted.
 | Connectors | None — retrieval is `curl`, not a connector |
 | Permissions | Nothing to set. A run pushes where its prompt says — `main` here — and a routine's auto mode allows a push to the default branch; only a GitHub branch protection rule or ruleset on `main` can refuse it ([routines](https://code.claude.com/docs/en/routines)). Keep `main` open to the GitHub access you connected |
 
-- The session is the master (`.claude/prompts/scout.txt`): it dispatches
-  one pillar agent per pillar in parallel (`scout-pillar.txt`), one paper
-  judge (`scout-judge.txt`), then the pillar agents again to write, and
-  commits once. A run therefore lasts about
-  as long as its slowest pillar plus the judge, not every pillar end to end
-  — except Semantic Scholar, which takes one call per pinned paper,
-  one call at a time across the run, so the pin count across all pillars
-  sets its share of the run time.
+- A run lasts about as long as its slowest pillar plus the judge, not every
+  pillar end to end — except Semantic Scholar, which takes one call per
+  pinned paper, one at a time across the run, so the pin count across all
+  pillars sets its share of the run time.
 - Set the environment to **at most one active session** — two runs of one
   date would write the same files. The prompt keeps a `git pull --rebase`
   retry as a backstop.
@@ -168,20 +163,15 @@ has a host of its own (`<year>.ieee-icra.org`), so the list grows a line when
 a venue moves on. A pattern line (`*.ieee-icra.org`), where the settings page
 takes one, covers every edition at once.
 
-The routine does not wait to be refused. Each week it also tries the next
-edition's host for a venue whose edition has ended or ends within 60 days,
-and keeps every host it cannot reach in `context/EVENTS.md` under **Hosts to
-allow** — committed even in a week no date moved, and dropped the week the
-host answers. Its report, which the routine's push notification carries
-(§5-2), opens with the week's counts and then `허용 주소 추가 필요: <host>`
-for each one. Add the host here, and the next run reads it.
+When the report (carried by the push notification, §5-2) shows
+`허용 주소 추가 필요: <host>`, add that host here; the next run reads it. The
+routine probes next editions' hosts ahead of time and lists the ones it
+cannot reach under **Hosts to allow** in `context/EVENTS.md`.
 
-A site can refuse the routine on its own side as well, once the allowlist
-has let it through — a bot challenge (`403` with `cf-mitigated: challenge`),
-or an edition site whose certificate does not yet cover its name. The
-allowlist cannot fix that; the routine reports it as `unreachable:`, drops
-the host from **Hosts to allow**, and leaves that venue's rows to be entered
-by hand.
+A site can also refuse the routine past the allowlist — a bot challenge
+(`403` with `cf-mitigated: challenge`) or a certificate that does not yet
+cover its name. The allowlist cannot fix that: the report says `unreachable:`
+and that venue's rows are entered by hand.
 
 ### 5-2. Routine
 
@@ -227,18 +217,9 @@ arXiv record.
 
 The hosts of §5-1, plus `export.arxiv.org`, `openaccess.thecvf.com`,
 `ras.papercept.net` and `api.crossref.org`. Which page of each venue
-`venues.py` reads is its module docstring.
-
-A closed PaperCept program is the publisher record's to cover: IEEE
-registers each paper's DOI once the proceedings are out. A host the
-allowlist refuses is named in the report's `허용 주소 추가 필요:` line.
-
-DBLP and OpenReview keep their records behind a bot check that a script
-cannot pass, so allowing their hosts does not help the routine.
-
-CoRL's site carries only its current edition, and CoRL's proceedings carry
-no DOI, so a CoRL paper whose arXiv record says nothing is found only in the
-year its edition is current — weeks the routine runs then catch it.
+`venues.py` reads is its module docstring. DBLP and OpenReview sit behind a
+bot check a script cannot pass, so allowing their hosts does not help. A host
+the allowlist refuses is named in the report's `허용 주소 추가 필요:` line.
 
 ### 6-2. Routine
 

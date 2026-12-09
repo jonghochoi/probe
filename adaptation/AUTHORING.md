@@ -45,7 +45,7 @@ files.
 
 ## 3. The documents
 
-Both are Korean, in the register `scouting/AUTHORING.md` §4 fixes. Section
+Both are Korean, 개조식 as `scouting/AUTHORING.md` §4-4 fixes it. Section
 headers are fixed strings: the lint matches them verbatim.
 
 ### 3-1. The brief — `brief.md`

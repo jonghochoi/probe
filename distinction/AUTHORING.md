@@ -62,8 +62,7 @@ renames its files, and until then the lint names the mismatch.
 
 ## 3. The documents
 
-All four are Korean, in the register `scouting/AUTHORING.md` §4 fixes (§6
-below). Section headers are fixed strings: the lint matches them verbatim.
+All four are Korean, in the register of §6 below. Section headers are fixed strings: the lint matches them verbatim.
 
 ### 3-1. The versus note — `versus/<arxiv-id>--<alias>.md`
 
@@ -175,12 +174,12 @@ is the track working.
 
 ### 3-4. The shape of an idea
 
-A `###` under a versus note's §5, a report's §5 or a code note's §8 is one idea in five labels, each
-on its own line, bold, in this order. They follow `/ideate`'s idea shape with
-one difference: a versus note sets the operator's own method — the answers
-`MY-METHOD.md` holds — against a paper, so where `/ideate` asks what an idea
-opens, a versus note names the `D#`, the open question, whose answer it moves —
-the label **움직이는 결정** names the operator's own answer, never the pillar's.
+A `###` under a versus note's §5, a report's §5 or a code note's §8 is one
+idea in five labels, each on its own line, bold, in this order: what is
+taken from each side, each side's own gap that keeps it from doing this
+alone, the `D#` whose answer it moves — the operator's answer in
+`MY-METHOD.md`, never the pillar's — the cheapest experiment that would show
+it wrong, and the work that comes closest.
 
 ```
 ### <아이디어 한 줄>
@@ -360,9 +359,9 @@ paper's (§3-5).
 
 ## 6. Korean authoring
 
-`scouting/AUTHORING.md` §4 binds here as written — what stays verbatim (every
-anchor, `C#`, `D#`, id and config key included), the glossary, fixed headers,
-개조식, and the three render traps (§4-6 – §4-8).
+`scouting/AUTHORING.md` §4-1 (what stays verbatim — every anchor, `C#`, `D#`,
+id and config key included), §4-2 (the pipeline's terms), §4-4 (개조식) and
+§4-6 – §4-8 (the render traps) bind here as written.
 
 **Both sides go by name.** A sentence that sets the paper beside our side
 names the paper by its alias and our side by its own name: in a versus note and a
