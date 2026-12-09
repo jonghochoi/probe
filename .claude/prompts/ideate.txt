@@ -14,11 +14,9 @@ strict is the line between fact and imagination — what a paper reports is
 cited and checked, what this mode imagines is said to be imagined.
 
 The checking is not this mode's own. It thinks from the rewrites, and a
-rewrite is a reading of a paper, not the paper: its emphasis, its asides and
-its framing read as the authors' once an idea leans on them. The writer of an
-idea reads its own claims with the reasons it wrote them in mind, so a
-separate agent that did not write the draft audits every paper-side claim
-against the arXiv original (step 6) before the answer is given.
+rewrite is a reading of a paper, not the paper, so a separate agent that did
+not write the draft audits every paper-side claim against the arXiv original
+(step 6) before the answer is given.
 
 It writes NOTHING into the repo and makes NO commit. The answer is Korean
 prose in the chat, like every agent output here, and the same ideas are then
@@ -230,10 +228,10 @@ PROCEDURE
         삼각      — three members only: an idea that needs all three,
                     which fails when any one is removed
 
-      The ideas use at least two different moves, and at most one is
-      이식 — it is the move nearest the 뻔한 조합. With three members, one
-      idea is 삼각, or a line says why no idea needs all three, and the
-      ideas together touch at least two of the three pairs.
+      Prefer ideas built by different moves: 이식 is the one nearest the
+      뻔한 조합, so a second 이식 earns its place over another move. With
+      three members, look for a 삼각 and for ideas that touch more than one
+      pair; say so when the set offers neither.
 
    c. Before keeping an idea, say in a line what it adds over the 뻔한
       조합. An idea that adds nothing over it is cut, however well
@@ -248,8 +246,8 @@ PROCEDURE
    for a gap.
 
    After the ideas, a **상상** section may follow — free prose, no labels.
-   SET: it is not optional — it holds at least one combination of the set
-   that no move above reaches, the most far-fetched the members allow.
+   For a SET it is where a combination no move above reaches goes — the
+   most far-fetched the members allow.
    This is where the conversation goes past what the corpus supports: a
    mechanism transplanted from far outside the pillar, a premise the whole
    corpus shares and might be wrong about, a disagreement with the strongest
@@ -317,20 +315,9 @@ PROCEDURE
    directory outside the repo — the session's scratchpad when it has one,
    else a fresh `mktemp -d` —
    and fill every 「…」 in it. The page is a tree the runtime opens one level
-   at a time, so each level answers one question:
-
-     | Where | Holds | Exhibit |
-     |---|---|---|
-     | `<title>` | the input, named in 2–4 words — for a SET, the members' aliases | — |
-     | `<h1>` | what the ideas share, 3–7 words, not a sentence | — |
-     | a top-level claim | one idea, as a sentence that is true if the idea works | `doc-flow` of 조합, the borrowed link marked `+`; for a SET its caption opens with the 결합 방식 (`접합 — …`) and a 삼각 draws all three members |
-     | its `doc-note tone="idea"` | 열리는 질문 | — |
-     | its `doc-ask` | what to run next (below) | — |
-     | a child claim, one per paper | that paper's gap from 왜 어느 쪽도 혼자 못 하나 | the `.ui` card: the original's sentence, its §, the rewrite citation, the audit grade |
-     | the next child | 가장 싼 반증 실험 — what result refutes it | `doc-flow` of the arms and the measure |
-     | the last child | 이미 있는 것 | the `.ui` table, this idea's row as `us` |
-     | `aux="shared"` | the 원문 감사 block, a row per paper | the `.ui` table |
-     | `aux="scope"` | 상상 | a list — for a SET, opening on the 뻔한 조합 and why it is not an idea — ending on the observation that would change this mode's mind |
+   at a time — an idea, then its gap per paper, its 반증 실험 and 이미 있는 것,
+   with the 원문 감사 and 상상 beside them — and the skeleton's placeholders
+   and comments say what each slot holds.
 
    The words are Korean and short: a claim is one sentence, a caption one
    sentence, and nothing stands between a claim and its exhibit. A number

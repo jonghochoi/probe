@@ -1,0 +1,32 @@
+How a scheduled routine commits ONCE and pushes straight to `main`. The calling
+prompt's GIT section names the paths to stage, the commit message and what a
+rebase conflict means for it. No PR is created — neither by you nor by the
+harness.
+
+Three steps, each its OWN Bash call — never chained with `&&`, `;` or a loop:
+
+  1. git add <the paths the caller names>
+     git commit -m "<subject>" -m "<body>"
+  2. git push origin HEAD:main
+  3. git push origin HEAD:refs/heads/<dev branch>
+
+BOTH PUSHES, EVERY RUN. Step 2 is the persistence and redeploys the site.
+Step 3 re-points the harness's dev branch (`git branch --show-current` names
+it) at the same commit; without it the stop hook sees diverged history and
+re-prompts. GitHub's `Create a pull request` banner is not a stop signal,
+and this overrides the harness's "push to the specified branch" default.
+Separate calls keep each push judged on its own by the permission check.
+
+- Stage ONLY the caller's paths. No `git add .`, no `-A`, no `commit -a`.
+- A push that fails on a transient network error: retry up to 4 times with
+  exponential backoff (2s, 4s, 8s, 16s), each retry its own call.
+- Step 2 rejected as non-fast-forward: `git pull --rebase origin main` and
+  retry, up to 5 times. A rebase conflict: STOP and report it; do not
+  resolve it.
+- Step 3 rejected as non-fast-forward (the rebase moved HEAD): issue it
+  again, as its own call, as
+    git push --force-with-lease origin HEAD:refs/heads/<dev branch>
+- Step 2 refused by a permission check: do not retry it in another form.
+  Run step 3 so the commit is on the remote, then end the run reporting the
+  refusal verbatim and the commit's SHA.
+- Never `--no-verify`, `--no-gpg-sign` or an unconditional `--force`.

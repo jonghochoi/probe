@@ -132,7 +132,7 @@ PROCEDURE
    The venue comes last, once the file exists — the title must be in it:
      python3 -I -S site/builder/venues.py --id <id>
    Write the pair THE VENUE RULE of `.claude/prompts/find-venue.txt` admits
-   with `--set`, as that routine's step 3 does: a `→` line as
+   with `--set`, as its THE RUN step 3 does: a `→` line as
    printed, or an arXiv record that states the acceptance in words. Anything
    else leaves both keys out — the weekly routine finds the paper when its
    venue publishes the list. Redoing a rewrite, carry an existing pair over
@@ -146,36 +146,16 @@ PROCEDURE
    success on a build you did not run.
 
 8. SELF-CHECK — the rules no gate sees (AUTHORING §5). Answer honestly:
-     - Could a reader who never opens the paper explain the mechanism? (R3)
-     - Does every section title name something specific to THIS paper? (R2)
-     - Is every `co-ten` about a thread or premise of one of OUR questions, and do the author-stated
-       limitations close Act 3, not Act 4? (R9)
-     - Does `tagline:` say what the paper DOES without naming it? (§1)
-     - Does every resource link name this paper on its own page — opened,
-       not guessed? (R10)
-     - Walk `arxiv.py`'s figure list once more: is the figure carrying the
-       CENTRAL mechanism on the page, can you name why each linkable figure
-       you left out is out, and is every `probe-flow`'s `why` still true?
-       On a rewrite read from the LaTeX source, is the central mechanism
-       redrawn rather than missing, and is `figures:` `[]`?
-       Does any flow list as consecutive steps what runs side by side
-       (`lanes`), or end on a step that says it repeats (`loop`)? (R6)
-     - Does `appendix:` list exactly the appendix sections you drew on? (R15)
-     - Is every term of art in the form the field says it — 헤드 not 머리,
-       고정한 not 얼린 — and in one form across the file? (R16)
-     - Does every claim keep the owner and conditions its source gave it —
-       a reason the paper does not state marked as ours, a number with what
-       it was measured on, in 요약 as in the body? (R18)
-     - Is every act-4 judgement hedged (§1 "Stance"), and every sentence
-       about another paper or the corpus checked against it? (R18)
+     - Could a reader who never opens the paper explain the mechanism (R3),
+       and does every section title name something specific to it (R2)?
+     - Is the figure carrying the central mechanism on the page, and can you
+       name why each linkable figure you left out is out (R6)?
+     - Did every resource link open on a page naming this paper (R10)?
      - Read one section of each act as Korean, not against the English: does
-       a sentence read translated — 에 대해 · 를 통해 runs, 에서의, a stock
-       phrase, a metaphor where the plain word would do? (R17)
-     - 요약 — is every number on it in the original, does each of the four
-       move tags open the stanza where that move's role starts, and do the
-       stanzas' first sentences alone tell the story? (G4)
-     - 요약 — does the narrative read as one person talking and close on the
-       paper's OWN stated limit (G4), with none of our act-4 view in it? (G6)
+       any sentence read translated (R17), or any term as a calque (R16)?
+     - Does every claim keep its owner and conditions, act 4 hedged (R18)?
+     - 요약 — read the stanzas' first sentences alone: do they tell the
+       story, in one voice, closing on the paper's own limit (G4, G6)?
 
 9. COMMIT — one paper per commit:
        analysis: add <arxiv-id> rewrite (<alias>)

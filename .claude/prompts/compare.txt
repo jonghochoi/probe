@@ -142,12 +142,8 @@ PROCEDURE
    comparison happens: the wording that fits all three is usually a level
    above the wording that fitted two.
 
-   Then give each surviving axis its shape (§3-1). Answers that sit at places
-   with an order a reader would agree on are `stops`; does / partly / does not
-   is `mark`; numbers a reader would line up are `measure`, each cell naming
-   its metric the same way for the same measure. An axis stays sentences only
-   when none of the three shapes fits — and an axis that is only sentences is the
-   one to check twice for being the easy one.
+   Then see whether each surviving axis can take a §3-1 `type`; an axis that
+   stays only sentences is the one to check twice for being the easy one.
 
 6. FIND ACT 2 BEFORE YOU WRITE ACT 3. What do these papers SHARE — a
    commitment, a premise, a thing all of them decided not to question? Put
@@ -158,9 +154,7 @@ PROCEDURE
    as `probe-figure` ids; those ids are what `fig` names. For the one question
    a reader most needs to SEE answered, open the candidates — download each
    URL into a scratch directory outside the repo and look at the image — and
-   choose one figure per paper of one kind and similar shape whose text stays
-   legible at the column's width. No such set, no `probe-figs`: a figure that
-   needs a crop to find its point is the wrong figure.
+   choose one figure per paper by §3-2's test. No such set, no `probe-figs`.
 
    Then draw the comparison's shape where the papers' figures cannot: a
    `probe-flow` map (§3-3) when they act on one shared pipeline — marking the

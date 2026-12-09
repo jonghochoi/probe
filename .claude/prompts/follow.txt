@@ -17,11 +17,10 @@ everywhere — never open one.
 THE FORMAT LIVES IN `context/EVENTS.md`
 ════════════════════════════════════════════════════════════════════════
 
-The file states its own shape: its three tables (venues, dates, hosts to
-allow), the six cells of a date row, the
-three kinds and what each covers, what goes in `장소` and `출처`. Read it to
-the end before changing a cell. This prompt owns the PROCEDURE: where a date
-may come from, how a row is matched, how to check and commit.
+The file states its own shape — tables, date-row cells, kinds, `장소` and
+`출처`. Read it to the end before changing a cell. This prompt owns the
+PROCEDURE: where a date may come from, how a row is matched, how to check
+and commit.
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -122,8 +121,7 @@ THE RUN
 
 7. REPORT, as your final message, in Korean. The routine's push
    notification shows its first lines and nothing else, so the message is
-   this shape and only this shape — no preface, no closing remark, nothing
-   about the run itself (notifications, branches, how it went):
+   only this shape:
 
      추가 <n> · 수정 <n> · 삭제 <n>
      허용 주소 추가 필요: <host> (<학회>, 막힘|다음 회차)
@@ -146,32 +144,13 @@ THE RUN
 GIT
 ════════════════════════════════════════════════════════════════════════
 
-The run persists by pushing ONE commit straight to `main`. No PR is created —
-neither by you nor by the harness.
+Commit and push per `.claude/prompts/push-main.txt`:
 
-Three steps, each its OWN Bash call — never chained with `&&`, `;` or a loop:
-
-  1. git add context/EVENTS.md
-     git commit -m "events: update <run date> (+<added> -<dropped> ~<corrected>)" -m "<body>"
-  2. git push origin HEAD:main
-  3. git push origin HEAD:refs/heads/<dev branch>
-
-The body lists every change as `+ <name> <시작>–<끝> <출처>`, `- <name>` or
-`~ <name> <old> → <new> <출처>`, then the hosts-to-allow table's rows and any
-`unreachable:` line.
-The counts in the subject are the counts of the `+`, `-` and `~` lines; each
-zero keeps its sign: `(+0 -0 ~0)`.
-
-Step 2 is the persistence and redeploys the site. Step 3 re-points the
-harness's dev branch (`git branch --show-current` names it) at the same
-commit; without it the stop hook sees diverged history and re-prompts.
-
-- Stage ONLY `context/EVENTS.md`. No `git add .`, no `-A`, no `commit -a`.
-- A push that fails on a transient network error: retry up to 4 times with
-  exponential backoff (2s, 4s, 8s, 16s), each retry its own call.
-- Step 2 rejected as non-fast-forward: `git pull --rebase origin main` and
-  retry, up to 5 times. A rebase conflict in `context/EVENTS.md` means a
-  person edited the same rows: STOP and report it; do not resolve it.
-- Step 3 rejected as non-fast-forward (the rebase moved HEAD): issue it again,
-  as its own call, as
-    git push --force-with-lease origin HEAD:refs/heads/<dev branch>
+- Path: `context/EVENTS.md`.
+- Subject: `events: update <run date> (+<added> -<dropped> ~<corrected>)`,
+  the counts of the body's `+`, `-` and `~` lines; each zero keeps its sign:
+  `(+0 -0 ~0)`.
+- Body: every change as `+ <name> <시작>–<끝> <출처>`, `- <name>` or
+  `~ <name> <old> → <new> <출처>`, then the hosts-to-allow table's rows and
+  any `unreachable:` line.
+- A rebase conflict means a person edited the same rows.

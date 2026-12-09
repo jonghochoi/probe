@@ -66,8 +66,8 @@ adds a row: a new paper it finds citing a basket paper is a candidate under
 ### 2-2. `MY-METHOD.md`
 
 The private counterpart of `context/MASTER.md`. MASTER and the pillar files
-state what the repo scouts and the questions it keeps open, and hold no bet; the stance — which
-default limits dexterity, and what the method bets on — is §0 here. The spine,
+hold no bet; the stance — which default limits dexterity, and what the
+method bets on — is §0 here. The spine,
 which the lint reads:
 
 ```
@@ -170,22 +170,17 @@ audits half the active versus notes (prompt step 7).
 
 `-p` runs one turn with no one to approve a tool, so the script grants every
 tool the procedure uses up front and nothing it must not — no `git add`,
-`commit` or `push`. `Agent` is the verify pass (prompt step 6); without it the
-run stops before saving. A headless run also refuses any command that expands
-a shell variable, which is why the prompt reads the folder once with
-`printenv` and writes its path out in every command after. The tool list
-lives in the script alone, so a change to it reaches the schedule through the
-pull, like a prompt change. Check the flag names against `claude --help` on
+`commit` or `push`. The tool list lives in the script alone and reaches the
+schedule through the pull. Check the flag names against `claude --help` on
 the machine before the first scheduled run.
 
 The scheduler entry is the machine-specific half — it names the checkout,
 sets `PROBE_PRIVATE_DIR`, and puts `claude` on `PATH`, which a scheduled job
 does not inherit from the login shell. `<days>` and `<hour>` below stand for
 the schedule the operator picks — systemd's weekday list or cron's
-day-of-week field, and an hour of the day. Each delta run audits half the
-active versus notes, so every versus note is re-read within two runs
-(`distinction/AUTHORING.md` §5) and the spacing between runs sets how long a
-moved anchor can stand. The timer makes up a missed run at the next boot:
+day-of-week field, and an hour of the day. Every versus note is re-read
+within two runs (`distinction/AUTHORING.md` §5), so the spacing between runs
+sets how long a moved anchor can stand:
 
 | Scheduler | Entry |
 |---|---|

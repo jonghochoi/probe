@@ -47,7 +47,7 @@ The canonical path index, one line per path.
 | `distinction/run-distinguish.sh` | human | What the local scheduler calls — pulls `main`, runs `/distinguish` headless |
 | `adaptation/AUTHORING.md` | human | Format contract for the kits `/adapt` writes **outside this repo** |
 | `adaptation/SETUP.md` | human | Operator guide for `/adapt` — the account, the CLI, the folder |
-| `.claude/prompts/**` | human | The agent prompts — one per command, and per agent role for scouting (`scout-pillar.txt`, `scout-judge.txt`) and for the code note (`distinguish-code.txt`) |
+| `.claude/prompts/**` | human | The agent prompts — one per command, named for it (`scout.txt`). A file serving one command opens on that command's name (`scout-pillar.txt`, `distinguish-code.txt`, `ideate-page.html`); one that several share opens on the verb of what it does (`push-main.txt`) |
 | `.claude/commands/**` | human | Slash-command wrappers pointing each command at its prompt |
 | `.claude/settings.json` | human | The edit allowlist the agent tracks write under |
 | `.claude/prompts/ideate-page.html` | human | The page skeleton `/ideate` fills — its slots' comments are the page format |

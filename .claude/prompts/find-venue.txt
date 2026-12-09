@@ -123,7 +123,7 @@ THE RUN
 
 7. REPORT, as your final message, in Korean. The routine's push
    notification shows its first lines and nothing else, so the message is
-   this shape and only this shape — no preface, no closing remark:
+   only this shape:
 
      추가 <n> · 수정 <n> · 확인 필요 <n>
      허용 주소 추가 필요: <host> (<학회>)
@@ -141,33 +141,13 @@ THE RUN
 GIT
 ════════════════════════════════════════════════════════════════════════
 
-The run persists by pushing ONE commit straight to `main`. No PR is created —
-neither by you nor by the harness.
+Commit and push per `.claude/prompts/push-main.txt`, after step 5 proved
+only the two keys changed:
 
-Three steps, each its OWN Bash call — never chained with `&&`, `;` or a loop:
-
-  1. git add analysis/
-     git commit -m "venues: update <run date> (+<added> ~<corrected>)" -m "<body>"
-  2. git push origin HEAD:main
-  3. git push origin HEAD:refs/heads/<dev branch>
-
-The body lists every change, one per line, as `+ <id> <venue> <source>` or
-`~ <id> <old> → <new> <source>`, then each `?` line and each blocked host.
-The counts in the subject are the counts of the `+` and `~` lines; a zero
-keeps its sign: `(+0 ~1)`.
-
-Step 2 is the persistence and redeploys the site. Step 3 re-points the
-harness's dev branch (`git branch --show-current` names it) at the same
-commit; without it the stop hook sees diverged history and re-prompts.
-
-- Stage ONLY `analysis/`, after step 5 proved only the two keys changed. No
-  `git add .`, no `-A`, no `commit -a`.
-- A push that fails on a transient network error: retry up to 4 times with
-  exponential backoff (2s, 4s, 8s, 16s), each retry its own call.
-- Step 2 rejected as non-fast-forward: `git pull --rebase origin main` and
-  retry, up to 5 times. A rebase conflict in `analysis/` means a rewrite was
-  redone or proofread under you: STOP and report it; do not resolve it — the
+- Path: `analysis/`.
+- Subject: `venues: update <run date> (+<added> ~<corrected>)`, the counts
+  of the body's `+` and `~` lines; a zero keeps its sign: `(+0 ~1)`.
+- Body: every change, one per line, as `+ <id> <venue> <source>` or
+  `~ <id> <old> → <new> <source>`, then each `?` line and each blocked host.
+- A rebase conflict means a rewrite was redone or proofread under you; the
   next run writes the pair again.
-- Step 3 rejected as non-fast-forward (the rebase moved HEAD): issue it again,
-  as its own call, as
-    git push --force-with-lease origin HEAD:refs/heads/<dev branch>
