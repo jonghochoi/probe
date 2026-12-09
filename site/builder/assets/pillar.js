@@ -1,7 +1,8 @@
 /* 연구 축 — what an axis chip opens: the axis's introduction where its owner
- * wrote one, and the open questions it keeps (the titles of the entries its
- * pillar file owns). A card under the chip on a desktop, a sheet from below on
- * a phone.
+ * wrote one, the rewrites a scouting run expands for it (its seeds, each a
+ * pill that opens the rewrite), and the open questions it keeps (the titles
+ * of the entries its pillar file owns). A card under the chip on a desktop,
+ * a sheet from below on a phone.
  *
  * Its smaller sibling is what a `D#` citation opens: the question's title, the
  * axis it belongs to, and the other rewrites that cite it. The browser's own
@@ -38,12 +39,16 @@ function card(code) {
   const decs = a.decisions.map(([id, title]) =>
     `<li><span class="axp-dt">${esc(title)}</span>` +
     `<span class="axp-dc">${esc(id)}</span></li>`).join("");
+  const seeds = (a.seeds || []).map(([id, name]) =>
+    `<a class="axp-seed" href="${esc(ROOT)}p/${esc(id)}/index.html" title="${esc(name)}">${esc(name)}</a>`).join("");
   return `<div class="axp-p" role="dialog" aria-label="${esc(`${code} ${LABELS[code] || ""}`)}" ` +
     `style="--pc:var(--${code.toLowerCase()})">` +
     `<header class="axp-h"><span class="chip pillar" data-p="${esc(code)}">${esc(code)}</span>` +
     `<div class="axp-names"><b>${esc(LABELS[code] || code)}</b><span>${esc(NAMES[code] || "")}</span></div>` +
     `<button type="button" class="axp-x" data-axp-close aria-label="닫기">${X}</button></header>` +
     (a.intro ? `<p class="axp-intro">${esc(a.intro)}</p>` : "") +
+    (seeds ? `<section class="axp-decs"><h3>스카우팅 씨앗<span>${a.seeds.length}</span></h3>` +
+      `<div class="axp-seeds">${seeds}</div></section>` : "") +
     (decs ? `<section class="axp-decs"><h3>열린 질문<span>${a.decisions.length}</span></h3><ul>${decs}</ul></section>` : "") +
     "</div>";
 }

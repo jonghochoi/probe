@@ -14,6 +14,7 @@ one JSON object per line, the same keys on every line of one command.
     python3 site/query.py outline <id|alias|slug>
     python3 site/query.py section <id|alias|slug> (--act 1-4 | --match "Flow Matching")
     python3 site/query.py decision <D#>
+    python3 site/query.py tracked <P#> [--seeds]
     python3 site/query.py pairs [--with <id|alias>] [--by score|contrast] [--limit 20]
     python3 site/query.py proofread [--by tag|rule|lens] [--min 2]
 """
@@ -225,6 +226,25 @@ def cmd_decision(cat: dict, a) -> None:
     emit([row[3:] for row in rows], False, [])
 
 
+def cmd_tracked(a) -> None:
+    """A pillar's tracked literature, newest rewrite first (`corpus.tracked`).
+
+    `seed` marks the first `corpus.SEEDS` rows — the papers a scouting run's
+    citation pass expands; `--seeds` prints those alone. It reads the front
+    matter alone, so it skips the catalog every other command loads.
+    """
+    papers, _ = corpus.discover()
+    pillar = a.pillar.upper()
+    if pillar not in corpus.PILLAR_NAMES:
+        sys.exit(f"query: no pillar {pillar} — {', '.join(corpus.PILLAR_NAMES)}")
+    rows = corpus.tracked(papers).get(pillar, [])
+    if a.seeds:
+        rows = rows[:corpus.SEEDS]
+    emit([[p.stem, p.alias or p.stem, p.generated_at[:10], int(i < corpus.SEEDS),
+           p.title, p.tagline] for i, p in enumerate(rows)],
+         a.json, ["id", "alias", "generated", "seed", "title", "tagline"])
+
+
 def cmd_pairs(cat: dict, a, docs: dict) -> None:
     """Pairs no comparison has set side by side yet — raw material for an idea.
 
@@ -379,6 +399,9 @@ def main() -> int:
     g.add_argument("--match", help="a substring of any H2–H4 heading; every hit prints")
     p = command("decision", "an open-question code and the rewrites citing it")
     p.add_argument("code")
+    p = command("tracked", "a pillar's tracked rewrites, newest first; the first are its seeds")
+    p.add_argument("pillar")
+    p.add_argument("--seeds", action="store_true", help="the seeds alone")
     p = sub.add_parser("pairs", help="paper pairs no comparison covers yet",
                        parents=[common], epilog=PAIRS_COLUMNS,
                        formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -391,6 +414,9 @@ def main() -> int:
     p.add_argument("--min", type=int, default=1, help="rewrites a kind is found in")
     a = ap.parse_args()
 
+    if a.cmd == "tracked":
+        cmd_tracked(a)
+        return 0
     cat, by_id = load()
     if a.cmd in ("outline", "section", "pairs", "related"):
         {"outline": cmd_outline, "section": cmd_section, "pairs": cmd_pairs,

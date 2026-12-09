@@ -69,9 +69,9 @@ def corpus_index(papers: list[Paper], comps: list | None = None,
     the paper and the comparisons that hold it.
 
     `axes` is what an axis chip's popup says (`decisions.pillar_cards()`, read
-    by `pillar.js`): each pillar's introduction and the titles of its open
-    questions. It rides here because every page has chips and every
-    page already carries this file. A paper's `d` is the `D#` codes it cites,
+    by `pillar.js`): each pillar's introduction, the titles of its open
+    questions, and the rewrites a scouting run expands for it. It rides here
+    because every page has chips and every page already carries this file. A paper's `d` is the `D#` codes it cites,
     which is how a `D#` card lists the other rewrites that cite the same
     question; a paper that cites none carries no key.
     """
@@ -1741,6 +1741,25 @@ def _scout_chip(pick) -> str:
             f'{c.esc(pick.pillar)}<i>·</i>{_PICK_LABEL[pick.kind]}</span>')
 
 
+_BRANCH_ICON = ('<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" '
+                'stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/>'
+                '<path d="m10.6 5.4-1.7 3.5-3.5 1.7 1.7-3.5z" fill="currentColor" stroke="none"/></svg>')
+
+
+def _new_branch(paper) -> str:
+    """새 갈래 — the badge that opens a paper's one line when an axis gave it
+    its 🥉 through the exploration slot (`scouting/AUTHORING.md` §5-3): a
+    paper none of the axis's seeds lead to, kept a medal so the list reaches
+    past what was already read. It leads the line on the card, the row and
+    the detail alike."""
+    axes = [p.pillar for p in paper.picks if p.explore]
+    if not axes:
+        return ""
+    tip = f"{' · '.join(axes)}에서 읽어 온 논문들과 다른 갈래 — 키워드 검색으로만 찾은 논문에 남겨 둔 3위"
+    return (f'<span class="sn-new" title="{c.esc(tip)}">{_BRANCH_ICON}'
+            f'<span>새 갈래</span></span>')
+
+
 # A figure in a report's prose — `1,880.2시간`, `84.0%`, `5개` — is what a
 # reader scanning the detail is looking for, so the page marks it. A digit
 # inside a code (`D4QX`) or an id is not a figure.
@@ -1842,7 +1861,8 @@ def _scout_card(paper, decisions: dict, fig: dict | None, katex=None) -> str:
     title = _scout_title(paper)
     figure = (f'<div class="card-fig"><img src="{c.esc(fig["url"])}" alt="" loading="lazy" '
               f'decoding="async"></div>' if fig else "")
-    gist = (f'<p class="card-gist">{_scout_md(paper.gist, decisions, inline=True, katex=katex)}</p>'
+    gist = (f'<p class="card-gist">{_new_branch(paper)}'
+            f'{_scout_md(paper.gist, decisions, inline=True, katex=katex)}</p>'
             if paper.gist else "")
     return (f'<article class="card" data-open="{pid}">'
             f'<div class="card-top"><p class="card-chips">{chips}</p>'
@@ -1867,7 +1887,8 @@ def _scout_row(paper, decisions: dict, katex=None) -> str:
             f'<a class="tl-id" href="{_arxiv_href(paper.paper_id)}" target="_blank" '
             f'rel="noopener" title="arXiv 초록">{pid}</a>'
             f'<a class="tl-main" href="#p-{pid}" data-detail="{pid}" title="{c.esc(paper.title)}">'
-            f'<span class="tl-t">{c.esc(paper.alias)}{full}</span><span class="tl-g">{line}</span></a>'
+            f'<span class="tl-t">{c.esc(paper.alias)}{full}</span>'
+            f'<span class="tl-g">{_new_branch(paper)}{line}</span></a>'
             f'<span class="tl-p">{chips}</span></li>')
 
 
@@ -2005,7 +2026,8 @@ def _scout_detail(paper, decisions: dict, fig: dict | None, rewrite: str = "",
             f'<h2>{c.esc(paper.alias)}</h2>'
             + (f'<p class="sd-t">{c.esc(title)}</p>' if title else "")
             + (f'<p class="sd-by">{by}</p>' if by else "")
-            + (f'<p class="sd-g">{_scout_md(paper.gist, decisions, inline=True, katex=katex)}</p>'
+            + (f'<p class="sd-g">{_new_branch(paper)}'
+               f'{_scout_md(paper.gist, decisions, inline=True, katex=katex)}</p>'
                if paper.gist else "")
             + _scout_tags(paper) + "</header>")
     figure = (f'<figure class="sd-fig"><img src="{c.esc(fig["url"])}" alt="" loading="lazy" '

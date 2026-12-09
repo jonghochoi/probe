@@ -20,7 +20,10 @@ Nothing else in the repo reaches the site — `context/` is not a published
 surface beyond the title and pillar a `D#` card prints, the dates of
 `context/EVENTS.md`, which the first screen counts down to, and what an axis
 chip's popup prints: each pillar's optional introduction and the titles of
-its open questions.
+its open questions. The popup's scouting seeds are not `context/` — they are
+`builder/corpus.py`'s `tracked()` over the rewrites' `pillars:`, the one
+reading `site/query.py tracked` and the scouting run share. A partial build
+(`--only`) prints none, since a subset's newest rewrites are not the pillar's.
 
 **A scouting report is read, never rewritten.** `builder/scouting.py` reads
 each paper's scores off the score line under its header line, and a paper

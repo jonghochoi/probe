@@ -203,3 +203,24 @@ html.sd-on { overflow: hidden; }
   .dx-tabbar { overflow-x: auto; scrollbar-width: none; }
   .dx-tabbar button { flex: none; }
 }
+
+/* ── 새 갈래 ──────────────────────────────────────────────────────────── */
+/* The badge that opens a line of a paper the exploration slot gave its 🥉.
+   It takes the font size of the line it opens and stands exactly one line
+   tall (`height` is the line's own `line-height`, `vertical-align: top`), so
+   its word sits on the same middle as the words after it on any of the three
+   lines it opens; the word inside is set smaller around that middle. A
+   browser without the `lh` unit keeps the badge its own height and centres
+   it on the line's middle instead, so it never rides up. */
+.sn-new {
+  display: inline-flex; align-items: center; gap: .3em; vertical-align: middle;
+  margin: 1px .5em 1px 0; padding: .1em .6em .1em .5em; box-sizing: border-box;
+  border-radius: 999px; color: var(--branch); font-weight: 700; white-space: nowrap;
+  background: color-mix(in srgb, var(--branch) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--branch) 40%, transparent);
+}
+@supports (height: 1lh) {
+  .sn-new { vertical-align: top; height: calc(1lh - 2px); padding-block: 0; }
+}
+.sn-new svg { flex: none; width: .95em; height: .95em; }
+.sn-new span { font-size: .85em; line-height: 1; }
