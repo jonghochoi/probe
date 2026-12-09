@@ -1,5 +1,5 @@
-"""Where a rewrite was accepted — the evidence `analysis/AUTHORING.md`'s venue
-rule admits, gathered for each rewrite and printed side by side.
+"""Where a rewrite was accepted — the evidence the venue rule
+(`.claude/prompts/find-venue.txt`) admits, gathered for each rewrite and printed side by side.
 
 Three sources, in the order they outrank one another:
 
@@ -19,7 +19,9 @@ Three sources, in the order they outrank one another:
 The lists, one reader each, for the venues `context/EVENTS.md` follows:
 
 - NeurIPS, ICLR, ICML, CVPR — the conference platform's data file, one JSON
-  per edition with each entry's decision; for CVPR also the CVF's
+  per edition with each entry's decision
+  (`/static/virtual/data/<venue>-<year>-orals-posters.json`, falling back to
+  `/virtual/<year>/papers.html`); for CVPR also the CVF's
   open-access proceedings, which link each paper's arXiv id;
 - CoRL — its accepted-papers page, the current edition only, whose session
   headings name the oral and spotlight tiers;
@@ -60,7 +62,7 @@ MINICONF = {"NeurIPS", "ICLR", "ICML", "CVPR"}
 _ACCEPT = re.compile(r"\b(accepted|to appear|published (?:in|at|by)|camera[- ]ready)\b", re.I)
 _PENDING = re.compile(r"\b(submitted|under review|in submission|under submission)\b", re.I)
 _WORKSHOP = re.compile(r"\bworkshops?\b", re.I)
-# The shape `analysis/AUTHORING.md`'s venue rule gives `venue:`; the build
+# The shape `analysis/AUTHORING.md` §1 gives `venue:`; the build
 # checks it with this too.
 VENUE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9&/.+ -]*[A-Za-z0-9] \d{4}(?: \((?:Oral|Spotlight|Highlight)\))?$")
 

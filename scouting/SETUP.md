@@ -213,7 +213,7 @@ Use **Run now** and open the transcript:
 
 A third routine records where each rewritten paper was accepted — `venue:`
 and `venue_source:` in its front matter, under the venue rule of
-`analysis/AUTHORING.md` §1 — from each venue's own list of accepted papers
+`.claude/prompts/find-venue.txt` — from each venue's own list of accepted papers
 or program, the publisher's record of the published paper, and the paper's
 arXiv record.
 
@@ -226,17 +226,8 @@ arXiv record.
 ### 6-1. Network allowlist
 
 The hosts of §5-1, plus `export.arxiv.org`, `openaccess.thecvf.com`,
-`ras.papercept.net` and `api.crossref.org`. `venues.py`
-reads these:
-
-| Venue | Where the list is |
-|---|---|
-| NeurIPS · ICLR · ICML · CVPR | The conference platform's data file for each edition, `/static/virtual/data/<venue>-<year>-orals-posters.json`, falling back to `/virtual/<year>/papers.html` |
-| CVPR | The CVF's open-access proceedings, `openaccess.thecvf.com/CVPR<year>`, which link each paper's arXiv id — matched by id, not title |
-| CoRL | `/program/accepted-papers` — the current edition only |
-| RSS | `/<year>/program/papers/` |
-| ICRA · IROS · Humanoids | The PaperCept program, `ras.papercept.net/conferences/conferences/<CODE><yy>/program/` — open for a while around the edition, then closed (`403`) |
-| Any venue, ECCV, ICCV, RA-L and T-RO included | The publisher's record on Crossref, found by title once the proceedings or the journal issue are out |
+`ras.papercept.net` and `api.crossref.org`. Which page of each venue
+`venues.py` reads is its module docstring.
 
 A closed PaperCept program is the publisher record's to cover: IEEE
 registers each paper's DOI once the proceedings are out. A host the

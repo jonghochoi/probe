@@ -68,7 +68,7 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 | `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only: the chips its row prints, the axes the analysis list's axis line counts it in, and what a click on those counts returns. A third is harmless and does not publish. The paper page's header prints the same two as its axis chips; empty → 미분류, which beats a wrong pillar |
 | `links` | `kind\|url` pairs — kinds and sourcing rules in R10 |
 | `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The analysis list **orders the corpus by the commit that lands the file** — its add, or the `analysis: update <id> rewrite` that redoes it — so 최근 is the order a reader watched rewrites appear. `generated` dates a rewrite that has not landed yet and separates two that land in one commit, which is why it carries the clock time. The build reports a value it cannot read |
-| `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule below; a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. The page header prints it beside the arXiv id, linked to `venue_source`, and `corpus.json` carries it. `/analyze` writes it when it writes the rewrite; the venue routine (`.claude/prompts/find-venue.txt`) adds and corrects it later, touching those two keys and nothing else |
+| `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule (below); a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. The page header prints it beside the arXiv id, linked to `venue_source`, and `corpus.json` carries it. `/analyze` writes it when it writes the rewrite; the venue routine (`.claude/prompts/find-venue.txt`) adds and corrects it later, touching those two keys and nothing else |
 | `arxiv_html` / `arxiv_src` / `arxiv_fetched` | the exact version read, and when. `arxiv_html` when the original was the HTML edition, `arxiv_src` when it was the LaTeX source (the source contract below) — exactly one of the two, because it is what every later reader of the rewrite goes back to |
 | `figures` | cited figure ids, verbatim from the original as `arxiv.py` reports them. **One list for both surfaces** — the build matches it both ways against every figure id cited anywhere in the file (body and 요약) and reports an id in one and not the other. `[]` on a rewrite read from the LaTeX source, which has no figure to cite (R6) |
 | `appendix` | the appendix sections this rewrite drew on (`[A, B, D.2, G]`), or `none` for a paper without one. Required — the build reports a missing key (R15). Never leave it empty: "I looked and there was nothing" and "I never looked" are the two cases this key exists to separate, and only `none` says the first |
@@ -92,44 +92,9 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 4. Otherwise **omit the key.** A descriptive title whose method is never given
    a name of its own gets no alias; one is never invented.
 
-**The venue rule.** `venue:` records an acceptance, and only three sources
-state one, each outranking the next:
-
-1. **The venue's own list** — its accepted papers or its program: the
-   page on the host its row in `context/EVENTS.md` links, that site's own
-   data for it, the program system it publishes through (PaperCept for the
-   IEEE RAS conferences), or its official proceedings (the CVF's open
-   access). An entry is this paper when it links the rewrite's arXiv id, or
-   when its title equals — once case, spacing and punctuation are set
-   aside — the rewrite's `title:` or the title arXiv carries for that id
-   now, which is where a camera-ready retitling usually shows. A near title
-   is not a match, however close: a retitling arXiv has not caught up with
-   and a different paper look the same from here, and a person settles
-   which. A program's late-breaking, workshop and keynote sessions present
-   no paper of the venue's own. `venue_source` is the entry's own page where
-   the list links one, else the list's page.
-2. **The publisher's record** of the published paper — the DOI the venue's
-   publisher registered with Crossref, whose title equals one of the same
-   two titles and whose container is the venue's proceedings or journal.
-   It reaches every venue, followed or not, but only once the proceedings
-   or the issue are out, and it is how a journal (`RA-L`, `T-RO`) is
-   placed. `venue_source` is `https://doi.org/<DOI>`.
-3. **The paper's own arXiv record**, when it states the acceptance in words —
-   the comment field's `Accepted to/at/by`, `To appear in/at`, `Published
-   in/at`, or a `journal_ref` naming the venue. `venue_source` is the abstract
-   page of the version that says it, `https://arxiv.org/abs/<id>v<n>`. A bare
-   venue tag (`CoRL 2026`, `[ICRA 2026]`) and `Submitted to`/`Under review`
-   state no acceptance.
-
-Nothing else is a source — not a project page, a citation index (Semantic
-Scholar, DBLP), a search result, a tweet or what you remember. An index that
-names a venue is a lead a person follows to one of the three sources. Where
-two sources name the same venue, `venue_source` is the stronger one's page;
-where they name different venues — an RA-L paper presented at ICRA is the
-common case — a person decides. A **workshop** paper has no `venue:`; the
-key names a main conference track or a journal.
-
-The value is `<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or
+**The venue value.** Which sources place a paper — the venue rule — is
+`.claude/prompts/find-venue.txt`, which both commands that write the pair
+follow. The value is `<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or
 ` (Highlight)` appended when the source states that tier — a poster is the
 default and says nothing. `<VENUE>` is the name the venues table of
 `context/EVENTS.md` uses (`CoRL`, `RA-L`); a venue that table does not follow
@@ -992,38 +957,14 @@ worse than no rail.
 
 ## 5. Enforcement
 
-Everything below is checked by the build, the same pipeline that produces the
-page — so a rule is enforced against the artifact a reader actually gets.
-`site/build-site.py` prints every problem it finds as a `warning:` line and
-still writes the site; under `--strict` any problem makes it exit 1. CI builds
-with `--strict` on every PR and on `main`, so "the build reports" in this file
-means "a strict build fails".
+The build checks the published artifact: `site/build-site.py --strict` fails
+on any rule a module enforces (which module checks which rule:
+`site/CLAUDE.md`), and CI builds with `--strict` on every PR and on `main`.
+`linters/check-decision-refs.py` checks that every `D#` cited exists — an
+unresolved one prints as plain text, so the build cannot see it as wrong.
 
-| Rule | Enforced by |
-|---|---|
-| Front matter required keys, `proofread:` a count or `none` (§1), `analysis_of` == file name, `tagline` not echoing the title, `alias:` and `metric:` within their widths (§1), `appendix:` present (R15), the `::: glance` container present (§4) | `site/builder/corpus.py` |
-| `figures:` ↔ every `probe-figure` and `probe-hub` figure id across both surfaces, and every 요약 figure id declared by a body `probe-figure` (R6, G3) | `site/builder/corpus.py` |
-| `###` keyword line (R2), planted-context component (R5), one quiz per section (R11), term anchor ↔ definition pairing (R4), code fence without a caption (R8), raw HTML published as text (R13), unclosed `**` (§3-2), math published as literal text and notation outside math (§3-1) | `site/builder/render.py` |
-| `probe-*` fence schemas — term, eq, figure, flow (incl. its required `why`, the nine-row ceiling, `loop.to` resolving to one earlier step and the `lanes` · `loop` · `hot` limits, R6), lineage, scale, split (at most one `us`), parts (all-or-none `state`, four-state ceiling, R5) | `site/builder/mdext/probefence.py` |
-| GFM alert → `co-*` role mapping and the 400-character body ceiling (R9) | `site/builder/mdext/callouts.py` |
-| The three accepted math forms (§3-1) | `site/builder/mdext/ghmath.py` |
-| Characters the code font cannot cover (R8) | `site/builder/fonts.py` |
-| The vendored KaTeX stylesheet keeping its faces — without it every formula publishes in the body font | `site/builder/assets_out.py` |
-| 요약's spine — hub, narrative, rail (G2); `probe-hub` / `probe-rail` payload shapes (G3, G5); narrative length band, its list ban and its four move tags in order (G4) | `site/builder/glance.py` |
-| A `D#` token or a `context/…md` path inside `::: glance` (G6) | `site/builder/glance.py` |
-
-One check sits outside the build, because it is about meaning rather than
-rendering:
-
-| Rule | Enforced by |
-|---|---|
-| every `D#` cited exists in a pillar's Open Questions | `linters/check-decision-refs.py` |
-
-A `D#` that does not resolve silently loses its tooltip and prints as plain
-text, so the build cannot see it as wrong.
-
-Everything in §1–§4 not in the tables above is enforced by review — the
-prompt's self-check. The rules code cannot see decide whether 요약 is worth
-having: whether the narrative sounds like a person, whether it relays an
-opinion of ours without naming a `D#`, whether each move starts where its
-role does, and whether the marked first sentences alone tell the story.
+Everything else in §1–§4 is review — the prompt's self-check. The rules code
+cannot see decide whether 요약 is worth having: whether the narrative sounds
+like a person, whether it relays an opinion of ours without naming a `D#`,
+whether each move starts where its role does, and whether the marked first
+sentences alone tell the story.

@@ -14,13 +14,49 @@ This mode edits landed rewrites, and in each it touches TWO lines:
 
 
 ════════════════════════════════════════════════════════════════════════
-THE RULE LIVES IN `analysis/AUTHORING.md`
+THE VENUE RULE — `/analyze` reads this section too
 ════════════════════════════════════════════════════════════════════════
 
-§1's `venue` row and "The venue rule" below the alias ladder state which
-sources place a paper, what the value looks like and what is never a source.
-Read them before the first write. This prompt owns the PROCEDURE: how the
-evidence is gathered, which cases are written and how the run commits.
+`venue:` records an acceptance, and only three sources
+state one, each outranking the next:
+
+1. **The venue's own list** — its accepted papers or its program: the
+   page on the host its row in `context/EVENTS.md` links, that site's own
+   data for it, the program system it publishes through (PaperCept for the
+   IEEE RAS conferences), or its official proceedings (the CVF's open
+   access). An entry is this paper when it links the rewrite's arXiv id, or
+   when its title equals — once case, spacing and punctuation are set
+   aside — the rewrite's `title:` or the title arXiv carries for that id
+   now, which is where a camera-ready retitling usually shows. A near title
+   is not a match, however close: a retitling arXiv has not caught up with
+   and a different paper look the same from here, and a person settles
+   which. A program's late-breaking, workshop and keynote sessions present
+   no paper of the venue's own. `venue_source` is the entry's own page where
+   the list links one, else the list's page.
+2. **The publisher's record** of the published paper — the DOI the venue's
+   publisher registered with Crossref, whose title equals one of the same
+   two titles and whose container is the venue's proceedings or journal.
+   It reaches every venue, followed or not, but only once the proceedings
+   or the issue are out, and it is how a journal (`RA-L`, `T-RO`) is
+   placed. `venue_source` is `https://doi.org/<DOI>`.
+3. **The paper's own arXiv record**, when it states the acceptance in words —
+   the comment field's `Accepted to/at/by`, `To appear in/at`, `Published
+   in/at`, or a `journal_ref` naming the venue. `venue_source` is the abstract
+   page of the version that says it, `https://arxiv.org/abs/<id>v<n>`. A bare
+   venue tag (`CoRL 2026`, `[ICRA 2026]`) and `Submitted to`/`Under review`
+   state no acceptance.
+
+Nothing else is a source — not a project page, a citation index (Semantic
+Scholar, DBLP), a search result, a tweet or what you remember. An index that
+names a venue is a lead a person follows to one of the three sources. Where
+two sources name the same venue, `venue_source` is the stronger one's page;
+where they name different venues — an RA-L paper presented at ICRA is the
+common case — a person decides. A **workshop** paper has no `venue:`; the
+key names a main conference track or a journal.
+
+The value's shape — `<VENUE> <YEAR>` and its tiers — is `analysis/AUTHORING.md`
+§1. This prompt owns the rule above and the PROCEDURE: how the evidence is
+gathered, which cases are written and how the run commits.
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -51,7 +87,7 @@ THE RUN
 3. DECIDE, per rewrite:
    - `[add]`, `[correct]` → write the `→` pair.
    - `[check]` with an `arxiv [accepted → <guess>]` line and no `list` line →
-     read the quoted words against the venue rule. When they state an
+     read the quoted words against THE VENUE RULE. When they state an
      acceptance to a main track or a journal, write `<VENUE> <YEAR>` — the
      venues table's name for a followed venue, the venue's own short name
      otherwise, the edition's year, the tier only when the words name it —

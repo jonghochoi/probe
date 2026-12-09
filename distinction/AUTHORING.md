@@ -383,30 +383,11 @@ lint fails. A versus note that needs to say the thing says it by its `C#` or
 
 ## 8. Enforcement
 
-`linters/check-distinction-format.py` reads the private folder (`PROBE_PRIVATE_DIR`,
-or a path argument) and checks what a document can get wrong while reading
-perfectly. It is the routine's own gate — step 8 of the procedure — and it
-is run by hand after editing a document. It is in no workflow, because what it
-checks is in no checkout.
-
-| Rule | Check |
-|---|---|
-| §1 | every `versus/<id>--<alias>.md` names a `BASKET.md` row by id and alias, one file per id, and `analysis/<id>.md` exists |
-| §3-1 | the H1, the five-field metadata line, the seven headers verbatim and in order, no other `##` |
-| §3-1, §4 | per section, every bullet carries the anchors its row of the table requires, or is `- 없음` — a §3 and a §6 bullet carry a quote anchor or `원문 미확인`; a §4 bullet opens with a verdict; §7 holds a `cfg:` anchor |
-| §3-2 | the scoreboard's rows are `MY-METHOD.md`'s claims and its columns the active rewritten basket, each cell opening with a verdict |
-| §3-3 | the report's H1 date is the file's, the seven headers and an optional `8 감사` whose every bullet names a versus note id, at most three `###` under `5`, a closing `probe-state` block that parses and carries every key, its `verified` (when present) mapping ids to dates |
-| §3-4 | every `###` idea carries the five labels in order; a `D#` it names exists in a pillar's Open Questions |
-| §3-5 | the code note's file name, H1 alias and six-field metadata line agree, `analysis/<id>.md` exists, the nine headers verbatim and in order; §1 opens with its count line and every bullet with a verdict, a paper anchor and — but for `원문 없음` — a quote anchor; §3 and §4 bullets carry their anchors; §5 holds a table whose scope cells carry an anchor or `없음`; §6 bullets a quote anchor; §7 bullets a verdict and a quote anchor; §9 a `cfg:` anchor; a ` ```probe-chart ` only under §6, each one drawable and carrying `source`, `why` and `omitted` |
-| §5 | active rows, ideas per versus note, per report and per code note, charts per code note, versus note and code note prose length |
-| §6 | no `이 방법`, `이 범위`, `내 방법` or `우리` in any output outside a `##` header or a `"…"` quote |
-| §7 | no `MY-METHOD.md` §6 string in any output |
-| inputs | `BASKET.md` rows parse — id, role and status from their sets, no duplicate id; `MY-METHOD.md` carries its spine, a `name:` line and one bullet per `#### [C#]` |
-
-```bash
-python3 linters/check-distinction-format.py            # $PROBE_PRIVATE_DIR
-python3 linters/check-distinction-format.py ~/probe-private
-```
+`linters/check-distinction-format.py` reads the private folder
+(`PROBE_PRIVATE_DIR`, or a path argument); its docstring lists what it
+checks, by section. It is the routine's own gate (prompt step 8), run by
+hand after editing a document, and in no workflow, because what it checks is
+in no checkout.
 
 What the lint cannot see is whether a difference is a difference — whether §2
 names an axis on which the two really chose differently, or restates a paper's
