@@ -255,6 +255,7 @@
   --p6-dot: oklch(60.0% 0.180 291); --p7-dot: oklch(64.0% 0.200 337);
   --pna:  oklch(91.0% 0.009 56);
   --dref: oklch(49.5% 0.131 58);   /* D# amber */
+  --branch: oklch(48.5% 0.085 182);   /* 새 갈래 teal (`scout.css`) */
 
   /* ── Type ───────────────────────────────────────────────────────────── */
   /* Gowun Dodum sets the reading and the titles alike; Pretendard stays
@@ -470,6 +471,7 @@
   --p6-dot: var(--p6-ink); --p7-dot: var(--p7-ink);
   --pna:  oklch(32.7% 0.013 58);
   --dref: oklch(76.5% 0.139 73);
+  --branch: oklch(80.0% 0.090 182);
 
   --shadow:    0 0 0 transparent;
   --shadow-sm: 0 1px 0 oklch(0% 0 0 / .4);
@@ -3178,7 +3180,16 @@ html.axp-lock { overflow: hidden; }
 .axp-pop .axp-d { width: min(22rem, calc(100vw - 24px)); }
 .axp-d .axp-names b { font-size: var(--fs-md); }
 .axp-code { font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.axp-d .axp-decs a { font-size: var(--fs-xs); color: var(--text); text-decoration: none; }
-.axp-d .axp-decs a:hover { color: var(--accent-ink); text-decoration: underline; }
+.axp-decs a { font-size: var(--fs-xs); color: var(--text); text-decoration: none; }
+.axp-decs a:hover { color: var(--accent-ink); text-decoration: underline; }
+/* An axis's seeds: one pill per rewrite, wrapping, each its rewrite's link.
+   A long title is cut at the pill's edge and named whole on hover. */
+.axp-seeds { display: flex; flex-wrap: wrap; gap: .35rem; padding-top: .15rem; }
+.axp-decs a.axp-seed {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: .12rem .6rem; border-radius: 999px; font-size: var(--fs-2xs); line-height: 1.5;
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.axp-decs a.axp-seed:hover { color: var(--accent-ink); border-color: var(--accent); text-decoration: none; }
 abbr.dref[data-d] { cursor: pointer; }
 .axp-dc { font-size: var(--fs-3xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }

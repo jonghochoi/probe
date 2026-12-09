@@ -133,7 +133,9 @@ def build(args) -> int:
 
     # Before a page is rendered, because every asset URL a page prints carries
     # a token hashed over what this build ships (`assets_out.version`).
-    index_js = pages.corpus_index(papers, comps, pillar_cards())
+    # A partial build's seeds would be the newest of a subset rather than of
+    # the pillar, so its axis popups print none.
+    index_js = pages.corpus_index(papers, comps, pillar_cards([] if args.only else papers))
     assets_out.register("corpus-index.js", index_js)
 
     rendered: dict[Path, str] = {}

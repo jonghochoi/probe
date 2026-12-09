@@ -52,6 +52,8 @@ _ROW_SCORES = re.compile(r"\d·\d·\d·\d")
 # The rubric's five, in the order every score line prints them (AUTHORING §5).
 DIMENSIONS = ("R", "N", "M", "Real", "Repro")
 _CODE_LABELS = ("코드 공개 예정", "코드 공개")  # longest first
+# The header-line field of a 🥉 the exploration slot placed (AUTHORING §5-3).
+EXPLORE = "새 갈래"
 _ALIAS_ID = re.compile(r"\s*\(\d{4}\.\d{4,5}\)$")
 # The paper brief's labels, in order (AUTHORING §2-2), and one labelled
 # top-level bullet with whatever nests under it.
@@ -76,6 +78,7 @@ class Pick:
     check: str = ""
     gist: str = ""                # a 📋 row's 한 줄 근거
     dims: dict[str, int] = field(default_factory=dict)   # R N M Real Repro, when all five are written
+    explore: bool = False         # a 🥉 the exploration slot placed
 
     @property
     def full(self) -> bool:
@@ -243,12 +246,13 @@ def parse(path: Path, pillar: str, problems: list[str]) -> Report:
             title = plain_title(next((t.group(1) for l in lines[:at]
                                       if (t := _TITLE.match(l.strip()))), ""))
             link = lines[at].strip()
+            fields = [s.strip() for s in link.split("·")[1:]]
             subs = _subsections(body)
             pick = Pick(
                 pillar=pillar, kind=emoji, rank=MEDALS.get(emoji, 4),
                 paper_id=ident.group(1), alias=_alias_from_title(title), title=title,
-                code=_code(link), meta=[s.strip() for s in link.split("·")[1:]
-                                        if not _code(s)],
+                code=_code(link), meta=[s for s in fields if not _code(s) and s != EXPLORE],
+                explore=EXPLORE in fields,
                 contrib=_plain(subs.get("(b)", "")), implic=_plain(subs.get("(c)", "")),
                 check=_plain(subs.get("(d)", "")),
             )

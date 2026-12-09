@@ -945,6 +945,30 @@ def related(paper: Paper, corpus: list[Paper], weights: dict[str, float],
 _ARXIV_IN_BODY = re.compile(r"arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5})")
 
 
+# How many of a pillar's tracked rewrites seed a scouting run's citation pass
+# (`scouting/AUTHORING.md` §5-6). Each seed costs one Semantic Scholar call,
+# one at a time across the run, so the number bounds the run's slowest leg.
+SEEDS = 8
+
+
+def tracked(papers: list[Paper]) -> dict[str, list[Paper]]:
+    """{`P<n>`: rewrites} — each pillar's tracked literature, newest first.
+
+    A pillar tracks every rewrite the site files under it (`filed`), so the
+    set follows the corpus with nothing kept by hand. The order is
+    `generated_at`, when the rewrite was written rather than when the paper
+    was: the most recent reading is the operator's current interest, and the
+    first `SEEDS` of the list are the papers a scouting run expands. Read off
+    the front matter alone, so a shallow clone orders it the same way.
+    """
+    out: dict[str, list[Paper]] = {}
+    for paper in sorted(papers, key=lambda p: (p.generated_at, p.stem), reverse=True):
+        for code in paper.filed:
+            if code in PILLAR_NAMES:
+                out.setdefault(code, []).append(paper)
+    return out
+
+
 def citations(papers: list[Paper]) -> dict[str, list[Paper]]:
     """`{cited id: [rewrites citing it]}`, newest first.
 

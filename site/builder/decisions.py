@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 
-from .corpus import REPO_ROOT
+from .corpus import REPO_ROOT, SEEDS, Paper, tracked
 
 # `#### [D<n>] <title> (P<m>)` — the title, a pillar's open question, is
 # everything up to the trailing `(P<m>)` marker.
@@ -76,11 +76,14 @@ _INTRO = re.compile(r"^> \*\*소개\*\* —[ \t]*(.*(?:\n>.*)*)", re.MULTILINE)
 _OWNER = re.compile(r"\s*\(P\d\)\s*$")
 
 
-def pillar_cards() -> dict[str, dict]:
-    """{`P<m>`: {"intro": str, "decisions": [[id, title]]}} — what an axis
-    chip's popup says about its axis: the owner's introduction where the file
-    has one, and the open questions it keeps, in file order.
+def pillar_cards(papers: list[Paper]) -> dict[str, dict]:
+    """{`P<m>`: {"intro", "decisions", "seeds"}} — what an axis chip's
+    popup says about its axis: the owner's introduction where the file has
+    one, the open questions it keeps, in file order, and the rewrites a
+    scouting run expands (`[[id, alias or title]]`, `corpus.tracked`'s first
+    `SEEDS`).
     """
+    lit = tracked(papers)
     out: dict[str, dict] = {}
     for path in sorted((REPO_ROOT / "context").glob("P*.md")):
         m = _PILLAR_FILE.match(path.name)
@@ -96,5 +99,8 @@ def pillar_cards() -> dict[str, dict]:
         for h in _HEADING.finditer(text):
             title = (h.group(2) or "").strip()
             decisions.append([h.group(1), _OWNER.sub("", title)])
-        out[f"P{m.group(1)}"] = {"intro": intro_text, "decisions": decisions}
+        code = f"P{m.group(1)}"
+        out[code] = {"intro": intro_text, "decisions": decisions,
+                     "seeds": [[p.stem, p.alias or p.title]
+                               for p in lit.get(code, [])[:SEEDS]]}
     return out
