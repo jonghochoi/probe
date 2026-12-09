@@ -178,28 +178,11 @@ metadata → legend, with no boilerplate intro between them.
 **Format.** One compact table, the pillar row first and the question rows in
 order of first appearance in the body — a `D#` id is opaque and carries no
 sort order. One row per distinct cited code. Each code renders as a **shields.io
-badge**, color-coded by category:
+badge** — a `P#` in its pillar's color, every `D#` in one shared amber. The
+lint prints each row's opening cell, colored from the site's `--p<n>` tokens
+so a badge on GitHub and a chip on the site are one color:
 
-| Category | Color | Source |
-|----------|-------|--------|
-| `P0` | `fdd5d2` (pale red) | pillar palette — this table is the palette's source of truth |
-| `P1` | `f6dbc0` (pale orange) | pillar palette |
-| `P2` | `f1e28a` (pale yellow) | pillar palette |
-| `P3` | `cae9d2` (pale green) | pillar palette |
-| `P4` | `bfeaea` (pale teal) | pillar palette |
-| `P5` | `c9e4fb` (pale blue) | pillar palette |
-| `P6` | `dfdcfb` (pale violet) | pillar palette |
-| `P7` | `f4d5eb` (pale magenta) | pillar palette |
-| `P8` | `dccaa8` (champagne) | pillar palette |
-| every `D#` | `d97706` (amber) | single shared question color |
-
-A pillar's hex is its light `--p<n>` tint in `site/builder/assets/site.css`,
-written in sRGB, so a badge on GitHub and a chip on the site are one color.
-P8's chip is a metal face rather than one tint, and its badge takes the
-face's middle band, which is what `--p8` holds.
-
-Badge URL: `https://img.shields.io/badge/<CODE>-<hex>.svg` (label-only, no
-message).
+    python3 linters/check-scouting-format.py --badge P3 D3AG
 
 ```markdown
 ## 🔑 참조 약어 풀이
@@ -370,10 +353,8 @@ it.
 
 ### 4-6. No raw `~` in prose — it is a strikethrough delimiter on GitHub
 
-GitHub's strikethrough accepts a **single** tilde, so two raw `~` in one
-inline context — a paragraph, a list item, a table cell, a blockquote line —
-silently strike out everything between them on github.com, where these reports
-are read. A lone `~` renders, but becomes the bug the moment a second lands.
+GitHub's strikethrough accepts a single tilde, so two raw `~` in one paragraph,
+list item or table cell silently strike out everything between them.
 
 **Write ranges and approximations like this instead:**
 
@@ -384,10 +365,9 @@ are read. A lone `~` renders, but becomes the bug the moment a second lands.
 | Paper notation `\sim` | `` $`\sim 50`$ `` (inline math) | `~50` |
 | Open-ended range | `2026-05-11–`, or spell it (`2026-05-11 이후`) | `2026-05-11~` |
 
-**A raw `~` is still correct** inside a code span or fence, inside `$$…$$` or a
-` ```math ` fence (LaTeX's non-breaking space), in an HTML comment, and in a
-deliberate `~~strikethrough~~`. An English verbatim blockquote is byte-locked
-(§4-1) and never edited — keep the Korean line beside it tilde-free.
+A raw `~` stays correct in code, math, an HTML comment, a deliberate
+`~~strikethrough~~` and an English verbatim blockquote (§4-1) — the lint
+masks those.
 
 ### 4-7. No bare URL in Korean prose — the following particle joins the href
 
@@ -399,9 +379,6 @@ URL, so a particle written straight after it joins the href and the link 404s.
 |---|---|---|
 | URL with a following particle | `[프로젝트 페이지](https://example.org/x/) 하나뿐이며` | `프로젝트 페이지(https://example.org/x/)만` |
 | URL as the sentence subject | `[공식 저장소](https://example.org/r)에서 받습니다` | `https://example.org/r 에서 받습니다` |
-
-A bare URL is still correct inside a code span or fence, an HTML comment, or
-an English verbatim blockquote.
 
 ### 4-8. Never close `**` between a closing paren and a particle
 
@@ -415,8 +392,7 @@ asterisks — and the sentence still reads, which is why it survives review:
 | `**계단 스케줄**로` (letter before the marker — closes fine) | — |
 
 **The character before a closing `**` is never punctuation** when a letter
-follows. Bold the phrase, not the phrase plus its parenthesis. No build step
-catches it on this track.
+follows. Bold the phrase, not the phrase plus its parenthesis.
 
 ---
 
@@ -814,10 +790,8 @@ and CI re-runs it on every push to `main`. Its docstring lists what it
 checks, by section. Nothing parses the rest, which the routine's self-check
 and the reader hold:
 
-- links resolve and no id is fabricated (§3); the legend lists exactly the
-  cited codes, with badges and anchors (§3-1)
-- the header strings (§4-3), the 개조식 register (§4-4) and the render traps
-  (§4-6 – §4-8)
+- links resolve and no id is fabricated (§3)
+- the header strings (§4-3) and the 개조식 register (§4-4)
 - the three paper scores standing on the evidence quoted for them (§5-2),
   and every Relevance or Novelty 3 naming its question or closest tracked
   paper (§5-6)
