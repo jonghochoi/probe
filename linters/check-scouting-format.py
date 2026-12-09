@@ -39,6 +39,12 @@ Checks, grouped by the contract section they enforce:
             report that scored the paper in the window.
   AUTHORING §6  `Papers surfaced` agrees with the number of 🥇 / 🥈 / 🥉 / 🌱
             sections plus the 📋 rows.
+  AUTHORING §3-1 every code the body links as a badge has a legend row, every
+            row's code is cited in the body, each row anchored on its own code; `--badge` prints a row's
+            opening cell, colored from `site.css`.
+  AUTHORING §4-6 – §4-8 render traps — a raw `~` in prose, a bare URL running
+            into Hangul, a `**` closing after punctuation before a letter;
+            code, math, comments, quotes and links are masked first.
   AUTHORING §7  section discipline — 🔍 / 📋 rows are one paper each (no
             `X 외 2편` bundling behind a single link).
 
@@ -50,8 +56,7 @@ report and comparing them against the gate is what catches that.
 
 Precision over recall, mirroring the repo's other gates: every check keys off a
 literal token the contract fixes, so a report that reads oddly but obeys the
-contract passes. Render traps that need inline-context parsing (§4-6 tilde
-pairing, §4-8 bold-before-particle) are out of scope — review catches those.
+contract passes.
 
 Usage (repo root):
     python3 linters/check-scouting-format.py [PATH ...]
@@ -277,6 +282,134 @@ def _split_sections(lines: list[str]) -> list[tuple[str, str, int, list[str]]]:
     if cur:
         out.append(cur)
     return out
+
+
+# The legend (AUTHORING §3-1): a `P#` badge takes its pillar's light `--p<n>`
+# tint from the site's stylesheet, converted to sRGB, so a badge on GitHub and
+# a chip on the site are one color; every `D#` shares one amber.
+_QUESTION_HEX = "d97706"
+_LEGEND_HEADER = "🔑 참조 약어 풀이"
+_LEGEND_ROW = re.compile(r'^\| <a id="ref-(?P<anchor>[A-Za-z0-9]+)"></a>!\[(?P<code>[A-Z0-9]+)\]\(https://img\.shields\.io/badge/(?P<badge>[A-Z0-9]+)-[0-9a-f]{6}\.svg\) \|')
+_LINKED_BADGE = re.compile(r"\[!\[(?P<code>[A-Z0-9]+)\]\([^)]*\)\]\(#ref-(?P<anchor>[A-Za-z0-9]+)\)")
+_CODE_SPAN = re.compile(r"`[^`]*`")
+
+
+def _pillar_hex() -> dict[str, str]:
+    """`P<n>` -> the sRGB hex of the light `--p<n>` token in `site.css`."""
+    import math
+    with open(os.path.join(_REPO_ROOT, "site", "builder", "assets", "site.css"), encoding="utf-8") as fh:
+        css = fh.read()
+    out: dict[str, str] = {}
+    for n, lum, chroma, hue in re.findall(r"--p(\d): oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)", css):
+        if f"P{n}" in out:  # the dark theme repeats the tokens; the light set comes first
+            continue
+        L, C, h = float(lum) / 100, float(chroma), math.radians(float(hue))
+        a, b = C * math.cos(h), C * math.sin(h)
+        l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+        m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+        s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+        rgb = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+               -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+               -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+        enc = lambda x: 12.92 * x if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055
+        out[f"P{n}"] = "".join(f"{round(255 * min(1.0, max(0.0, enc(x)))):02x}" for x in rgb)
+    return out
+
+
+def badge(code: str, pillars: dict[str, str]) -> str:
+    """The legend row's opening cell for one code."""
+    hexv = pillars.get(code, _QUESTION_HEX)
+    return f'<a id="ref-{code}"></a>![{code}](https://img.shields.io/badge/{code}-{hexv}.svg)'
+
+
+def _check_legend(sections, findings: list[tuple[int, str]]) -> None:
+    """The legend lists exactly the codes the body links, each anchored once."""
+    legend: dict[str, int] = {}
+    cited: dict[str, int] = {}
+    mentioned: set[str] = set()
+    for _, text, start, body in sections:
+        if text == _LEGEND_HEADER:
+            for i, line in enumerate(body, start=start + 1):
+                m = _LEGEND_ROW.match(line)
+                if line.startswith("| <a") and not m:
+                    findings.append((i, "legend row must open `| <a id=\"ref-<CODE>\"></a>![<CODE>](https://img.shields.io/badge/<CODE>-<hex>.svg) |` (AUTHORING §3-1)"))
+                elif m:
+                    if not (m["anchor"] == m["code"] == m["badge"]):
+                        findings.append((i, f"legend row names `{m['anchor']}`, `{m['code']}` and `{m['badge']}` — one code throughout (AUTHORING §3-1)"))
+                    legend.setdefault(m["code"], i)
+            continue
+        for i, line in enumerate(body, start=start + 1):
+            prose = _CODE_SPAN.sub("", line)
+            mentioned.update(re.findall(r"\b[PD][0-9][A-Z0-9]{0,3}\b", prose))
+            for m in _LINKED_BADGE.finditer(prose):
+                if m["code"] != m["anchor"]:
+                    findings.append((i, f"badge `{m['code']}` links `#ref-{m['anchor']}` (AUTHORING §3-1)"))
+                cited.setdefault(m["code"], i)
+    for code, i in cited.items():
+        if code not in legend:
+            findings.append((i, f"`{code}` is linked but has no legend row (AUTHORING §3-1)"))
+    for code, i in legend.items():
+        if code not in cited and code not in mentioned:
+            findings.append((i, f"legend lists `{code}`, which the body never cites (AUTHORING §3-1)"))
+
+
+# Render traps (AUTHORING §4-6 – §4-8): prose that reads fine and publishes
+# wrong on github.com. What may carry the character legitimately — a code
+# span or fence, math, an HTML comment, a deliberate `~~strike~~`, an English
+# verbatim blockquote, an explicit link — is masked before the line is read.
+_MASKS = (
+    re.compile(r"`[^`]*`"),
+    re.compile(r"\$`[^`]*`\$|\$[^$\n]+\$"),
+    re.compile(r"<!--.*?-->"),
+    re.compile(r"~~[^~]+~~"),
+    re.compile(r"\]\([^)\s]*\)"),
+    re.compile(r"<https?://[^>]*>"),
+)
+_BARE_URL = re.compile(r"https?://\S+")
+_HANGUL = re.compile(r"[\uac00-\ud7a3]")
+_PUNCT = set(")]}.,:;!?'\"…·")
+
+
+def _prose_lines(lines: list[str]):
+    """(lineno, line) for every line outside fences, math blocks, comments and quotes."""
+    fence = math = comment = False
+    for lineno, raw in enumerate(lines, start=1):
+        line = raw.rstrip("\n")
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            fence = not fence
+            continue
+        if stripped == "$$":
+            math = not math
+            continue
+        if comment:
+            comment = "-->" not in line
+            continue
+        if "<!--" in line and "-->" not in line.split("<!--", 1)[1]:
+            comment = True
+            line = line.split("<!--", 1)[0]
+        if fence or math or stripped.startswith(">"):
+            continue
+        for mask in _MASKS:
+            line = mask.sub(" ", line)
+        yield lineno, line
+
+
+def _check_render_traps(lines: list[str], findings: list[tuple[int, str]]) -> None:
+    for lineno, line in _prose_lines(lines):
+        if "~" in line:
+            findings.append((lineno, "raw `~` in prose strikes text out on GitHub — `–` for a range, `약` for an approximation (AUTHORING §4-6)"))
+        for m in _BARE_URL.finditer(line):
+            if _HANGUL.search(m.group(0)):
+                findings.append((lineno, f"bare URL `{m.group(0)[:60]}` runs into Hangul, which joins the href — write `[텍스트](…)` (AUTHORING §4-7)"))
+                break
+        markers = [m.start() for m in re.finditer(r"\*\*", line)]
+        for pos in markers[1::2]:
+            before = line[pos - 1] if pos else ""
+            after = line[pos + 2] if pos + 2 < len(line) else ""
+            if before in _PUNCT and (after.isalnum() or _HANGUL.match(after)):
+                findings.append((lineno, "`**` closes after punctuation before a letter and publishes as asterisks — bold the phrase, not its parenthesis (AUTHORING §4-8)"))
+                break
 
 
 def _lacks_focus(r: int, n: int) -> bool:
@@ -755,6 +888,8 @@ def check_file(path: str) -> list[tuple[int, str]]:
     _check_score_lines(sections, findings)
     _check_headlines(sections, findings)
     _check_brief(sections, findings)
+    _check_legend(sections, findings)
+    _check_render_traps(lines, findings)
     _check_against_run(abs_path, date_from_name, sections, findings)
     return sorted(findings)
 
@@ -773,7 +908,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("paths", nargs="*",
                         help="reports and run files to scan (default: scouting/P*/*.md, scouting/runs/*.md)")
+    parser.add_argument("--badge", nargs="+", metavar="CODE",
+                        help="print the legend cell for each P#/D# code, colored from site.css, and exit")
     args = parser.parse_args(argv)
+
+    if args.badge:
+        pillars = _pillar_hex()
+        for code in args.badge:
+            print(badge(code, pillars))
+        return 0
 
     reports = args.paths or _gather_default_reports()
     if not reports:
