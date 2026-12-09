@@ -53,20 +53,21 @@ that makes iteration reproducible. The research this repo scouts can sit
 anywhere on it.
 
 ### 2.2 Scope of work
-The current scope is **hand-centric, bimanual dexterous manipulation at the VLA level** —
-how each part of a VLA is built, what each choice buys and costs on a
+The current scope is **raising task success on hand-centric, bimanual
+dexterous manipulation**, by whichever method gets there — a learned policy:
+how each part of it is built, what each choice buys and costs on a
 dexterous, contact-rich task, what it carries across a long task, and the
-human-to-robot data collection it learns from — and, beside the VLA, the
-system an agent composes in its place: code, tool calls, a skill library, a
-learned policy called as one tool among others, measured against the VLA on
-the same dexterous task. Together these are the nine pillars of §3.
+human-to-robot data collection it learns from — and, beside it, the system
+an agent composes in its place: code, tool calls, a skill library, a learned
+policy called as one tool among others, measured against the learned policy
+on the same dexterous task. Together these are the nine pillars of §3.
 The rest of the stack is read where it bears on a pillar question and is not
 scouted for its own sake. Reinforcement learning from scratch, and policies
-trained in simulation and transferred to hardware, with no pretrained VLA,
-imitation policy or composing agent in the loop, are outside it.
+trained in simulation and transferred to hardware, with no pretrained or
+imitation-learned policy or composing agent in the loop, are outside it.
 
 The context holds questions about this scope, never an answer or a bet on
-one: the common default of a VLA part is a **thread to be measured
+one: the common default of a method's part is a **thread to be measured
 against**, never a position to argue against, and where the operator's
 stance lives instead is `context/CLAUDE.md`'s rule.
 
@@ -97,7 +98,7 @@ is a second copy to keep in step, so it is not restated.
 | Pillar | Owns | Questions | File |
 |---|---|---|---|
 | P0 — Retargeting & Data Collection | how human motion becomes robot training data — the retargeting map, its yield, the human-in-the-loop handover, where operator time goes, how few human inputs reach a running robot | 5 | `context/P0.md` |
-| P1 — VLA Datasets & Benchmarks | the corpora, which demonstrations they keep, and the instruments that measure on them | 4 | `context/P1.md` |
+| P1 — Datasets & Benchmarks | the corpora, which demonstrations they keep, and the instruments that measure on them | 4 | `context/P1.md` |
 | P2 — Pretraining & Adaptation | the questions upstream of deploy — corpus × recipe × adaptation — and what they cost to protect afterwards | 5 | `context/P2.md` |
 | P3 — Observation Design | what happens to sensing before it reaches the policy — spatial registration, per-finger contact attribution, the encoder, where in the view the policy reads | 5 | `context/P3.md` |
 | P4 — Forward Prediction | how a predictive model of dynamics folds into the stack — role, integration, prediction space (latents and pixels to touch and wrench), conditioning | 4 | `context/P4.md` |
@@ -133,7 +134,7 @@ slot is a 14-day block counted from Monday 2026-01-05, numbered
 `n = ⌊days since 2026-01-05 ÷ 14⌋`; its field is A–D by `n mod 4` (A at 0), so
 the four fields cycle in eight weeks. Rotating:
 - **Slot A**: continual learning / catastrophic forgetting / PEFT (P2 adjacency)
-- **Slot B**: VLA architecture advances broadly (π, OpenVLA, self-improving VLA)
+- **Slot B**: generalist robot-policy architecture advances broadly (π, OpenVLA, self-improving policies)
 - **Slot C**: spatial-geometric / multimodal fusion representation (P3 adjacency)
 - **Slot D**: tactile sensing in prosthetics / neuroscience
 
