@@ -223,7 +223,7 @@ shaped like a code (`D4RT`) goes in a code span, which the lint reads past.
 |---------|--------|
 | Pillar (`P#`) | 연구 축 — never 필라 |
 | Open question | 열린 질문 |
-| Pinned paper | 핀 논문 |
+| Seed paper | 씨앗 논문 |
 | Anti-topic | Anti-topic (배제 주제) |
 | Cross-pollination | 크로스폴리네이션 |
 | Citation-graph expansion | Citation-Graph 확장 |
@@ -346,7 +346,7 @@ rank order; the prompt owns how the evidence is fetched.
 | Dimension | Code | What it scores | Scored by |
 |---|---|---|---|
 | Relevance | `R` | What the paper adds to one of the pillar's open questions (§5-6) | the pillar |
-| Novelty | `N` | What the paper adds over the pillar's Tracked Literature (§5-6) | the pillar |
+| Novelty | `N` | What the paper adds over the pillar's tracked literature (§5-6) | the pillar |
 | Methodology | `M` | Experimental rigor (§5-2) | the run, once per paper |
 | Real-robot evidence | `Real` | How much of the result stands on real hardware (§5-2) | the run, once per paper |
 | Reproducibility | `Repro` | Whether the artifact is obtainable (§5-2) | the run, once per paper |
@@ -512,6 +512,25 @@ Venue tier comes from the Venue Priority table `context/MASTER.md` §4 owns,
 read from the arXiv comment field and recorded on the paper header line.
 Venue breaks ties only; it never gates and never overrides the rubric.
 
+**The exploration slot.** A pillar's rewrites seed its citation pass, so the
+papers that cite them share their questions and outscore the rest on
+Relevance. One medal is kept for a paper outside that lineage: when a paper
+the keyword or field sweep found and no seed's citers include clears the
+gate, and none of the top three by rank is such a paper, the best-ranked of
+them takes 🥉 and the paper ranked third heads 📋. The slot never lifts a
+paper past the gate, and with three or fewer surfaced it changes nothing.
+
+A 🥉 the slot placed says so on its header line: the field `새 갈래`
+stands right after `source: keyword-sweep` — a branch none of the pillar's
+seeds lead to — so a reader who finds it above a 📋 row with a higher score
+knows why, and the site opens the paper's one line with a `새 갈래` badge. No
+other section carries the field, and a 🥉 that ranked third on its own
+carries none.
+
+```markdown
+[arXiv:2612.01407](https://arxiv.org/abs/2612.01407) · <authors> · arXiv preprint · source: keyword-sweep · 새 갈래 · 코드 공개
+```
+
 ### 5-4. One paper, one judgement of what does not depend on the pillar
 
 The same paper reaches several pillars' reports — that is what a single
@@ -557,7 +576,7 @@ Omit the section when it has no rows.
 ### 5-6. Relevance and Novelty are scored against the pillar's file
 
 Relevance and Novelty carry the gate's 3 (§5-1), so they are read off the
-pillar's own context file — its Open Questions and its Tracked Literature —
+pillar's Open Questions, in its context file, and its tracked literature —
 with the same discipline as the paper's three (§5-2): each level names what
 the paper's text must show, and a level the text does not reach is not
 given. Both are scored from the abstract and the arXiv comment the pillar
@@ -572,7 +591,22 @@ agent holds.
 | 1 | Inside the pillar's Scope, on none of its questions — the area, not a question |
 | 0 | Outside the Scope, or an Anti-topic |
 
-**Novelty** — what the paper adds over the pillar's Tracked Literature.
+**The tracked literature** is read, never kept. It is two sets, both of
+which move with what the operator reads and what the field puts out:
+
+- **The pillar's rewrites** — every `analysis/<id>.md` whose `pillars:`
+  files it under the pillar (its first two), as
+  `python3 site/query.py tracked P<n>` lists them, newest rewrite first. The
+  first `SEEDS` rows (`site/builder/corpus.py`) are the **seeds** the
+  citation pass expands: what was read last is the current interest.
+- **The pillar's recent finds** — every paper its own reports surfaced in
+  the de-duplication window, ~8 weeks.
+
+A paper read long ago stays in the first set, so novelty is never read
+against the newest papers alone; the second keeps the bar at the frontier
+the run itself has seen.
+
+**Novelty** — what the paper adds over the pillar's tracked literature.
 
 | Score | Condition |
 |---|---|
@@ -621,7 +655,7 @@ The block between the H1 and the first `---` is exactly two lines:
   non-event, so it goes unmentioned.
 
 ```markdown
-**Papers scanned:** citation-graph 8핀 280편 + keyword sweep 110편(14일 44편)
+**Papers scanned:** citation-graph 8씨앗 280편 + keyword sweep 110편(14일 44편)
 — keyword sweep 1개 쿼리 HTTP 429 최종 실패
 ```
 

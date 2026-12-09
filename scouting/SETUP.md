@@ -51,7 +51,7 @@ run's agents behind one lock, spaces calls ~3 s and backs off on HTTP 429.
   a call through.
 - **The record is the commit body.** Each scouting commit carries the run's
   `S2:` line — attempts, 429s, final failures. A final failure costs one
-  pin's citations; the report's `Papers scanned:` line names it.
+  seed's citations; the report's `Papers scanned:` line names it.
 
 > **A 403 is the network layer.** `x-deny-reason: host_not_allowed` or a
 > refused `CONNECT` — fix it with the allowlist in §2-1.
@@ -93,8 +93,8 @@ reaches the next run with nothing re-pasted.
 
 - A run lasts about as long as its slowest pillar plus the judge, not every
   pillar end to end — except Semantic Scholar, which takes one call per
-  pinned paper, one at a time across the run, so the pin count across all
-  pillars sets its share of the run time.
+  seed, one at a time across the run — at most `SEEDS` per pillar
+  (`site/builder/corpus.py`), and a seed two pillars share is fetched once.
 - Set the environment to **at most one active session** — two runs of one
   date would write the same files. The prompt keeps a `git pull --rebase`
   retry as a backstop.

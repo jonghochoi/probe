@@ -14,7 +14,9 @@ The context holds questions, never answers: the operator's answers and bets
 live in the private method file (`distinction/templates/MY-METHOD.md`), so no
 run reads a paper as evidence for or against a position.
 
-The Open Questions, Tracked Literature and Anti-topics are **owned by the
-relevant `P#.md`**; `MASTER.md` holds only what crosses pillars — Purpose,
-Long-term Context, the pillar overview, Venue, Cross-pollination. A proposal
-names the file that owns what it would change.
+The Scope, Anti-topics and Open Questions are **owned by the relevant
+`P#.md`**; `MASTER.md` holds only what crosses pillars — Purpose, Long-term
+Context, the pillar overview, Venue, Cross-pollination. A proposal names the
+file that owns what it would change. What a pillar tracks is not context: it
+is the rewrites filed under it, so a proposal to track a paper is a proposal
+to rewrite it.

@@ -58,7 +58,9 @@
 ---
 
 <!-- 🥈 논문 2 and 🥉 논문 3 repeat 🥇's form — header line, score line, the
-     four `###` subsections — with their own medal. -->
+     four `###` subsections — with their own medal. A 🥉 the exploration
+     slot placed adds `· 새 갈래` right after `source: keyword-sweep`
+     (AUTHORING §5-3). -->
 
 ---
 

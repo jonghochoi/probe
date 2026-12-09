@@ -30,7 +30,8 @@ together, in Korean, on the reading site.
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/own-dark.svg"><img src="assets/own.svg" width="880" alt="Who writes what: you write context/, and PROBE reads it and writes scouting/, analysis/ and comparison/. Changes to context/ come to you as proposals."></picture>
 
 `context/MASTER.md` holds what cuts across pillars, and each `context/P#.md`
-holds one pillar's open questions, tracked literature and anti-topics.
+holds one pillar's scope, anti-topics and open questions. What a pillar
+tracks is the rewrites filed under it, so reading a paper is what moves it.
 `context/EVENTS.md` lists the venues you follow; a weekly routine keeps their
 dates from each venue's own site ([setup](scouting/SETUP.md) · `/follow`), and
 another reads their accepted-paper lists to record where each rewritten paper

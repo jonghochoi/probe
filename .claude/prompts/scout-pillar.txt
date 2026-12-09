@@ -14,37 +14,45 @@ in the report, never an edit to the source.
 
 
 ════════════════════════════════════════════════════════════════════════
-SOURCES — three, read-only, with DIFFERENT jobs. Do not collapse them.
+SOURCES — four, read-only, with DIFFERENT jobs. Do not collapse them.
 ════════════════════════════════════════════════════════════════════════
 
 1. **`context/P<n>.md`** — the axis view and the queries. Read it in full;
    of `context/MASTER.md` read §4 and §5 alone (below). `## 1. Scope` is the
    pillar definition, ending in the Anti-topics list — the filter;
-   `## 2. Open Questions` and `## 3. Tracked Literature` (the pinned papers
-   pass 1 expands from).
+   `## 2. Open Questions` — what Relevance is read against.
 
-2. **`scouting/P<n>/*.md` — this pillar's recent reports**, at two depths:
+2. **`scouting/P<n>/*.md` — this pillar's recent reports**, at three depths:
      · DE-DUPLICATION — the last ~8 weeks, ids only:
          `grep -ho 'arxiv.org/abs/[0-9.]*' scouting/P<n>/*.md | sort -u`
        bounded to the files inside the window. Pass 1 reaches 8 weeks back,
        so a shorter window lets a surfaced paper return as "new".
      · The 🔄 section — the last ~2 weeks, read in full. Every claim it
        makes about re-appearance is quantified over the ~8-week window.
+     · NOVELTY — the same ~8 weeks, what each surfaced paper is: a medal's
+       or 🌱's bold title line, a 📋 row's name and 한 줄 근거. These are
+       the recent finds AUTHORING §5-6 reads Novelty against beside
+       SOURCE 4, so `why_N` may name one of them.
 
 3. **`analysis/` — top-level NAMES only** (`ls analysis/`), for
    de-duplication. Never read its contents.
+
+4. **The pillar's tracked rewrites** — what Novelty is read against beside
+   the recent reports (AUTHORING §5-6), front matter only:
+     python3 site/query.py tracked P<n>
+   One row per rewrite filed under the pillar, newest first: id, alias,
+   title, tagline. The rows marked `seed` are what pass 1 expands.
 
 
 ════════════════════════════════════════════════════════════════════════
 PHASE SCOUT
 ════════════════════════════════════════════════════════════════════════
 
-1. READ the three sources, and of `scouting/AUTHORING.md` §5 (the scoring
+1. READ the four sources, and of `scouting/AUTHORING.md` §5 (the scoring
    contract) and §6 (the `Papers scanned:` line) — the rest of the contract
    is the report's form, which WRITE reads.
 2. RETRIEVE — the two passes under RETRIEVAL below. Each drops a candidate
-   whose id is in `analysis/`, in Tracked Literature, or in the ~8-week id
-   list; the Anti-topics filter what survives, except that the 🌱 proposal
+   whose id is in `analysis/` or in the ~8-week id list; the Anti-topics filter what survives, except that the 🌱 proposal
    is never dropped for being in the slot's field (AUTHORING §5-6).
 3. SCORE Relevance and Novelty only, by the level tables of AUTHORING §5-6
    — the judge scores the other three. `why_R` names the question and
@@ -63,7 +71,7 @@ PHASE SCOUT
                       "count": <n> } ],
        "candidates": [ { "id", "title", "authors",
                          "venue": "<the comment's acceptance venue, else arXiv preprint>",
-                         "source": "citation-graph | keyword-sweep",
+                         "source": "<citation-graph when a seed's citers include it, else keyword-sweep>",
                          "pick": <true for the 🌱 proposal>,
                          "R", "N",
                          "why_R": "<D#: the quoted words, AUTHORING §5-6>",
@@ -86,6 +94,8 @@ PHASE WRITE
 2. WRITE `scouting/P<n>/<run date>.md` directly in Korean, into the
    template's form, with the plan's papers in the plan's places and the
    plan's scores on every score line and row — never a score of your own.
+   The 🥉 the plan marks `"explore": true` carries `새 갈래` on its header
+   line (AUTHORING §5-3).
    (a), (c) and (d) argue from the abstract and comment you kept. (b) — the
    paper brief, AUTHORING §2-2 — argues from the paper's introduction as
    well, for every 🥇 🥈 🥉 🌱 paper:
@@ -124,44 +134,48 @@ the cloud where local MCP servers are unreachable. Parse arXiv responses
   run's calls, backs off on 429, and skips a call whose output file already
   holds a body. Exit 1 is a failed call; exit 75 means the queue held the
   call past its limit — issue it once more, and a second 75 is a failed
-  call. Pass 1 gives a failed pin ONE late retry (below), a single attempt;
-  nothing else is retried, so no pin costs more than five attempts.
+  call. Pass 1 gives a failed seed ONE late retry (below), a single attempt;
+  nothing else is retried, so no seed costs more than five attempts.
 
-TWO PASSES, ranked by signal — 1 above 2:
+TWO PASSES, read with the same care — neither outranks the other. Pass 1
+reaches what cites the papers the operator read last; pass 2 reaches what
+cites none of them, which is where a pillar finds what it has not yet
+thought about. A candidate either pass finds is scored by the same tables.
 
-1. **Citation-Graph Expansion** — the pinned papers are every paper in
-   `## 3. Tracked Literature`: the §3-1 corpus rewrites, whose arXiv id is
-   the `analysis/<id>.md` name, and the §3-2 pins but those whose Role
-   carries `(no sweep)`. For each, ONE gate call and no paging:
+1. **Citation-Graph Expansion** — the seeds are the `seed` rows of SOURCE 4,
+   the pillar's most recent rewrites. For each, ONE gate call and no paging
+   (a seed another pillar shares is already on disk, and the gate skips it):
      sh scouting/s2-get.sh /tmp/probe-scout/<date> 'https://api.semanticscholar.org/graph/v1/paper/arXiv:XXXX.XXXXX/citations?fields=title,year,publicationDate,externalIds,abstract&limit=1000' /tmp/probe-scout/<date>/s2/XXXX.XXXXX.citations.json
-   A pin whose call failed is called ONCE more, after every other pin of the
-   pillar — the shared pool frees in minutes, not seconds: the same gate
+   A seed whose call failed is called ONCE more, after every other seed of
+   the pillar — the shared pool frees in minutes, not seconds: the same gate
    call with `late` as a fourth argument, after `sleep 120;` in the same
-   Bash call. A pin that fails again is final: it is not called a third
+   Bash call. A seed that fails again is final: it is not called a third
    time, and it is the only kind the `Papers scanned:` line names as failed.
    A response carrying `next` was cut at the 1,000 cap, which is not a
    failure. A response stays on disk and is never printed — a widely cited
-   pin's reaches megabytes. Reduce the pillar's pins at once, in one Bash
+   seed's reaches megabytes. Reduce the pillar's seeds at once, in one Bash
    call, to one line per citing paper of the past 8 weeks that has an arXiv
    id:
      RUN=/tmp/probe-scout/<date>; since=$(date -d '<date> -56 days' +%F)
-     for id in <the pillar's pin ids>; do cat "$RUN/s2/$id.citations.json"; done | jq -r --arg s "$since" '.data[].citingPaper | select((.publicationDate // "") >= $s and .externalIds.ArXiv != null) | [.externalIds.ArXiv, .publicationDate, .title] | @tsv' | sort -u -t "$(printf '\t')" -k1,1 > "$RUN/P<n>.cited.tsv"; wc -l < "$RUN/P<n>.cited.tsv"
+     for id in <the pillar's seed ids>; do cat "$RUN/s2/$id.citations.json"; done | jq -r --arg s "$since" '.data[].citingPaper | select((.publicationDate // "") >= $s and .externalIds.ArXiv != null) | [.externalIds.ArXiv, .publicationDate, .title] | @tsv' | sort -u -t "$(printf '\t')" -k1,1 > "$RUN/P<n>.cited.tsv"; wc -l < "$RUN/P<n>.cited.tsv"
    Drop the de-duplicated ids from that file before reading it, then read it
    in slices of at most 250 lines. Rank the titles by semantic relevance to
    `## 1. Scope` and the open questions, not keyword overlap; a title that
    passes reaches scoring with its abstract from THE ARXIV RECORD below.
 2. **Keyword Sweep & topic-watch** — query arXiv for cs.RO + cs.LG, newest
    first — four to six queries worded from the pillar's `## 1. Scope` and
-   its open questions, plus one for the 🌱 slot's field with no category
+   its open questions, at least one of them from a Scope sub-axis no open
+   question names, plus one for the 🌱 slot's field with no category
    filter — e.g.:
      curl --fail -sS "https://export.arxiv.org/api/query?search_query=%28cat:cs.RO+OR+cat:cs.LG%29+AND+<keywords>&sortBy=submittedDate&sortOrder=descending&max_results=80"; sleep 3
    Every pillar also reads one sweep anchored on the hand, fetched once per
    run into the shared run directory, so a release no question's wording
-   names and no pin cites still reaches scoring:
+   names and no seed cites still reaches scoring:
      RUN=<run directory>; f="$RUN/field.xml"
      [ -s "$f" ] || { curl --fail -sS "https://export.arxiv.org/api/query?search_query=cat:cs.RO+AND+%28abs:dexterous+OR+abs:%22multi-fingered%22+OR+abs:%22multi-finger%22+OR+abs:%22robot+hand%22+OR+abs:%22robotic+hand%22%29&sortBy=submittedDate&sortOrder=descending&max_results=100" -o "$f"; sleep 3; }
    Keep entries whose `<published>` is within the last 14 days, then filter
-   against the Anti-topics. This is the noisiest source; weight it lowest.
+   against the Anti-topics. This is the noisiest source: the Scope and the
+   Anti-topics take its noise out, never a lower weight on what survives.
 
 THE ARXIV RECORD (abstract + comment). For every candidate that reaches
 scoring, once per run, through the shared cache:
@@ -208,8 +222,8 @@ What nothing parses (AUTHORING §9):
 
   - Did every arXiv id come from a response you actually received? (a
     fabricated id is the one unrecoverable failure)
-  - Is every surfaced paper absent from `analysis/`, from Tracked Literature
-    and from the pillar's last ~8 weeks of reports?
+  - Is every surfaced paper absent from `analysis/` and from the pillar's
+    last ~8 weeks of reports?
   - Is every paper the plan surfaces surfaced, and fewer than three said,
     never padded? (§5-1)
   - Does every (b) answer its six labels from the paper's introduction, every

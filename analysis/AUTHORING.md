@@ -65,7 +65,7 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 | `tagline` | required. **One line naming what the paper does**, printed under the paper's title. The H1 is our thesis, often a metaphor, and does not say which paper this is; the tagline does. **It never restates the paper's name** — `<코드명> — <무엇을 하는가>` under a title reading `<코드명>: <…>` spends its one line on the word directly above it. Open with what the paper does |
 | `summary` | required. 2–3 sentences, read cold; not printed on the page (the 요약 tab says it at length) but flattened for the `<meta>` description and `card.json`. Authored as markdown — bold marks the three or four phrases that carry the argument for a reader of the source (§3-2 applies) |
 | `authors` | one line, as printed |
-| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only; a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar |
+| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only, and those two pillars track it — scouting reads novelty against it and seeds from it while it is among the newest (`scouting/AUTHORING.md` §5-6); a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar |
 | `links` | `kind\|url` pairs — kinds and sourcing rules in R10 |
 | `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The list orders the corpus by the commit that lands the file; `generated` dates a rewrite that has not landed yet and separates two landing in one commit, which is why it carries the clock time |
 | `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule (below); a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. `/analyze` writes it with the rewrite; the venue routine (`.claude/prompts/find-venue.txt`) adds and corrects it later, touching those two keys and nothing else |
@@ -269,9 +269,9 @@ already covered a paper in that line, link it.
 
 At most one entry carries `current: true` — the paper being read. That is what
 turns a bibliography into a position. **Do not invent a lineage**: draw it from
-`context/P#.md` §Tracked Literature and from the rest of `analysis/`, and
-verify each link resolves before citing it. `link` is always the paper's own
-arXiv abstract; the build adds the 재작성본 marker itself (§3-3). `when` is the
+the paper's own related work and from the rest of `analysis/`, and verify
+each link resolves before citing it. `link` is always the paper's own arXiv
+abstract; the build adds the 재작성본 marker itself (§3-3). `when` is the
 month of the paper's first arXiv version, whichever version was read. A paper's
 계보 tab on the site is drawn from these entries: each one with an arXiv
 `link` becomes an ancestor of this paper there, named by its `what` up to the

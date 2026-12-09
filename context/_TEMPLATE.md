@@ -1,9 +1,10 @@
 # P<N> — <Pillar Name>
 
-> **Owns** the P<N> Open Questions, Anti-topics and Tracked
-> Literature. The pillar overview, venue and cross-pollination
-> are `context/MASTER.md`'s — a fact in both files is one of
-> them going stale.
+> **Owns** the P<N> Scope, Anti-topics and Open Questions;
+> what it tracks is the rewrites filed under it. The pillar
+> overview, venue and cross-pollination are
+> `context/MASTER.md`'s — a fact in both files is one of them
+> going stale.
 > **Static context, read-only.** A scouting run reads this file, and of
 > `context/MASTER.md` §4 and §5 alone, and writes
 > `scouting/P<N>/YYYY-MM-DD.md`; the on-demand commands (`/analyze`,
@@ -59,38 +60,3 @@ thread is added when a paper opens one.
 - <what the question turns on>. Threads: <thread>; <thread>; ….
 #### [D<id>] <the question, in Korean> (P<N>)
 - …
-
----
-
-## 3. Tracked Literature [LIVING] [AGENT-INPUT]
-
-Two tiers, and the split is the point: a paper this repo has already read has a
-rewrite in `analysis/` that carries its link, its numbers and its verdict, so
-the row here is a pointer. Only a paper with no rewrite yet needs its
-bibliography carried in the context file.
-
-### 3-1. Corpus — rewritten in `analysis/`
-
-The anchors this pillar argues from. One line each, and nothing the rewrite
-already says.
-
-| Alias | Rewrite | Anchors |
-|---|---|---|
-| <alias> | `analysis/<arxiv-id>.md` | <the one thing this pillar takes from it> (D<id>) |
-
-### 3-2. External pins — no rewrite yet
-
-> Hard cap 6. Rebalance quarterly; replace, don't append. A pin is a
-> **reference the questions cite**, not a reading queue — it stays a pin for as
-> long as it anchors its question. A pin that earns a rewrite moves to 3-1 and
-> frees its slot. A pin whose citers rarely reach the pillar carries
-> `(no sweep)` after its tier, and the scouting run does not expand its
-> citations (`context/SETUP.md` §3).
-> **Format rule**: every entry carries
-> `[arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX)` (DOI/official URL if no
-> preprint; `[no public link]` if neither). Never fabricate arXiv IDs.
-> Canonical: `scouting/AUTHORING.md` §3.
-
-| Paper | arXiv | Year | Role |
-|---|---|---|---|
-| <codename> | [arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) | YYYY | **tier <n>** — <what it is and what it anchors> (D<id>) |
