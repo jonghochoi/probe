@@ -72,7 +72,9 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
 4. PLAN — for each pillar, from its candidates and `judged.json`, apply
    AUTHORING §5 and write `$RUN/P<n>.plan.json`:
      · the surfaced papers (the §5-1 gate), ranked per §5-3 — the first
-       three are 🥇 🥈 🥉, the rest 📋 rows;
+       three are 🥇 🥈 🥉, the rest 📋 rows, after §5-3's exploration
+       slot, which reads each candidate's `source`; a 🥉 the slot placed
+       carries `"explore": true`, and only that one;
      · the 🌱 pick, when the pillar agent proposed one and it clears the 🌱
        gate (§5-1) — one that does not is printed nowhere;
      · the 🔍 rows per AUTHORING §5-5;

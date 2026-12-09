@@ -67,13 +67,11 @@ keeps the same:
   closing on `Recall runs wide across all three; the ranking anchor stays
   tier 1.`
 - **Open Questions** opens with the paragraph the template carries.
-- **An external pin's Role** opens with its bold tier (`**tier 1**`, or
-  `**tier 1 · ego**`), an em dash, what the paper is and bears on, and ends
-  with the questions it anchors in parentheses (`(D8EJ, D9NB)`).
-- **`(no sweep)`** stands right after a pin's tier when few of its citers
-  over the reports' de-duplication window were listed by those reports, or
-  the ones listed are reached through another swept pin. The scouting run's
-  citation pass skips it.
+- **No literature list.** A pillar file names papers only as a question's
+  threads. What the pillar tracks — the papers novelty is scored against and
+  the seeds a scouting run expands — is the rewrites whose `pillars:` file
+  them under it, read by `python3 site/query.py tracked P<n>`
+  (`scouting/AUTHORING.md` §5-6). To track a paper, rewrite it.
 
 ## 4. Pillar introduction
 

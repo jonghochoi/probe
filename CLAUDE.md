@@ -27,7 +27,7 @@ The canonical path index, one line per path.
 |---|---|---|
 | `README.md` | human | Front door — motivation, the pipeline, which track to run for what |
 | `context/MASTER.md` | human | Global anchor — cross-cutting content only |
-| `context/P<n>.md` | human | One per pillar — Open Questions, Tracked Literature, Anti-topics |
+| `context/P<n>.md` | human | One per pillar — Scope, Anti-topics, Open Questions |
 | `context/EVENTS.md` | human · `/follow` | Venues followed and their dates, which the site counts down to |
 | `context/_TEMPLATE.md` | human | The skeleton a new pillar is copied from |
 | `context/CLAUDE.md` | human | Rules for `context/` — the read-only boundary and who owns what |

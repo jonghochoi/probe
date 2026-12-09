@@ -21,14 +21,11 @@ those claims into checks:
   4. PILLARSET — prose claims about how many pillars exist ("five pillars",
      "다섯 연구 축") match the number of `context/P<n>.md` files, and a `P<a>–P<b>`
      range token covers exactly that set.
-  5. SHAPE — every pillar file writes its open questions and its pins the one
-     way `context/SETUP.md` sets out. A question heading carries a Korean
-     title and is followed by exactly one bullet, on one line, that names what
-     the question turns on and lists its `Threads:`. The bullet holds no bold,
-     no TeX and no emoji, and runs to at most 420 characters. A row of the
-     external-pins table opens its Role with a bold tier and ends with the
-     questions it anchors in parentheses; a `(no sweep)` mark stands right
-     after the tier.
+  5. SHAPE — every pillar file writes its open questions the one way
+     `context/SETUP.md` sets out. A question heading carries a Korean title
+     and is followed by exactly one bullet, on one line, that names what the
+     question turns on and lists its `Threads:`. The bullet holds no bold, no
+     TeX and no emoji, and runs to at most 420 characters.
 
 Precision over recall, mirroring the repo's other gates. SECTION resolves a
 claim by a deliberately small normalization — lowercase, drop a leading `the`,
@@ -258,10 +255,6 @@ _BULLET_MAX = 420
 _HANGUL = re.compile("[\uac00-\ud7a3]")
 _TITLE = re.compile(r"^####\s+\[D[0-9A-Za-z]+\]\s+(.*?)\s*\(P\d\)\s*$")
 _EMOJI = re.compile("[\u2600-\u27bf\U0001f300-\U0001faff\ufe0f]")
-_PINS_HEADING = re.compile(r"^###\s+\d+-\d+\.\s+External pins")
-_ROLE_TIER = re.compile(r"^\*\*tier \d")
-_ROLE_NO_SWEEP = re.compile(r"^\*\*tier [^*]+\*\* \(no sweep\) — ")
-_ROLE_REFS = re.compile(r"\((?:D[0-9][A-Z]{2})(?:,\s*D[0-9][A-Z]{2})*\)\s*$")
 
 
 def check_shape(doc: str, lines: list[str]) -> list[tuple[int, str]]:
@@ -296,29 +289,6 @@ def check_shape(doc: str, lines: list[str]) -> list[tuple[int, str]]:
                                  f"— at most {_BULLET_MAX}; an argument lives outside "
                                  "the pillar file"))
 
-    in_pins = False
-    for lineno, raw in enumerate(lines, start=1):
-        if raw.startswith("#"):
-            in_pins = bool(_PINS_HEADING.match(raw))
-            continue
-        if not in_pins or _TABLE_RULE.match(raw):
-            continue
-        m = _TABLE_ROW.match(raw)
-        if not m:
-            continue
-        cells = _split_row(raw)
-        if len(cells) < 4 or cells[-1] == "Role":
-            continue
-        role = cells[-1]
-        if not _ROLE_TIER.match(role):
-            findings.append((lineno, f"SHAPE pin {cells[0]!r} — Role opens with its "
-                                     "bold tier (`**tier 1**`)"))
-        if "(no sweep)" in role and not _ROLE_NO_SWEEP.match(role):
-            findings.append((lineno, f"SHAPE pin {cells[0]!r} — `(no sweep)` stands "
-                                     "right after the bold tier, before the em dash"))
-        if not _ROLE_REFS.search(role):
-            findings.append((lineno, f"SHAPE pin {cells[0]!r} — Role ends with the "
-                                     "questions it anchors, `(D…)`"))
     return findings
 
 

@@ -30,6 +30,9 @@ Checks, grouped by the contract section they enforce:
             합계 is its scores' sum, every Reproducibility score agrees with
             its code label, and every report's Methodology, Real and
             Reproducibility equal its run file's 📐 row (§5-4).
+  AUTHORING §5-3 the exploration slot's mark — `새 갈래` stands only on a
+            🥉 header line, right after `source: keyword-sweep`, and in no
+            report whose 🥇 or 🥈 is a keyword-sweep paper.
   AUTHORING §5  a 🔍 row is exactly one gate axis short and would clear the
             gate were that axis 2; no Reproducibility score >= 2 pleads that
             its signal is unconfirmed.
@@ -569,6 +572,42 @@ def _check_section_set(sections, findings: list[tuple[int, str]]) -> None:
 
 
 
+# The exploration slot's mark on a 🥉 header line (AUTHORING §5-3).
+_EXPLORE = "새 갈래"
+_EXPLORE_AFTER = re.compile(r"· source: keyword-sweep · 새 갈래(?: ·|\s*$)")
+
+
+def _check_explore(sections, findings: list[tuple[int, str]]) -> None:
+    """`새 갈래` as a header-line field marks the 🥉 the exploration slot placed
+    and nothing else (AUTHORING §5-3): on a 🥉, right after the sweep source,
+    and never beside a 🥇 or 🥈 the sweep found — the slot keeps a medal for
+    such a paper only when none holds one. The words in prose are prose and
+    are not read."""
+    sweep_medal = any(
+        emoji in ("🥇", "🥈") and "source: keyword-sweep" in
+        [f.strip() for line in body if _PAPER_LINK_LINE.match(line.strip())
+         for f in line.split("·")]
+        for emoji, _header, _start, body in sections)
+    for emoji, _header, start, body in sections:
+        for offset, line in enumerate(body):
+            text = line.strip()
+            if not _PAPER_LINK_LINE.match(text):
+                continue
+            if _EXPLORE not in [f.strip() for f in text.split("·")]:
+                continue
+            lineno = start + offset + 1
+            if emoji != "🥉":
+                findings.append((lineno, f"`{_EXPLORE}` stands only on a 🥉 header line "
+                                         "(AUTHORING §5-3)"))
+            elif not _EXPLORE_AFTER.search(text):
+                findings.append((lineno, f"`{_EXPLORE}` stands right after "
+                                         "`source: keyword-sweep` (AUTHORING §5-3)"))
+            elif sweep_medal:
+                findings.append((lineno, f"`{_EXPLORE}` marks a slot that did not open — a "
+                                         "🥇 or 🥈 already holds a keyword-sweep paper "
+                                         "(AUTHORING §5-3)"))
+
+
 def _check_tables(sections, findings: list[tuple[int, str]]) -> None:
     for emoji, _header, start, body in sections:
         if emoji not in ("🔍", "📋"):
@@ -881,6 +920,7 @@ def check_file(path: str) -> list[tuple[int, str]]:
     _check_sections(lines, findings)
     sections = _split_sections(lines)
     _check_tables(sections, findings)
+    _check_explore(sections, findings)
     _check_near_miss(sections, findings)
     _check_surfaced_count(lines, sections, findings)
     _check_shape(sections, findings)

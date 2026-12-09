@@ -115,9 +115,10 @@ PROCEDURE
    matter come from.
 
 5. SURVEY what we have already written for the 계보 component (AUTHORING
-   §2-5) — the rest of `analysis/` for papers in this lineage, `context/P#.md`
-   §Tracked Literature otherwise. Verify each link resolves, and read each
-   rewrite before describing it (AUTHORING R18).
+   §2-5) — the rest of `analysis/` for papers in this lineage
+   (`python3 site/query.py tracked P<n>` lists a pillar's, newest first).
+   Verify each link resolves, and read each rewrite before describing it
+   (AUTHORING R18).
 
 6. WRITE `analysis/<arxiv-id>.md` — both surfaces, in this order:
 

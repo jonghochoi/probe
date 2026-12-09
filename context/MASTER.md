@@ -5,7 +5,7 @@
 
 # Research Context — Hand-centric Dexterous Manipulation
 
-> **Agent usage**: This file is the *static, cross-cutting* **global anchor** — Purpose, Long-term Context, the Pillars overview, and cross-pillar references. Per-pillar working context (Open Questions, Tracked Literature, Anti-topics) is **owned by `context/P0–P8.md`**, which the retrieval agent reads (never writes). Findings go to `scouting/P#/YYYY-MM-DD.md` (one file per run, per pillar).
+> **Agent usage**: This file is the *static, cross-cutting* **global anchor** — Purpose, Long-term Context, the Pillars overview, and cross-pillar references. Per-pillar working context (Scope, Anti-topics, Open Questions) is **owned by `context/P0–P8.md`**, which the retrieval agent reads (never writes). Findings go to `scouting/P#/YYYY-MM-DD.md` (one file per run, per pillar).
 
 ---
 
@@ -13,7 +13,7 @@
 
 **What lives where**
 - This document (`MASTER.md`) is the **global anchor**: cross-cutting content that is not specific to one pillar. It is *not* a superset of the pillar files.
-- `context/P0–P8.md` are the **owners** of their pillar's Open Questions, Tracked Literature and Anti-topics. Edit the pillar file for pillar content; edit this anchor only for cross-cutting content.
+- `context/P0–P8.md` are the **owners** of their pillar's Scope, Anti-topics and Open Questions. A pillar's tracked literature is not kept here: it is every rewrite whose `pillars:` files it under the pillar (`scouting/AUTHORING.md` §5-6). Edit the pillar file for pillar content; edit this anchor only for cross-cutting content.
 
 **Section markers**
 - `[STABLE]`: changes rarely (purpose, scope)
@@ -88,8 +88,8 @@ it collects or curates, the region it marks, the plan it checks, the stages it
 hands down — is read by the pillar that owns the thing supplied; P8 takes the
 paper when the agent's own part of the system is what it varies or measures.
 
-Each pillar file owns its own scope, scouting lens, anti-topics, open questions
-and tracked literature. This table is the index — what a pillar owns in one
+Each pillar file owns its own scope, scouting lens, anti-topics and open
+questions. This table is the index — what a pillar owns in one
 line, how many questions it holds, and where the rest of it lives. The ids
 themselves are the `#### [D…]` headings of each pillar file. A pillar's scope restated here
 is a second copy to keep in step, so it is not restated.
