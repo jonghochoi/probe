@@ -809,16 +809,16 @@ each paper's own scores (§5-4).
 ## 9. Enforcement
 
 A run goes straight to `main` with no PR, so the routine runs
-`linters/check-scouting-format.py` on every file it wrote before committing
-(`.claude/prompts/scout.txt`) and CI re-runs it on every push to `main` as
-the backstop. Every report in `scouting/` is held to this contract as it
-stands.
+`linters/check-scouting-format.py` on every file it wrote before committing,
+and CI re-runs it on every push to `main`. Its docstring lists what it
+checks, by section. Nothing parses the rest, which the routine's self-check
+and the reader hold:
 
-| Rule | Checked by |
-|---|---|
-| H1 form and its date against the filename; the two-line metadata block, the 400-character cap, no retry narration without `최종 실패`, `Papers surfaced` a bare integer equal to the paper sections plus the 📋 rows (§6) | lint |
-| Every `##` opens with a §2-1 emoji, sections in §2-1 order, each medal at most once, 📋 only under all three medals, no emoji on `###`, nothing after `논문 N` on a paper header, the (b) and (c) headlines within 50 characters, the six (b) labels each once and in order (§2, §5-1, §5-3) | lint |
-| A score line on every paper section, its five scores summing to its total and to each 📋 row's 합계; each surfaced paper and 📋 row clears the gate, the 🌱 pick without the 3; each 🔍 row exactly one gate axis short and clearing it were that axis 2; no Reproducibility ≥ 2 that pleads an unconfirmed signal; a code label on every paper header with Reproducibility ≥ 1, agreeing with that score (§5) | lint |
-| The run file's form; a report for every pillar it lists and not `Failed:`; a 📐 row for every paper a report of the run scores, and Methodology, Real and Reproducibility in every report equal to that row; a 📐 row equal to an earlier report's three when one scored the paper in the window (§5-4, §8) | lint |
-| One paper per 🔍 / 📋 row (§7-2) | lint |
-| Links resolve and no id is fabricated (§3); the legend lists exactly the cited codes, with badges and anchors (§3-1); the header strings (§4-3); the 개조식 register (§4-4); the render traps (§4-6 – §4-8); the three paper scores standing on the evidence quoted for them (§5-2); every Relevance or Novelty 3 naming its question or closest tracked paper (§5-6); 🔄 discipline (§7-1) | the routine's SELF-CHECK and the reader — nothing parses them |
+- links resolve and no id is fabricated (§3); the legend lists exactly the
+  cited codes, with badges and anchors (§3-1)
+- the header strings (§4-3), the 개조식 register (§4-4) and the render traps
+  (§4-6 – §4-8)
+- the three paper scores standing on the evidence quoted for them (§5-2),
+  and every Relevance or Novelty 3 naming its question or closest tracked
+  paper (§5-6)
+- 🔄 discipline (§7-1)

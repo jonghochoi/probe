@@ -341,23 +341,10 @@ checkable against the paper by reading the fence.
 
 ## 4. What the build checks
 
-Each row is a hard failure: the build rows under `--strict`, which is how
-pull requests build, and the last row as its own CI gate.
-
-| Rule | Enforced by |
-|---|---|
-| A compared paper with no rewrite (§1) — **not published**; `compares` count and duplicates; `sources` present, parallel and in step; `stances` present, parallel and within its width; `common` present and within its; `title` / `tagline` / `summary`; `generated` format; the file name is a slug | `site/builder/comparisons.py` |
-| `problem` and `plain` within their widths, `plain` parallel to `compares` and free of Latin script and math (§2-1) | `site/builder/comparisons.py` |
-| `probe-matrix` payload — axis count, `k`, a cell per paper, `of` known and unique, `v` present; a typed axis's own keys (§3-1) | `site/builder/mdext/probefence.py` |
-| `probe-figs` payload — `q`, a figure from at least two papers, `fig` declared by that paper's rewrite, `look` within its width (§3-2) | `site/builder/mdext/probefence.py` |
-| `primer` — each id a card that exists, none named twice (§2-1) | `site/builder/comparisons.py` |
-| `probe-flow` `marks` and `blind` — compared papers only, each within its width, never both on one step (§3-3); `probe-timeline` payload — `span`, `unit`, `why`, values on the ruler, a row per paper at most once, a span's `style` and `level`, `cut_label` with `cuts` (§3-4) | `site/builder/mdext/probefence.py` |
-| At least one `probe-matrix`; the length ceiling; an unavailable fence in a comparison; `probe-matrix` in a rewrite (§2-4, §2-5) | `site/builder/render.py` |
-| Term anchor ↔ definition pairing, unclosed `**`, math published as literal text (R4, §2-7) | `site/builder/render.py`, shared with `analysis/` |
-| Every `D#` cited exists in a pillar's Open Questions | `linters/check-decision-refs.py` |
-
-`--check` reads front matter only; the fence and length rules run while the
-page renders, so the full build is the gate.
+The full build under `--strict` fails on every fence, width, length and
+source rule above (which module checks which: `site/CLAUDE.md`);
+`--check` reads front matter only, so it is not the gate.
+`linters/check-decision-refs.py` checks every `D#` cited.
 
 What the code cannot see is the rule that decides whether a comparison was
 worth writing: whether the axes are the ones a reader would have asked about,

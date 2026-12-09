@@ -197,7 +197,7 @@ dated inside the slot already carries a 🌱 section, propose none.
 SELF-CHECK — WRITE, before returning
 ════════════════════════════════════════════════════════════════════════
 
-The rows of AUTHORING §9 that nothing parses:
+What nothing parses (AUTHORING §9):
 
   - Did every arXiv id come from a response you actually received? (a
     fabricated id is the one unrecoverable failure)

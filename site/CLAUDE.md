@@ -190,3 +190,37 @@ nothing: front matter, the 요약 fences, a comparison's sources and fork and th
 pipeline run only while pages render, so the full build —
 `python3 site/build-site.py --strict --out /tmp/probe-check` — is the one that
 sees them. The rest of the checks are in the root `CLAUDE.md`.
+
+## Where each contract rule is checked
+
+A row names the contract rule and the module that fails the strict build on
+it. A rule moved between modules moves its row.
+
+`analysis/AUTHORING.md`:
+
+| Rule | Enforced by |
+|---|---|
+| Front matter required keys, `proofread:` a count or `none` (§1), `analysis_of` == file name, `tagline` not echoing the title, `alias:` and `metric:` within their widths (§1), `appendix:` present (R15), the `::: glance` container present (§4) | `site/builder/corpus.py` |
+| `figures:` ↔ every `probe-figure` and `probe-hub` figure id across both surfaces, and every 요약 figure id declared by a body `probe-figure` (R6, G3) | `site/builder/corpus.py` |
+| `###` keyword line (R2), planted-context component (R5), one quiz per section (R11), term anchor ↔ definition pairing (R4), code fence without a caption (R8), raw HTML published as text (R13), unclosed `**` (§3-2), math published as literal text and notation outside math (§3-1) | `site/builder/render.py` |
+| `probe-*` fence schemas — term, eq, figure, flow (incl. its required `why`, the nine-row ceiling, `loop.to` resolving to one earlier step and the `lanes` · `loop` · `hot` limits, R6), lineage, scale, split (at most one `us`), parts (all-or-none `state`, four-state ceiling, R5) | `site/builder/mdext/probefence.py` |
+| GFM alert → `co-*` role mapping and the 400-character body ceiling (R9) | `site/builder/mdext/callouts.py` |
+| The three accepted math forms (§3-1) | `site/builder/mdext/ghmath.py` |
+| Characters the code font cannot cover (R8) | `site/builder/fonts.py` |
+| The vendored KaTeX stylesheet keeping its faces — without it every formula publishes in the body font | `site/builder/assets_out.py` |
+| 요약's spine — hub, narrative, rail (G2); `probe-hub` / `probe-rail` payload shapes (G3, G5); narrative length band, its list ban and its four move tags in order (G4) | `site/builder/glance.py` |
+| A `D#` token or a `context/…md` path inside `::: glance` (G6) | `site/builder/glance.py` |
+
+`comparison/AUTHORING.md`:
+
+| Rule | Enforced by |
+|---|---|
+| A compared paper with no rewrite (§1) — **not published**; `compares` count and duplicates; `sources` present, parallel and in step; `stances` present, parallel and within its width; `common` present and within its; `title` / `tagline` / `summary`; `generated` format; the file name is a slug | `site/builder/comparisons.py` |
+| `problem` and `plain` within their widths, `plain` parallel to `compares` and free of Latin script and math (§2-1) | `site/builder/comparisons.py` |
+| `probe-matrix` payload — axis count, `k`, a cell per paper, `of` known and unique, `v` present; a typed axis's own keys (§3-1) | `site/builder/mdext/probefence.py` |
+| `probe-figs` payload — `q`, a figure from at least two papers, `fig` declared by that paper's rewrite, `look` within its width (§3-2) | `site/builder/mdext/probefence.py` |
+| `primer` — each id a card that exists, none named twice (§2-1) | `site/builder/comparisons.py` |
+| `probe-flow` `marks` and `blind` — compared papers only, each within its width, never both on one step (§3-3); `probe-timeline` payload — `span`, `unit`, `why`, values on the ruler, a row per paper at most once, a span's `style` and `level`, `cut_label` with `cuts` (§3-4) | `site/builder/mdext/probefence.py` |
+| At least one `probe-matrix`; the length ceiling; an unavailable fence in a comparison; `probe-matrix` in a rewrite (§2-4, §2-5) | `site/builder/render.py` |
+| Term anchor ↔ definition pairing, unclosed `**`, math published as literal text (R4, §2-7) | `site/builder/render.py`, shared with `analysis/` |
+| Every `D#` cited exists in a pillar's Open Questions | `linters/check-decision-refs.py` |

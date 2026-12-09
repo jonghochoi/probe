@@ -143,21 +143,9 @@ of it>"`, as `distinction/AUTHORING.md` §4 defines it.
 ## 6. Enforcement
 
 `linters/check-adaptation-format.py` reads the folder (`PROBE_ADAPT_DIR`, or
-a path argument). It is the routine's own gate — the prompt runs it before a
-brief is sent and before the check note is final — and it is in no workflow,
-because what it checks is in no checkout.
-
-| Rule | Check |
-|---|---|
-| §2 | the kit's folder name and both files' metadata agree, `analysis/<id>.md` exists; a folder holding a drawn file has a `check.md` |
-| §3-1 | the brief holds only kind headers, each once and not empty; no `C#`, `METHOD §n`, `cfg:` or `path:line` anchor; and, when `PROBE_PRIVATE_DIR` is set, no `MY-METHOD.md` §6 string |
-| §3-2 | the four headers verbatim and in order; every §1 bullet the rewrite or an arXiv URL of that id; every §2 bullet a kind and `점검함` or `미점검`, audio `미점검`, its files present; §3 its count line and every bullet a verdict, a place and — but for `원문 없음` — a quote anchor; every §4 bullet a place |
-| §5 | brief length per kind |
-
-```bash
-python3 linters/check-adaptation-format.py            # $PROBE_ADAPT_DIR
-python3 linters/check-adaptation-format.py ~/probe-adapt
-```
+a path argument); its docstring lists what it checks, by section. It is the
+routine's own gate, run before a brief is sent and before the check note is
+final, and in no workflow, because what it checks is in no checkout.
 
 What the lint cannot see is whether a grade is right. That is the check
 pass's: an agent that did not write the brief reads every drawn page against

@@ -195,9 +195,8 @@ PROCEDURE
    reads as a missing rewrite. `--strict` must exit 0. Do not report success
    on a build you did not run.
 
-11. SELF-CHECK — **before committing, not before writing.** Walk
-    `comparison/AUTHORING.md` §4's table row by row, and then these, which the
-    build cannot see:
+11. SELF-CHECK — **before committing, not before writing.** The build has
+    checked the fences, widths and sources; these it cannot see:
 
       - Every cell an actual answer, not a placeholder? (§3-1)
       - Are the axes the ones a reader would have asked about — or the ones

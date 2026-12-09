@@ -330,7 +330,7 @@ class Paper:
     def venue(self) -> str:
         """Where the paper was accepted (`CoRL 2026 (Oral)`), or "" for a preprint.
 
-        Set only under `analysis/AUTHORING.md`'s venue rule — the venue's own
+        Set only under the venue rule (`.claude/prompts/find-venue.txt`) — the venue's own
         accepted list, or the paper's arXiv record stating the acceptance —
         and always with `venue_source`, the page that says it.
         """

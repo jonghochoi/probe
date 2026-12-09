@@ -3,5 +3,5 @@ description: 따라가는 학회들의 채택 목록과 arXiv 기록을 재작�
 argument-hint: (인자 없음)
 ---
 
-- **실행** — `.claude/prompts/find-venue.txt` 를 읽고 그대로 실행. venue 규칙의 정본은 `analysis/AUTHORING.md` §1.
+- **실행** — `.claude/prompts/find-venue.txt` 를 읽고 그대로 실행. venue 규칙은 프롬프트, 값의 모양은 `analysis/AUTHORING.md` §1.
 - **인자** — 없음. 따라갈 학회는 `context/EVENTS.md` 가 정한다.
