@@ -68,7 +68,7 @@ PILLAR_NAMES = {
     "P5": "Heterogeneous Action Expert Decomposition",
     "P6": "Action Timing & Motion Quality",
     "P7": "Memory & Long-Horizon Structure",
-    "P8": "Robot-Use Agents",
+    "P8": "Robot-Use and Robot-Dev Agents",
 }
 # What every reader-facing surface prints for an axis — the axis-line chip and the
 # `연구 축별` separator. Short enough to sit on one line in a 13.5rem column,
@@ -84,7 +84,7 @@ PILLAR_LABELS = {
     "P5": "행동 전문가 분해",
     "P6": "실행 타이밍 · 모션 품질",
     "P7": "기억 · 장기 과제",
-    "P8": "로봇 사용 에이전트",
+    "P8": "로봇 사용·개발 에이전트",
 }
 if PILLAR_LABELS.keys() != PILLAR_NAMES.keys():
     raise RuntimeError("PILLAR_LABELS and PILLAR_NAMES name different pillars")
