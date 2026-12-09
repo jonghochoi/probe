@@ -21,7 +21,7 @@ on-demand commands need none of this and run from any Claude Code session.
 
 ## 2. Environment
 
-Both settings live in the routine's cloud environment settings. Changes apply to **new sessions only** —
+The allowlist lives in the routine's cloud environment settings. Changes apply to **new sessions only** —
 the next scheduled run picks them up.
 
 ### 2-1. Network allowlist
@@ -40,27 +40,21 @@ api.semanticscholar.org
 Keep **"Also include default list of common package managers"** checked —
 unchecking it breaks GitHub/registry access.
 
-### 2-2. `SEMANTIC_SCHOLAR_API_KEY`
+### 2-2. Semantic Scholar rate limits
 
-Same dialog, under **Environment variables**, `.env` format, no quotes.
+Every S2 call of a run goes through `scouting/s2-get.sh`, which queues the
+run's agents behind one lock, spaces calls ~3 s and backs off on HTTP 429.
 
-- **Prefer keyless.** S2 does not issue keys to free-domain emails, and an
-  unapproved key makes the API return 403 *while keyless works*. Every S2
-  call of a run goes through `scouting/s2-get.sh`, which sends the header
-  only when the variable is set, queues the run's agents behind one lock,
-  spaces calls ~3 s and backs off on HTTP 429.
-- **Keyless 429s come at any spacing.** Unauthenticated requests share one
-  pool with every other keyless client, so the 429 rate follows outside
-  traffic, not the run's own pace — the gate's backoff, not its spacing,
-  is what gets a call through. Each scouting commit's body carries the
-  run's `S2:` line (attempts, 429s, final failures), the record to judge
-  a key or a longer spacing against.
-- There is no secret store — environment variables are readable by anyone who
-  can edit the environment.
+- **429s come at any spacing.** The calls are unauthenticated and share one
+  pool with every other such client, so the 429 rate follows outside traffic,
+  not the run's own pace — the gate's backoff, not its spacing, is what gets
+  a call through.
+- **The record is the commit body.** Each scouting commit carries the run's
+  `S2:` line — attempts, 429s, final failures. A final failure costs one
+  pin's citations; the report's `Papers scanned:` line names it.
 
-> **Two different 403s.** `x-deny-reason: host_not_allowed` or a refused
-> `CONNECT` → network layer, fix with the allowlist in §2-1. S2 403 *only when the key header is sent* →
-> API auth, fix by dropping the key.
+> **A 403 is the network layer.** `x-deny-reason: host_not_allowed` or a
+> refused `CONNECT` — fix it with the allowlist in §2-1.
 
 ### 2-3. Verify
 
