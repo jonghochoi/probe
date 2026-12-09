@@ -122,8 +122,10 @@ the cloud where local MCP servers are unreachable. Parse arXiv responses
   One gate call per Bash call, with the Bash tool's timeout at 600000 —
   never in a loop, a pipeline or in parallel. The gate queues the whole
   run's calls, backs off on 429, and skips a call whose output file already
-  holds a body. Exit 1 is a final failure; exit 75 means the queue held the
-  call past its limit — issue it once more, and a second 75 is a failure.
+  holds a body. Exit 1 is a failed call; exit 75 means the queue held the
+  call past its limit — issue it once more, and a second 75 is a failed
+  call. Pass 1 gives a failed pin ONE late retry (below), a single attempt;
+  nothing else is retried, so no pin costs more than five attempts.
 
 TWO PASSES, ranked by signal — 1 above 2:
 
@@ -132,6 +134,11 @@ TWO PASSES, ranked by signal — 1 above 2:
    the `analysis/<id>.md` name, and the §3-2 pins but those whose Role
    carries `(no sweep)`. For each, ONE gate call and no paging:
      sh scouting/s2-get.sh /tmp/probe-scout/<date> 'https://api.semanticscholar.org/graph/v1/paper/arXiv:XXXX.XXXXX/citations?fields=title,year,publicationDate,externalIds,abstract&limit=1000' /tmp/probe-scout/<date>/s2/XXXX.XXXXX.citations.json
+   A pin whose call failed is called ONCE more, after every other pin of the
+   pillar — the shared pool frees in minutes, not seconds: the same gate
+   call with `late` as a fourth argument, after `sleep 120;` in the same
+   Bash call. A pin that fails again is final: it is not called a third
+   time, and it is the only kind the `Papers scanned:` line names as failed.
    A response carrying `next` was cut at the 1,000 cap, which is not a
    failure. A response stays on disk and is never printed — a widely cited
    pin's reaches megabytes. Reduce the pillar's pins at once, in one Bash
