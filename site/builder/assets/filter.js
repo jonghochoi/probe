@@ -565,12 +565,20 @@ addEventListener("keydown", (e) => {
   }
 });
 
-/* ── A row's figure, on a resting pointer ─────────────────────────────── */
-/* A pointer that rests on a row for a moment brings up the paper's overview
- * figure under it, with its whole caption — the architecture a title only
- * names. Desktop only: a phone has no pointer to rest, and its tap opens the
- * paper. The card is one element, moved and refilled, and it never takes the
- * pointer, so the row under it stays clickable. */
+/* ── A row's figure, from its glyph ──────────────────────────────────── */
+/* The picture glyph after a row's arXiv id brings up the paper's overview
+ * figure, with its whole caption — the architecture a title only names. Only
+ * the glyph does: a pointer crossing the list on its way to a title brings up
+ * nothing. A pointer resting on the glyph, or keyboard focus on it, shows the
+ * card; leaving it, blur or Escape hides it. The card is desktop only: a
+ * phone has no pointer to rest, so there a tap on the glyph opens the figure
+ * (below). The card is one element, moved and refilled, and it never takes
+ * the pointer.
+ *
+ * The card goes wholly above or wholly below its row, on the side with more
+ * room, and never over it: the row's own title and links stay in view. Where
+ * neither side holds the card, the figure gives up height first and the card
+ * then scales down, rather than being pushed back over the row. */
 (function () {
   const can = matchMedia("(hover: hover) and (min-width: 721px)");
   const card = document.createElement("div");
@@ -578,20 +586,30 @@ addEventListener("keydown", (e) => {
   card.innerHTML = '<img alt=""><p class="figpeek-c"></p><p class="figpeek-s"></p>';
   document.body.appendChild(card);
   const img = card.querySelector("img");
+  const GAP = 6, EDGE = 12, MIN_IMG = 140, MIN_SCALE = .55;
   let cur = null, timer = 0;
   function place(row) {
     const r = row.getBoundingClientRect(), m = (row.querySelector(".row-main") || row).getBoundingClientRect();
-    const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight;
-    let top = r.bottom + 6;
-    if (top + ch > vh - 12) top = r.top - ch - 6;
-    top = Math.max(12, Math.min(top, vh - ch - 12));
-    card.style.left = `${Math.min(m.left, vw - cw - 16) + scrollX}px`;
+    const vw = innerWidth, vh = innerHeight;
+    // The sticky nav covers the top of the viewport, so the room above ends there.
+    const navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
+    const below = vh - r.bottom - GAP - EDGE, above = r.top - GAP - EDGE - navH;
+    const room = Math.max(below, above);
+    card.style.transform = ""; img.style.maxHeight = "";
+    let ch = card.offsetHeight;
+    if (ch > room && img.naturalHeight) {
+      img.style.maxHeight = `${Math.max(MIN_IMG, img.offsetHeight - (ch - room))}px`;
+      ch = card.offsetHeight;
+    }
+    const k = ch > room ? Math.max(MIN_SCALE, room / ch) : 1;
+    if (k < 1) card.style.transform = `scale(${k})`;
+    const h = ch * k, w = card.offsetWidth * k;
+    const top = below >= h || below >= above ? r.bottom + GAP : r.top - GAP - h;
+    card.style.left = `${Math.max(16, Math.min(m.left, vw - w - 16)) + scrollX}px`;
     card.style.top = `${top + scrollY}px`;
   }
-  root.addEventListener("mouseover", (e) => {
-    if (!can.matches) return;
-    const row = e.target.closest(".row[data-fig]");
-    if (!row || row === cur) return;
+  function show(row, delay) {
+    if (row === cur) return;
     cur = row; clearTimeout(timer);
     timer = setTimeout(() => {
       if (cur !== row) return;
@@ -599,15 +617,48 @@ addEventListener("keydown", (e) => {
       card.querySelector(".figpeek-c").textContent = row.dataset.figCap || "";
       card.querySelector(".figpeek-s").textContent = row.dataset.figSrc || "";
       card.hidden = false; place(row);
-    }, 160);
+    }, delay);
+  }
+  function hide() { cur = null; clearTimeout(timer); card.hidden = true; }
+  const rowOf = (el) => el && el.closest && el.closest(".row-peek") && el.closest(".row[data-fig]");
+  root.addEventListener("mouseover", (e) => {
+    const row = can.matches && rowOf(e.target);
+    if (row) show(row, 120);
   });
   root.addEventListener("mouseout", (e) => {
-    const row = e.target.closest(".row[data-fig]");
-    if (!row || row.contains(e.relatedTarget)) return;
-    cur = null; clearTimeout(timer); card.hidden = true;
+    const peek = e.target.closest && e.target.closest(".row-peek");
+    if (peek && !peek.contains(e.relatedTarget)) hide();
   });
+  // Keyboard focus only: a click focuses the button too, and the card must
+  // still go when the pointer leaves.
+  root.addEventListener("focusin", (e) => {
+    const row = can.matches && e.target.matches(":focus-visible") && rowOf(e.target);
+    if (row) show(row, 0);
+  });
+  root.addEventListener("focusout", (e) => { if (rowOf(e.target)) hide(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && cur) hide(); });
   // Once the figure has its real size the card is taller than it was laid out.
   img.addEventListener("load", () => { if (cur && !card.hidden) place(cur); });
+  addEventListener("scroll", () => { if (cur && !card.hidden) place(cur); }, { passive: true });
+
+  // A click or a tap on the glyph opens the figure whole in a dialog — on a
+  // phone, which has no card, the only way to it from the list. The dialog
+  // closes on its button, Escape, or a tap on the dimmed page around it.
+  const box = document.querySelector("[data-figbox]");
+  if (!box || !box.showModal) return;
+  const big = box.querySelector("img");
+  root.addEventListener("click", (e) => {
+    const row = rowOf(e.target);
+    if (!row) return;
+    e.preventDefault(); hide();
+    big.src = row.dataset.fig;
+    box.querySelector(".figbox-c").textContent = row.dataset.figCap || "";
+    box.querySelector(".figbox-s").textContent = row.dataset.figSrc || "";
+    box.showModal();
+  });
+  box.addEventListener("click", (e) => {
+    if (e.target === box || e.target.closest("[data-figbox-close]")) box.close();
+  });
 })();
 
 /* The axis line scrolls sideways once its axes outrun it; its fade says so

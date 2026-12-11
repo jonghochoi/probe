@@ -558,6 +558,7 @@ def analysis_page(papers: list[Paper], katex=None,
     {_gaps(graph, gap_titles or {})}
   </main>
 </div>
+{_figbox()}
 """
     return c.page(
         title="PROBE",
@@ -571,6 +572,20 @@ def analysis_page(papers: list[Paper], katex=None,
         extra_head=(f'<link rel="stylesheet" href="{c.asset("../assets/index.css")}">'
                     + ("" if partial else
                        '\n<link rel="alternate" type="text/plain" title="llms.txt" href="../llms.txt">')),
+    )
+
+
+def _figbox() -> str:
+    """The dialog a row's picture glyph opens on a click or a tap — the whole
+    figure, its caption and where it stands in the original, at the size the
+    screen allows. On a phone it is the only way to the figure from the list;
+    `filter.js` fills it from the row's `data-fig*`."""
+    return (
+        '<dialog class="figbox" data-figbox aria-label="대표 그림">'
+        '<div class="figbox-bar"><button type="button" class="figbox-x" data-figbox-close '
+        f'aria-label="닫기">{c.icon("close", 18)}</button></div>'
+        '<img alt=""><p class="figbox-c"></p><p class="figbox-s"></p>'
+        '</dialog>'
     )
 
 
@@ -694,16 +709,21 @@ def _row(paper: Paper, renderer=None) -> str:
     # line's number against.
     pillars = c.pillar_chips(paper.filed)
     links = _row_links(paper, "row-link")
-    # The figure a pointer resting on the row previews (`filter.js`): the
-    # paper's overview, at the URL its own page shows it from.
+    # The figure the glyph after the arXiv id shows (`filter.js`): the
+    # paper's overview, at the URL its own page shows it from. Only the glyph
+    # brings it up — a pointer resting on it previews, a click or a tap opens
+    # it whole — so a pointer crossing the list on its way to a title does
+    # not; a rewrite with no linkable figure has no glyph.
     fig = main_figure(paper.body)
     figattrs = (f' data-fig="{c.esc(fig["url"])}" data-fig-cap="{c.esc(fig["caption"])}" '
                 f'data-fig-src="{c.esc(fig["source"])}"' if fig else "")
+    peek = ('<button type="button" class="row-peek" aria-label="대표 그림 보기" aria-haspopup="dialog">'
+            f'{c.icon("image", 14)}</button>' if fig else "")
     return f"""<article class="row" data-card{figattrs}
   data-read-of="{c.esc(paper.stem)}" {_facets(paper)}>
   {_star(paper)}
   <span class="row-when">{c.esc(paper.date[5:] or paper.date)}</span>
-  <span class="row-id">{c.esc(paper.stem)}</span>
+  <span class="row-id">{c.esc(paper.stem)}{peek}</span>
   <div class="row-main">
     <span class="row-title"><a class="row-go" href="{c.esc(paper.stem)}/index.html">{c.esc(paper.title)}</a>{f'<span class="row-links">{links}</span>' if links else ""}</span>
     <span class="row-tagline">{_md(renderer, paper.tagline)}</span>

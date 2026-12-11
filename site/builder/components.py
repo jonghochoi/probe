@@ -113,6 +113,8 @@ _ICON_PATHS = {
     "list": '<path d="M2.6 4h10.8M2.6 8h10.8M2.6 12h6.4"/>',
     # 메모 — a pencil, because the button opens a place to write.
     "pencil": '<path d="M10.6 2.7 13.3 5.4 5.6 13.1 2.4 13.6 2.9 10.4Z"/><path d="M9.1 4.2l2.7 2.7"/>',
+    "image": ('<rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/>'
+              '<circle cx="5.7" cy="6.3" r="1.2"/><path d="M2.4 12.1 6.4 8.6l2.4 2 2-1.5 2.8 2.6"/>'),
 }
 
 
