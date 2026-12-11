@@ -235,9 +235,11 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
    whose glyph rests in `--control-quiet` — faint enough that forty rows read
    as rows, strong enough to be found as a control — and which answers the
    pointer the way every control does, with the accent's soft ground. Pressed,
-   the ground stays and the star fills. */
+   the ground stays and the star fills. The row's other cells ride the
+   title's baseline, so the circle starts at the row's top with no pull-up:
+   its middle then lands on the first line, level with the date. */
 .rowstar {
-  width: 1.75rem; height: 1.75rem; margin: -.3rem 0 -.3rem -.35rem; padding: 0;
+  width: 1.75rem; height: 1.75rem; margin: 0 0 -.3rem -.35rem; padding: 0;
   align-self: start; place-items: center; border-radius: var(--radius-pill);
   background: none; border: none; cursor: pointer; color: var(--control-quiet);
   transition: color var(--dur-short) var(--ease-out),
