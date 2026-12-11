@@ -251,7 +251,7 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
 .rows { position: relative; }
 .listhead, .row {
   display: grid; align-items: baseline;
-  grid-template-columns: 4.2rem 5.6rem minmax(0, 1fr) 7.8rem;
+  grid-template-columns: 4.2rem 7rem minmax(0, 1fr) 7.8rem;
   gap: .9rem;
 }
 /* The column head is a band of its own, in the label voice at normal
@@ -272,7 +272,7 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
    takes its column with it — the four-column list is unchanged there. */
 .rowstar, .lh-star { display: none; }
 html.js .listhead, html.js .row {
-  grid-template-columns: 1.4rem 4.2rem 5.6rem minmax(0, 1fr) 7.8rem;
+  grid-template-columns: 1.4rem 4.2rem 7rem minmax(0, 1fr) 7.8rem;
 }
 html.js .rowstar { display: grid; }
 html.js .lh-star { display: block; }
@@ -699,12 +699,12 @@ html.js .gap-on.is-open .gap-names { max-height: none; }
 .gap-more[hidden] { display: none; }
 
 /* ── A row's figure ───────────────────────────────────────────────────── */
-/* The preview card under a resting pointer: the figure on its own white, its
+/* The preview card a row's glyph brings up: the figure on its own white, its
    whole caption, and where it stands in the original. */
 .figpeek {
   position: absolute; z-index: var(--z-raised); width: min(640px, calc(100vw - 32px));
   padding: .55rem .55rem .6rem; border-radius: var(--radius); background: var(--surface);
-  box-shadow: var(--shadow-overlay); pointer-events: none;
+  box-shadow: var(--shadow-overlay); pointer-events: none; transform-origin: top left;
 }
 .figpeek[hidden] { display: none; }
 .figpeek img {
@@ -713,7 +713,49 @@ html.js .gap-on.is-open .gap-names { max-height: none; }
 }
 .figpeek-c { margin: .55rem .25rem 0; font-size: var(--fs-xs); line-height: 1.55; color: var(--text); }
 .figpeek-s { margin: .2rem .25rem 0; font-size: var(--fs-2xs); color: var(--text-muted); }
+/* The glyph that brings the figure up, after the arXiv id: quiet until the
+   pointer finds it, so the list reads as numbers, not as a row of icons. The
+   id cell centres the two on one line; as a flex box it still offers the
+   id's baseline to the row's grid. */
+.row-id { display: inline-flex; align-items: center; gap: .25rem; }
+.row-peek {
+  position: relative; display: inline-grid; place-items: center; flex: none;
+  width: 1.35rem; height: 1.35rem; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-muted); cursor: zoom-in;
+  transition: color var(--dur-short), background var(--dur-short);
+}
+.row-peek:hover, .row-peek:focus-visible { color: var(--accent-ink); background: var(--accent-soft); }
+.row-peek:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+html:not(.js) .row-peek { display: none; }
 @media (hover: none), (max-width: 720px) { .figpeek { display: none !important; } }
+/* A finger needs more than the glyph's 22px: the hit area reaches past it,
+   over the edge of the title link's cover just under it on a phone. The id
+   cell's opacity makes it the stacking context, so the cell is what rises. */
+@media (pointer: coarse) {
+  .row-id { position: relative; z-index: 1; }
+  .row-peek::before { content: ""; position: absolute; inset: -.5rem -.6rem; }
+}
+
+/* The figure whole, from a click or a tap on the glyph. */
+.figbox {
+  width: min(960px, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); margin: auto;
+  padding: .5rem .6rem .8rem; border: 0; border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-overlay);
+  overflow: auto; overscroll-behavior: contain;
+}
+.figbox::backdrop { background: rgb(0 0 0 / .55); }
+.figbox-bar { display: flex; justify-content: flex-end; }
+.figbox-x {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0;
+  border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer;
+}
+.figbox-x:hover, .figbox-x:focus-visible { color: var(--text); background: var(--surface-2); }
+.figbox img {
+  display: block; width: 100%; max-height: min(70dvh, 640px); object-fit: contain;
+  background: var(--fig-pad); border-radius: calc(var(--radius) - 5px);
+}
+.figbox-c { margin: .7rem .3rem 0; font-size: var(--fs-sm); line-height: 1.6; }
+.figbox-s { margin: .3rem .3rem 0; font-size: var(--fs-xs); color: var(--text-muted); }
 /* The axis row's right edge fades while more of it is off to the right —
    a mask on the row itself, so the fade ends where the axes end, at the
    count on a wide screen and at the card's edge on a phone. */
