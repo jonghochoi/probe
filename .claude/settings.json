@@ -25,5 +25,19 @@
       "Bash(git log*)",
       "Bash(git show*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-on-edit.py\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
   }
 }

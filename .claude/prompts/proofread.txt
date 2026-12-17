@@ -29,6 +29,12 @@ SOURCES
    LaTeX source whose paper has since gained an HTML edition is not proofread
    into it — it is redone with `/analyze <id>`; say so and stop.
 
+   `arxiv.py` keeps what arXiv served under `.site-cache/arxiv/`, so a
+   re-read costs no download: read the sections a round needs with
+   `--section` and `--tables` rather than loading the whole paper into the
+   conversation each round. Round 1 runs `arxiv.py <id> --fresh` once, so the
+   version check below sees what arXiv serves now and not what the cache held.
+
    **The version.** Round 1 compares the front matter's `arxiv_html:` with
    the version `load` returns. When arXiv now serves a newer one, the loop
    proofreads against it: round 1 moves `arxiv_html:`, `arxiv_fetched:` and
@@ -127,7 +133,15 @@ A ROUND
 5. VERIFY:
      python3 site/build-site.py --only <id> --out /tmp/probe-check --strict
      python3 linters/check-decision-refs.py
+     python3 -I -S site/builder/numcheck.py <id>
    `--strict` must exit 0. Do not report a round on a build you did not run.
+   `numcheck.py` lists the rewrite's numbers the recorded version does not
+   carry; it is lens A's floor, not its ceiling. Every headline line
+   (`metric:`, `probe-hub` facts) is settled this round — checked on the
+   figure it was read off, or fixed (§1, G3); a body line is fixed, or kept
+   for a reason step 7 can name (computed and marked as ours, read off a
+   figure with 약, the code's). A number missing from the list is not
+   thereby right: the list cannot see a true number in the wrong place.
 
 6. COMMIT when the round changed the file — `analysis/<id>.md` only:
        analysis: update <id> rewrite (<alias>)
@@ -135,7 +149,8 @@ A ROUND
    the session's own git instructions. No change → no commit.
 
 7. LOG the round in chat, in Korean, short:
-     - `교정 k/N — 주 렌즈 <X>`
+     - `교정 k/N — 주 렌즈 <X>` and the version and `original sha256` the
+       round's `numcheck.py` printed, so the log names the original it read
      - fixes, one line each, opening on `<lens>/<rule>` — the lens that found
        it (`A`–`G`) and the AUTHORING rule it restores (`R3`, `G4`, `§1`) —
        then where, what was wrong, what settled it (원문 §… or 공개 코드

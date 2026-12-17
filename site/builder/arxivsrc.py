@@ -37,6 +37,7 @@ import urllib.request
 
 from builder.arxiv import (
     TIMEOUT, UA, Figure, Paper, Section, Table, Unavailable, _BIB_ID, _VERSIONED,
+    cache_read, cache_write,
 )
 
 SRC_BASE = "https://arxiv.org/e-print"
@@ -80,9 +81,13 @@ def fetch_source(paper_id: str) -> tuple[str, dict[str, str]]:
         raise Unavailable(f"not an arXiv id: {paper_id!r}")
     version = m.group(0) if m.group(2) else latest_version(m.group(1))
     url = f"{SRC_BASE}/{version}"
-    raw = _get(url)
-    if raw.startswith(b"%PDF"):
-        raise Unavailable(f"{url} → PDF-only submission, no LaTeX source")
+    key = f"eprint-{version}"
+    raw = cache_read(key, versioned=True)
+    if raw is None:
+        raw = _get(url)
+        if raw.startswith(b"%PDF"):
+            raise Unavailable(f"{url} → PDF-only submission, no LaTeX source")
+        cache_write(key, raw)
     try:
         with tarfile.open(fileobj=io.BytesIO(raw), mode="r:*") as tar:
             files = {}

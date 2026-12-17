@@ -8,7 +8,7 @@ venv/
 
 # Generated site + its build caches. Rebuildable from the tracks and context/
 # by site/build-site.py, so the artifact is deployed from Actions rather than
-# committed. node_modules/ holds the build-time KaTeX and webfont sources,
+# committed. .site-cache/arxiv/ holds the arXiv originals the prompts read. node_modules/ holds the build-time KaTeX and webfont sources,
 # installed on demand with `npm install --no-save`.
 .site/
 .site-cache/

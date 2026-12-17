@@ -22,17 +22,31 @@ corpus. `fetch` raises `Unavailable` in that case, and `load` reads the LaTeX
 source arXiv serves instead (`builder.arxivsrc`) — the full text the HTML is
 built from, never a summary of it. `Unavailable` out of `load` means neither
 exists: a PDF-only submission, and no rewrite.
+
+What arXiv served is kept under `.site-cache/arxiv/` (`cache_dir`), so a
+paper is downloaded once per session rather than once per `--grep`: a rewrite
+checks every number it states, and a `/proofread` loop re-reads the original
+every round. Keeping it changes what is downloaded, never what is read — every
+call still parses the original whole. A versioned id (`<id>v2`) names
+a file arXiv never changes, so it is kept for good; a bare id means "the
+newest version" and is trusted for `UNVERSIONED_TTL` only, so a new version
+reaches the next session that asks. `--fresh` reads past the cache. Only an
+edition that was read is kept: a stub page, a PDF-only submission and a failed
+fetch are asked again next time.
 """
 
 from __future__ import annotations
 
+import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from html import unescape
 from html.parser import HTMLParser
+from pathlib import Path
 
 BASE = "https://arxiv.org/html"
 UA = "probe-analyze/1.0 (+https://github.com/jonghochoi/probe)"
@@ -157,6 +171,54 @@ class Paper:
         return [s for s in self.sections if not _APPENDIX_ID.match(s.id)]
 
 
+# ── Cache ───────────────────────────────────────────────────────────────────
+
+# `PROBE_ARXIV_CACHE` moves the cache; `off` turns it off.
+CACHE_ENV = "PROBE_ARXIV_CACHE"
+UNVERSIONED_TTL = 12 * 3600
+# Set by `--fresh` (or by a caller that must see what arXiv serves now): the
+# cache is not read, and what the network answers replaces what it held.
+fresh = False
+
+
+def cache_dir() -> Path | None:
+    env = os.environ.get(CACHE_ENV, "")
+    if env == "off":
+        return None
+    if env:
+        return Path(env)
+    return Path(__file__).resolve().parents[2] / ".site-cache" / "arxiv"
+
+
+def cache_read(key: str, *, versioned: bool) -> bytes | None:
+    """What `key` holds, or None when it is absent, stale or `fresh` is set."""
+    root = cache_dir()
+    if fresh or root is None:
+        return None
+    path = root / key
+    try:
+        if not versioned and time.time() - path.stat().st_mtime > UNVERSIONED_TTL:
+            return None
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+def cache_write(key: str, data: bytes) -> None:
+    """Keep `data` under `key`. Atomic, so parallel agents reading the same
+    paper never see half a file; a cache that cannot be written is skipped."""
+    root = cache_dir()
+    if root is None:
+        return
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        tmp = root / f".{key}.{os.getpid()}.tmp"
+        tmp.write_bytes(data)
+        os.replace(tmp, root / key)
+    except OSError:
+        pass
+
+
 # ── Fetch ───────────────────────────────────────────────────────────────────
 
 def fetch(paper_id: str) -> tuple[str, str]:
@@ -165,6 +227,10 @@ def fetch(paper_id: str) -> tuple[str, str]:
     if not m:
         raise Unavailable(f"not an arXiv id: {paper_id!r}")
     url = f"{BASE}/{m.group(0)}"
+    key = f"html-{m.group(0)}"
+    kept = cache_read(key, versioned=bool(m.group(2)))
+    if kept is not None:
+        return kept.decode("utf-8"), url
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
@@ -179,6 +245,13 @@ def fetch(paper_id: str) -> tuple[str, str]:
     # so a status check alone is not enough to know the paper is there.
     if len(body) < 20_000 or "ltx_document" not in body:
         raise Unavailable(f"{url} → no HTML edition (stub page)")
+    data = body.encode("utf-8")
+    cache_write(key, data)
+    if not m.group(2):
+        # The newest version is also that version for good.
+        version = resolve_version(body, m.group(1))
+        if version != m.group(1):
+            cache_write(f"html-{version}", data)
     return body, final
 
 
@@ -523,7 +596,7 @@ def _main(argv: list[str]) -> int:
     Every number a rewrite states is confirmed in one of these two.
     `--bib` prints the bibliography, one entry a line, each with the arXiv id
     it gives and that id's first-version month — the date a prior is placed
-    at.
+    at. `--fresh` downloads the original again instead of reading the cache.
     """
     import argparse
 
@@ -538,7 +611,11 @@ def _main(argv: list[str]) -> int:
                     help="print one section's text (id, number or §anchor); repeatable")
     ap.add_argument("--bib", action="store_true",
                     help="print the bibliography, with each arXiv id's first-version month")
+    ap.add_argument("--fresh", action="store_true",
+                    help="ask arXiv again rather than read .site-cache/arxiv/")
     args = ap.parse_args(argv)
+    global fresh
+    fresh = fresh or args.fresh
     if args.bib:
         try:
             html, _ = fetch(args.paper_id)

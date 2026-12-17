@@ -142,9 +142,19 @@ PROCEDURE
 7. VERIFY before reporting done:
      python3 site/build-site.py --only <id> --out /tmp/probe-check --strict
      python3 linters/check-decision-refs.py
+     python3 -I -S site/builder/numcheck.py <id>
 
    `--strict` must exit 0. Do not report
    success on a build you did not run.
+
+   `numcheck.py` lists every number in the rewrite that the version it
+   records does not carry. Settle each line on the original, never by
+   deleting the number to quiet the list: a headline number (`metric:`, a
+   `probe-hub` fact) must be one the paper states, so one the text lacks is
+   checked on the figure it was read off, or replaced (§1, G3); a body
+   number is the paper's (fix it), computed from the paper's (say so, as
+   ours), read off a figure (약, R18) or the code's (marked, §1). A line that
+   stays on the list is one you can name a reason for.
 
 8. SELF-CHECK — the rules no gate sees (AUTHORING §5). Answer honestly:
      - Could a reader who never opens the paper explain the mechanism (R3),
