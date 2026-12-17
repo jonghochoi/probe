@@ -119,6 +119,13 @@ venues' accepted lists, the publisher records and arXiv records, and
 library, and the build imports only its `VENUE_RE`, the shape it checks
 `venue:` against; the build never fetches a list.
 
+`arxiv.py` keeps every edition it reads under `.site-cache/arxiv/`, which is
+also where `--scout-figures` leaves the pages it fetched; a stub page or a
+failed fetch is never kept. `builder/numcheck.py` serves the prompts alone:
+it reads the original through `arxiv.py` and the rewrite through
+`frontmatter.py`, prints, and never edits a rewrite, so keep it on the standard
+library too.
+
 **The distinction track draws with four pieces of this folder.**
 `distinction/render-distinction.py` draws the private versus notes, reports
 and code notes with `builder/charts.py` and `assets/charts.css`, which exist

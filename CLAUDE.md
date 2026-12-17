@@ -49,7 +49,8 @@ The canonical path index, one line per path.
 | `adaptation/SETUP.md` | human | Operator guide for `/adapt` — the account, the CLI, the folder |
 | `.claude/prompts/**` | human | The agent prompts — one per command, named for it (`scout.txt`). A file serving one command opens on that command's name (`scout-pillar.txt`, `distinguish-code.txt`, `ideate-page.html`); one that several share opens on the verb of what it does (`push-main.txt`) |
 | `.claude/commands/**` | human | Slash-command wrappers pointing each command at its prompt |
-| `.claude/settings.json` | human | The edit allowlist the agent tracks write under |
+| `.claude/settings.json` | human | The edit allowlist the agent tracks write under, and the hook run after each edit |
+| `.claude/hooks/lint-on-edit.py` | human | That hook — runs the lints the Local checks table names for the edited file and hands a failure back with the edit |
 | `.claude/prompts/ideate-page.html` | human | The page skeleton `/ideate` fills — its slots' comments are the page format |
 | `.claude/vendor/html-plan/` | human | The runtime that packs `/ideate`'s page. Folder map: `.claude/vendor/html-plan/README.md` |
 | `assets/` | human | The README images and `build-art.py`. Rules: `assets/CLAUDE.md` |
@@ -94,13 +95,18 @@ backticks around paths, identifiers, flags and commands.
 ## Local checks
 
 CI runs each of these on the PR except `build-art.py --check`, the
-`render-distinction.py` draw and the distinction and adaptation lints. Run
-the ones your change touches before pushing.
+`render-distinction.py` draw, `numcheck.py` and the distinction and
+adaptation lints. Run the ones your change touches before pushing. In a
+Claude Code session the hook `.claude/hooks/lint-on-edit.py` already runs the
+per-file ones after each edit — its docstring maps path to lint — so a
+failure shows beside the edit; the full build and the commit-subject lint
+stay yours to run.
 
 | Change touches | Command |
 |---|---|
 | any `CLAUDE.md`, `README.md`, `SETUP.md` or `context/` file | `python3 linters/check-doc-links.py` |
 | `analysis/`, `scouting/`, `comparison/`, `context/` | `python3 linters/check-decision-refs.py` |
+| a rewrite's numbers, `site/builder/numcheck.py` | `python3 -I -S site/builder/numcheck.py <id>` — every number the recorded arXiv version does not carry; it reads the original, from `.site-cache/arxiv/` or the network |
 | `context/`, any `CLAUDE.md`, `README.md` or `SETUP.md` | `python3 linters/check-context-consistency.py` |
 | `scouting/` | `python3 linters/check-scouting-format.py` |
 | `.claude/commands/` | `python3 linters/check-command-frontmatter.py` |
