@@ -122,7 +122,7 @@
      block at the foot of this sheet): `--strip` runs them along a line —
      the rule under the nav, a selected tab or destination, a schedule
      card's top edge — and `--hull1`–`--hull3` paint the mark. `--pp-*` is
-     the panel a title stands on — a list's masthead, a paper's header
+     the panel a paper's or a comparison's title stands on — its header
      card — drawn per theme with its own ink, and `--poster` composes it:
      a mass in the lower right, a glow from the upper left, a softer mass
      along the top and a lit ribbon curving round the lower-right mass, so
@@ -144,6 +144,28 @@
     radial-gradient(ellipse 55% 130% at -5% -10%, var(--pp-a), transparent 70%),
     var(--pp-base);
   --m1: #E6D8C8; --m2: #C6B7A9; --m4: #FFFFFF;
+  /* The pile the list mastheads draw (`builder/illust.py`): every colour
+     in a scene is one of these. By day the sheets are the page's paper
+     stepped toward the ink — five tones, and a front sheet of the card's
+     own ground — so a palette's tint reaches the pile with no colour of its
+     own, and its gray, faint and pencil lines are the ink at three
+     strengths. The pen and the check are the two fixed hues, a red and a
+     green that hold their meaning across palettes the way the mark's eyes
+     do; dark lifts each a step. */
+  --il-q0: color-mix(in srgb, var(--bg), var(--text) 3%);
+  --il-q1: color-mix(in srgb, var(--bg), var(--text) 1.5%);
+  --il-q2: color-mix(in srgb, var(--bg), var(--text) 5.5%);
+  --il-q3: color-mix(in srgb, var(--bg), var(--text) 4%);
+  --il-q4: color-mix(in srgb, var(--bg), var(--text) 7%);
+  --il-qf: color-mix(in srgb, var(--surface), var(--text) 1.2%);
+  --il-edge:   color-mix(in srgb, var(--surface), var(--text) 17%);
+  --il-shadow: color-mix(in srgb, var(--text) 7%, transparent);
+  --il-gray:   color-mix(in srgb, var(--surface), var(--text) 36%);
+  --il-faint:  color-mix(in srgb, var(--surface), var(--text) 21%);
+  --il-pencil: color-mix(in srgb, var(--surface), var(--text) 32%);
+  --il-ink:    color-mix(in srgb, var(--surface), var(--text) 92%);
+  --il-red:    #B8282E;
+  --il-green:  #4E9F3D;
   /* The mark's eye. Both sit on the accent hull, which is bright in either
      theme, so they hold their one value across the pair. */
   --mark-iris:   oklch(98.8% 0.007 53);
@@ -297,8 +319,8 @@
      the card off a page only a hair darker than it; in dark, none, since
      the ground steps there already. A component inside the article flow —
      a table, a figure, a fold, an aside — takes no `--shadow`: it is part
-     of the page, not set on it. A poster card — a masthead, a paper's
-     header — has no border of its own, and its palest corner is the page's
+     of the page, not set on it. A poster card — a paper's or a
+     comparison's header — has no border of its own, and its palest corner is the page's
      own colour, so in light it takes `--poster-ring` inside its edge: the ink
      at 20%, laid over the poster so it reads as a hairline of a card's
      weight on a pale poster and sinks into a deep one. In dark the poster
@@ -371,7 +393,7 @@
 
   /* ── Metrics ────────────────────────────────────────────────────────── */
   --nav-h:       56px;
-  /* The empty room between a page's poster card — a list's masthead, a
+  /* The empty room between a page's header card — a list's masthead, a
      paper's or a comparison's header — and the first thing drawn under it,
      the same on every page so moving between them moves nothing. It is one
      step wider than the gaps inside a list, so the card reads as the head of
@@ -472,6 +494,23 @@
   --pna:  oklch(32.7% 0.013 58);
   --dref: oklch(76.5% 0.139 73);
   --branch: oklch(80.0% 0.090 182);
+
+  /* The pile by night: each sheet a step lighter than the card, so the
+     front sheet is the brightest thing on it, and the ink is the page's. */
+  --il-q0: color-mix(in srgb, var(--surface), var(--text) 4%);
+  --il-q1: color-mix(in srgb, var(--surface), var(--text) 7%);
+  --il-q2: color-mix(in srgb, var(--surface), var(--text) 2.5%);
+  --il-q3: color-mix(in srgb, var(--surface), var(--text) 9%);
+  --il-q4: color-mix(in srgb, var(--surface), var(--text) 5.5%);
+  --il-qf: color-mix(in srgb, var(--surface), var(--text) 11%);
+  --il-edge:   color-mix(in srgb, var(--surface), var(--text) 18%);
+  --il-shadow: rgb(0 0 0 / .35);
+  --il-gray:   color-mix(in srgb, var(--surface), var(--text) 40%);
+  --il-faint:  color-mix(in srgb, var(--surface), var(--text) 25%);
+  --il-pencil: color-mix(in srgb, var(--surface), var(--text) 34%);
+  --il-ink:    var(--text);
+  --il-red:    #EE7469;
+  --il-green:  #7FCF86;
 
   --shadow:    0 0 0 transparent;
   --shadow-sm: 0 1px 0 oklch(0% 0 0 / .4);

@@ -9,7 +9,7 @@ from __future__ import annotations
 import html
 import re
 
-from . import assets_out
+from . import assets_out, illust
 
 # Where the repository lives. The nav links it on every page, and `pages.py`
 # builds the blob and Discussions URLs off the same string — one name for the
@@ -263,17 +263,15 @@ def mark(size: int, wardrobe: bool = False) -> str:
     )
 
 
-def mast(*, eyebrow: str, title: str, count: str = "") -> str:
+def mast(*, eyebrow: str, title: str, scene: str, count: str = "") -> str:
     """The masthead card every list page opens on.
 
     One frame for the four destinations the nav names, because they are one
     level of the site and a card that changed shape between them would say
-    otherwise — and the same poster card a paper's header is, so a list and
-    the page it opens stand on one panel. Two things and no third: what this
-    surface is, and what it does.
-    Nothing sits beside the title — the list under the card is what the page
-    is for, and anything set there either repeats that list or argues for it,
-    when the list makes its own case one scroll down.
+    otherwise. Two lines: what this surface is, and what it does. Behind them
+    lies the list's `scene` (`illust.MAST_SCENES`), the one thing besides
+    the words that changes between the four: a picture of what the list
+    does, never a second statement of what it holds.
 
     `count` is the exception the analysis list earns — the pair it prints beside its
     title for a reader whose filter bar has not arrived — and it is the only
@@ -283,6 +281,7 @@ def mast(*, eyebrow: str, title: str, count: str = "") -> str:
     count_html = f'<p class="mast-count">{esc(count)}</p>' if count else ""
     return f"""<header class="mast">
   <div class="mast-inner">
+    {illust.mast_art(scene)}
     <div class="mast-text">
       <p class="mast-eyebrow">{esc(eyebrow)}</p>
       <div class="mast-line">

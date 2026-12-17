@@ -42,12 +42,22 @@ the paper alone.
 `builder/comparisons.py` holds that line: every paper's own detail stays on its
 own page, and the comparison links out.
 
-**A masthead is its eyebrow and its title, and nothing beside them.**
-`components.mast()` prints those two lines and no more: whatever sits next to
-the title either repeats the list under the card or argues for it. The one
-exception is the analysis list's `count` — the number of rewrites and the
-newest date, the only number the build holds. The four mastheads are one card
-of one height, so moving between them moves nothing but the words.
+**A masthead is its eyebrow, its title and its scene, and nothing beside
+them.** `components.mast()` prints those two lines over the list's scene from
+`builder/illust.py`, and no more: whatever else sat next to the title would
+either repeat the list under the card or argue for it. The scene shows what
+the list does, never what it holds — no count, no paper. The one exception is
+the analysis list's `count` — the number of rewrites and the newest date, the
+only number the build holds. The four mastheads are one card of one height,
+so moving between them moves nothing but the words and the scene.
+
+**A masthead scene carries no colour.** Every shape `builder/illust.py` draws
+names a class (`q0`, `gs`, `pen` …), and `assets/index.css` paints the
+classes from the `--il-*` tokens in `assets/site.css`, which derive from each
+palette's own ground and ink — so a palette or a theme added there reaches
+every scene with no change here. The pen's red and the check's green are the
+two fixed hues. A scene says nothing the words beside it do not, so it is
+`aria-hidden` and a narrow screen drops it.
 
 **계보 is read, never written.** `builder/lineage.py` draws only what the
 rewrites already say — a `probe-lineage` rail entry and an arXiv link in the

@@ -520,6 +520,7 @@ def analysis_page(papers: list[Paper], katex=None,
     rows = "".join(_row(p, renderer) for p in ordered)
 
     head = c.mast(
+        scene="analysis",
         eyebrow="Dexterous manipulation",
         title="분석, 원문을 읽기 좋게 풀어 둡니다",
         count=f"{len(ordered)}편" + (f" · 최근 {ordered[0].date}" if ordered else ""),
@@ -785,6 +786,7 @@ def shelf_page(papers: list[Paper]) -> str:
     )
 
     head = c.mast(
+        scene="shelf",
         eyebrow="Kept in this browser",
         title="서재, 이 브라우저에만 남습니다",
     )
@@ -1694,6 +1696,7 @@ def comparison_index_page(comps: list, papers_by_id: dict) -> str:
         list_html = '<p class="corpus-empty">아직 비교한 글이 없습니다.</p>'
 
     head = c.mast(
+        scene="compare",
         eyebrow="Side by side",
         title="비교, 갈리는 자리만 봅니다",
     )
@@ -2227,7 +2230,7 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
         sources += (f' · <a href="{BLOB}/scouting/runs/{c.esc(run.date)}.md" target="_blank" '
                     'rel="noopener">회차</a>')
 
-    head = c.mast(eyebrow=SCOUT_EYEBROW, title=SCOUT_TITLE)
+    head = c.mast(scene="scout", eyebrow=SCOUT_EYEBROW, title=SCOUT_TITLE)
     body = f"""{head}
 
 <main class="sn" data-scout>
@@ -2252,7 +2255,7 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
 
 def scouting_empty_page() -> str:
     """`s/` before the first run lands."""
-    head = c.mast(eyebrow=SCOUT_EYEBROW, title=SCOUT_TITLE)
+    head = c.mast(scene="scout", eyebrow=SCOUT_EYEBROW, title=SCOUT_TITLE)
     body = f"""{head}
 
 <main class="hub hub-wide">
