@@ -52,6 +52,7 @@ The canonical path index, one line per path.
 | `.claude/settings.json` | human | The edit allowlist the agent tracks write under, and the hook run after each edit |
 | `.claude/hooks/lint-on-edit.py` | human | That hook — runs the lints the Local checks table names for the edited file and hands a failure back with the edit |
 | `.claude/prompts/ideate-page.html` | human | The page skeleton `/ideate` fills — its slots' comments are the page format |
+| `.claude/skills/design-taste-frontend/` | human | Taste Skill 2.6, the standalone package `tools/pack.mjs` builds from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) at `bada7b7` (MIT) — art direction and the `look.mjs` browser check for the reading site's design. To update, build the package again and replace the folder whole |
 | `.claude/vendor/html-plan/` | human | The runtime that packs `/ideate`'s page. Folder map: `.claude/vendor/html-plan/README.md` |
 | `assets/` | human | The README images and `build-art.py`. Rules: `assets/CLAUDE.md` |
 | `site/` | human | The reading site's generator and `site/query.py`. Folder map: `site/README.md`; rules: `site/CLAUDE.md` |

@@ -20,6 +20,9 @@ node_modules/
 # out here so it can build and commit without touching this working tree.
 .claude/worktrees/
 
+# Design Taste Skill's working folder — its starts, proofs and screenshots.
+.taste-skill/
+
 # Editors
 .vscode/
 .idea/
