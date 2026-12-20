@@ -7,9 +7,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 PROBE is a research-scouting agent for dexterous manipulation. A human owns
 the research context in `context/`; agent tracks read it and write Korean
 output into `scouting/`, `analysis/` and `comparison/`, which the reading site
-publishes. `README.md` carries the motivation and which track does what; this
-file is the contributor reference for **commits, document style and the local
-checks**.
+publishes. Those three are the **published tracks**; the **private tracks** —
+`/ideate`, `/distinguish` (`distinction/`) and `/adapt` (`adaptation/`) —
+write nothing to the repo, and their folders here hold only the contract, the
+operator guide and the tools. `README.md` carries the motivation and which
+track does what; this file is the contributor reference for **commits,
+document style and the local checks**.
 
 ## Where the rules live
 

@@ -14,7 +14,7 @@ their colours.
 |---|---|
 | `hero.svg` (880×330) | The front door, and the link to the reading site. The headline, the claim and the button on the left; on the right, one 25 s cycle in two scenes — the flood, then the reader |
 | `own.svg` (880×204) | The picture under How it works — who writes what: you and `context/`, the probe that reads it, and the three folders it writes |
-| `probe-scouting.svg`, `probe-analysis.svg`, `probe-comparison.svg`, `probe-ideation.svg` | The four track icons, each above its track's name in the How-it-works table |
+| `probe-scouting.svg`, `probe-analysis.svg`, `probe-comparison.svg`, `probe-ideation.svg` | The four track icons, each above its track's name in the How-it-works tables |
 | `build-art.py` | Generates `hero` and `own`. The four track icons are hand-authored |
 
 ## Drawing rules
