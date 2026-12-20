@@ -18,8 +18,9 @@
 | "Surely someone has tried this" | **Ideation** — the untried idea, and how to refute it |
 
 Every rewrite starts from the arXiv original, not the abstract. Every judgement
-is made against your own pillars and the questions they keep open. All of it publishes
-together, in Korean, on the reading site.
+is made against your own pillars and the questions they keep open. The reports,
+rewrites and comparisons publish together, in Korean, on the reading site; an
+idea stays with you.
 
 </details>
 
@@ -29,20 +30,25 @@ together, in Korean, on the reading site.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/own-dark.svg"><img src="assets/own.svg" width="880" alt="Who writes what: you write context/, and PROBE reads it and writes scouting/, analysis/ and comparison/. Changes to context/ come to you as proposals."></picture>
 
-`context/MASTER.md` holds what cuts across pillars, and each `context/P#.md`
-holds one pillar's scope, anti-topics and open questions. What a pillar
-tracks is the rewrites filed under it, so reading a paper is what moves it.
-`context/EVENTS.md` lists the venues you follow; a weekly routine keeps their
-dates from each venue's own site ([setup](scouting/SETUP.md) · `/follow`), and
-another reads their accepted-paper lists to record where each rewritten paper
-was accepted (`/find-venue`).
+- **`context/MASTER.md`** — what cuts across pillars
+- **`context/P#.md`** — one pillar's scope, anti-topics and open questions; the rewrites filed under it are what it tracks
+- **`context/EVENTS.md`** — the venues you follow; `/follow` keeps their dates and `/find-venue` records where each rewrite was accepted — [setup](scouting/SETUP.md)
+
+**Published tracks** write into the repo, and the reading site publishes them.
 
 | Track | You run in [Claude Code](https://claude.com/claude-code) | It writes |
 |:---:|---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-scouting-dark.svg"><img src="assets/probe-scouting.svg" height="64" alt="scouting"></picture><br><sub><b>Scouting</b></sub> | scheduled, every pillar in one run — [setup](scouting/SETUP.md) · `/scout [pillars]` | `scouting/P#/<date>.md` and `scouting/runs/<date>.md` — [format](scouting/AUTHORING.md) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-analysis-dark.svg"><img src="assets/probe-analysis.svg" height="64" alt="analysis — a detective reads until a clue turns up: !"></picture><br><sub><b>Analysis</b></sub> | `/analyze <arXiv id>`, then `/proofread <id>` for looped passes against the original and its code | `analysis/<id>.md` — [format](analysis/AUTHORING.md) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-comparison-dark.svg"><img src="assets/probe-comparison.svg" height="64" alt="comparison — eyes dart between two papers until a red ring circles where they differ"></picture><br><sub><b>Comparison</b></sub> | `/compare <id> <id> [<id>]` | `comparison/<slug>.md` — [format](comparison/AUTHORING.md) |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-ideation-dark.svg"><img src="assets/probe-ideation.svg" height="64" alt="ideation"></picture><br><sub><b>Ideation</b></sub> | `/ideate [<id \| alias \| topic>]` or `/ideate <id> <id> [<id>]` | nothing in the repo — a chat answer, and a private page you answer on |
+
+**Private tracks** write nothing to the repo — what they make stays with you.
+
+| Track | You run in [Claude Code](https://claude.com/claude-code) | It writes |
+|:---:|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-ideation-dark.svg"><img src="assets/probe-ideation.svg" height="64" alt="ideation"></picture><br><sub><b>Ideation</b></sub> | `/ideate [<id \| alias \| topic>]` or `/ideate <id> <id> [<id>]` | a chat answer, and a private page you answer on |
+| <sub><b>Distinction</b></sub> | `/distinguish [<id \| alias> \| --all]`, beside your codebase — [setup](distinction/SETUP.md) | your papers set against your own method — [format](distinction/AUTHORING.md) |
+| <sub><b>Adaptation</b></sub> | `/adapt <id> [kinds]` with NotebookLM — [setup](adaptation/SETUP.md) | slides, audio or a mind map of one rewrite — [format](adaptation/AUTHORING.md) |
 
 </details>
 
