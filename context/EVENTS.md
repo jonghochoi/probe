@@ -40,7 +40,6 @@ a row once it has ended.
 
 | 시작 | 끝 | 종류 | 이름 | 장소 | 출처 |
 |---|---|---|---|---|---|
-| 2026-12-16 | 2026-12-16 | 발표 | ICLR 2027 결과 발표 | | https://iclr.cc/Conferences/2027/Dates |
 | 2026-12-31 | 2026-12-31 | 마감 | RA-L ICRA 2027 옵션 마감 | | https://www.ieee-ras.org/publications/ra-l/ |
 | 2027-01-14 | 2027-01-14 | 마감 | ICML 2027 초록 마감 | AoE | https://icml.cc/Conferences/2027/Dates |
 | 2027-01-22 | 2027-01-22 | 마감 | ICML 2027 논문 마감 | AoE | https://icml.cc/Conferences/2027/Dates |
