@@ -10,9 +10,10 @@
  * holds, in this order: a followed deadline three days out or nearer, a
  * scouting run this browser has not yet been shown, the reader's hour
  * between 23 and 6, a rewrite or comparison this browser has not yet
- * celebrated. When none holds it has nothing to report, and walks the four
+ * celebrated. When none holds it has nothing to report, and walks the six
  * tracks' costumes instead, one every few seconds, each with that track's
- * newest line. A reader who asked for less motion gets the costume and no
+ * newest line — or, for a private track, the command that runs it, since
+ * nothing it makes is published. A reader who asked for less motion gets the costume and no
  * walk. With no script it stays the plain mark saying where to start.
  *
  * Both news costumes are counted per browser, because the corpus grows
@@ -28,7 +29,8 @@
  *
  * The first visit in a session opens on the intro, a screen of its own over
  * this one: the mark is lent to it as the wordmark's O, scouts the drifting
- * index, reads, compares and finds an idea in about twenty-six seconds, then
+ * index, reads, compares, finds an idea, squares it up against the papers
+ * it compared and turns a rewrite into slides in about thirty-two seconds, then
  * lands in its row and is dressed as above.
  *
  * The first screen settles in as it opens once a session; this marks the
@@ -122,7 +124,8 @@ function dress() {
   } else if (!still) {
     // Nothing to report: walk the tracks, the plain mark first.
     const walk = [["", "base"], ["scout", "scout"], ["analysis", "analysis"],
-                  ["compare", "compare"], ["idea", "idea"]].filter(([, l]) => lines[l]);
+                  ["compare", "compare"], ["idea", "idea"],
+                  ["distinguish", "distinguish"], ["adapt", "adapt"]].filter(([, l]) => lines[l]);
     let i = 0;
     setInterval(() => {
       if (document.hidden) return;
@@ -152,7 +155,7 @@ function intro() {
 
   // An id rides its lane at the lane's own pace — half its width (the row
   // is drawn twice) per period — for as long as the intro can last.
-  const RIDE = 27;
+  const RIDE = 33;
   const PICK = "left 1.3s cubic-bezier(.65,0,.35,1), top 1.3s cubic-bezier(.65,0,.35,1), opacity .6s ease";
   const lane = (h) => lanes[+h.dataset.lane];
   const pace = (h) => lane(h).scrollWidth / 2 / parseFloat(getComputedStyle(lane(h)).animationDuration);
@@ -174,7 +177,9 @@ function intro() {
     compare: narrow ? { 1: [27, 62], 2: [73, 62], 3: [50, 80] } : { 1: [22, 64], 2: [50, 64], 3: [78, 64] },
     idea: narrow ? { 1: [26, 80], 2: [50, 90], 3: [74, 80] } : { 1: [20, 64], 2: [50, 82], 3: [80, 64] },
   };
-  spots.fade = spots.idea;
+  spots.distinguish = spots.idea;
+  spots.adapt = {};
+  spots.fade = {};
 
   function phase(p) {
     stage.dataset.p = p;
@@ -188,7 +193,7 @@ function intro() {
       h.classList.toggle("cmp", p !== "analysis" && !!spot);
       if (!spot) { h.style.opacity = "0"; return; }
       h.classList.add("pick");
-      put(h, `${spot[0]}%`, `${spot[1]}%`, PICK, p === "idea" ? ".45" : p === "fade" ? "0" : "1");
+      put(h, `${spot[0]}%`, `${spot[1]}%`, PICK, p === "idea" || p === "distinguish" ? ".45" : "1");
     });
   }
   // A scouted id lights where it is, and the eyes go to it.
@@ -209,11 +214,13 @@ function intro() {
   skip.focus({ preventScroll: true });
   at(1000, () => phase("scout"));
   [1700, 2500, 3300, 4100, 4600].forEach((ms, i) => at(ms, () => light(hits[i])));
-  at(7000, () => phase("analysis"));
-  at(13000, () => phase("compare"));
-  at(19000, () => phase("idea"));
-  at(25500, () => phase("fade"));
-  at(26500, done);
+  at(6000, () => phase("analysis"));
+  at(11000, () => phase("compare"));
+  at(16000, () => phase("idea"));
+  at(21000, () => phase("distinguish"));
+  at(26000, () => phase("adapt"));
+  at(31000, () => phase("fade"));
+  at(32000, done);
 
   // The screen fades first and the mark moves home once it is out of sight,
   // so the wordmark never shows without its O.

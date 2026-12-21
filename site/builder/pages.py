@@ -201,6 +201,9 @@ def _mascot(line: str, ordered: list[Paper], cmps: list, run, monday: str) -> st
         says.append(say("compare", f"비교 {link(f'c/{c.esc(x.slug)}/index.html', x.title)}. "
                                    "갈리는 자리만 모았어요."))
     says.append(say("idea", "읽다 떠오른 생각은 논문마다 메모로 남겨 둘 수 있어요."))
+    says.append(say("distinguish", "관심 논문을 내 방법과 맞대 보려면 <b>/distinguish</b>. "
+                                   "결과는 내 폴더에만 남아요."))
+    says.append(say("adapt", "재작성본 한 편을 슬라이드·오디오·마인드맵으로 바꾸려면 <b>/adapt</b>."))
     latest = max([(p.date, display_alias(p), f"p/{c.esc(p.stem)}/index.html") for p in ordered[:1]]
                  + [(x.date, x.title, f"c/{c.esc(x.slug)}/index.html") for x in cmps[:1]],
                  default=None)
@@ -221,8 +224,9 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
     the wordmark, its O the mark, over arXiv ids drifting right to left.
 
     The mark scouts the lanes and lights five ids as they pass, reads one, sets
-    two more beside it and charts all three, then finds the id no paper has
-    yet; `home.js` times it and `home.css` draws it. The ids are the corpus's
+    two more beside it and charts all three, finds the id no paper has yet,
+    squares that idea up against the three and knocks them back, then turns
+    a rewrite into slides; `home.js` times it and `home.css` draws it. The ids are the corpus's
     own, and the three it reads and charts are the newest comparison's papers,
     filled out with the newest rewrites when it compares two or there is no
     comparison.
