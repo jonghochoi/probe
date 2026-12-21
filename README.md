@@ -47,8 +47,8 @@ idea stays with you.
 | Track | You run in [Claude Code](https://claude.com/claude-code) | It writes |
 |:---:|---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-ideation-dark.svg"><img src="assets/probe-ideation.svg" height="64" alt="ideation"></picture><br><sub><b>Ideation</b></sub> | `/ideate [<id \| alias \| topic>]` or `/ideate <id> <id> [<id>]` | a chat answer, and a private page you answer on |
-| <sub><b>Distinction</b></sub> | `/distinguish [<id \| alias> \| --all]`, beside your codebase — [setup](distinction/SETUP.md) | your papers set against your own method — [format](distinction/AUTHORING.md) |
-| <sub><b>Adaptation</b></sub> | `/adapt <id> [kinds]` with NotebookLM — [setup](adaptation/SETUP.md) | slides, audio or a mind map of one rewrite — [format](adaptation/AUTHORING.md) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-distinction-dark.svg"><img src="assets/probe-distinction.svg" height="64" alt="distinction — gloved up, it squares off with a paper that stares back until an uppercut sends it spinning"></picture><br><sub><b>Distinction</b></sub> | `/distinguish [<id \| alias> \| --all]`, beside your codebase — [setup](distinction/SETUP.md) | your papers set against your own method — [format](distinction/AUTHORING.md) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/probe-adaptation-dark.svg"><img src="assets/probe-adaptation.svg" height="64" alt="adaptation — in round glasses, it watches one rewrite turn into slides, audio and a mind map until a tick checks it"></picture><br><sub><b>Adaptation</b></sub> | `/adapt <id> [kinds]` with NotebookLM — [setup](adaptation/SETUP.md) | slides, audio or a mind map of one rewrite — [format](adaptation/AUTHORING.md) |
 
 </details>
 
