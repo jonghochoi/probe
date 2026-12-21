@@ -118,8 +118,8 @@
 .probe-mark .w-cf3 { fill: var(--w-signal); animation-delay: -1.8s; }
 
 @keyframes w-squash { 0% { scale: 1 1; } 30% { scale: 1.12 .84; } 60% { scale: .94 1.08; } 100% { scale: 1 1; } }
-@keyframes w-dart   { 0%, 30% { transform: translate(-4px, 2.6px); } 36%, 62% { transform: translate(4px, 2.6px); }
-                      68%, 76% { transform: translate(-4px, 2.6px); } 80%, 100% { transform: translate(0, 0); } }
+@keyframes w-dart   { 0%, 18%, 60%, 64% { transform: translate(-4px, 2.6px); } 24%, 34%, 52%, 55%, 70%, 73% { transform: translate(0, 3.4px); }
+                      40%, 47%, 67.5% { transform: translate(4px, 2.6px); } 78%, 100% { transform: translate(0, 0); } }
 @keyframes w-hop    { 0%, 100% { translate: 0 0; } 35% { translate: 0 -7px; } 60% { translate: 0 0; } 75% { translate: 0 -2px; } }
 @keyframes w-jitter { 0%, 100% { translate: 0 0; } 25% { translate: -.6px 0; } 75% { translate: .6px 0; } }
 @keyframes w-slide  { 0%, 10% { translate: 0 0; } 60%, 90% { translate: 20px 0; } 100% { translate: 0 0; } }
@@ -239,7 +239,7 @@ html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
    left behind it. The mark wears each track's costume for one slot, and
    each slot builds to its track icon's beat at 70 % (`assets/CLAUDE.md`):
    탐색 lights five ids as they pass, 분석 lifts one from below and reads
-   it, 비교 sets a second beside it and rings a bar in each, and the idea is
+   it, 비교 sets two more beside it and rings a bar in each, and the idea is
    a dashed card whose ????.????? gives way to a bar as the bulb lights and
    the mark beams. The ground and its inks are the intro's own, the same in
    both themes, since it is the site's poster rather than a page of it.
@@ -315,6 +315,9 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-chart rect:nth-of-type(3) { fill: var(--in-soft); }
 .hm-in-ring { fill: none; stroke: var(--w-alert, #E5484D); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
 .hm-in[data-p="compare"] .hm-in-ring { animation: in-draw 6s ease-out both; }
+/* The three charts ring one after another, left to right, as the icon does. */
+.hm-in[data-p="compare"] .hm-in-hit:nth-child(4) .hm-in-ring { animation-delay: .1s; }
+.hm-in[data-p="compare"] .hm-in-hit:nth-child(5) .hm-in-ring { animation-delay: .2s; }
 .hm-in:is([data-p="idea"], [data-p="fade"]) .hm-in-ring { stroke-dashoffset: 0; opacity: 1; }
 
 /* The idea: the id nobody has written yet, until the bulb lights. */
@@ -373,6 +376,9 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in .hm-mk .probe-mark[data-w="analysis"] .w-bangt { animation: in-bang 6s ease-out both; }
 .hm-in .hm-mk .probe-mark[data-w="compare"] .pupil { animation: in-dart 6s ease-in-out both; }
 .hm-in .hm-mk .probe-mark[data-w="compare"] .w-ring { animation: in-draw 6s ease-out both; }
+/* The three rings draw one after another, left to right, as in the icon. */
+.hm-mk .probe-mark .w-pages > :nth-child(2) .w-ring { animation-delay: .1s; }
+.hm-mk .probe-mark .w-pages > :nth-child(3) .w-ring { animation-delay: .2s; }
 .hm-in .hm-mk .probe-mark[data-w="compare"] .rig { animation: in-hop 6s cubic-bezier(.3, 1.5, .6, 1) both; }
 .hm-in .hm-mk .probe-mark[data-w="idea"] .w-bulbglass { animation: in-glow 5.5s linear both; }
 .hm-in .hm-mk .probe-mark[data-w="idea"] .w-ray { animation: in-rays 5.5s linear both; }
@@ -396,10 +402,10 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 @keyframes in-flap   { 0%, 69% { scale: 1 1; translate: 0 0; } 76% { scale: 1 .5; translate: 0 -2px; }
                        84%, 100% { scale: 1 .65; translate: 0 -1px; } }
 @keyframes in-bang   { 0%, 69% { opacity: 0; scale: .3; } 74% { opacity: 1; scale: 1.3; } 80%, 100% { opacity: 1; scale: 1; } }
-@keyframes in-dart   { 0%, 12% { transform: translate(-4px, 2.6px); scale: 1; } 20%, 32% { transform: translate(4px, 2.6px); }
-                       39%, 47% { transform: translate(-4px, 2.6px); } 53%, 58% { transform: translate(4px, 2.6px); }
-                       63%, 66% { transform: translate(-4px, 2.6px); } 69% { transform: translate(0, 2.6px); scale: 1; }
-                       74%, 100% { transform: translate(0, 2.6px); scale: .6; } }
+@keyframes in-dart   { 0%, 11%, 41%, 45%, 59%, 60.5% { transform: translate(-4px, 2.6px); scale: 1; }
+                       16%, 23%, 37%, 38.5%, 49%, 51%, 57%, 63% { transform: translate(0, 3.4px); }
+                       28%, 34%, 54%, 55%, 65.5%, 66.5% { transform: translate(4px, 2.6px); }
+                       69% { transform: translate(0, 2.6px); scale: 1; } 74%, 100% { transform: translate(0, 2.6px); scale: .6; } }
 @keyframes in-draw   { 0%, 69% { stroke-dashoffset: 100; opacity: 0; } 70% { opacity: 1; } 86%, 100% { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes in-hop    { 0%, 72% { translate: 0 0; } 80% { translate: 0 -7px; } 88% { translate: 0 0; }
                        94% { translate: 0 -2px; } 100% { translate: 0 0; } }

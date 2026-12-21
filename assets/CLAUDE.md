@@ -51,7 +51,7 @@ gloves are worn on no hands.
 **Each track icon shows its track working, and its outline is what does the
 work.** At the 64 px a table cell gives them, the only thing that survives is
 the shape around the face, so they are told apart by outline — scouter,
-deerstalker, paired pages, bulb, headband and gloves, round glasses over a
+deerstalker, a row of three pages, bulb, headband and gloves, round glasses over a
 screen — and a new track needs a new outline, not a
 variation on one of these. Each icon's `<style>` is the source of its
 motion.
