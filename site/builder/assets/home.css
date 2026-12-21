@@ -38,6 +38,7 @@
   --w-paper: var(--mark-iris); --w-ink: #B06749; --w-tweed: #8B6B4E; --w-tweed-d: #5E4430;
   --w-scouter: #9141AC; --w-lens: #4FD08A; --w-signal: #2EA865; --w-bulb: #F5B700;
   --w-alert: #E5484D; --w-drop: #5AAEE0; --w-stone: #3E9BE0; --w-screw: #9A8C84;
+  --w-glove: #D8343A; --w-frame: #1E1E22; --w-slide: #3E7BD9;
 }
 .hm-mk .probe-mark .w { opacity: 0; scale: .3; transform-box: fill-box; transform-origin: center;
   transition: opacity .28s ease, scale .5s cubic-bezier(.34, 1.56, .64, 1); }
@@ -45,6 +46,8 @@
 .probe-mark[data-w="analysis"] :is(.w-hat, .w-read, .w-bang),
 .probe-mark[data-w="compare"] .w-pages,
 .probe-mark[data-w="idea"] .w-bulb,
+.probe-mark[data-w="distinguish"] .w-fight,
+.probe-mark[data-w="adapt"] .w-specs,
 .probe-mark[data-w="party"] .w-party,
 .probe-mark[data-w="deadline"] :is(.w-sweat, .w-cal),
 .probe-mark[data-w="sleep"] :is(.w-sleep, .w-zz) { opacity: 1; scale: 1; }
@@ -58,6 +61,8 @@
 .hm-mk .probe-mark[data-w="analysis"] .pupil { transform: translate(0, 4.5px); }
 .hm-mk .probe-mark[data-w="idea"] .pupil     { transform: translate(2.5px, -4px); }
 .hm-mk .probe-mark[data-w="deadline"] .pupil { transform: translate(3px, 2px); }
+.hm-mk .probe-mark[data-w="distinguish"] .pupil { transform: translate(3.6px, -3.2px); }
+.hm-mk .probe-mark[data-w="adapt"] .pupil { transform: translate(0, 3.6px); }
 .hm-mk .probe-mark[data-w="compare"] .pupil  { animation: w-dart 2.6s ease-in-out infinite; }
 /* The party keeps the eyes open and lit — wide pupils with a glint — so it
    never reads as the plain mark's own smile, which the mood swap shows
@@ -116,6 +121,80 @@
 .probe-mark .w-cf1 { fill: var(--w-stone); animation-delay: -.6s; }
 .probe-mark .w-cf2 { fill: var(--w-bulb); animation-delay: -1.2s; }
 .probe-mark .w-cf3 { fill: var(--w-signal); animation-delay: -1.8s; }
+
+/* 맞대기 and 각색, the private tracks' costumes — the distinction and
+   adaptation icons' props and their cycles, keyframes and all. The walk runs
+   each cycle on a loop; the intro runs it once (`--wd`, `--wi`). */
+.probe-mark[data-w="distinguish"], .probe-mark[data-w="adapt"] { --wd: 7s; --wi: infinite; }
+.probe-mark .w-hb    { fill: var(--w-glove); }
+.probe-mark .w-gl    { fill: var(--w-glove); }
+.probe-mark .w-gls   { stroke: var(--w-paper); stroke-width: 1.2; stroke-linecap: round; fill: none; opacity: .55; }
+.probe-mark .w-cuff  { fill: var(--w-paper); }
+.probe-mark .w-peye  { fill: var(--w-paper); stroke: var(--w-ink); stroke-width: 1; }
+.probe-mark .w-ppup  { fill: var(--mark-pupil); transform-box: fill-box; transform-origin: center; }
+.probe-mark .w-pbrow { stroke: var(--w-ink); stroke-width: 1.4; stroke-linecap: round; fill: none; opacity: 0; }
+.probe-mark .w-pdrop { fill: var(--w-stone); opacity: 0; }
+.probe-mark .w-pow   { fill: var(--w-bulb); stroke: var(--w-alert); stroke-width: 1.2; stroke-linejoin: round; opacity: 0;
+  transform-box: fill-box; transform-origin: center; }
+.probe-mark .w-star  { fill: var(--w-bulb); opacity: 0; }
+.probe-mark :is(.w-reel, .w-spin) { transform-box: fill-box; transform-origin: center; }
+.probe-mark .w-tails { transform-origin: 19.6px 35.4px; }
+.probe-mark .w-arm   { stroke: var(--w-frame); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.probe-mark .w-acet  { fill: #FFFFFF; fill-opacity: .1; stroke: var(--w-frame); stroke-width: 3; }
+.probe-mark .w-sglint { stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; fill: none; opacity: 0; }
+.probe-mark .w-leg   { stroke: var(--w-ink); stroke-width: 2.2; stroke-linecap: round; fill: none; }
+.probe-mark .w-scrf  { fill: none; stroke: var(--w-ink); stroke-width: 2; }
+.probe-mark .w-sg    { fill: var(--w-paper); }
+.probe-mark .w-sb    { fill: var(--w-slide); }
+.probe-mark .w-sy    { fill: var(--w-bulb); }
+.probe-mark .w-sn    { fill: var(--w-signal); }
+.probe-mark .w-sp    { fill: var(--w-scouter); }
+.probe-mark .w-sr    { fill: var(--w-alert); }
+.probe-mark .w-sd    { fill: var(--w-ink); opacity: .45; }
+.probe-mark .w-sw    { fill: #FFFFFF; }
+.probe-mark .w-se    { stroke: var(--w-ink); stroke-width: 1.3; opacity: .5; fill: none; }
+.probe-mark :is(.w-s2, .w-s3, .w-s4, .w-s5) { transform: translateX(46px); }
+.probe-mark :is(.w-tick, .w-tickbg) { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.probe-mark .w-tick   { stroke: var(--w-signal); stroke-width: 3.4; }
+.probe-mark .w-tickbg { stroke: var(--w-paper); stroke-width: 6.4; }
+.probe-mark[data-w="distinguish"] .rig    { animation: w-fhop var(--wd) linear var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-gL   { animation: w-fgL var(--wd) ease-in-out var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-gR   { animation: w-fgR var(--wd) ease-in-out var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-tails { animation: w-ftails var(--wd) ease-in-out var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-card { animation: w-fcard var(--wd) linear var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-reel { animation: w-freel var(--wd) linear var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-spin { animation: w-fspin var(--wd) linear var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-ppup { animation: w-fppup var(--wd) ease-in-out var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-pbrow { animation: w-fpbrow var(--wd) steps(1, end) var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-pdrop { animation: w-fdrop var(--wd) ease-in var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-pow  { animation: w-fpow var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="distinguish"] .w-star { animation: w-fstars var(--wd) linear var(--wi) both; }
+.probe-mark[data-w="adapt"] .rig    { animation: w-ahop var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="adapt"] .w-s2   { animation: w-as2 var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="adapt"] .w-s3   { animation: w-as3 var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="adapt"] .w-s4   { animation: w-as4 var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="adapt"] .w-s5   { animation: w-as5 var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="adapt"] :is(.w-tick, .w-tickbg) { animation: w-atick var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="adapt"] .w-sglint { animation: w-aglint var(--wd) ease-out var(--wi) both; }
+@keyframes w-fgL { 0% { transform: translate(0, 0); } 10% { transform: translate(0, 0px); } 13% { transform: translate(0, -1.4px); } 16% { transform: translate(0, 0px); } 19% { transform: translate(0, -1.4px); } 22% { transform: translate(0, 0px); } 23.2% { transform: translate(5px, -8px) scale(1.08); } 25% { transform: translate(0, -1.4px); } 28% { transform: translate(0, 0px); } 31% { transform: translate(0, -1.4px); } 34% { transform: translate(0, 0px); } 37% { transform: translate(0, -1.4px); } 40% { transform: translate(0, 0px); } 41.2% { transform: translate(5px, -8px) scale(1.08); } 43% { transform: translate(0, -1.4px); } 46% { transform: translate(0, 0px); } 49% { transform: translate(0, -1.4px); } 51% { transform: translate(0, 0); } 60% { transform: translate(0, 0); } 64% { transform: translate(-3px, -5px); } 86% { transform: translate(-3px, -5px); } 92% { transform: translate(0, 0); } 100% { transform: translate(0, 0); } }
+@keyframes w-fgR { 0% { transform: translate(0, 0); } 10% { transform: translate(0, -1.4px); } 13% { transform: translate(0, 0px); } 16% { transform: translate(0, -1.4px); } 19% { transform: translate(0, 0px); } 22% { transform: translate(0, -1.4px); } 25% { transform: translate(0, 0px); } 28% { transform: translate(0, -1.4px); } 31% { transform: translate(0, 0px); } 32.2% { transform: translate(-5px, -8px) scale(1.08); } 34% { transform: translate(0, -1.4px); } 37% { transform: translate(0, 0px); } 40% { transform: translate(0, -1.4px); } 43% { transform: translate(0, 0px); } 44.2% { transform: translate(-5px, -8px) scale(1.08); } 46% { transform: translate(0, -1.4px); } 49% { transform: translate(0, 0px); } 51% { transform: translate(0, 0); } 53% { transform: translate(-2px, 3px); } 55.5% { transform: translate(11px, -17px) scale(1.15); } 59% { transform: translate(8px, -11px); } 64% { transform: translate(3px, -5px); } 86% { transform: translate(3px, -5px); } 92% { transform: translate(0, 0); } 100% { transform: translate(0, 0); } }
+@keyframes w-ftails { 0%, 9% { transform: rotate(0); } 10% { transform: rotate(-6deg); } 13% { transform: rotate(8deg); } 16% { transform: rotate(-6deg); } 19% { transform: rotate(8deg); } 22% { transform: rotate(-6deg); } 25% { transform: rotate(8deg); } 28% { transform: rotate(-6deg); } 31% { transform: rotate(8deg); } 34% { transform: rotate(-6deg); } 37% { transform: rotate(8deg); } 40% { transform: rotate(-6deg); } 43% { transform: rotate(8deg); } 46% { transform: rotate(-6deg); } 49% { transform: rotate(8deg); } 54% { transform: rotate(0); } 57% { transform: rotate(14deg); } 61% { transform: rotate(-8deg); } 65% { transform: rotate(4deg); } 69%, 100% { transform: rotate(0); } }
+@keyframes w-fhop { 0%, 9% { translate: 0 0; } 10% { translate: 0 0; } 13% { translate: 0 -1.6px; } 16% { translate: 0 0; } 19% { translate: 0 -1.6px; } 22% { translate: 0 0; } 25% { translate: 0 -1.6px; } 28% { translate: 0 0; } 31% { translate: 0 -1.6px; } 34% { translate: 0 0; } 37% { translate: 0 -1.6px; } 40% { translate: 0 0; } 43% { translate: 0 -1.6px; } 46% { translate: 0 0; } 49% { translate: 0 -1.6px; } 53% { translate: 0 0; } 57% { translate: 0 -3.4px; } 60% { translate: 0 0; } 62% { translate: 0 -1.2px; } 64%, 100% { translate: 0 0; } }
+@keyframes w-fcard { 0%, 2% { transform: translateX(30px); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 10% { transform: translateX(-2px); animation-timing-function: ease-out; } 12%, 55% { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 63% { transform: translate(-1px, -1.5px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 74%, 88% { transform: translate(0, 0); animation-timing-function: cubic-bezier(.5, 0, .8, .5); } 96%, 100% { transform: translateX(30px); } }
+@keyframes w-freel { 0%, 55% { transform: scale(1); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 62% { transform: scale(.72); animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 76%, 100% { transform: scale(1); } }
+@keyframes w-fspin { 0%, 55% { transform: rotate(0); animation-timing-function: cubic-bezier(.12, .7, .25, 1); } 76%, 100% { transform: rotate(360deg); } }
+@keyframes w-fppup  { 0%, 21% { transform: translate(0, 0) scale(1); } 26%, 55% { transform: translate(-1.4px, 1px) scale(1); } 58%, 88% { transform: translate(-.6px, 0) scale(.6); } 94%, 100% { transform: translate(0, 0) scale(1); } }
+@keyframes w-fpbrow { 0% { opacity: 0; } 26% { opacity: 1; } 56% { opacity: 0; } }
+@keyframes w-fdrop  { 0%, 59% { opacity: 0; transform: translateY(0); } 61% { opacity: 1; transform: translateY(0); } 84% { opacity: 1; transform: translateY(6px); } 88%, 100% { opacity: 0; transform: translateY(6px); } }
+@keyframes w-fpow { 0%, 55% { opacity: 0; transform: scale(.3); } 56% { opacity: 1; transform: scale(1.3); } 62% { opacity: 0; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes w-fstars { 0%, 62% { opacity: 0; } 64% { opacity: 1; } 86% { opacity: 1; } 90%, 100% { opacity: 0; } }
+@keyframes w-as2 { 0%, 14% { transform: translateX(46px); opacity: 1; } 16.6% { transform: translateX(-1.6px); opacity: 1; } 17.6%, 91% { transform: translateX(0); opacity: 1; } 94% { transform: translateX(0); opacity: 0; } 94.1%, 100% { transform: translateX(46px); opacity: 0; } }
+@keyframes w-as3 { 0%, 27% { transform: translateX(46px); opacity: 1; } 29.6% { transform: translateX(-1.6px); opacity: 1; } 30.6%, 91% { transform: translateX(0); opacity: 1; } 94% { transform: translateX(0); opacity: 0; } 94.1%, 100% { transform: translateX(46px); opacity: 0; } }
+@keyframes w-as4 { 0%, 40% { transform: translateX(46px); opacity: 1; } 42.6% { transform: translateX(-1.6px); opacity: 1; } 43.6%, 91% { transform: translateX(0); opacity: 1; } 94% { transform: translateX(0); opacity: 0; } 94.1%, 100% { transform: translateX(46px); opacity: 0; } }
+@keyframes w-as5 { 0%, 52% { transform: translateX(46px); opacity: 1; } 54.6% { transform: translateX(-1.6px); opacity: 1; } 55.6%, 91% { transform: translateX(0); opacity: 1; } 94% { transform: translateX(0); opacity: 0; } 94.1%, 100% { transform: translateX(46px); opacity: 0; } }
+@keyframes w-atick { 0%, 61% { stroke-dashoffset: 100; opacity: 0; } 61.4% { stroke-dashoffset: 96; opacity: 1; } 66%, 89% { stroke-dashoffset: 0; opacity: 1; } 92%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes w-aglint { 0%, 62% { opacity: 0; } 64% { opacity: 1; } 80% { opacity: 1; } 84%, 100% { opacity: 0; } }
+@keyframes w-ahop  { 0%, 63% { translate: 0 0; } 65.5% { translate: 0 -3px; } 68% { translate: 0 0; } 100% { translate: 0 0; } }
 
 @keyframes w-squash { 0% { scale: 1 1; } 30% { scale: 1.12 .84; } 60% { scale: .94 1.08; } 100% { scale: 1 1; } }
 @keyframes w-dart   { 0%, 18%, 60%, 64% { transform: translate(-4px, 2.6px); } 24%, 34%, 52%, 55%, 70%, 73% { transform: translate(0, 3.4px); }
@@ -239,9 +318,11 @@ html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
    left behind it. The mark wears each track's costume for one slot, and
    each slot builds to its track icon's beat at 70 % (`assets/CLAUDE.md`):
    탐색 lights five ids as they pass, 분석 lifts one from below and reads
-   it, 비교 sets two more beside it and rings a bar in each, and the idea is
+   it, 비교 sets two more beside it and rings a bar in each, the idea is
    a dashed card whose ????.????? gives way to a bar as the bulb lights and
-   the mark beams. The ground and its inks are the intro's own, the same in
+   the mark beams, 맞대기 squares that idea up against the three and the
+   uppercut knocks them back, and 각색 clears the stage for the screen of
+   slides the mark stands behind until the tick. The ground and its inks are the intro's own, the same in
    both themes, since it is the site's poster rather than a page of it.
    The screen shows only to a scripted first visit in the session that has
    not asked for less motion. It covers the page from the first paint,
@@ -298,7 +379,7 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-rule { height: 1px; margin-top: 8px; background: var(--in-coral); transform: scaleX(0); transform-origin: left;
   transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
 .hm-in-hit.seen .hm-in-rule { transform: scaleX(1); }
-.hm-in[data-p="scout"] .hm-in-row { animation: in-pulse 6s linear both; }
+.hm-in[data-p="scout"] .hm-in-row { animation: in-pulse 5s linear both; }
 .hm-in-fold { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .7s ease, opacity .5s ease; }
 .hm-in-hit.read .hm-in-lines, .hm-in-hit.cmp .hm-in-chart { max-height: 64px; opacity: 1; }
 .hm-in-lines { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
@@ -314,11 +395,11 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-chart rect { fill: var(--in-dim); }
 .hm-in-chart rect:nth-of-type(3) { fill: var(--in-soft); }
 .hm-in-ring { fill: none; stroke: var(--w-alert, #E5484D); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
-.hm-in[data-p="compare"] .hm-in-ring { animation: in-draw 6s ease-out both; }
+.hm-in[data-p="compare"] .hm-in-ring { animation: in-draw 5s ease-out both; }
 /* The three charts ring one after another, left to right, as the icon does. */
 .hm-in[data-p="compare"] .hm-in-hit:nth-child(4) .hm-in-ring { animation-delay: .1s; }
 .hm-in[data-p="compare"] .hm-in-hit:nth-child(5) .hm-in-ring { animation-delay: .2s; }
-.hm-in:is([data-p="idea"], [data-p="fade"]) .hm-in-ring { stroke-dashoffset: 0; opacity: 1; }
+.hm-in:is([data-p="idea"], [data-p="distinguish"]) .hm-in-ring { stroke-dashoffset: 0; opacity: 1; }
 
 /* The idea: the id nobody has written yet, until the bulb lights. */
 .hm-in-idea {
@@ -330,12 +411,17 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-q { display: block; color: #F5D27A; }
 .hm-in-bar { position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px;
   background: var(--in-gold); transform: scaleX(0); transform-origin: left; }
-.hm-in[data-p="idea"] .hm-in-idea { animation: in-born 5.5s ease-out both; }
-.hm-in[data-p="idea"] .hm-in-bar { animation: in-bar 5.5s cubic-bezier(.16, 1, .3, 1) both; }
-.hm-in[data-p="idea"] .hm-in-q { animation: in-q 5.5s ease-in both; }
-.hm-in[data-p="fade"] .hm-in-idea { animation: in-gone .9s ease both; }
-.hm-in[data-p="fade"] .hm-in-bar { transform: scaleX(1); }
-.hm-in[data-p="fade"] .hm-in-q { opacity: 0; }
+.hm-in[data-p="idea"] .hm-in-idea { animation: in-born 4.6s ease-out both; }
+.hm-in[data-p="idea"] .hm-in-bar { animation: in-bar 4.6s cubic-bezier(.16, 1, .3, 1) both; }
+.hm-in[data-p="idea"] .hm-in-q { animation: in-q 4.6s ease-in both; }
+/* 맞대기: the idea is the reader's own method, and it stands its ground —
+   on the uppercut the compared papers are knocked back and it swells.
+   각색 clears the stage for the screen the mark stands behind. */
+.hm-in[data-p="distinguish"] .hm-in-idea { opacity: 1; animation: in-win 5s ease-out both; }
+.hm-in[data-p="distinguish"] .hm-in-hit.cmp { animation: in-knock 5s ease-out both; }
+.hm-in[data-p="adapt"] .hm-in-idea { animation: in-gone .9s ease both; }
+.hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-bar { transform: scaleX(1); }
+.hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-q { opacity: 0; }
 
 /* The wordmark, the mark standing in for its O. The mark keeps its own
    96-unit box; the slot is sized to the hull and sprout, so the box hangs
@@ -357,35 +443,38 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-skip path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .hm-in-skip:hover, .hm-in-skip:focus-visible { color: var(--in-ink); border-color: #8A5C78; outline: none; }
 
-/* The costumes' beats, each over its whole slot — six seconds, the idea's
-   five and a half. A rule matches only while its costume is on, so its
+/* The costumes' beats, each over its whole five-second slot — the idea's
+   over 4.6 s, 맞대기's and 각색's over their icons' own cycles stretched so
+   the beat lands at 70 % of the slot. A rule matches only while its costume is on, so its
    keyframes start with it. Under 탐색 the eyes follow the id just lit
    (`--in-px`, `--in-py`). */
 .hm-in .hm-mk .probe-mark:is([data-w="scout"], [data-w="compare"], [data-w="idea"]) :is(.pupil, .joy) {
   transform-box: fill-box; transform-origin: center;
 }
 .hm-in .hm-mk .probe-mark[data-w="scout"] .pupil {
-  transform: translate(var(--in-px, 0px), var(--in-py, 0px)); animation: in-shrink 6s ease-out both;
+  transform: translate(var(--in-px, 0px), var(--in-py, 0px)); animation: in-shrink 5s ease-out both;
 }
-.hm-in .hm-mk .probe-mark[data-w="scout"] .w-glass { animation: in-flash 6s linear both; }
-.hm-in .hm-mk .probe-mark[data-w="scout"] .rig { animation: in-shake 6s linear both; }
-.hm-in .hm-mk .probe-mark[data-w="analysis"] .w-slide { animation: in-slide 6s ease-in-out both; }
+.hm-in .hm-mk .probe-mark[data-w="scout"] .w-glass { animation: in-flash 5s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="scout"] .rig { animation: in-shake 5s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="analysis"] .w-slide { animation: in-slide 5s ease-in-out both; }
 .hm-in .hm-mk .probe-mark[data-w="analysis"] .w-flap {
-  transform-box: fill-box; transform-origin: 50% 0; animation: in-flap 6s cubic-bezier(.3, 1.6, .5, 1) both;
+  transform-box: fill-box; transform-origin: 50% 0; animation: in-flap 5s cubic-bezier(.3, 1.6, .5, 1) both;
 }
-.hm-in .hm-mk .probe-mark[data-w="analysis"] .w-bangt { animation: in-bang 6s ease-out both; }
-.hm-in .hm-mk .probe-mark[data-w="compare"] .pupil { animation: in-dart 6s ease-in-out both; }
-.hm-in .hm-mk .probe-mark[data-w="compare"] .w-ring { animation: in-draw 6s ease-out both; }
+.hm-in .hm-mk .probe-mark[data-w="analysis"] .w-bangt { animation: in-bang 5s ease-out both; }
+.hm-in .hm-mk .probe-mark[data-w="compare"] .pupil { animation: in-dart 5s ease-in-out both; }
+.hm-in .hm-mk .probe-mark[data-w="compare"] .w-ring { animation: in-draw 5s ease-out both; }
 /* The three rings draw one after another, left to right, as in the icon. */
 .hm-mk .probe-mark .w-pages > :nth-child(2) .w-ring { animation-delay: .1s; }
 .hm-mk .probe-mark .w-pages > :nth-child(3) .w-ring { animation-delay: .2s; }
-.hm-in .hm-mk .probe-mark[data-w="compare"] .rig { animation: in-hop 6s cubic-bezier(.3, 1.5, .6, 1) both; }
-.hm-in .hm-mk .probe-mark[data-w="idea"] .w-bulbglass { animation: in-glow 5.5s linear both; }
-.hm-in .hm-mk .probe-mark[data-w="idea"] .w-ray { animation: in-rays 5.5s linear both; }
-.hm-in .hm-mk .probe-mark[data-w="idea"] .pupil { animation: in-eureka 5.5s linear both; }
-.hm-in .hm-mk .probe-mark[data-w="idea"] .joy { animation: in-joy 5.5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.hm-in .hm-mk .probe-mark[data-w="compare"] .rig { animation: in-hop 5s cubic-bezier(.3, 1.5, .6, 1) both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .w-bulbglass { animation: in-glow 4.6s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .w-ray { animation: in-rays 4.6s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .pupil { animation: in-eureka 4.6s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .joy { animation: in-joy 4.6s cubic-bezier(.3, 1.6, .5, 1) both; }
 .hm-in .hm-mk .probe-mark[data-w="idea"] .lid { animation: none; }
-.hm-in .hm-mk .probe-mark[data-w="idea"] .rig { animation: in-hop 5.5s cubic-bezier(.3, 1.5, .6, 1) both; }
+.hm-in .hm-mk .probe-mark[data-w="distinguish"] { --wd: 6.3s; --wi: 1; }
+.hm-in .hm-mk .probe-mark[data-w="adapt"] { --wd: 5.75s; --wi: 1; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .rig { animation: in-hop 4.6s cubic-bezier(.3, 1.5, .6, 1) both; }
 
 @keyframes in-flow   { to { transform: translateX(-50%); } }
 @keyframes in-pulse  { 0%, 69% { scale: 1; } 73% { scale: 1.08; } 80%, 100% { scale: 1; } }
@@ -415,6 +504,8 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 @keyframes in-rays   { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes in-eureka { 0%, 69% { opacity: 1; } 71%, 100% { opacity: 0; } }
 @keyframes in-joy    { 0%, 69% { opacity: 0; scale: .6; } 73% { opacity: 1; scale: 1.15; } 80%, 100% { opacity: 1; scale: 1; } }
+@keyframes in-win    { 0%, 69% { scale: 1; } 74% { scale: 1.14; } 82%, 100% { scale: 1.05; } }
+@keyframes in-knock  { 0%, 69% { translate: 0 0; } 72% { translate: 0 -12px; rotate: -3deg; } 80%, 100% { translate: 0 -4px; rotate: 0deg; opacity: .18; } }
 @keyframes in-bail   { to { opacity: 0; visibility: hidden; } }
 
 @media (max-width: 680px) {
