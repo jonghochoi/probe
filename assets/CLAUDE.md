@@ -14,8 +14,9 @@ their colours.
 |---|---|
 | `hero.svg` (880×330) | The front door, and the link to the reading site. The headline, the claim and the button on the left; on the right, one 25 s cycle in two scenes — the flood, then the reader |
 | `own.svg` (880×204) | The picture under How it works — who writes what: you and `context/`, the probe that reads it, and the three folders it writes |
-| `probe-scouting.svg`, `probe-analysis.svg`, `probe-comparison.svg`, `probe-ideation.svg` | The four track icons, each above its track's name in the How-it-works tables |
-| `build-art.py` | Generates `hero` and `own`. The four track icons are hand-authored |
+| `probe-scouting.svg`, `probe-analysis.svg`, `probe-comparison.svg` | The published tracks' icons, each above its track's name in the How-it-works tables |
+| `probe-ideation.svg`, `probe-distinction.svg`, `probe-adaptation.svg` | The private tracks' icons, the same way |
+| `build-art.py` | Generates `hero` and `own`. The track icons are hand-authored |
 
 ## Drawing rules
 
@@ -37,27 +38,32 @@ accent (`#D97757`, `#E8916F`) over the shared card ground (`#FFFCFA`,
 the one set of files the agent may not write, held in a matte.
 
 **The character's parts carry meaning, so they are not mixed.** Eyes belong to
-the probe alone, and so does the sprout on its head — a stem and two leaves
+the probe alone — save distinction's opponent, a paper given eyes so the
+face-off reads as two sides — and so does the sprout on its head — a stem and two leaves
 that sway about the stem's root on a 3.2 s cycle, off the bob's beat. The
 person in `own.svg` is the probe's clay and shadow with no face and no sprout,
 and breathes on its own 4.6 s cycle rather than the probe's bob. The out-of-it
 probe is the same character dimmed, its sprout wilted and its eyes crossed; the
 only thing its eyes do is pulse, the two a half beat apart. A prop is placed or
-worn, never gripped: a handless probe holds nothing.
+worn, never gripped: a handless probe holds nothing, and distinction's boxing
+gloves are worn on no hands.
 
 **Each track icon shows its track working, and its outline is what does the
 work.** At the 64 px a table cell gives them, the only thing that survives is
-the shape around the face, so the four are told apart by outline — scouter,
-deerstalker, paired pages, bulb — and a new track needs a new outline, not a
+the shape around the face, so they are told apart by outline — scouter,
+deerstalker, paired pages, bulb, headband and gloves, round glasses over a
+screen — and a new track needs a new outline, not a
 variation on one of these. Each icon's `<style>` is the source of its
 motion.
 
 **Every track icon builds to one beat.** Something mounts over the cycle and a
-single beat releases it — the flash, the `!`, the pen ring, the glare — so
+single beat releases it — the flash, the `!`, the pen ring, the glare, the
+uppercut's pow, the tick — so
 each icon lands a punchline rather than idling in a loop. Hues outside the
 clay come only with a prop and stay on it (the scouter's green and purple,
 the deerstalker's tweed, the bulb's yellow, the red of the `!` and the pen
-ring). With motion off, an icon rests before its beat.
+ring, the headband's and gloves' red, the slides' colours and the tick's
+green). With motion off, an icon rests before its beat.
 
 **An icon shares its track's cell, never a column of its own.** A table
 column that holds only an image has no minimum width — GitHub caps every image
@@ -69,8 +75,8 @@ above the track's name, the name holds the cell open.
 carries no external stylesheet, so every motion lives in the file's own
 `<style>`, and `prefers-reduced-motion` stops all of it. The character is
 `site/builder/components.py`'s `mark()` redrawn: change `mark()` and these
-change with it. The site's first screen dresses `mark()` in the four track
-icons' props — the same drawings on the same grid — so a prop changed here
+change with it. The site's first screen dresses `mark()` in the scouting,
+analysis, comparison and ideation icons' props — the same drawings on the same grid — so a prop changed here
 is changed in its wardrobe too, and its intro replays each icon's beat, so a
 beat changed here is changed there as well.
 
