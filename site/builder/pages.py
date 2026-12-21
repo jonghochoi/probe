@@ -221,10 +221,11 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
     the wordmark, its O the mark, over arXiv ids drifting right to left.
 
     The mark scouts the lanes and lights five ids as they pass, reads one, sets
-    a second beside it and charts both, then finds the id no paper has yet;
-    `home.js` times it and `home.css` draws it. The ids are the corpus's own,
-    and the two it reads and charts are the newest comparison's pair, or the
-    two newest rewrites while there is no comparison.
+    two more beside it and charts all three, then finds the id no paper has
+    yet; `home.js` times it and `home.css` draws it. The ids are the corpus's
+    own, and the three it reads and charts are the newest comparison's papers,
+    filled out with the newest rewrites when it compares two or there is no
+    comparison.
 
     The screen holds no mark of its own: `home.js` lends it the mascot row's
     one for the run and lands it back in the row after, so the page draws a
@@ -254,12 +255,13 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
                  f"--dur:{140 if far else 90 + r(i + 700) * 40:.1f}s;--delay:-{r(i + 900) * 120:.1f}s")
         lanes.append(f'<div class="hm-in-lane{" is-far" if far else ""}" style="{style}">{row}{row}</div>')
 
-    pair = (cmps[0].paper_ids[:2] if cmps else ids[:2]) + ids[:2]
-    rest = [pid for pid in ids if pid not in pair[:2]] + ids
-    # A partial build can hold fewer ids than the three rest picks, so they
+    head = cmps[0].paper_ids[:3] if cmps else []
+    trio = (head + [pid for pid in ids if pid not in head] + ids)[:3]
+    rest = [pid for pid in ids if pid not in trio] + ids
+    # A partial build can hold fewer ids than the two rest picks, so they
     # cycle the way the lanes above do.
-    picks = [rest[0], pair[0], rest[1 % len(rest)], pair[1], rest[2 % len(rest)]]
-    spots = [(2, 30, 150, (14, 22, 30)), (9, 34, 180, (12, 20, 32)), (5, 92, 130, (18, 10, 24)),
+    picks = [rest[0], trio[0], trio[1], trio[2], rest[1 % len(rest)]]
+    spots = [(2, 30, 150, (14, 22, 30)), (9, 34, 180, (12, 20, 32)), (5, 92, 130, (12, 20, 20)),
              (8, 86, 170, (12, 20, 9)), (6, 30, 120, (20, 14, 26))]
 
     def chart(bars: tuple) -> str:
