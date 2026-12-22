@@ -16,11 +16,13 @@
 | "I'll read it later" → never | **Analysis** — a Korean page you finish in a sitting |
 | Three papers, the same claimed win | **Comparison** — only where they part |
 | "Surely someone has tried this" | **Ideation** — the untried idea, and how to refute it |
+| "Wait, isn't that my method?" | **Distinction** — your method against theirs, claim by claim |
+| Slides from scratch for every talk | **Adaptation** — one rewrite as slides or audio, checked against the original |
 
 Every rewrite starts from the arXiv original, not the abstract. Every judgement
 is made against your own pillars and the questions they keep open. The reports,
-rewrites and comparisons publish together, in Korean, on the reading site; an
-idea stays with you.
+rewrites and comparisons publish together, in Korean, on the reading site; the
+rest stays with you.
 
 </details>
 
