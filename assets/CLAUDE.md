@@ -40,7 +40,9 @@ the one set of files the agent may not write, held in a matte.
 **The character's parts carry meaning, so they are not mixed.** Eyes belong to
 the probe alone — save distinction's opponent, a paper given eyes so the
 face-off reads as two sides — and so does the sprout on its head — a stem and two leaves
-that sway about the stem's root on a 3.2 s cycle, off the bob's beat. The
+that sway about the stem's root on a 3.2 s cycle, off the bob's beat. A hat
+covers the sprout whole, so analysis's deerstalker shows none, lifted or on:
+a sprout through the crown reads as a hole in the hat. The
 person in `own.svg` is the probe's clay and shadow with no face and no sprout,
 and breathes on its own 4.6 s cycle rather than the probe's bob. The out-of-it
 probe is the same character dimmed, its sprout wilted and its eyes crossed; the
@@ -57,12 +59,13 @@ variation on one of these. Each icon's `<style>` is the source of its
 motion.
 
 **Every track icon builds to one beat.** Something mounts over the cycle and a
-single beat releases it — the flash, the `!`, the pen ring, the glare, the
+single beat releases it — the flash, the fingerprint and the wide eyes it
+gets, the pen ring, the glare, the
 uppercut's pow, the tick — so
 each icon lands a punchline rather than idling in a loop. Hues outside the
 clay come only with a prop and stay on it (the scouter's green and purple,
-the deerstalker's tweed, the bulb's yellow, the red of the `!` and the pen
-ring, the headband's and gloves' red, the slides' colours and the tick's
+the deerstalker's tweed, the bulb's yellow, the red of the fingerprint and
+the pen ring, the headband's and gloves' red, the slides' colours and the tick's
 green). With motion off, an icon rests before its beat.
 
 **An icon shares its track's cell, never a column of its own.** A table
