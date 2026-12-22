@@ -136,8 +136,8 @@ _SPROUT = ('<g class="sprout"><path class="stem" d="M48 26.5 V18.5"/>'
 # `home.css` shows it). The track props are the README icons' own drawings
 # (`assets/probe-*.svg`), on the same 96-unit grid, so a prop moves in both
 # places or neither. Three layers, by where a prop sits in the stack: behind
-# the eyes (the deerstalker, which carries its own sprout so the sprout still
-# pokes through the cap), in front of them (what rides under the eyes or on
+# the eyes (the deerstalker, which covers the sprout: `home.css` hides it
+# while the hat is on), in front of them (what rides under the eyes or on
 # the hull — the party hat sits at a tilt on the hull's shoulder, clear of
 # the sprout, with a glint in each eye), and off the bobbing body (what
 # floats over the head or stands on the ground — the confetti drifts down
@@ -146,13 +146,13 @@ _SPROUT = ('<g class="sprout"><path class="stem" d="M48 26.5 V18.5"/>'
 _WARDROBE_UNDER = (
     '<defs><pattern id="w-tw" width="3.4" height="3.4" patternUnits="userSpaceOnUse">'
     '<path class="w-weave" d="M0 0 H3.4 M0 0 V3.4"/></pattern></defs>'
-    '<g class="w w-hat">'
+    '<g class="w w-hat"><g class="w-lift">'
     '<path class="w-flap" d="M18 33 C13 38, 14 46, 17.5 49 C21 47, 23.5 41, 23 34 Z"/>'
     '<path class="w-flap" d="M78 33 C83 38, 82 46, 78.5 49 C75 47, 72.5 41, 73 34 Z"/>'
     '<path class="w-cap" d="M18.5 38 C18.5 25, 31 17.5, 48 17.5 C65 17.5, 77.5 25, 77.5 38 Z"/>'
     '<path class="w-tweed" d="M18.5 38 C18.5 25, 31 17.5, 48 17.5 C65 17.5, 77.5 25, 77.5 38 Z"/>'
-    '<path class="w-visor" d="M26 37 C34 43.5, 62 43.5, 70 37 Z"/>'
-    f"{_SPROUT}</g>"
+    '<path class="w-seam" d="M48 17.5 C36 22, 32 30, 31.5 38 M48 17.5 C60 22, 64 30, 64.5 38"/>'
+    '<path class="w-visor" d="M26 37 C34 43.5, 62 43.5, 70 37 Z"/></g></g>'
 )
 _WARDROBE_OVER = (
     '<g class="w w-sleep"><path class="w-closed" d="M30 52 q6 5 12 0"/>'
@@ -170,8 +170,9 @@ _WARDROBE_OVER = (
     '<rect class="w-line" x="33" y="69.6" width="30" height="2.2" rx="1.1"/>'
     '<rect class="w-line" x="33" y="73.4" width="30" height="2.2" rx="1.1"/>'
     '<rect class="w-line" x="33" y="77.2" width="19" height="2.2" rx="1.1"/>'
-    '<g class="w-slide"><rect class="w-mag" x="32" y="71.2" width="12" height="4.2" rx="2.1"/>'
-    '<circle class="w-stone" cx="38" cy="73.3" r="7"/></g></g></g>'
+    '</g><g class="w-loupe"><path class="w-grip" d="M5 5 L9.5 9.5"/><circle class="w-stone" r="7"/>'
+    '<g class="w-print"><circle class="w-disc" r="6.2"/>'
+    '<path class="w-ridge" d="M0 0 V4.9 M-1.6 4.7 V0 a1.6 1.6 0 0 1 3.2 0 V4.7 M-3.2 3.9 V0 a3.2 3.2 0 0 1 6.4 0 V3.9 M-4.8 2.1 V0 a4.8 4.8 0 0 1 9.6 0 V2.1"/></g></g></g>'
     '<g class="w w-pages">'
     '<g transform="rotate(-7 26.4 86)"><rect class="w-page" x="17.2" y="62" width="18.5" height="24" rx="2.2"/>'
     '<rect class="w-line" x="20.6" y="65.6" width="11.5" height="2" rx="1"/>'
@@ -223,7 +224,6 @@ _WARDROBE_OUT = (
       '<path class="w-fil" d="M67.4 19 L67.4 14.6 L69 12.4 L71 14.6 L72.6 12.4 L72.6 19"/>'
       '<rect class="w-screw" x="65.6" y="20.6" width="8.8" height="2.6" rx="1"/>'
       '<rect class="w-screw" x="66.4" y="23.8" width="7.2" height="2.4" rx="1"/></g>'
-      '<g class="w w-bang"><text class="w-bangt" x="76" y="20" text-anchor="middle">!</text></g>'
       '<g class="w w-zz"><text class="w-z" x="70" y="22">z</text>'
       '<text class="w-z" x="76" y="16">z</text><text class="w-z" x="83" y="9">Z</text></g>'
       '<g class="w w-cal"><rect class="w-page" x="79" y="64" width="19" height="22" rx="2"/>'
