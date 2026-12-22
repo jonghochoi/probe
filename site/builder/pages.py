@@ -260,10 +260,10 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
         lanes.append(f'<div class="hm-in-lane{" is-far" if far else ""}" style="{style}">{row}{row}</div>')
 
     head = cmps[0].paper_ids[:3] if cmps else []
-    trio = (head + [pid for pid in ids if pid not in head] + ids)[:3]
+    trio = (head + [pid for pid in ids if pid not in head] + ids * 3)[:3]
     rest = [pid for pid in ids if pid not in trio] + ids
-    # A partial build can hold fewer ids than the two rest picks, so they
-    # cycle the way the lanes above do.
+    # A partial build can hold fewer ids than these five picks, down to one,
+    # so the trio and the rest both cycle the way the lanes above do.
     picks = [rest[0], trio[0], trio[1], trio[2], rest[1 % len(rest)]]
     spots = [(2, 30, 150, (14, 22, 30)), (9, 34, 180, (12, 20, 32)), (5, 92, 130, (12, 20, 20)),
              (8, 86, 170, (12, 20, 9)), (6, 30, 120, (20, 14, 26))]
