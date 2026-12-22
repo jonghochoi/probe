@@ -29,9 +29,9 @@
  *
  * The first visit in a session opens on the intro, a screen of its own over
  * this one: the mark is lent to it as the wordmark's O, scouts the drifting
- * index, reads, compares, finds an idea, squares it up against the papers
- * it compared and turns a rewrite into slides in about thirty-two seconds, then
- * lands in its row and is dressed as above.
+ * index, reads, compares, ties the compared papers into an idea, squares it
+ * up against one of them and turns a rewrite into slides in about
+ * thirty-two seconds, then lands in its row and is dressed as above.
  *
  * The first screen settles in as it opens once a session; this marks the
  * session (`probe.home.entered`, sessionStorage) so the head's boot script
@@ -156,7 +156,7 @@ function intro() {
   // An id rides its lane at the lane's own pace — half its width (the row
   // is drawn twice) per period — for as long as the intro can last.
   const RIDE = 33;
-  const PICK = "left 1.3s cubic-bezier(.65,0,.35,1), top 1.3s cubic-bezier(.65,0,.35,1), opacity .6s ease";
+  const pick = (s) => `left ${s}s cubic-bezier(.65,0,.35,1), top ${s}s cubic-bezier(.65,0,.35,1), opacity .6s ease`;
   const lane = (h) => lanes[+h.dataset.lane];
   const pace = (h) => lane(h).scrollWidth / 2 / parseFloat(getComputedStyle(lane(h)).animationDuration);
   const put = (h, left, top, move, o) => {
@@ -175,9 +175,9 @@ function intro() {
   const spots = {
     analysis: { 1: [50, 64] },
     compare: narrow ? { 1: [27, 62], 2: [73, 62], 3: [50, 80] } : { 1: [22, 64], 2: [50, 64], 3: [78, 64] },
-    idea: narrow ? { 1: [26, 80], 2: [50, 90], 3: [74, 80] } : { 1: [20, 64], 2: [50, 82], 3: [80, 64] },
+    idea: narrow ? { 1: [27, 80], 2: [73, 80], 3: [50, 87] } : { 1: [20, 66], 2: [50, 84], 3: [80, 66] },
   };
-  spots.distinguish = spots.idea;
+  spots.distinguish = {};
   spots.adapt = {};
   spots.fade = {};
 
@@ -190,11 +190,99 @@ function intro() {
       const spot = spots[p][i];
       h.classList.add("seen");
       h.classList.toggle("read", p === "analysis" && !!spot);
-      h.classList.toggle("cmp", p !== "analysis" && !!spot);
+      h.classList.toggle("cmp", p === "compare");
       if (!spot) { h.style.opacity = "0"; return; }
       h.classList.add("pick");
-      put(h, `${spot[0]}%`, `${spot[1]}%`, PICK, p === "idea" || p === "distinguish" ? ".45" : "1");
+      // Under the idea they are in place before the bulb's first flicker.
+      put(h, `${spot[0]}%`, `${spot[1]}%`, pick(p === "idea" ? .9 : 1.3), "1");
     });
+    if (p === "idea") wire();
+    if (p === "distinguish") fight();
+  }
+
+  const art = stage.querySelector(".hm-in-art");
+  const idea = stage.querySelector(".hm-in-idea");
+  const wires = stage.querySelector(".hm-in-wires");
+  const run = (el, frames, ms = 5000) => el.animate(frames, { duration: ms, fill: "both" });
+  // Where a hit's row stands under the idea: its left edge, width and line.
+  function stand(i) {
+    const row = hits[i].querySelector(".hm-in-row");
+    const [x, y] = spots.idea[i];
+    return { x: x / 100 * innerWidth - hits[i].offsetWidth / 2, w: row.offsetWidth, y: y / 100 * innerHeight };
+  }
+
+  // The lines from the three papers to the idea. A dashed one is uncovered
+  // by its mask, since its own dashes are taken; `home.css` draws the solid.
+  function wire() {
+    const cx = innerWidth / 2, cy = idea.offsetTop;
+    const cw = idea.offsetWidth / 2, ch = idea.offsetHeight / 2;
+    wires.innerHTML = [1, 2, 3].map((i) => {
+      const s = stand(i);
+      let d;
+      if (narrow || i === 2) {
+        const x = s.x + s.w / 2, to = cx + (narrow ? [-.6, .6, 0][i - 1] * cw : 0);
+        d = `M${x} ${s.y - 18} C${x} ${s.y - 50} ${to} ${cy + ch + 44} ${to} ${cy + ch + 3}`;
+      } else {
+        const side = i === 1 ? -1 : 1, x = i === 1 ? s.x + s.w + 12 : s.x - 12;
+        d = `M${x} ${s.y} C${x - side * 90} ${s.y} ${cx + side * (cw + 90)} ${cy} ${cx + side * (cw + 3)} ${cy}`;
+      }
+      return `<mask id="in-rub${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${innerWidth}" height="${innerHeight}">`
+        + `<path class="rub" pathLength="100" d="${d}"/></mask><g mask="url(#in-rub${i})"><path class="try" d="${d}"/></g>`
+        + `<path class="tie" pathLength="100" d="${d}"/>`;
+    }).join("");
+    // The pairs 1+2, 2+3 and 1+3, on the bulb's flickers (`in-glow`).
+    const rubs = wires.querySelectorAll(".rub"), tries = wires.querySelectorAll(".try");
+    [[.22, .52], [.22, .38], [.38, .52]].forEach((starts, k) => {
+      const steps = [[0, 101, 0]];
+      starts.forEach((t) => steps.push([t, 101, 0], [t + .005, 98, 1], [t + .06, 0, 1], [t + .09, 0, 1], [t + .12, 0, 0], [t + .121, 101, 0]));
+      steps.push([1, 101, 0]);
+      run(rubs[k], steps.map(([offset, strokeDashoffset]) => ({ offset, strokeDashoffset })), 4600);
+      run(tries[k], steps.map(([offset, , opacity]) => ({ offset, opacity })), 4600);
+    });
+  }
+
+  // One bout: the idea and the paper on its right walk up, stare, feint
+  // twice, and the blow lands with the mark's own uppercut, 69 % in.
+  function fight() {
+    const foe = stage.querySelector(".hm-in-foe"), vs = stage.querySelector(".hm-in-vs"), pow = stage.querySelector(".hm-in-pow");
+    const i = narrow ? 2 : 3, from = stand(i);
+    foe.firstElementChild.textContent = hits[i].querySelector(".hm-in-id").textContent;
+    const y = innerHeight * (narrow ? .65 : .67), dy = y - idea.offsetTop;
+    const X = narrow ? innerWidth * .25 : 190, near = X * .42;
+    [foe, vs, pow].forEach((el) => { el.style.top = `${y}px`; });
+    const HIT = .69, IN = "cubic-bezier(.5,0,.9,.4)", OUT = "cubic-bezier(.1,.7,.3,1)", SOFT = "cubic-bezier(.65,0,.35,1)";
+    const to = (x, z = 0) => `${x}px ${z}px`;
+
+    run(wires, [{ opacity: 1 }, { opacity: 0 }], 350);
+    run(idea, [
+      { offset: 0, translate: to(0), easing: SOFT }, { offset: .15, translate: to(-X, dy) },
+      { offset: .25, translate: to(-X, dy), easing: IN }, { offset: .29, translate: to(-near, dy), easing: OUT }, { offset: .36, translate: to(-X, dy) },
+      { offset: .4, translate: to(-X, dy), easing: IN }, { offset: .44, translate: to(-near, dy), easing: OUT },
+      { offset: .5, translate: to(-X, dy), rotate: "0deg", scale: 1, easing: OUT },
+      { offset: .63, translate: to(-X * 1.16, dy), rotate: "-9deg", scale: .94, easing: IN },
+      { offset: HIT, translate: to(-near * .5, dy), rotate: "5deg", scale: 1.2, easing: OUT },
+      { offset: .84, translate: to(0, dy), rotate: "0deg", scale: 1.3 }, { offset: 1, translate: to(0, dy), rotate: "0deg", scale: 1.25 },
+    ]);
+    const start = to(from.x + from.w / 2 - innerWidth / 2, from.y - y), gone = to(innerWidth / 2 + 160, -innerHeight * .42);
+    run(foe, [
+      { offset: 0, opacity: 0, translate: start }, { offset: .04, opacity: 1, translate: start, easing: SOFT }, { offset: .17, opacity: 1, translate: to(X) },
+      { offset: .25, translate: to(X), easing: IN }, { offset: .29, translate: to(near), easing: OUT }, { offset: .36, translate: to(X) },
+      { offset: .4, translate: to(X), easing: IN }, { offset: .44, translate: to(near), easing: OUT },
+      { offset: .5, translate: to(X), rotate: "0deg", easing: OUT }, { offset: .63, translate: to(X * 1.1), rotate: "6deg", easing: IN },
+      { offset: HIT, opacity: 1, translate: to(near * 1.1), rotate: "0deg", easing: "cubic-bezier(.2,.6,.5,1)" },
+      { offset: .93, opacity: 1, translate: gone, rotate: "620deg" }, { offset: 1, opacity: 0, translate: gone, rotate: "620deg" },
+    ]);
+    run(vs, [{ offset: 0, opacity: 0 }, { offset: .15, opacity: 0, scale: .5 }, { offset: .19, opacity: 1, scale: 1 },
+             { offset: .26, opacity: 1 }, { offset: .28, opacity: 0 }, { offset: 1, opacity: 0 }]);
+    // Each contact, by when it lands, the burst's size and place, and the shake.
+    const blows = [[.29, .45, 0, 2], [.44, .55, 0, 3], [HIT, 1.3, X * .15, 9]];
+    run(pow, [{ offset: 0, opacity: 0 }, ...blows.flatMap(([t, big, x]) => [
+      { offset: t - .001, opacity: 0, scale: .2, rotate: "0deg", translate: to(x) }, { offset: t, opacity: 1, scale: .5 * big, translate: to(x) },
+      { offset: t + .03, opacity: 1, scale: 1.15 * big, rotate: "12deg", translate: to(x) },
+      { offset: t + .09, opacity: 0, scale: 1.35 * big, rotate: "20deg", translate: to(x) }]), { offset: 1, opacity: 0 }]);
+    run(art, [{ offset: 0, translate: "0 0" }, ...blows.flatMap(([t, , , n]) => [
+      { offset: t, translate: "0 0" }, { offset: t + .01, translate: to(n, -n / 2) }, { offset: t + .025, translate: to(-n, n / 2) },
+      { offset: t + .04, translate: to(n / 2) }, { offset: t + .055, translate: "0 0" }]), { offset: 1, translate: "0 0" }]);
   }
   // A scouted id lights where it is, and the eyes go to it.
   function light(h) {

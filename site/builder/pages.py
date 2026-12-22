@@ -224,9 +224,9 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
     the wordmark, its O the mark, over arXiv ids drifting right to left.
 
     The mark scouts the lanes and lights five ids as they pass, reads one, sets
-    two more beside it and charts all three, finds the id no paper has yet,
-    squares that idea up against the three and knocks them back, then turns
-    a rewrite into slides; `home.js` times it and `home.css` draws it. The ids are the corpus's
+    two more beside it and charts all three, ties them pair by pair into the id
+    no paper has yet, squares that idea up against one of them and knocks it
+    off the screen, then turns a rewrite into slides; `home.js` times it and `home.css` draws it. The ids are the corpus's
     own, and the three it reads and charts are the newest comparison's papers,
     filled out with the newest rewrites when it compares two or there is no
     comparison.
@@ -282,12 +282,23 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
         '<div class="hm-in-fold hm-in-lines"><span></span><span></span><span></span><span></span></div>'
         f'<div class="hm-in-fold hm-in-chart">{chart(bars)}</div></div>'
         for pid, (lane, x, w, bars) in zip(picks, spots))
+
+    def star(big: float, small: float) -> str:
+        return "M" + "L".join(
+            f"{math.sin(k * math.pi / 9) * (small if k % 2 else big):.1f} "
+            f"{-math.cos(k * math.pi / 9) * (small if k % 2 else big):.1f}" for k in range(18)) + "Z"
+
+    rays = "".join(f'<path class="hm-in-ray" transform="rotate({d})" d="M0 -42V-56"/>'
+                   for d in range(20, 360, 45))
     skip = ('<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">'
             '<path d="M5.5 5 L13 10 L5.5 15 Z"/><path d="M15 5 V15"/></svg>')
     return ('<div class="hm-in" data-intro data-p="plain"><div class="hm-in-art" aria-hidden="true">'
             f'<div class="hm-in-lanes">{"".join(lanes)}</div>{hits}'
             '<div class="hm-in-idea"><div><span class="hm-in-q">????.?????</span>'
-            '<span class="hm-in-bar"></span></div></div>'
+            '<span class="hm-in-bar"></span></div></div><svg class="hm-in-wires"></svg>'
+            '<div class="hm-in-foe"><span></span><b></b></div><span class="hm-in-vs">vs</span>'
+            f'<svg class="hm-in-pow" viewBox="-60 -60 120 120"><path d="{star(34, 17)}"/>'
+            f'<path class="hm-in-core" d="{star(18, 9)}"/>{rays}</svg>'
             '<p class="hm-in-word">PR<span class="hm-mk hm-in-mk"></span>BE</p></div>'
             f'<button class="hm-in-skip" type="button" aria-label="인트로 건너뛰기" title="건너뛰기">{skip}</button>'
             '</div>')
