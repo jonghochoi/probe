@@ -319,9 +319,10 @@ html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
    each slot builds to its track icon's beat at 70 % (`assets/CLAUDE.md`):
    탐색 lights five ids as they pass, 분석 lifts one from below and reads
    it, 비교 sets two more beside it and rings a bar in each, the idea is
-   a dashed card whose ????.????? gives way to a bar as the bulb lights and
-   the mark beams, 맞대기 squares that idea up against the three and the
-   uppercut knocks them back, and 각색 clears the stage for the screen of
+   a dashed card the papers are tied to in pairs, then all three, its
+   ????.????? giving way to a bar as the bulb lights and the mark beams,
+   맞대기 squares that idea up against one paper and the uppercut sends it
+   off the screen, and 각색 clears the stage for the screen of
    slides the mark stands behind until the tick. The ground and its inks are the intro's own, the same in
    both themes, since it is the site's poster rather than a page of it.
    The screen shows only to a scripted first visit in the session that has
@@ -399,26 +400,51 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 /* The three charts ring one after another, left to right, as the icon does. */
 .hm-in[data-p="compare"] .hm-in-hit:nth-child(4) .hm-in-ring { animation-delay: .1s; }
 .hm-in[data-p="compare"] .hm-in-hit:nth-child(5) .hm-in-ring { animation-delay: .2s; }
-.hm-in:is([data-p="idea"], [data-p="distinguish"]) .hm-in-ring { stroke-dashoffset: 0; opacity: 1; }
+.hm-in[data-p="idea"] .hm-in-ring { stroke-dashoffset: 0; opacity: 1; }
+.hm-in:is([data-p="idea"], [data-p="distinguish"]) .hm-in-rule { transform: scaleX(0); }
 
 /* The idea: the id nobody has written yet, until the bulb lights. */
 .hm-in-idea {
-  position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%); opacity: 0;
+  position: absolute; z-index: 1; left: 50%; top: 64%; transform: translate(-50%, -50%); opacity: 0;
   padding: 14px 18px; border: 1px dashed var(--in-gold); border-radius: 4px;
-  font: 400 14px var(--mono); letter-spacing: .04em;
+  background: var(--in-ground); font: 400 14px var(--mono); letter-spacing: .04em;
 }
 .hm-in-idea > div { position: relative; }
 .hm-in-q { display: block; color: #F5D27A; }
 .hm-in-bar { position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px;
   background: var(--in-gold); transform: scaleX(0); transform-origin: left; }
-.hm-in[data-p="idea"] .hm-in-idea { animation: in-born 4.6s ease-out both; }
+.hm-in[data-p="idea"] .hm-in-idea { animation: in-born 4.6s ease-out both, in-lit 4.6s linear both; }
 .hm-in[data-p="idea"] .hm-in-bar { animation: in-bar 4.6s cubic-bezier(.16, 1, .3, 1) both; }
 .hm-in[data-p="idea"] .hm-in-q { animation: in-q 4.6s ease-in both; }
-/* 맞대기: the idea is the reader's own method, and it stands its ground —
-   on the uppercut the compared papers are knocked back and it swells.
-   각색 clears the stage for the screen the mark stands behind. */
-.hm-in[data-p="distinguish"] .hm-in-idea { opacity: 1; animation: in-win 5s ease-out both; }
-.hm-in[data-p="distinguish"] .hm-in-hit.cmp { animation: in-knock 5s ease-out both; }
+/* The bulb's first three flickers each try a pair: a dashed line runs from
+   both papers to the card and lets go, the third paper dimmed (`home.js`
+   draws the lines, `wire()`). The last ties all three, solid. */
+.hm-in-wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hm-in-wires path { fill: none; stroke: var(--in-gold); stroke-width: 2.5; }
+.hm-in-wires .try { stroke-dasharray: 5 7; opacity: 0; }
+.hm-in-wires .rub { stroke: #fff; stroke-width: 12; stroke-dasharray: 100 200; stroke-dashoffset: 101; }
+.hm-in-wires .tie { stroke-linecap: round; stroke-dasharray: 100 200; animation: in-tie 4.6s ease-out both; }
+.hm-in[data-p="idea"] .hm-in-row { animation: 4.6s linear both; }
+.hm-in[data-p="idea"] .hm-in-hit:nth-child(3) .hm-in-row { animation-name: in-dim1; }
+.hm-in[data-p="idea"] .hm-in-hit:nth-child(4) .hm-in-row { animation-name: in-dim2; }
+.hm-in[data-p="idea"] .hm-in-hit:nth-child(5) .hm-in-row { animation-name: in-dim3; }
+/* 맞대기: the idea is the reader's own method, and it meets one paper, as a
+   versus note does: a stare, two feints, then the uppercut (`home.js` moves
+   them, `fight()`). 각색 clears the stage for the screen the mark stands
+   behind. */
+.hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-idea {
+  opacity: 1; border-style: solid; box-shadow: 0 0 26px 2px rgba(245, 183, 0, .28);
+}
+.hm-in-foe, .hm-in-vs, .hm-in-pow { position: absolute; left: 50%; top: 0; opacity: 0; }
+.hm-in-foe {
+  z-index: 1; transform: translate(-50%, -50%); padding: 12px 18px; border: 1px solid var(--in-coral); border-radius: 4px;
+  background: var(--in-ground); box-shadow: 0 0 22px 1px rgba(255, 138, 107, .25); font: 400 13px var(--mono);
+}
+.hm-in-foe b { display: block; height: 5px; margin-top: 9px; border-radius: 3px; background: var(--in-coral); }
+.hm-in-vs { transform: translate(-50%, -50%); font: 400 15px var(--mono); color: var(--in-soft); }
+.hm-in-pow { z-index: 2; width: 120px; height: 120px; margin: -60px 0 0 -60px; overflow: visible; fill: var(--in-gold); }
+.hm-in-core { fill: #FFF6DC; }
+.hm-in-ray { stroke: var(--in-gold); stroke-width: 3; stroke-linecap: round; }
 .hm-in[data-p="adapt"] .hm-in-idea { animation: in-gone .9s ease both; }
 .hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-bar { transform: scaleX(1); }
 .hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-q { opacity: 0; }
@@ -504,12 +530,17 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 @keyframes in-rays   { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes in-eureka { 0%, 69% { opacity: 1; } 71%, 100% { opacity: 0; } }
 @keyframes in-joy    { 0%, 69% { opacity: 0; scale: .6; } 73% { opacity: 1; scale: 1.15; } 80%, 100% { opacity: 1; scale: 1; } }
-@keyframes in-win    { 0%, 69% { scale: 1; } 74% { scale: 1.14; } 82%, 100% { scale: 1.05; } }
-@keyframes in-knock  { 0%, 69% { translate: 0 0; } 72% { translate: 0 -12px; rotate: -3deg; } 80%, 100% { translate: 0 -4px; rotate: 0deg; opacity: .18; } }
+@keyframes in-lit    { 0%, 69% { border-style: dashed; box-shadow: none; } 72% { border-style: solid; box-shadow: 0 0 44px 6px rgba(245, 183, 0, .5); }
+                       100% { border-style: solid; box-shadow: 0 0 26px 2px rgba(245, 183, 0, .28); } }
+@keyframes in-tie    { 0%, 66% { stroke-dashoffset: 101; opacity: 0; } 66.1% { opacity: 1; } 71%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes in-dim1   { 0%, 34%, 52%, 100% { opacity: 1; } 37%, 50% { opacity: .4; } }
+@keyframes in-dim2   { 0%, 49%, 68%, 100% { opacity: 1; } 52%, 65% { opacity: .4; } }
+@keyframes in-dim3   { 0%, 18%, 38%, 100% { opacity: 1; } 22%, 34% { opacity: .4; } }
 @keyframes in-bail   { to { opacity: 0; visibility: hidden; } }
 
 @media (max-width: 680px) {
   .hm-in-hit { width: 40vw; font-size: 11px; }
+  .hm-in-idea { top: 59%; }
   .hm-in-hit .hm-in-b { max-width: 14vw; }
   .hm-in-chart svg { width: 48px; height: 30px; }
   .hm-in-skip { right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); }
