@@ -1,20 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="96" viewBox="12 0 72 96" role="img" aria-label="PROBE — eyes darting between three papers, faster each time, until it circles the one place they differ">
   <style>
-    .hull   { fill: #E8916F; }
-    .iris   { fill: #FFF6F1; }
-    .pupil  { fill: #2A1A12; }
-    .stem   { stroke: #F0A183; stroke-width: 3.6; stroke-linecap: round; fill: none; }
-    .leaf   { fill: #F0A183; }
+    .hull   { fill: url(#k-hull); }
+    .glow   { fill: url(#k-glow); }
+    .lip    { fill: none; stroke: url(#k-lip); stroke-width: 1.7; stroke-linecap: round; }
+    .cast   { fill: #3A1408; opacity: .2; }
+    .castl  { fill: none; stroke: #3A1408; stroke-linecap: round; opacity: .2; }
+    .sheen  { fill: none; stroke: #FFFFFF; stroke-width: 1.3; stroke-linecap: round; opacity: .55; }
+    .thin   { stroke-width: .9; }
+    .rim    { fill: url(#k-rim); }
+    .slab   { fill: #875641; }
+    .iris   { fill: url(#k-iris); }
+    .pupil  { fill: url(#k-pupil); }
+    .stem   { stroke: #E08C66; stroke-width: 4; stroke-linecap: round; fill: none; }
+    .leaf   { fill: url(#k-leaf); }
     .sprout { transform-origin: 48px 27px; animation: sway 3.2s ease-in-out infinite; }
-    .page   { fill: #FFF6F1; stroke: #C98A6D; stroke-width: 2; }
-    .line   { fill: #C98A6D; opacity: .3; }
-    .shadow { fill: #F0A183; opacity: .55; }
+    .page   { fill: url(#k-paper); }
+    .line   { fill: #C98A6D; opacity: .4; }
+    .shadow { fill: url(#k-shadow); }
     @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
     @keyframes bob  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
-    .bar    { fill: #C98A6D; opacity: .55; }
-    .ring   { fill: none; stroke: #FF6B6E; stroke-width: 2.4; stroke-linecap: round;
+    .bar    { fill: url(#k-bar); }
+    .ring   { fill: none; stroke: url(#k-ring); stroke-width: 3; stroke-linecap: round;
               stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; animation: draw 5.6s ease-out infinite; }
     .r2     { animation-name: draw2; }
     .r3     { animation-name: draw3; }
@@ -40,27 +48,40 @@
     @keyframes hop  { 0%, 66% { transform: translateY(0); } 70% { transform: translateY(-4px); }
                       74% { transform: translateY(0); } 75.6% { transform: translateY(-1.2px); } 77%, 100% { transform: translateY(0); } }
   </style>
-  <ellipse class="shadow" cx="48" cy="90" rx="20" ry="4"/>
+  <defs>
+    <linearGradient id="k-hull" gradientUnits="userSpaceOnUse" x1="28" y1="26" x2="66" y2="84"><stop offset="0" stop-color="#FFC6A6"/><stop offset=".42" stop-color="#EE9A74"/><stop offset="1" stop-color="#C05C3C"/></linearGradient>
+    <radialGradient id="k-glow" gradientUnits="userSpaceOnUse" cx="36" cy="30" r="34"><stop offset="0" stop-color="#FFF1E4" stop-opacity=".75"/><stop offset="1" stop-color="#FFF1E4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="k-lip" gradientUnits="userSpaceOnUse" x1="22" y1="46" x2="54" y2="30"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="k-leaf" gradientUnits="userSpaceOnUse" x1="40" y1="9" x2="56" y2="27"><stop offset="0" stop-color="#FFD2B4"/><stop offset="1" stop-color="#E38C64"/></linearGradient>
+    <linearGradient id="k-iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFAF5"/><stop offset="1" stop-color="#F6DCCB"/></linearGradient>
+    <radialGradient id="k-shadow"><stop offset="0" stop-color="#F0A183" stop-opacity=".8"/><stop offset=".55" stop-color="#F0A183" stop-opacity=".5"/><stop offset="1" stop-color="#F0A183" stop-opacity="0"/></radialGradient>
+    <radialGradient id="k-pupil" cx=".7" cy=".29" r="1"><stop offset=".165" stop-color="#FFFFFF"/><stop offset=".19" stop-color="#24130B"/></radialGradient>
+    <linearGradient id="k-rim" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#E0BBAA"/><stop offset=".5" stop-color="#C98A6D"/><stop offset="1" stop-color="#8D5A45"/></linearGradient>
+    <linearGradient id="k-bar" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#F5C4AE"/><stop offset=".5" stop-color="#EE9A74"/><stop offset="1" stop-color="#A4644A"/></linearGradient>
+    <linearGradient id="k-ring" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#FFA9AB"/><stop offset=".5" stop-color="#FF6B6E"/><stop offset="1" stop-color="#AE4746"/></linearGradient>
+    <linearGradient id="k-paper" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFF7F0"/><stop offset="1" stop-color="#F2DCCD"/></linearGradient>
+  </defs>
+  <ellipse class="shadow" cx="48" cy="89.6" rx="25" ry="5"/>
   <g class="rig"><g class="hop">
     <g class="turn">
-      <g class="sprout"><path class="stem" d="M48 26.5 V18.5"/><path class="leaf" d="M48 20.5 C43 20.6, 39.4 17.6, 38.5 13.5 C43.2 13, 47.2 15.6, 48 20.5 Z"/><path class="leaf" d="M48 18.2 C53.2 17.6, 57.6 14, 58.5 9.5 C53.2 9.5, 48.8 13, 48 18.2 Z"/></g>
-      <rect class="hull" x="17" y="27" width="62" height="54" rx="19"/>
-      <circle class="iris" cx="36" cy="52" r="11"/><circle class="pupil" cx="36" cy="52" r="5"/>
-      <circle class="iris" cx="60" cy="52" r="11"/><circle class="pupil" cx="60" cy="52" r="5"/>
+      <g class="sprout"><path class="stem" d="M48 28 V18.5"/><path class="leaf" d="M48 20.5 C43 20.6, 39.4 17.6, 38.5 13.5 C43.2 13, 47.2 15.6, 48 20.5 Z"/><path class="leaf" d="M48 18.2 C53.2 17.6, 57.6 14, 58.5 9.5 C53.2 9.5, 48.8 13, 48 18.2 Z"/></g>
+      <rect class="hull" x="17" y="27" width="62" height="54" rx="19"/><rect class="glow" x="17" y="27" width="62" height="54" rx="19"/><path class="lip" d="M20.4 47 V46 C20.4 36, 27 30, 36 30 H52"/><circle class="cast" cx="36" cy="53.3" r="11.7"/><circle class="cast" cx="60" cy="53.3" r="11.7"/>
+      <circle class="iris" cx="36" cy="52" r="11.7"/><circle class="pupil" cx="36" cy="52" r="6.4"/>
+      <circle class="iris" cx="60" cy="52" r="11.7"/><circle class="pupil" cx="60" cy="52" r="6.4"/>
     </g>
     <g transform="rotate(-7 26.4 86)">
-      <rect class="page" x="17.2" y="62" width="18.5" height="24" rx="2.2"/><rect class="line" x="20.6" y="65.6" width="11.5" height="2" rx="1"/>
-      <rect class="bar" x="20.8" y="76" width="3.3" height="6" rx=".8"/><rect class="bar" x="25.1" y="72" width="3.3" height="10" rx=".8"/><rect class="bar" x="29.4" y="67" width="3.3" height="15" rx=".8"/>
+      <rect class="slab" x="16.2" y="62.2" width="20.5" height="26" rx="3.6"/><rect class="rim" x="16.2" y="61" width="20.5" height="26" rx="3.6"/><rect class="page" x="18.2" y="63" width="16.5" height="22" rx="2.4"/><path class="sheen thin" d="M19.6 61.9 H27.375"/><rect class="line" x="20.6" y="65.6" width="11.5" height="2" rx="1"/>
+      <rect class="bar" x="20.8" y="76" width="3.6" height="6" rx="1.3"/><rect class="bar" x="25.1" y="72" width="3.6" height="10" rx="1.3"/><rect class="bar" x="29.4" y="67" width="3.6" height="15" rx="1.3"/>
       <ellipse class="ring" cx="31" cy="74.5" rx="3.8" ry="8.6" transform="rotate(-10 31 74.5)" pathLength="100"/>
     </g>
     <g>
-      <rect class="page" x="38.8" y="61" width="18.5" height="24" rx="2.2"/><rect class="line" x="42.1" y="64.6" width="11.5" height="2" rx="1"/>
-      <rect class="bar" x="42.4" y="75" width="3.3" height="6" rx=".8"/><rect class="bar" x="46.6" y="71" width="3.3" height="10" rx=".8"/><rect class="bar" x="51" y="77" width="3.3" height="4" rx=".8"/>
+      <rect class="slab" x="37.8" y="61.2" width="20.5" height="26" rx="3.6"/><rect class="rim" x="37.8" y="60" width="20.5" height="26" rx="3.6"/><rect class="page" x="39.8" y="62" width="16.5" height="22" rx="2.4"/><path class="sheen thin" d="M41.2 60.9 H48.975"/><rect class="line" x="42.1" y="64.6" width="11.5" height="2" rx="1"/>
+      <rect class="bar" x="42.4" y="75" width="3.6" height="6" rx="1.3"/><rect class="bar" x="46.6" y="71" width="3.6" height="10" rx="1.3"/><rect class="bar" x="51" y="77" width="3.6" height="4" rx="1.3"/>
       <ellipse class="ring r2" cx="52.6" cy="73.5" rx="3.8" ry="8.6" transform="rotate(-10 52.6 73.5)" pathLength="100"/>
     </g>
     <g transform="rotate(7 69.5 86)">
-      <rect class="page" x="60.3" y="62" width="18.5" height="24" rx="2.2"/><rect class="line" x="63.7" y="65.6" width="11.5" height="2" rx="1"/>
-      <rect class="bar" x="63.9" y="76" width="3.3" height="6" rx=".8"/><rect class="bar" x="68.2" y="72" width="3.3" height="10" rx=".8"/><rect class="bar" x="72.5" y="71" width="3.3" height="11" rx=".8"/>
+      <rect class="slab" x="59.3" y="62.2" width="20.5" height="26" rx="3.6"/><rect class="rim" x="59.3" y="61" width="20.5" height="26" rx="3.6"/><rect class="page" x="61.3" y="63" width="16.5" height="22" rx="2.4"/><path class="sheen thin" d="M62.7 61.9 H70.475"/><rect class="line" x="63.7" y="65.6" width="11.5" height="2" rx="1"/>
+      <rect class="bar" x="63.9" y="76" width="3.6" height="6" rx="1.3"/><rect class="bar" x="68.2" y="72" width="3.6" height="10" rx="1.3"/><rect class="bar" x="72.5" y="71" width="3.6" height="11" rx="1.3"/>
       <ellipse class="ring r3" cx="74.2" cy="74.5" rx="3.8" ry="8.6" transform="rotate(-10 74.2 74.5)" pathLength="100"/>
     </g>
   </g></g>

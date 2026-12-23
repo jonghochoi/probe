@@ -23,7 +23,7 @@
         var dx = e.clientX - (box.left + box.width / 2);
         var dy = e.clientY - (box.top + box.height / 2);
         var d = Math.sqrt(dx * dx + dy * dy) || 1;
-        // viewBox units, and capped: each eye is r 11 around a pupil of r 5, so
+        // viewBox units, and capped: each eye is r 11.7 around a pupil of r 6.4, so
         // 4.5 across and 3.5 down keeps the pupil inside its own eye even on
         // the diagonal. `k` keeps a pointer resting near the mark from pinning
         // the eyes wide.

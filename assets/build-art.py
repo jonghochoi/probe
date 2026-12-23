@@ -30,14 +30,20 @@ OUT = Path(__file__).resolve().parent
 LIGHT = dict(
     CARD="#FFFCFA", BORDER="#E8CDBD", SOFT="#F2DFD3",
     ACCENT="#D97757", DEEP="#B06749", INK="#1F1611", MUTED="#7A6A60",
-    HULL="#D97757", STALK="#CC785C", IRIS="#FFFAF7", PUPIL="#2A1A12",
-    DIM="#C4B6AE", DIMSTALK="#B3A49B", DIMINK="#6B5A50", GHOST="#EFE4DC",
+    HULL1="#FFB088", HULL2="#E27A52", HULL3="#B4472A",
+    LEAF1="#FFB88E", LEAF2="#CC5F38", STEM="#CF6640", SHADE="#CC785C",
+    RIM1="#D1A591", RIM2="#B06749", RIM3="#7D452F", SLAB="#784130",
+    DIM1="#DDD2CB", DIM2="#C4B6AE", DIM3="#9A8A81", DIMSTALK="#B3A49B", DIMINK="#6B5A50",
+    IRIS="#FFFAF7", GHOST="#EFE4DC",
 )
 DARK = dict(
     CARD="#211C19", BORDER="#3D3129", SOFT="#332B26",
     ACCENT="#E8916F", DEEP="#C98A6D", INK="#F2EAE4", MUTED="#A08D80",
-    HULL="#E8916F", STALK="#F0A183", IRIS="#FFF6F1", PUPIL="#2A1A12",
-    DIM="#6E625B", DIMSTALK="#5E534C", DIMINK="#2A211C", GHOST="#2E2622",
+    HULL1="#FFC6A6", HULL2="#EE9A74", HULL3="#C05C3C",
+    LEAF1="#FFD2B4", LEAF2="#E38C64", STEM="#E08C66", SHADE="#F0A183",
+    RIM1="#E0BBAA", RIM2="#C98A6D", RIM3="#8D5B45", SLAB="#875641",
+    DIM1="#8C8079", DIM2="#6E625B", DIM3="#4A403A", DIMSTALK="#5E534C", DIMINK="#2A211C",
+    IRIS="#FFF6F1", GHOST="#2E2622",
 )
 
 # System stacks, not webfonts: a README image is rendered wherever GitHub is
@@ -49,22 +55,30 @@ SANS = "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans 
 # `mark()`. Animated classes sit on groups with no transform attribute, since a
 # CSS transform replaces one.
 CHARACTER_CSS = """
-    .hull   { fill: ${HULL}; }
-    .iris   { fill: ${IRIS}; }
-    .pupil  { fill: ${PUPIL}; }
-    .stem   { stroke: ${STALK}; stroke-width: 3.6; stroke-linecap: round; fill: none; }
-    .leaf   { fill: ${STALK}; }
-    .page   { fill: ${IRIS}; stroke: ${DEEP}; stroke-width: 2; }
-    .line   { fill: ${DEEP}; opacity: .3; }
-    .shadow { fill: ${STALK}; opacity: .45; }
-    .dim    { fill: ${DIM}; }
-    .dimst  { stroke: ${DIMSTALK}; stroke-width: 3.6; stroke-linecap: round; fill: none; }
+    .hull   { fill: url(#k-hull); }
+    .glow   { fill: url(#k-glow); }
+    .lip    { fill: none; stroke: url(#k-lip); stroke-width: 1.7; stroke-linecap: round; }
+    .iris   { fill: url(#k-iris); }
+    .pupil  { fill: url(#k-pupil); }
+    .stem   { stroke: ${STEM}; stroke-width: 4; stroke-linecap: round; fill: none; }
+    .leaf   { fill: url(#k-leaf); }
+    .cast   { fill: #3A1408; opacity: .2; }
+    .sheen  { fill: none; stroke: #FFFFFF; stroke-width: 1.3; stroke-linecap: round; opacity: .55; }
+    .thin   { stroke-width: .9; }
+    .slab   { fill: ${SLAB}; }
+    .rim    { fill: url(#k-rim); }
+    .page   { fill: url(#k-paper); }
+    .line   { fill: ${DEEP}; opacity: .4; }
+    .shadow { fill: url(#k-shadow); }
+    .dim    { fill: url(#k-dim); }
+    .dimgl  { fill: url(#k-glow); opacity: .45; }
+    .dimst  { stroke: ${DIMSTALK}; stroke-width: 4; stroke-linecap: round; fill: none; }
     .dimbe  { fill: ${DIMSTALK}; }
-    .cross  { fill: none; stroke: ${DIMINK}; stroke-width: 3.2; stroke-linecap: round; }
-    .mug    { fill: ${IRIS}; stroke: ${DEEP}; stroke-width: 2; stroke-linejoin: round; }
-    .handle { fill: none; stroke: ${DEEP}; stroke-width: 2.4; stroke-linecap: round; }
-    .brew   { fill: ${DEEP}; }
-    .steam  { fill: none; stroke: ${STALK}; stroke-width: 2.2; stroke-linecap: round; opacity: 0; }
+    .dimsh  { fill: url(#k-dimsh); }
+    .cross  { fill: none; stroke: ${DIMINK}; stroke-width: 3.4; stroke-linecap: round; }
+    .handle { fill: none; stroke: url(#k-rim); stroke-width: 3.6; stroke-linecap: round; }
+    .brew   { fill: ${SLAB}; }
+    .steam  { fill: none; stroke: ${SHADE}; stroke-width: 2.4; stroke-linecap: round; opacity: 0; }
     .rig    { animation: bob 3.4s ease-in-out infinite; }
     .sprout { transform-box: view-box; transform-origin: 48px 27px;
               animation: sway 3.2s ease-in-out infinite; }
@@ -91,6 +105,25 @@ CHARACTER_CSS = """
     @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
 """
 
+# The clay itself: every part is lit from the upper left, so each fill runs
+# light to deep along one diagonal. The body's gradients are in the
+# character's own 96-unit box, which every group that draws it scales. The
+# pupil's catchlight is a hard stop inside its gradient, so it travels and
+# scales with the pupil.
+CLAY = """<defs>
+    <linearGradient id="k-hull" gradientUnits="userSpaceOnUse" x1="28" y1="26" x2="66" y2="84"><stop offset="0" stop-color="${HULL1}"/><stop offset=".42" stop-color="${HULL2}"/><stop offset="1" stop-color="${HULL3}"/></linearGradient>
+    <linearGradient id="k-dim" gradientUnits="userSpaceOnUse" x1="28" y1="26" x2="66" y2="84"><stop offset="0" stop-color="${DIM1}"/><stop offset=".42" stop-color="${DIM2}"/><stop offset="1" stop-color="${DIM3}"/></linearGradient>
+    <radialGradient id="k-glow" gradientUnits="userSpaceOnUse" cx="36" cy="30" r="34"><stop offset="0" stop-color="#FFF1E4" stop-opacity=".75"/><stop offset="1" stop-color="#FFF1E4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="k-lip" gradientUnits="userSpaceOnUse" x1="22" y1="46" x2="54" y2="30"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="k-leaf" gradientUnits="userSpaceOnUse" x1="40" y1="9" x2="56" y2="27"><stop offset="0" stop-color="${LEAF1}"/><stop offset="1" stop-color="${LEAF2}"/></linearGradient>
+    <linearGradient id="k-iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFAF5"/><stop offset="1" stop-color="#F6DCCB"/></linearGradient>
+    <radialGradient id="k-pupil" cx=".7" cy=".29" r="1"><stop offset=".165" stop-color="#FFFFFF"/><stop offset=".19" stop-color="#24130B"/></radialGradient>
+    <radialGradient id="k-shadow"><stop offset="0" stop-color="${SHADE}" stop-opacity=".8"/><stop offset=".55" stop-color="${SHADE}" stop-opacity=".5"/><stop offset="1" stop-color="${SHADE}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="k-dimsh"><stop offset="0" stop-color="${DIMSTALK}" stop-opacity=".8"/><stop offset=".55" stop-color="${DIMSTALK}" stop-opacity=".5"/><stop offset="1" stop-color="${DIMSTALK}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="k-rim" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="${RIM1}"/><stop offset=".5" stop-color="${RIM2}"/><stop offset="1" stop-color="${RIM3}"/></linearGradient>
+    <linearGradient id="k-paper" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#FFF7F0"/><stop offset="1" stop-color="#F2DCCD"/></linearGradient>
+  </defs>"""
+
 REDUCED = """
     @media (prefers-reduced-motion: reduce) {
       * { animation: none !important; }
@@ -98,18 +131,20 @@ REDUCED = """
 """
 
 PAGE = """<g transform="rotate(-5 48 75.5)">
-        <rect class="page" x="25" y="67" width="46" height="17" rx="3"/>
+        <rect class="slab" x="24" y="67.2" width="48" height="19" rx="4.2"/><rect class="rim" x="24" y="66" width="48" height="19" rx="4.2"/>
+        <rect class="page" x="26" y="68" width="44" height="15" rx="3"/><path class="sheen thin" d="M28 66.9 H50"/>
         <rect class="line l1" x="31" y="70.6" width="34" height="2.2" rx="1.1"/>
         <rect class="line l2" x="31" y="74.4" width="34" height="2.2" rx="1.1"/>
         <rect class="line l3" x="31" y="78.2" width="22" height="2.2" rx="1.1"/>
       </g>"""
 
-MUG = """<g><ellipse class="shadow" cx="91.5" cy="90" rx="9.4" ry="2.6"/>
-      <path class="steam s1" d="M87.6 63 c-3 -3.2 3 -5.2 0 -8.6"/>
-      <path class="steam s2" d="M95 62 c-3 -3.2 3 -5.2 0 -8.6"/>
-      <path class="handle" d="M99.6 72.6 a5 5 0 0 1 0 9.6"/>
-      <path class="mug" d="M83 68 h17 l-1.9 17.4 a3.2 3.2 0 0 1 -3.2 3.1 h-6.8 a3.2 3.2 0 0 1 -3.2 -3.1 Z"/>
-      <ellipse class="brew" cx="91.5" cy="68" rx="8.5" ry="2.5"/></g>"""
+MUG = """<g><ellipse class="shadow" cx="91.5" cy="89.6" rx="12" ry="3.2"/>
+      <path class="steam s1" d="M87.6 62 c-3 -3.2 3 -5.2 0 -8.6"/>
+      <path class="steam s2" d="M95 61 c-3 -3.2 3 -5.2 0 -8.6"/>
+      <path class="handle" d="M99.2 72.4 a5 5 0 0 1 0 9.8"/>
+      <path class="rim" d="M82.6 68 h17.8 l-1.7 17 a4 4 0 0 1 -4 3.6 h-6.4 a4 4 0 0 1 -4 -3.6 Z"/>
+      <ellipse class="page" cx="91.5" cy="68" rx="8.9" ry="2.9"/><ellipse class="brew" cx="91.5" cy="68.3" rx="7.1" ry="1.9"/>
+      <path class="sheen" d="M86 73.4 L86.8 81"/></g>"""
 
 
 def probe(x: float, y: float, s: float, page: bool = False, mug: bool = False) -> str:
@@ -117,12 +152,13 @@ def probe(x: float, y: float, s: float, page: bool = False, mug: bool = False) -
     the page and following its lines."""
     eyes = []
     for cx in (36, 60):
-        pupil = f'<g class="readp"><circle class="pupil" cx="{cx}" cy="56.5" r="5"/></g>'
-        eyes.append(f'<g class="lid"><circle class="iris" cx="{cx}" cy="52" r="11"/>{pupil}</g>')
+        pupil = f'<g class="readp"><circle class="pupil" cx="{cx}" cy="55.8" r="6.4"/></g>'
+        eyes.append(f'<g class="lid"><circle class="cast" cx="{cx}" cy="53.3" r="11.7"/>'
+                    f'<circle class="iris" cx="{cx}" cy="52" r="11.7"/>{pupil}</g>')
     return f"""<g transform="translate({x} {y}) scale({s})">
-    <ellipse class="shadow" cx="48" cy="90" rx="20" ry="4"/><g class="rig">
-      <g class="sprout"><path class="stem" d="M48 26.5 V18.5"/><path class="leaf" d="M48 20.5 C43 20.6, 39.4 17.6, 38.5 13.5 C43.2 13, 47.2 15.6, 48 20.5 Z"/><path class="leaf" d="M48 18.2 C53.2 17.6, 57.6 14, 58.5 9.5 C53.2 9.5, 48.8 13, 48 18.2 Z"/></g>
-      <rect class="hull" x="17" y="27" width="62" height="54" rx="19"/>
+    <ellipse class="shadow" cx="48" cy="89.6" rx="25" ry="5"/><g class="rig">
+      <g class="sprout"><path class="stem" d="M48 28 V18.5"/><path class="leaf" d="M48 20.5 C43 20.6, 39.4 17.6, 38.5 13.5 C43.2 13, 47.2 15.6, 48 20.5 Z"/><path class="leaf" d="M48 18.2 C53.2 17.6, 57.6 14, 58.5 9.5 C53.2 9.5, 48.8 13, 48 18.2 Z"/></g>
+      <rect class="hull" x="17" y="27" width="62" height="54" rx="19"/><rect class="glow" x="17" y="27" width="62" height="54" rx="19"/><path class="lip" d="M20.4 47 V46 C20.4 36, 27 30, 36 30 H52"/>
       {"".join(eyes)}
       {PAGE if page else ""}
     </g>{MUG if mug else ""}
@@ -136,7 +172,7 @@ def lost_probe(x: float, y: float, s: float) -> tuple[str, str]:
     beat apart. Returns (svg, css)."""
     eyes, css = [], []
     for k, cx in enumerate((36, 60)):
-        eyes.append(f'<circle class="iris" cx="{cx}" cy="52" r="10.5"/>'
+        eyes.append(f'<circle class="cast" cx="{cx}" cy="53.2" r="11.2"/><circle class="iris" cx="{cx}" cy="52" r="11.2"/>'
                     f'<g class="xk{k}"><path class="cross" d="M{cx-5.5} 46.5 L{cx+5.5} 57.5 '
                     f'M{cx+5.5} 46.5 L{cx-5.5} 57.5"/></g>')
         delay = " animation-delay: -.9s;" if k else ""
@@ -144,13 +180,13 @@ def lost_probe(x: float, y: float, s: float) -> tuple[str, str]:
                    f"animation: xpulse 1.8s ease-in-out infinite;{delay} }}")
     css.append("    @keyframes xpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.74); } }")
     body = f"""<g transform="translate({x} {y}) scale({s})">
-    <ellipse class="dimbe" opacity=".45" cx="48" cy="90" rx="20" ry="4"/>
+    <ellipse class="dimsh" cx="48" cy="89.6" rx="25" ry="5"/>
     <path class="dimbe" d="M12 88.2 C16 84.2, 23.4 84, 27.6 86.9 C23.4 90, 16 90.2, 12 88.2 Z"/>
     <g class="drift">
       <path class="dimst" d="M48 27.5 C48 20, 46.5 15.5, 42.5 15.5 C39.2 15.5, 37.6 17.8, 37.4 20.6"/>
       <path class="dimbe" d="M37.4 20.2 C33.6 20.4, 30.8 22.6, 30.4 26.2 C34 26.2, 36.8 23.8, 37.4 20.2 Z"/>
       <path class="dimbe" d="M37.4 20.2 C40.6 21.2, 42.4 23.8, 42.2 27 C39 26.2, 37.2 23.6, 37.4 20.2 Z"/>
-      <rect class="dim" x="17" y="27" width="62" height="54" rx="19"/>{"".join(eyes)}</g>
+      <rect class="dim" x="17" y="27" width="62" height="54" rx="19"/><rect class="dimgl" x="17" y="27" width="62" height="54" rx="19"/>{"".join(eyes)}</g>
   </g>"""
     return body, "\n" + "\n".join(css)
 
@@ -160,14 +196,17 @@ def human(x: float, y: float, s: float) -> str:
     face and no sprout — eyes are the character's alone. It breathes on a
     cycle of its own."""
     return f"""<g transform="translate({x} {y}) scale({s})">
-    <ellipse class="shadow" cx="48" cy="90" rx="18" ry="4"/>
-    <g class="breathe"><circle class="hull" cx="48" cy="33" r="14.5"/>
-    <path class="hull" d="M21 76 a27 27 0 0 1 54 0 Z"/></g></g>"""
+    <ellipse class="shadow" cx="48" cy="89.6" rx="24" ry="5"/>
+    <g class="breathe"><path class="hull" d="M21 73 a27 26 0 0 1 54 0 a4 4 0 0 1 -4 4 h-46 a4 4 0 0 1 -4 -4 Z"/>
+    <path class="sheen" d="M25.6 66 C27.4 60.4, 31 56.4, 35.6 54"/><ellipse class="cast" cx="48" cy="48.6" rx="11" ry="3.4"/>
+    <circle class="hull" cx="48" cy="33" r="14.5"/><circle class="glow" cx="48" cy="33" r="14.5"/>
+    <path class="sheen" d="M36.6 31 C37.4 26.4, 40.6 23, 45 21.8"/></g></g>"""
 
 
 def svg(w: int, h: int, label: str, css: str, body: str, vb: str | None = None) -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{vb or f'0 0 {w} {h}'}" role="img" aria-label="{label}">
   <style>{CHARACTER_CSS}{css}{REDUCED}  </style>
+  {CLAY}
 {body}
 </svg>
 """

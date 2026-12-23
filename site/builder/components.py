@@ -128,109 +128,173 @@ def icon(name: str, size: int = 16) -> str:
     )
 
 
-_SPROUT = ('<g class="sprout"><path class="stem" d="M48 26.5 V18.5"/>'
+_SPROUT = ('<g class="sprout"><path class="stem" d="M48 28 V18.5"/>'
            '<path class="leaf" d="M48 20.5 C43 20.6, 39.4 17.6, 38.5 13.5 C43.2 13, 47.2 15.6, 48 20.5 Z"/>'
            '<path class="leaf" d="M48 18.2 C53.2 17.6, 57.6 14, 58.5 9.5 C53.2 9.5, 48.8 13, 48 18.2 Z"/></g>')
 
 # The wardrobe — what the first screen's mark wears (`home.js` picks it,
 # `home.css` shows it). The track props are the README icons' own drawings
 # (`assets/probe-*.svg`), on the same 96-unit grid, so a prop moves in both
-# places or neither. Three layers, by where a prop sits in the stack: behind
-# the eyes (the deerstalker, which covers the sprout: `home.css` hides it
-# while the hat is on), in front of them (what rides under the eyes or on
-# the hull — the party hat sits at a tilt on the hull's shoulder, clear of
-# the sprout, with a glint in each eye), and off the bobbing body (what
-# floats over the head or stands on the ground — the confetti drifts down
-# the two sides, never across the face). The tweed's pattern id is the page's only one, since the first
-# screen is the one page that draws the wardrobe.
-_WARDROBE_UNDER = (
-    '<defs><pattern id="w-tw" width="3.4" height="3.4" patternUnits="userSpaceOnUse">'
-    '<path class="w-weave" d="M0 0 H3.4 M0 0 V3.4"/></pattern></defs>'
-    '<g class="w w-hat"><g class="w-lift">'
-    '<path class="w-flap" d="M18 33 C13 38, 14 46, 17.5 49 C21 47, 23.5 41, 23 34 Z"/>'
-    '<path class="w-flap" d="M78 33 C83 38, 82 46, 78.5 49 C75 47, 72.5 41, 73 34 Z"/>'
-    '<path class="w-cap" d="M18.5 38 C18.5 25, 31 17.5, 48 17.5 C65 17.5, 77.5 25, 77.5 38 Z"/>'
-    '<path class="w-tweed" d="M18.5 38 C18.5 25, 31 17.5, 48 17.5 C65 17.5, 77.5 25, 77.5 38 Z"/>'
-    '<path class="w-seam" d="M48 17.5 C36 22, 32 30, 31.5 38 M48 17.5 C60 22, 64 30, 64.5 38"/>'
-    '<path class="w-visor" d="M26 37 C34 43.5, 62 43.5, 70 37 Z"/></g></g>'
+# places or neither. Two layers, by where a prop sits in the stack: in front
+# of the eyes (the deerstalker, whose visor comes down over them and which
+# covers the sprout: `home.css` hides it while the hat is on; what rides
+# under the eyes or on the hull; the party hat, at a tilt on the hull's
+# shoulder, clear of the sprout), and off the bobbing body (what floats over
+# the head or stands on the ground — the confetti drifts down the two sides,
+# never across the face). Every prop is the mark's own clay:
+# one `w-c-<hue>` gradient per `--w-<hue>` token, which `home.css` runs light
+# to deep, so a prop is recoloured by its token alone. The gradient and
+# pattern ids are the page's only ones, since the first screen is the one
+# page that draws the wardrobe.
+_WARDROBE_DEFS = (
+    "<defs>" + "".join(
+        f'<linearGradient id="w-c-{n}" class="w-c" style="--c:var(--w-{n})" x1=".2" y1="0" x2=".7" y2="1">'
+        '<stop offset="0"/><stop offset=".5"/><stop offset="1"/></linearGradient>'
+        for n in ("tweed", "tweed-d", "scouter", "lens", "signal", "bulb", "alert", "stone", "screw",
+                  "glove", "frame", "slide", "ink", "clay", "paper"))
+    + '<radialGradient id="w-c-glass" class="w-c-glass" cx=".4" cy=".32" r=".75">'
+    '<stop offset="0"/><stop offset=".55"/><stop offset="1"/></radialGradient>'
+    '<radialGradient id="w-c-lit" class="w-c" style="--c:var(--w-bulb)" cx=".4" cy=".32" r=".75">'
+    '<stop offset="0"/><stop offset=".5"/><stop offset="1"/></radialGradient>'
+    '<pattern id="w-tw" width="4.2" height="4.2" patternUnits="userSpaceOnUse">'
+    '<path class="w-weave" d="M0 0 H4.2 M0 0 V4.2"/></pattern></defs>'
 )
 _WARDROBE_OVER = (
     '<g class="w w-sleep"><path class="w-closed" d="M30 52 q6 5 12 0"/>'
     '<path class="w-closed" d="M54 52 q6 5 12 0"/></g>'
     '<g class="w w-scout">'
-    '<path class="w-mast" d="M77.25 44 V29.6"/><circle class="w-sig" cx="77.25" cy="23.5" r="2.2"/>'
+    '<rect class="w-rimf" x="75.3" y="29" width="3.9" height="17" rx="1.95"/>'
+    '<g class="w-sig"><circle class="w-ball" cx="77.25" cy="23.7" r="2.9"/>'
+    '<circle class="w-spec" cx="76.4" cy="22.7" r=".9"/></g>'
     '<path class="w-wave" d="M74.01 18.69 A5.8 5.8 0 0 1 80.49 18.69"/>'
     '<path class="w-wave w-w2" d="M71.66 15.21 A10 10 0 0 1 82.84 15.21"/>'
-    '<rect class="w-rim" x="73.5" y="41" width="7.5" height="19" rx="3.75"/>'
-    '<rect class="w-rim" x="72" y="49.4" width="5" height="4.6" rx="1.5"/>'
-    '<circle class="w-glass" cx="60" cy="52" r="12.6"/><circle class="w-mast" cx="60" cy="52" r="13.4"/>'
-    '<path class="w-shine" d="M51.2 47.2 a10 10 0 0 1 4.6 -4.6 l1 1.8 a8 8 0 0 0 -3.7 3.7 z"/></g>'
+    '<rect class="w-rimf" x="72.4" y="40" width="9.4" height="21" rx="4.7"/><path class="w-sheen" d="M75.1 44.6 V50.4"/>'
+    '<circle class="w-castl" cx="60" cy="53.4" r="13.6" stroke-width="4"/>'
+    '<circle class="w-glass" cx="60" cy="52" r="12.4"/><circle class="w-mring" cx="60" cy="52" r="13.6"/>'
+    '<path class="w-sheen" d="M46.35 48.09 A14.2 14.2 0 0 1 55.61 38.49"/>'
+    '<path class="w-shine" d="M51.39 50.17 A8.8 8.8 0 0 1 55.34 44.54"/>'
+    '</g>'
+    '<g class="w w-hat"><g class="w-lift">'
+    '<path class="cast" d="M20 40 C31 50.2, 65 50.2, 76 40 V36 H20 Z"/>'
+    '<path class="w-cap" d="M19 32 C12.6 37, 12.4 46.6, 16.8 50.2 C21.8 48.6, 24.6 42, 24 33 Z"/>'
+    '<path class="w-cap" d="M77 32 C83.4 37, 83.6 46.6, 79.2 50.2 C74.2 48.6, 71.4 42, 72 33 Z"/>'
+    '<path class="w-sheen" d="M16.6 40 C16 42.4, 16 44.4, 16.6 46.2"/>'
+    '<path class="w-cap" d="M18 38.4 C17.4 25, 30.6 16.8, 48 16.8 C65.4 16.8, 78.6 25, 78 38.4 C66 42.6, 30 42.6, 18 38.4 Z"/>'
+    '<path class="w-tweed" d="M18 38.4 C17.4 25, 30.6 16.8, 48 16.8 C65.4 16.8, 78.6 25, 78 38.4 C66 42.6, 30 42.6, 18 38.4 Z"/>'
+    '<path class="w-seam" d="M48 17.5 C36 22, 32 30, 31.5 38 M48 17.5 C60 22, 64 30, 64.5 38"/>'
+    '<path class="w-sheen w-wide" d="M24.4 29.6 C27.4 24.6, 32.6 21.4, 38.6 20"/>'
+    '<ellipse class="w-visor" cx="48" cy="17.2" rx="4" ry="2.3"/>'
+    '<path class="w-visor" d="M24.6 35.4 C34 40.2, 62 40.2, 71.4 35.4 C73.8 36.8, 73.4 39.6, 71 41 C60 47, 36 47, 25 41 C22.6 39.6, 22.2 36.8, 24.6 35.4 Z"/>'
+    '<path class="w-sheen" d="M27.6 38.6 C33 40.6, 39 41.6, 45 41.7"/>'
+    '</g></g>'
     '<g class="w w-read"><g transform="rotate(-4 48 74.5)">'
-    '<rect class="w-page" x="27" y="66" width="42" height="17" rx="3"/>'
+    '<rect class="w-slab" x="26" y="66.2" width="44" height="19" rx="4.2"/>'
+    '<rect class="w-rimf" x="26" y="65" width="44" height="19" rx="4.2"/>'
+    '<rect class="w-page" x="28" y="67" width="40" height="15" rx="3"/><path class="w-sheen w-thin" d="M30 65.9 H50.1"/>'
     '<rect class="w-line" x="33" y="69.6" width="30" height="2.2" rx="1.1"/>'
     '<rect class="w-line" x="33" y="73.4" width="30" height="2.2" rx="1.1"/>'
     '<rect class="w-line" x="33" y="77.2" width="19" height="2.2" rx="1.1"/>'
-    '</g><g class="w-loupe"><path class="w-grip" d="M5 5 L9.5 9.5"/><circle class="w-stone" r="7"/>'
+    '</g><g class="w-loupe">'
+    '<path class="w-grip" d="M5.4 5.4 L10 10"/><circle class="w-stone" r="7"/>'
+    '<path class="w-shine" d="M-4.44 -1.19 A4.6 4.6 0 0 1 -1.57 -4.32"/>'
     '<g class="w-print"><circle class="w-disc" r="6.2"/>'
-    '<path class="w-ridge" d="M0 0 V4.9 M-1.6 4.7 V0 a1.6 1.6 0 0 1 3.2 0 V4.7 M-3.2 3.9 V0 a3.2 3.2 0 0 1 6.4 0 V3.9 M-4.8 2.1 V0 a4.8 4.8 0 0 1 9.6 0 V2.1"/></g></g></g>'
+    '<path class="w-ridge" d="M0 0 V4.9 M-1.6 4.7 V0 a1.6 1.6 0 0 1 3.2 0 V4.7 M-3.2 3.9 V0 a3.2 3.2 0 0 1 6.4 0 V3.9 M-4.8 2.1 V0 a4.8 4.8 0 0 1 9.6 0 V2.1"/></g>'
+    '<circle class="w-hoop" r="7"/><path class="w-sheen w-thin" d="M-7.05 -2.57 A7.5 7.5 0 0 1 -1.94 -7.24"/>'
+    '</g></g>'
     '<g class="w w-pages">'
-    '<g transform="rotate(-7 26.4 86)"><rect class="w-page" x="17.2" y="62" width="18.5" height="24" rx="2.2"/>'
+    '<g transform="rotate(-7 26.4 86)">'
+    '<rect class="w-slab" x="16.2" y="62.2" width="20.5" height="26" rx="3.6"/>'
+    '<rect class="w-rimf" x="16.2" y="61" width="20.5" height="26" rx="3.6"/>'
+    '<rect class="w-page" x="18.2" y="63" width="16.5" height="22" rx="2.4"/>'
+    '<path class="w-sheen w-thin" d="M19.6 61.9 H27.375"/>'
     '<rect class="w-line" x="20.6" y="65.6" width="11.5" height="2" rx="1"/>'
-    '<rect class="w-bar" x="20.8" y="76" width="3.3" height="6" rx=".8"/>'
-    '<rect class="w-bar" x="25.1" y="72" width="3.3" height="10" rx=".8"/>'
-    '<rect class="w-bar" x="29.4" y="67" width="3.3" height="15" rx=".8"/>'
+    '<rect class="w-bar" x="20.8" y="76" width="3.6" height="6" rx="1.3"/>'
+    '<rect class="w-bar" x="25.1" y="72" width="3.6" height="10" rx="1.3"/>'
+    '<rect class="w-bar" x="29.4" y="67" width="3.6" height="15" rx="1.3"/>'
     '<ellipse class="w-ring" cx="31" cy="74.5" rx="3.8" ry="8.6" transform="rotate(-10 31 74.5)" pathLength="100"/></g>'
-    '<g><rect class="w-page" x="38.8" y="61" width="18.5" height="24" rx="2.2"/>'
+    '<g>'
+    '<rect class="w-slab" x="37.8" y="61.2" width="20.5" height="26" rx="3.6"/>'
+    '<rect class="w-rimf" x="37.8" y="60" width="20.5" height="26" rx="3.6"/>'
+    '<rect class="w-page" x="39.8" y="62" width="16.5" height="22" rx="2.4"/>'
+    '<path class="w-sheen w-thin" d="M41.2 60.9 H48.975"/>'
     '<rect class="w-line" x="42.1" y="64.6" width="11.5" height="2" rx="1"/>'
-    '<rect class="w-bar" x="42.4" y="75" width="3.3" height="6" rx=".8"/>'
-    '<rect class="w-bar" x="46.6" y="71" width="3.3" height="10" rx=".8"/>'
-    '<rect class="w-bar" x="51" y="77" width="3.3" height="4" rx=".8"/>'
+    '<rect class="w-bar" x="42.4" y="75" width="3.6" height="6" rx="1.3"/>'
+    '<rect class="w-bar" x="46.6" y="71" width="3.6" height="10" rx="1.3"/>'
+    '<rect class="w-bar" x="51" y="77" width="3.6" height="4" rx="1.3"/>'
     '<ellipse class="w-ring" cx="52.6" cy="73.5" rx="3.8" ry="8.6" transform="rotate(-10 52.6 73.5)" pathLength="100"/></g>'
-    '<g transform="rotate(7 69.5 86)"><rect class="w-page" x="60.3" y="62" width="18.5" height="24" rx="2.2"/>'
+    '<g transform="rotate(7 69.5 86)">'
+    '<rect class="w-slab" x="59.3" y="62.2" width="20.5" height="26" rx="3.6"/>'
+    '<rect class="w-rimf" x="59.3" y="61" width="20.5" height="26" rx="3.6"/>'
+    '<rect class="w-page" x="61.3" y="63" width="16.5" height="22" rx="2.4"/>'
+    '<path class="w-sheen w-thin" d="M62.7 61.9 H70.475"/>'
     '<rect class="w-line" x="63.7" y="65.6" width="11.5" height="2" rx="1"/>'
-    '<rect class="w-bar" x="63.9" y="76" width="3.3" height="6" rx=".8"/>'
-    '<rect class="w-bar" x="68.2" y="72" width="3.3" height="10" rx=".8"/>'
-    '<rect class="w-bar" x="72.5" y="71" width="3.3" height="11" rx=".8"/>'
+    '<rect class="w-bar" x="63.9" y="76" width="3.6" height="6" rx="1.3"/>'
+    '<rect class="w-bar" x="68.2" y="72" width="3.6" height="10" rx="1.3"/>'
+    '<rect class="w-bar" x="72.5" y="71" width="3.6" height="11" rx="1.3"/>'
     '<ellipse class="w-ring" cx="74.2" cy="74.5" rx="3.8" ry="8.6" transform="rotate(-10 74.2 74.5)" pathLength="100"/></g></g>'
     '<g class="w w-party"><g transform="rotate(-18 31 28)">'
-    '<path class="w-cone" d="M22 28 L31 6 L40 28 Z"/>'
-    '<path class="w-band" d="M24.05 23 L37.95 23 L36.73 20 L25.27 20 Z"/>'
-    '<path class="w-band" d="M26.91 16 L35.09 16 L33.86 13 L28.14 13 Z"/>'
-    '<ellipse class="w-brim" cx="31" cy="28" rx="10.5" ry="2.2"/>'
-    '<circle class="w-pom" cx="31" cy="5.4" r="3.2"/></g>'
-    '<circle class="w-glint" cx="38.4" cy="49.6" r="1.9"/><circle class="w-glint" cx="62.4" cy="49.6" r="1.9"/>'
-    '<circle class="w-glint" cx="34.2" cy="54.6" r=".9"/><circle class="w-glint" cx="58.2" cy="54.6" r=".9"/></g>'
-    '<g class="w w-fight"><path class="w-hb" d="M22.1 32.6 H73.9 L77.5 38.8 H18.5 Z"/>'
-    '<g class="w-tails"><path class="w-hb" d="M19.6 35.4 L12.8 40.4 L14.6 42 Z"/>'
-    '<path class="w-hb" d="M19.6 35.4 L13 31.8 L12.6 34.4 Z"/></g><circle class="w-hb" cx="19.8" cy="35.6" r="2.2"/>'
-    '<g class="w-gL"><rect class="w-gl" x="28.8" y="63.6" width="12.4" height="12.4" rx="5.6"/>'
-    '<ellipse class="w-gl" cx="29.4" cy="71.6" rx="2.8" ry="3.6"/><path class="w-gls" d="M31.6 66.4 q3 -1.6 6 0"/>'
-    '<rect class="w-cuff" x="30" y="75.2" width="10" height="4.4" rx="1.2"/></g>'
-    '<g class="w-gR"><rect class="w-gl" x="54.8" y="63.6" width="12.4" height="12.4" rx="5.6"/>'
-    '<ellipse class="w-gl" cx="66.6" cy="71.6" rx="2.8" ry="3.6"/><path class="w-gls" d="M64.4 66.4 q-3 -1.6 -6 0"/>'
-    '<rect class="w-cuff" x="56" y="75.2" width="10" height="4.4" rx="1.2"/></g></g>'
-    '<g class="w w-specs"><path class="w-arm" d="M24.6 49 L17 45.6 M71.4 49 L79 45.6 M47.4 49.6 Q48 48 48.6 49.6"/>'
-    '<circle class="w-acet" cx="36" cy="52" r="11.4"/><circle class="w-acet" cx="60" cy="52" r="11.4"/>'
+    '<path class="w-cone" d="M21.6 27 L29.4 7 Q31 4.4 32.6 7 L40.4 27 Q31 30.6 21.6 27 Z"/>'
+    '<path class="w-band" d="M23.5 22 Q31 25 38.5 22 L37.3 18.8 Q31 21.4 24.7 18.8 Z"/>'
+    '<path class="w-band" d="M26.3 15 Q31 17 35.7 15 L34.5 12 Q31 13.6 27.5 12 Z"/>'
+    '<path class="w-sheen" d="M26.4 20.4 L30 10.4"/>'
+    '<rect class="w-brim" x="19.8" y="26" width="22.4" height="4.6" rx="2.3"/>'
+    '<circle class="w-pom" cx="31" cy="5.2" r="3.8"/></g></g>'
+    '<g class="w w-fight">'
+    '<path class="cast" transform="translate(0 1.4)" d="M21.8 32.3 C36 29.6, 60 29.6, 74.2 32.3 C76.2 33.8, 77.6 35.8, 78.1 37.6 C78.4 39, 77.8 39.4, 76.6 39.1 C61 36.4, 35 36.4, 17.4 39.3 C18 36.7, 19.6 34.2, 21.8 32.3 Z"/>'
+    '<path class="w-hb" d="M21.8 32.3 C36 29.6, 60 29.6, 74.2 32.3 C76.2 33.8, 77.6 35.8, 78.1 37.6 C78.4 39, 77.8 39.4, 76.6 39.1 C61 36.4, 35 36.4, 17.4 39.3 C18 36.7, 19.6 34.2, 21.8 32.3 Z"/>'
+    '<path class="w-sheen" d="M29 32.7 C38 31.4, 50 31.2, 59 31.9"/>'
+    '<g class="w-tails">'
+    '<path class="w-hb" d="M19.6 35.4 C16.4 36, 13.8 38, 12.6 41 C13.2 43, 15 43.8, 16.6 42.8 C17.2 40.2, 18.4 37.8, 19.6 35.4 Z"/>'
+    '<path class="w-hb" d="M19.6 35.4 C17.4 32.8, 15 31.2, 12.9 31 C12.1 32.6, 12.3 34.6, 13.5 35.6 C15.4 36, 17.6 36, 19.6 35.4 Z"/>'
+    '</g>'
+    '<circle class="w-hb" cx="19.6" cy="35.7" r="3"/><circle class="w-spec" cx="18.7" cy="34.7" r=".8"/>'
+    '<g class="w-gL">'
+    '<rect class="cast" x="28.4" y="64.4" width="13.2" height="15.6" rx="6"/>'
+    '<rect class="w-cuff" x="29.6" y="74.4" width="10.8" height="5.4" rx="2.4"/>'
+    '<rect class="w-gl" x="28.4" y="62.6" width="13.2" height="13.4" rx="6.2"/>'
+    '<ellipse class="cast" cx="30.1" cy="71.4" rx="3.3" ry="4"/><ellipse class="w-gl" cx="29.6" cy="70.8" rx="3.2" ry="4"/>'
+    '<path class="w-gls" d="M32.2 65.8 q2.6 -1.5 5.4 -.2"/>'
+    '</g><g class="w-gR">'
+    '<rect class="cast" x="54.6" y="64.4" width="13.2" height="15.6" rx="6"/>'
+    '<rect class="w-cuff" x="55.8" y="74.4" width="10.8" height="5.4" rx="2.4"/>'
+    '<rect class="w-gl" x="54.6" y="62.6" width="13.2" height="13.4" rx="6.2"/>'
+    '<ellipse class="cast" cx="65.7" cy="71.4" rx="3.3" ry="4"/><ellipse class="w-gl" cx="66.2" cy="70.8" rx="3.2" ry="4"/>'
+    '<path class="w-gls" d="M59.4 65.8 q2.6 -1.5 5.4 -.2"/>'
+    '</g></g>'
+    '<g class="w w-specs">'
+    '<path class="w-castl" stroke-width="3.4" d="M36 64.6 a11.4 11.4 0 0 1 -11 -8.4 M60 64.6 a11.4 11.4 0 0 0 11 -8.4"/>'
+    '<path class="w-arm" d="M24.4 48.8 L17.4 45.6 M71.6 48.8 L78.6 45.6 M46.8 49.6 Q48 48 49.2 49.6"/>'
+    '<circle class="w-acet" cx="36" cy="52" r="11.1"/><circle class="w-acet" cx="60" cy="52" r="11.1"/>'
+    '<path class="w-sheen" d="M24.97 48.42 A11.6 11.6 0 0 1 34.39 40.51 M48.97 48.42 A11.6 11.6 0 0 1 58.39 40.51"/>'
     '<path class="w-sglint" d="M29.4 49 l5 -5 M53.4 49 l5 -5"/></g>'
-    '<g class="w w-sweat"><path class="w-drop" d="M82 33 C84.5 37, 85 39.5, 82 40.5 C79 39.5, 79.5 37, 82 33 Z"/></g>'
+    '<g class="w w-sweat"><path class="w-drop" d="M82 31.6 C85 36, 86 38.4, 85 40.2 C83.8 42, 80.2 42, 79 40.2 C78 38.4, 79 36, 82 31.6 Z"/>'
+    '<path class="w-sheen w-thin" d="M80.7 38 V39.4"/></g>'
 )
 _WARDROBE_OUT = (
     '<g class="w w-bulb">'
     + "".join(f'<path class="w-ray" d="{d}"/>' for d in (
         "M61.1 9.8 L57.8 8.6", "M64.6 5.2 L62.5 2.4", "M70 3.5 L70 0", "M75.4 5.2 L77.5 2.4",
         "M78.9 9.8 L82.2 8.6", "M79.2 15.5 L82.6 16.4", "M60.8 15.5 L57.4 16.4"))
-    + '<path class="w-bulbglass" d="M70 4 C75 4, 78.5 7.6, 78.5 12.4 C78.5 16, 76 17.6, 74.6 20 L65.4 20 '
-      'C64 17.6, 61.5 16, 61.5 12.4 C61.5 7.6, 65 4, 70 4 Z"/>'
+    + '<path class="w-bulbglass" d="M70 3.6 C75.4 3.6, 79 7.4, 79 12.4 C79 16, 76.6 17.8, 75 20.4 L65 20.4 C63.4 17.8, 61 16, 61 12.4 C61 7.4, 64.6 3.6, 70 3.6 Z"/>'
+      '<path class="w-lit" d="M70 3.6 C75.4 3.6, 79 7.4, 79 12.4 C79 16, 76.6 17.8, 75 20.4 L65 20.4 C63.4 17.8, 61 16, 61 12.4 C61 7.4, 64.6 3.6, 70 3.6 Z"/>'
       '<path class="w-fil" d="M67.4 19 L67.4 14.6 L69 12.4 L71 14.6 L72.6 12.4 L72.6 19"/>'
-      '<rect class="w-screw" x="65.6" y="20.6" width="8.8" height="2.6" rx="1"/>'
-      '<rect class="w-screw" x="66.4" y="23.8" width="7.2" height="2.4" rx="1"/></g>'
+      '<path class="w-shine" d="M63.70 10.89 A6.4 6.4 0 0 1 67.30 6.20"/>'
+      '<rect class="w-screw" x="65" y="19.8" width="10" height="3.6" rx="1.8"/>'
+      '<rect class="w-screw" x="66.2" y="23.2" width="7.6" height="3.4" rx="1.7"/>'
+      '</g>'
       '<g class="w w-zz"><text class="w-z" x="70" y="22">z</text>'
       '<text class="w-z" x="76" y="16">z</text><text class="w-z" x="83" y="9">Z</text></g>'
-      '<g class="w w-cal"><rect class="w-page" x="79" y="64" width="19" height="22" rx="2"/>'
-      '<rect class="w-caltop" x="79" y="64" width="19" height="5.5" rx="2"/>'
-      '<path class="w-calx" d="M84 74 l9 8 M93 74 l-9 8"/></g>'
-      '<g class="w w-fight"><g class="w-card"><g class="w-reel"><g class="w-spin"><g transform="translate(-1.6 0) rotate(8 73 13)">'
-      '<rect class="w-page" x="63" y="2.6" width="20" height="22" rx="2"/>'
+      '<g class="w w-cal">'
+      '<rect class="w-slab" x="78" y="64.2" width="21" height="24" rx="3.8"/>'
+      '<rect class="w-rimf" x="78" y="63" width="21" height="24" rx="3.8"/>'
+      '<rect class="w-page" x="80" y="65" width="17" height="20" rx="2.6"/>'
+      '<path class="w-sheen w-thin" d="M81.6 63.9 H89.45"/>'
+      '<path class="w-caltop" d="M78 66.2 a3.8 3.8 0 0 1 3.8 -3.8 h13.4 a3.8 3.8 0 0 1 3.8 3.8 v3.8 h-21 Z"/>'
+      '<path class="w-calx" d="M84.4 74 l8.2 7.4 M92.6 74 l-8.2 7.4"/></g>'
+      '<g class="w w-fight"><g class="w-card"><g class="w-reel"><g class="w-spin"><g transform="translate(-3 .4) rotate(8 73 13)">'
+      '<rect class="w-slab" x="62" y="2.8" width="22" height="24" rx="3.8"/>'
+      '<rect class="w-rimf" x="62" y="1.6" width="22" height="24" rx="3.8"/>'
+      '<rect class="w-page" x="64" y="3.6" width="18" height="20" rx="2.6"/><path class="w-sheen w-thin" d="M65.6 2.5 H74"/>'
       '<circle class="w-peye" cx="68.6" cy="11" r="3.2"/><circle class="w-peye" cx="77.4" cy="11" r="3.2"/>'
       '<circle class="w-ppup" cx="68.6" cy="11" r="1.5"/><circle class="w-ppup" cx="77.4" cy="11" r="1.5"/>'
       '<path class="w-pbrow" d="M65.6 6.8 L70.6 8.2 M80.4 6.8 L75.4 8.2"/>'
@@ -239,17 +303,19 @@ _WARDROBE_OUT = (
       '<path class="w-pow" d="M70.00 16.00 L71.89 20.24 L77.10 17.87 L74.78 22.00 L80.87 22.61 L75.44 24.69 L79.56 28.00 L73.55 27.06 L73.78 31.52 L70.00 28.00 L66.22 31.52 L66.45 27.06 L60.44 28.00 L64.56 24.69 L59.13 22.61 L65.22 22.00 L62.90 17.87 L68.11 20.24 Z"/>'
       '<g class="w-star"><path d="M62.00 1.40 L62.65 3.11 L64.47 3.20 L63.05 4.34 L63.53 6.10 L62.00 5.10 L60.47 6.10 L60.95 4.34 L59.53 3.20 L61.35 3.11 Z"/><path d="M80.00 0.40 L80.53 1.87 L82.09 1.92 L80.86 2.88 L81.29 4.38 L80.00 3.50 L78.71 4.38 L79.14 2.88 L77.91 1.92 L79.47 1.87 Z"/><path d="M83.00 16.00 L83.47 17.35 L84.90 17.38 L83.76 18.25 L84.18 19.62 L83.00 18.80 L81.82 19.62 L82.24 18.25 L81.10 17.38 L82.53 17.35 Z"/></g></g>'
       '<g class="w w-specs"><defs><clipPath id="w-scr"><rect x="25" y="64" width="46" height="19" rx="2"/></clipPath></defs>'
-      '<path class="w-leg" d="M48 83 L40.5 90 M48 83 L55.5 90 M48 83 V90.5"/><g clip-path="url(#w-scr)">'
+      '<path class="w-leg" d="M48 83 L40.5 90 M48 83 L55.5 90 M48 83 V90.5"/>'
+      '<rect class="w-slab" x="23.4" y="63.6" width="49.2" height="22.2" rx="4.4"/><g clip-path="url(#w-scr)">'
       '<g><rect class="w-sg" x="25" y="64" width="46" height="19"/><rect class="w-sb" x="25" y="64" width="46" height="6.4"/><rect class="w-sd" x="30" y="73.6" width="25" height="2.6" rx="1.3"/><rect class="w-sd" x="30" y="78" width="16" height="2.2" rx="1.1"/><circle class="w-sy" cx="63" cy="77" r="3.6"/></g>'
       '<g class="w-s2"><rect class="w-sg" x="25" y="64" width="46" height="19"/><rect class="w-sb" x="31" y="74" width="6" height="6" rx="1"/><rect class="w-sy" x="40" y="70" width="6" height="10" rx="1"/><rect class="w-sn" x="49" y="72" width="6" height="8" rx="1"/><rect class="w-sp" x="58" y="66" width="6" height="14" rx="1"/></g>'
       '<g class="w-s3"><rect class="w-sp" x="25" y="64" width="46" height="19"/><rect class="w-sw" x="31" y="72" width="2.2" height="3" rx="1.1"/><rect class="w-sw" x="34.8" y="70" width="2.2" height="7" rx="1.1"/><rect class="w-sw" x="38.6" y="67.5" width="2.2" height="12" rx="1.1"/><rect class="w-sw" x="42.4" y="70.5" width="2.2" height="6" rx="1.1"/><rect class="w-sw" x="46.2" y="66.5" width="2.2" height="14" rx="1.1"/><rect class="w-sw" x="50" y="69" width="2.2" height="9" rx="1.1"/><rect class="w-sw" x="53.8" y="71.5" width="2.2" height="4" rx="1.1"/><rect class="w-sw" x="57.6" y="68" width="2.2" height="11" rx="1.1"/><rect class="w-sw" x="61.4" y="70.5" width="2.2" height="6" rx="1.1"/><rect class="w-sw" x="65.2" y="72" width="2.2" height="3" rx="1.1"/></g>'
       '<g class="w-s4"><rect class="w-sg" x="25" y="64" width="46" height="19"/><path class="w-sy" d="M38 73.5 L38 66.9 A6.6 6.6 0 0 1 41.3 79.22 Z"/><path class="w-sb" d="M38 73.5 L41.3 79.22 A6.6 6.6 0 0 1 31.5 74.65 Z"/><path class="w-sn" d="M38 73.5 L31.5 74.65 A6.6 6.6 0 0 1 38 66.9 Z"/><rect class="w-sy" x="50" y="68.6" width="3" height="3" rx=".6"/><rect class="w-sd" x="55" y="69" width="9" height="2.2" rx="1.1"/><rect class="w-sb" x="50" y="72.8" width="3" height="3" rx=".6"/><rect class="w-sd" x="55" y="73.2" width="9" height="2.2" rx="1.1"/><rect class="w-sn" x="50" y="77" width="3" height="3" rx=".6"/><rect class="w-sd" x="55" y="77.4" width="9" height="2.2" rx="1.1"/></g>'
       '<g class="w-s5"><rect class="w-sg" x="25" y="64" width="46" height="19"/><path class="w-se" d="M44 73.5 L33 68.9 M44 73.5 L55 68.9 M44 73.5 L34 78.5 M44 73.5 L54.5 78.3"/><circle class="w-sr" cx="44" cy="73.5" r="3.4"/><circle class="w-sb" cx="33" cy="68.9" r="2.3"/><circle class="w-sy" cx="55" cy="68.9" r="2.3"/><circle class="w-sn" cx="34" cy="78.5" r="2.3"/><circle class="w-sp" cx="54.5" cy="78.3" r="2.3"/></g>'
-      '</g><rect class="w-scrf" x="25" y="64" width="46" height="19" rx="2"/>'
+      '</g><rect class="w-scrf" x="25" y="64" width="46" height="19" rx="3"/>'
+      '<path class="w-sheen w-thin" d="M27.4 63.2 H50"/>'
       '<path class="w-tickbg" pathLength="100" d="M57 74 L62 79 L69.5 67"/>'
       '<path class="w-tick" pathLength="100" d="M57 74 L62 79 L69.5 67"/></g>'
       '<g class="w w-party">'
-    + "".join(f'<rect class="w-cf w-cf{i % 4}" x="{x}" y="{y}" width="5" height="3.4" rx=".6" '
+    + "".join(f'<rect class="w-cf w-cf{i % 4}" x="{x}" y="{y}" width="5" height="3.6" rx="1.5" '
               f'transform="rotate({r} {x + 2.5} {y + 1.7})"/>'
               for i, (x, y, r) in enumerate(((5, 14, 20), (86, 20, -25), (9, 40, -35), (84, 46, 30),
                                              (4, 64, 15), (88, 70, -15), (62, 6, 40), (74, 12, -10))))
@@ -272,30 +338,50 @@ def mark(size: int, wardrobe: bool = False) -> str:
     logo names the site in text right next to it — so it stays out of the
     accessibility tree.
 
+    It is modelled in clay lit from the upper left: the hull's sweep under a
+    soft glow and a lit lip, a shade under each eye, and a ground shadow that
+    fades out. The pupil's catchlight is a hard stop inside its own gradient,
+    so it travels and scales with the pupil rather than needing a keyframe of
+    its own.
+
     `wardrobe` adds the props the first screen dresses it in, every one hidden
     until `data-w` names it, so the mark drawn with them looks exactly like
     the mark drawn without.
     """
     eyes = "".join(
         f'<g class="eye {side}"><g class="lid">'
-        f'<circle class="iris" cx="{x}" cy="52" r="11"/>'
-        f'<circle class="pupil" cx="{x}" cy="52" r="5"/>'
+        f'<circle class="cast" cx="{x}" cy="53.3" r="11.7"/>'
+        f'<circle class="iris" cx="{x}" cy="52" r="11.7"/>'
+        f'<circle class="pupil" cx="{x}" cy="52" r="6.4"/>'
         f'<path class="joy" d="M{x - 6} 54 a6.5 6.5 0 0 1 12 0"/>'
         "</g></g>"
         for side, x in (("eL", 36), ("eR", 60))
     )
-    under, over, out = (_WARDROBE_UNDER, _WARDROBE_OVER, _WARDROBE_OUT) if wardrobe else ("", "", "")
+    defs, over, out = (_WARDROBE_DEFS, _WARDROBE_OVER, _WARDROBE_OUT) if wardrobe else ("", "", "")
     return (
         f'<svg class="probe-mark" width="{size}" height="{size}" '
         'viewBox="0 0 96 96" aria-hidden="true" focusable="false">'
         '<defs><linearGradient id="probe-sweep" gradientUnits="userSpaceOnUse" '
         'x1="17" y1="12" x2="79" y2="92"><stop class="sw1" offset="0"/>'
-        '<stop class="sw2" offset=".55"/><stop class="sw3" offset="1"/></linearGradient></defs>'
-        '<ellipse class="shadow" cx="48" cy="90" rx="20" ry="4"/>'
+        '<stop class="sw2" offset=".55"/><stop class="sw3" offset="1"/></linearGradient>'
+        '<radialGradient id="probe-glow" gradientUnits="userSpaceOnUse" cx="36" cy="30" r="34">'
+        '<stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+        '<linearGradient id="probe-lip" gradientUnits="userSpaceOnUse" x1="22" y1="46" x2="54" y2="30">'
+        '<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".85"/>'
+        '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        '<linearGradient id="probe-iris" x1="0" y1="0" x2="0" y2="1">'
+        '<stop class="ir1" offset=".6"/><stop class="ir2" offset="1"/></linearGradient>'
+        '<radialGradient id="probe-pupil" cx=".7" cy=".29" r="1">'
+        '<stop class="ir1" offset=".165"/><stop class="pu" offset=".19"/></radialGradient>'
+        '<radialGradient id="probe-ground"><stop class="sw2" offset="0" stop-opacity=".8"/>'
+        '<stop class="sw2" offset=".55" stop-opacity=".5"/><stop class="sw2" offset="1" stop-opacity="0"/></radialGradient></defs>'
+        '<ellipse class="shadow" cx="48" cy="89.6" rx="25" ry="5"/>'
         '<g class="rig">'
         f"{_SPROUT}"
         '<rect class="hull" x="17" y="27" width="62" height="54" rx="19"/>'
-        f"{under}{eyes}{over}"
+        '<rect class="glow" x="17" y="27" width="62" height="54" rx="19"/>'
+        '<path class="lip" d="M20.4 47 V46 C20.4 36, 27 30, 36 30 H52"/>'
+        f"{defs}{eyes}{over}"
         f"</g>{out}</svg>"
     )
 
@@ -498,8 +584,8 @@ def icon_links(up: str) -> str:
     `/favicon.ico` those clients fall back to is not even this site's to
     answer. Naming the files is what puts an icon in all of them.
 
-    The SVG is the one a browser prefers and the only one that follows the
-    reader's colour scheme; the 32 px PNG is what a client that will not take
+    The SVG is the one a browser prefers, sharp at any strip's size; the
+    32 px PNG is what a client that will not take
     an SVG icon gets instead, listed after it so the SVG wins wherever both
     are understood. `theme-color` tints the browser chrome around the page on
     the platforms that paint it, and is a pair because the page itself is.

@@ -589,21 +589,29 @@ h1, h2, .paper-title, .row-title, .rel-title {
    page that carries it. Geometry is in `components.mark()`;
    `brand.js` steers the pupil after the pointer.
    Every part paints from a token, so the mark follows the theme with the rest
-   of the page and the 16 px favicon stays a separate, static drawing. */
+   of the page; the favicon is a separate, static portrait. */
 .probe-mark { display: block; flex: none; overflow: visible; }
 /* The hull, sprout and shadow take the palette's poster colours through the
-   mark's own `<linearGradient>`, whose stops read `--hull1`–`--hull3`; the
-   colour after the `url()` is what paints if the gradient cannot. */
+   mark's own gradients, whose stops read `--hull1`–`--hull3`; the colour
+   after the `url()` is what paints if the gradient cannot. The clay is laid
+   over it in white and shade alone — the glow, the lit lip, the shade a part
+   casts — so it holds on every palette's hull. */
 .probe-mark .hull   { fill: url(#probe-sweep) var(--accent); }
 .probe-mark .sw1    { stop-color: var(--hull1); }
 .probe-mark .sw2    { stop-color: var(--hull2); }
 .probe-mark .sw3    { stop-color: var(--hull3); }
-.probe-mark .iris   { fill: var(--mark-iris); }
-.probe-mark .pupil  { fill: var(--mark-pupil); transition: translate var(--dur-mid) var(--ease-track); }
+.probe-mark .ir1    { stop-color: var(--mark-iris); }
+.probe-mark .ir2    { stop-color: color-mix(in oklab, var(--mark-iris), #B4472A 18%); }
+.probe-mark .pu     { stop-color: var(--mark-pupil); }
+.probe-mark .glow   { fill: url(#probe-glow); }
+.probe-mark .lip    { fill: none; stroke: url(#probe-lip); stroke-width: 1.7; stroke-linecap: round; }
+.probe-mark .cast   { fill: #1F0D06; opacity: .22; }
+.probe-mark .iris   { fill: url(#probe-iris) var(--mark-iris); }
+.probe-mark .pupil  { fill: url(#probe-pupil) var(--mark-pupil); transition: translate var(--dur-mid) var(--ease-track); }
 .probe-mark .joy    { fill: none; stroke: var(--mark-pupil); stroke-width: 3.4; stroke-linecap: round; }
-.probe-mark .stem   { fill: none; stroke: url(#probe-sweep) var(--accent); stroke-width: 3.6; stroke-linecap: round; }
+.probe-mark .stem   { fill: none; stroke: url(#probe-sweep) var(--accent); stroke-width: 4; stroke-linecap: round; }
 .probe-mark .leaf   { fill: url(#probe-sweep) var(--accent); }
-.probe-mark .shadow { fill: url(#probe-sweep) var(--accent); opacity: .55; }
+.probe-mark .shadow { fill: url(#probe-ground); }
 
 .probe-mark .rig    { animation: mark-bob 3.4s ease-in-out infinite; }
 /* The sprout sways about the point where its stem meets the hull, so the

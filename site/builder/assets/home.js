@@ -291,8 +291,8 @@ function intro() {
     const a = h.firstElementChild.getBoundingClientRect();
     const m = mark.getBoundingClientRect();
     const clamp = (v) => Math.max(-1, Math.min(1, v));
-    mark.style.setProperty("--in-px", `${(clamp((a.left + a.width / 2 - m.left - m.width / 2) / (innerWidth * .3)) * 4.5).toFixed(2)}px`);
-    mark.style.setProperty("--in-py", `${(clamp((a.top + a.height / 2 - m.top - m.height / 2) / (innerHeight * .4)) * 4).toFixed(2)}px`);
+    mark.style.setProperty("--in-px", `${(clamp((a.left + a.width / 2 - m.left - m.width / 2) / (innerWidth * .3)) * 4).toFixed(2)}px`);
+    mark.style.setProperty("--in-py", `${(clamp((a.top + a.height / 2 - m.top - m.height / 2) / (innerHeight * .4)) * 3.3).toFixed(2)}px`);
   }
 
   stage.querySelector(".hm-in-mk").appendChild(mark);

@@ -37,12 +37,24 @@ accent (`#D97757`, `#E8916F`) over the shared card ground (`#FFFCFA`,
 `#3D3129`). `context/`'s frame also carries a hairline just inside its edge:
 the one set of files the agent may not write, held in a matte.
 
+**Everything the character is, wears or reads is one clay.** It is lit from
+the upper left: each part's fill is a gradient running light to deep along
+that diagonal (`k-<hue>` in each file's `<defs>`), a lit edge carries a white
+sheen, a part resting on the hull lays a soft shade under itself, and the
+ground shadow fades out. A frame, a rim or a ring is thick enough to have
+volume, so nothing on the character is a hairline outline, and a page is a
+slab whose underside shows. The pupil's catchlight is a hard stop inside its
+gradient, so it moves and scales with the pupil. The feed's cards, the
+falling sheets and `own.svg`'s frames are interface, not clay, and stay flat.
+
 **The character's parts carry meaning, so they are not mixed.** Eyes belong to
 the probe alone — save distinction's opponent, a paper given eyes so the
 face-off reads as two sides — and so does the sprout on its head — a stem and two leaves
 that sway about the stem's root on a 3.2 s cycle, off the bob's beat. A hat
 covers the sprout whole, so analysis's deerstalker shows none, lifted or on:
-a sprout through the crown reads as a hole in the hat. The
+a sprout through the crown reads as a hole in the hat. It is drawn in front
+of the eyes, its visor coming down over their tops: an eye over the brim
+reads as an eye on the hat. The
 person in `own.svg` is the probe's clay and shadow with no face and no sprout,
 and breathes on its own 4.6 s cycle rather than the probe's bob. The out-of-it
 probe is the same character dimmed, its sprout wilted and its eyes crossed; the
@@ -65,8 +77,8 @@ uppercut's pow, the tick — so
 each icon lands a punchline rather than idling in a loop. Hues outside the
 clay come only with a prop and stay on it (the scouter's green and purple,
 the deerstalker's tweed, the bulb's yellow, the red of the fingerprint and
-the pen ring, the headband's and gloves' red, the slides' colours and the tick's
-green). With motion off, an icon rests before its beat.
+the pen ring, the headband's and gloves' red, the glasses' black, the slides'
+colours and the tick's green), each light and deep of one hue. With motion off, an icon rests before its beat.
 
 **An icon shares its track's cell, never a column of its own.** A table
 column that holds only an image has no minimum width — GitHub caps every image

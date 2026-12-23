@@ -219,6 +219,24 @@ def _mascot(line: str, ordered: list[Paper], cmps: list, run, monday: str) -> st
             f'<p class="hm-bubble">{"".join(says)}</p></div>')
 
 
+# The intro's letters as strokes: each one's width and path on a 56-unit cap
+# height, half a 7.4 stroke in from every edge (`home.css`).
+_LETTERS = {
+    "P": (35.2, "M3.7 52.3V3.7H18.4a13.1 13.1 0 0 1 0 26.2H3.7"),
+    "R": (37.2, "M3.7 52.3V3.7H20.2a12.65 12.65 0 0 1 0 25.3H3.7M19.2 29 33.5 52.3"),
+    "B": (37.2, "M3.7 26.5H20.6a12.9 12.9 0 0 1 0 25.8H3.7V3.7H20a11.4 11.4 0 0 1 0 22.8"),
+    "E": (33.2, "M29.5 3.7H3.7V52.3H29.5M3.7 27.3H27"),
+}
+
+
+def _letter(ch: str) -> str:
+    """One letter of the intro's wordmark. P carries the gradient all four share."""
+    w, d = _LETTERS[ch]
+    clay = ('<linearGradient id="in-clay" gradientUnits="userSpaceOnUse" x1="2" y1="0" x2="34" y2="56">'
+            '<stop offset="0"/><stop offset=".5"/><stop offset="1"/></linearGradient>') if ch == "P" else ""
+    return f'<svg class="hm-in-ltr" viewBox="0 0 {w} 56">{clay}<path d="{d}"/></svg>'
+
+
 def _intro(ordered: list[Paper], cmps: list) -> str:
     """The intro, a screen of its own over the first screen once a session —
     the wordmark, its O the mark, over arXiv ids drifting right to left.
@@ -299,7 +317,8 @@ def _intro(ordered: list[Paper], cmps: list) -> str:
             '<div class="hm-in-foe"><span></span><b></b></div><span class="hm-in-vs">vs</span>'
             f'<svg class="hm-in-pow" viewBox="-60 -60 120 120"><path d="{star(34, 17)}"/>'
             f'<path class="hm-in-core" d="{star(18, 9)}"/>{rays}</svg>'
-            '<p class="hm-in-word">PR<span class="hm-mk hm-in-mk"></span>BE</p></div>'
+            f'<p class="hm-in-word">{_letter("P")}{_letter("R")}<span class="hm-mk hm-in-mk"></span>'
+            f'{_letter("B")}{_letter("E")}</p></div>'
             f'<button class="hm-in-skip" type="button" aria-label="인트로 건너뛰기" title="건너뛰기">{skip}</button>'
             '</div>')
 

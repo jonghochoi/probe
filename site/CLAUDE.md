@@ -98,9 +98,11 @@ the six-kind list in `analysis/AUTHORING.md` R10.
 
 **`components.mark()` has copies.** The README's hero, track icons and
 who-writes-what picture redraw it with their animation inlined
-(`assets/CLAUDE.md`), and `builder/assets/` carries it as `favicon.svg`,
-`favicon-32.png`, `apple-touch-icon.png` and `og.png`. Change the mark here
-and bring all of those into step. The first screen draws it with
+(`assets/CLAUDE.md`), and `builder/assets/og.png` carries it. Change the mark
+here and bring all of those into step. `favicon.svg` is not a copy but a
+close-up portrait of the same character in the deerstalker, and
+`favicon-32.png` and `apple-touch-icon.png` are drawn from it: a change to the
+clay, the hat or the loupe reaches the three of them too. The first screen draws it with
 `wardrobe=True`, whose props and intro beats are the README track icons'
 drawings: a prop or beat changed in a track icon is changed in the wardrobe
 too (`home.js`, `components.py`).
