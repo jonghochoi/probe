@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- `favicon.svg`'s portrait stepped back for a launcher that cuts its own
+       shape: a maskable icon is cropped to a circle, a squircle or a square,
+       and only the centred circle of radius 38.4 is sure to survive. The
+       group's transform keeps both eyes and the loupe's ring inside that
+       circle and no more than that: the hat holds the top two fifths, as it
+       does on the tile, and stepping back further only adds chin. The handle
+       is shorter than the tile's and may run off the tightest crop. The clay,
+       the tweed and the visor run past the frame, so no cut reaches an edge
+       of the drawing.
+
+       The colours and the figure are `favicon.svg`'s; only what has to reach
+       the wider frame is drawn longer. `icon-maskable-512.png` is this file
+       at 512 px, and it is the one that ships. -->
+  <defs>
+    <linearGradient id="clay" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="78" y2="96"><stop offset="0" stop-color="#FFA67A"/><stop offset=".45" stop-color="#E0744B"/><stop offset="1" stop-color="#A83E22"/></linearGradient>
+    <radialGradient id="deep" gradientUnits="userSpaceOnUse" cx="98" cy="126" r="66"><stop offset="0" stop-color="#6E1F0E" stop-opacity=".5"/><stop offset="1" stop-color="#6E1F0E" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tweed" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="80" y2="44"><stop offset="0" stop-color="#C9A67F"/><stop offset=".5" stop-color="#8B6B4E"/><stop offset="1" stop-color="#513824"/></linearGradient>
+    <linearGradient id="visor" gradientUnits="userSpaceOnUse" x1="10" y1="26" x2="86" y2="44"><stop offset="0" stop-color="#8A684D"/><stop offset=".5" stop-color="#5E4430"/><stop offset="1" stop-color="#38251A"/></linearGradient>
+    <linearGradient id="iris" gradientUnits="userSpaceOnUse" x1="0" y1="42" x2="0" y2="74"><stop offset=".3" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBE6D8"/></linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="44" y1="24" x2="92" y2="90"><stop offset="0" stop-color="#7A5646"/><stop offset=".5" stop-color="#3A2016"/><stop offset="1" stop-color="#1B0D07"/></linearGradient>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="50" y1="30" x2="86" y2="78"><stop offset="0" stop-color="#F2FAFF"/><stop offset="1" stop-color="#FFE3CC"/></linearGradient>
+    <pattern id="weave" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0 H9 M0 0 V9" stroke="#4A3322" stroke-width="2" opacity=".35"/></pattern>
+  </defs>
+  <g transform="translate(48 48) scale(0.84) translate(-51 -47)">
+    <rect x="-22" y="-22" width="144" height="154" fill="url(#clay)"/>
+    <rect x="-22" y="-22" width="144" height="154" fill="url(#deep)"/>
+    <circle cx="24" cy="60" r="15.5" fill="#7E2A13" opacity=".35"/>
+    <circle cx="24" cy="58" r="15.5" fill="url(#iris)"/>
+    <circle cx="26.8" cy="57" r="9.3" fill="#22110A"/>
+    <circle cx="30.15" cy="53.47" r="3.16" fill="#FFFFFF"/>
+    <path d="M-22 -22 H118 V31.24 Q48 54.76 -22 31.24 Z" fill="#4A1408" opacity=".35"/>
+    <path d="M-22 -22 H118 V27.24 Q48 50.76 -22 27.24 Z" fill="url(#tweed)"/>
+    <path d="M-22 -22 H118 V27.24 Q48 50.76 -22 27.24 Z" fill="url(#weave)"/>
+    <path d="M48 -22 V-9 C30 0 25 17 24.5 36 M48 -9 C66 0 71 17 71.5 36" fill="none" stroke="#4A3322" stroke-width="2.6" opacity=".55"/>
+    <path d="M-22 22.74 Q48 46.26 118 22.74 V32.24 Q48 55.76 -22 32.24 Z" fill="url(#visor)"/>
+    <path d="M7 34.6 Q24 38.6 42 39.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+    <path d="M77.5 78.2 L84.4 86.2" stroke="#2A150D" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="62" cy="59.4" r="22.5" fill="none" stroke="#5E1D0C" stroke-width="5.9" opacity=".35"/>
+    <circle cx="62" cy="57" r="22.5" fill="url(#glass)" stroke="url(#rim)" stroke-width="5.9"/>
+    <circle cx="64.9" cy="54.5" r="13.2" fill="#22110A"/>
+    <circle cx="69.7" cy="49.4" r="4.5" fill="#FFFFFF"/>
+  </g>
+</svg>

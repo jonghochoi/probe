@@ -12,8 +12,10 @@
        fetched outside the page and cannot read a custom property, so they are
        written out here.
 
-       `favicon-32.png` is this file at 32 px. `apple-touch-icon.png` is it at
-       180 px with the tile's corners square, since iOS rounds them itself. -->
+       `favicon-32.png`, `icon-192.png` and `icon-512.png` are this file at
+       those sizes. `apple-touch-icon.png` is it at 180 px with the tile's
+       corners square, since iOS rounds them itself. `icon-maskable.svg` is
+       the same portrait for a launcher that crops its own shape. -->
   <defs>
     <linearGradient id="clay" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="78" y2="96"><stop offset="0" stop-color="#FFA67A"/><stop offset=".45" stop-color="#E0744B"/><stop offset="1" stop-color="#A83E22"/></linearGradient>
     <radialGradient id="deep" gradientUnits="userSpaceOnUse" cx="80" cy="98" r="48"><stop offset="0" stop-color="#6E1F0E" stop-opacity=".5"/><stop offset="1" stop-color="#6E1F0E" stop-opacity="0"/></radialGradient>

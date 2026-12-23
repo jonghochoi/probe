@@ -63,14 +63,19 @@ ASSET_FILES = ("site.css", "index.css", "scout.css", "lineage.css", "theme.js",
                "brand.js", "nav.js", "paper.js", "compare.js", "memo.js", "highlight.js", "shelf.js",
                "match.js", "palette.js", "filter.js", "hub.js", "scout.js", "cards.js",
                "home.css", "home.js", "pillar.js", "lineage.js")
-# The icons `components.icon_links()` links. Shipped and hashed like everything else
+# The icons `components.icon_links()` links, and the manifest that names the
+# installed app's own. Shipped and hashed like everything else
 # but never scanned for characters: they carry no text the page renders, and
-# two of them are bytes that cannot be decoded as any. `favicon.svg` is the
+# the PNGs are bytes that cannot be decoded as any. `favicon.svg` is the
 # tab icon; the PNGs are what a client that will not take an SVG icon falls
 # back to — 32 px for a tab, and the 180 px opaque tile iOS composites onto
-# the home screen. `og.png` is the 1200×630 card `components.share_meta()`
+# the home screen. The `icon-*` PNGs are what `manifest.webmanifest` gives a
+# launcher: the tile at two sizes, and the maskable one it may crop to its own
+# shape. `og.png` is the 1200×630 card `components.share_meta()`
 # points a link preview at.
-ICON_FILES = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og.png")
+ICON_FILES = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og.png",
+              "manifest.webmanifest", "icon-192.png", "icon-512.png",
+              "icon-maskable-512.png")
 
 
 def asset_text() -> str:

@@ -40,7 +40,7 @@ comment of the file that draws it.
 | `builder/arxivsrc.py` | The LaTeX source arXiv serves, read in memory into the same `Paper` when a paper has no HTML edition — `builder.arxiv` falls back to it, so every flag above works on either |
 | `builder/katex.py`, `katex-render.mjs` | Server-side math, cached by `sha256(tex\|display)` under `.site-cache/` |
 | `builder/fonts.py` | Webfont subsetting — Gowun Dodum merged from its range pieces, Pretendard behind it, JetBrains Mono for code |
-| `builder/assets_out.py`, `builder/assets/` | The site's CSS, JS and icons, copied into the output tree. Each script opens on a comment stating what it owns |
+| `builder/assets_out.py`, `builder/assets/` | The site's CSS, JS, icons and web app manifest, copied into the output tree. Each script opens on a comment stating what it owns |
 | `query.py` | The same records as `corpus.json` and the cards together, from a checkout and on the standard library alone — `python3 site/query.py --help` |
 | `requirements.txt` | Build-time Python dependencies |
 
