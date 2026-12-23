@@ -1,48 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="72" height="96" viewBox="12 0 72 96" role="img" aria-label="PROBE — getting a light-bulb idea">
   <style>
-    .hull   { fill: #E8916F; }
-    .iris   { fill: #FFF6F1; }
-    .pupil  { fill: #2A1A12; }
-    .stem   { stroke: #F0A183; stroke-width: 3.6; stroke-linecap: round; fill: none; }
-    .leaf   { fill: #F0A183; }
+    .hull   { fill: url(#k-hull); }
+    .glow   { fill: url(#k-glow); }
+    .lip    { fill: none; stroke: url(#k-lip); stroke-width: 1.7; stroke-linecap: round; }
+    .cast   { fill: #3A1408; opacity: .2; }
+    .castl  { fill: none; stroke: #3A1408; stroke-linecap: round; opacity: .2; }
+    .sheen  { fill: none; stroke: #FFFFFF; stroke-width: 1.3; stroke-linecap: round; opacity: .55; }
+    .lit    { fill: url(#k-lit); opacity: 0; animation: glow 5s linear infinite; }
+    .shine  { fill: none; stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; opacity: .9; }
+    .iris   { fill: url(#k-iris); }
+    .pupil  { fill: url(#k-pupil); }
+    .stem   { stroke: #E08C66; stroke-width: 4; stroke-linecap: round; fill: none; }
+    .leaf   { fill: url(#k-leaf); }
     .sprout { transform-origin: 48px 27px; animation: sway 3.2s ease-in-out infinite; }
-    .shadow { fill: #F0A183; opacity: .55; }
+    .shadow { fill: url(#k-shadow); }
     @keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
     @keyframes bob  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
 
-    .glass  { fill: #FFF6F1; stroke: #C98A6D; stroke-width: 1.6; animation: glow 5s linear infinite; }
-    .screw  { fill: #A89A92; }
-    .ray    { stroke: #FFD23F; stroke-width: 2.2; stroke-linecap: round; opacity: 0; animation: rays 5s linear infinite; }
-    .fil    { fill: none; stroke: #C98A6D; stroke-width: 1.2; stroke-linecap: round; }
+    .glass  { fill: url(#k-glass); }
+    .screw  { fill: url(#k-screw); }
+    .ray    { stroke: #FFD23F; stroke-width: 2.6; stroke-linecap: round; opacity: 0; animation: rays 5s linear infinite; }
+    .fil    { fill: none; stroke: #C98A6D; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
     .rig    { animation: bob 3.4s ease-in-out infinite; }
     .bulb   { animation: bob 3.4s ease-in-out infinite; }
     .lid    { transform: scaleY(0); transform-origin: 48px 40px; animation: squint 5s ease-in-out infinite; }
-    .eyelid { fill: #E8916F; }
+    .eyelid { fill: url(#k-hull); }
     .pupil  { transform-box: fill-box; transform-origin: center; animation: dil 5s linear infinite; }
-    @keyframes glow   { 0%, 30% { fill: #FFF6F1; } 31% { fill: #FFD23F; } 33% { fill: #FFF6F1; }
-                        37% { fill: #FFD23F; }
-                        38% { fill: #FFF6F1; } 41% { fill: #FFF6F1; } 42%, 86% { fill: #FFD23F; } 87%, 100% { fill: #FFF6F1; } }
+    @keyframes glow   { 0%, 30% { opacity: 0; } 31% { opacity: 1; } 33% { opacity: 0; } 37% { opacity: 1; }
+                        38%, 41% { opacity: 0; } 42%, 86% { opacity: 1; } 87%, 100% { opacity: 0; } }
     @keyframes rays   { 0%, 41% { opacity: 0; } 42% { opacity: 1; } 60% { opacity: .5; } 66% { opacity: 1; }
                         86% { opacity: 1; } 87%, 100% { opacity: 0; } }
     @keyframes squint { 0%, 54% { transform: scaleY(0); } 60%, 84% { transform: scaleY(1); }
                         88%, 100% { transform: scaleY(0); } }
-    @keyframes dil    { 0%, 41% { transform: scale(1); } 44%, 56% { transform: scale(1.25); }
+    @keyframes dil    { 0%, 41% { transform: scale(1); } 44%, 56% { transform: translate(-.8px, 1.2px) scale(1.25); }
                         60%, 100% { transform: scale(1); } }
   </style>
-  <ellipse class="shadow" cx="48" cy="90" rx="20" ry="4"/>
+  <defs>
+    <linearGradient id="k-hull" gradientUnits="userSpaceOnUse" x1="28" y1="26" x2="66" y2="84"><stop offset="0" stop-color="#FFC6A6"/><stop offset=".42" stop-color="#EE9A74"/><stop offset="1" stop-color="#C05C3C"/></linearGradient>
+    <radialGradient id="k-glow" gradientUnits="userSpaceOnUse" cx="36" cy="30" r="34"><stop offset="0" stop-color="#FFF1E4" stop-opacity=".75"/><stop offset="1" stop-color="#FFF1E4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="k-lip" gradientUnits="userSpaceOnUse" x1="22" y1="46" x2="54" y2="30"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".45" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="k-leaf" gradientUnits="userSpaceOnUse" x1="40" y1="9" x2="56" y2="27"><stop offset="0" stop-color="#FFD2B4"/><stop offset="1" stop-color="#E38C64"/></linearGradient>
+    <linearGradient id="k-iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFFAF5"/><stop offset="1" stop-color="#F6DCCB"/></linearGradient>
+    <radialGradient id="k-shadow"><stop offset="0" stop-color="#F0A183" stop-opacity=".8"/><stop offset=".55" stop-color="#F0A183" stop-opacity=".5"/><stop offset="1" stop-color="#F0A183" stop-opacity="0"/></radialGradient>
+    <radialGradient id="k-pupil" cx=".7" cy=".29" r="1"><stop offset=".165" stop-color="#FFFFFF"/><stop offset=".19" stop-color="#24130B"/></radialGradient>
+    <linearGradient id="k-screw" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#CDC4C0"/><stop offset=".5" stop-color="#A89A92"/><stop offset="1" stop-color="#78645C"/></linearGradient>
+    <radialGradient id="k-glass" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#FFFDF6"/><stop offset=".55" stop-color="#FFEFD0"/><stop offset="1" stop-color="#E0A868"/></radialGradient>
+    <radialGradient id="k-lit" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#FFF6C8"/><stop offset=".5" stop-color="#FFD95C"/><stop offset="1" stop-color="#D49523"/></radialGradient>
+  </defs>
+  <ellipse class="shadow" cx="48" cy="89.6" rx="25" ry="5"/>
   <g class="rig">
-    <g class="sprout"><path class="stem" d="M48 26.5 V18.5"/><path class="leaf" d="M48 20.5 C43 20.6, 39.4 17.6, 38.5 13.5 C43.2 13, 47.2 15.6, 48 20.5 Z"/><path class="leaf" d="M48 18.2 C53.2 17.6, 57.6 14, 58.5 9.5 C53.2 9.5, 48.8 13, 48 18.2 Z"/></g>
-    <rect class="hull" x="17" y="27" width="62" height="54" rx="19"/>
-    <g><circle class="iris" cx="36" cy="52" r="11"/><circle class="pupil" cx="38.5" cy="48" r="5"/></g>
-    <g><circle class="iris" cx="60" cy="52" r="11"/><circle class="pupil" cx="62.5" cy="48" r="5"/></g>
-    <g class="lid"><rect class="eyelid" x="23" y="40" width="50" height="9"/></g>
+    <g class="sprout"><path class="stem" d="M48 28 V18.5"/><path class="leaf" d="M48 20.5 C43 20.6, 39.4 17.6, 38.5 13.5 C43.2 13, 47.2 15.6, 48 20.5 Z"/><path class="leaf" d="M48 18.2 C53.2 17.6, 57.6 14, 58.5 9.5 C53.2 9.5, 48.8 13, 48 18.2 Z"/></g>
+    <rect class="hull" x="17" y="27" width="62" height="54" rx="19"/><rect class="glow" x="17" y="27" width="62" height="54" rx="19"/><path class="lip" d="M20.4 47 V46 C20.4 36, 27 30, 36 30 H52"/><circle class="cast" cx="36" cy="53.3" r="11.7"/><circle class="cast" cx="60" cy="53.3" r="11.7"/>
+    <g><circle class="iris" cx="36" cy="52" r="11.7"/><circle class="pupil" cx="38.5" cy="48" r="6.4"/></g>
+    <g><circle class="iris" cx="60" cy="52" r="11.7"/><circle class="pupil" cx="62.5" cy="48" r="6.4"/></g>
+    <g class="lid"><rect class="cast" x="24.6" y="40" width="46.8" height="10.2"/><rect class="eyelid" x="23" y="39.6" width="50" height="9.4"/><rect class="glow" x="23" y="39.6" width="50" height="9.4"/></g>
   </g>
   <g class="bulb">
     <path class="ray" d="M61.1 9.8 L57.8 8.6"/><path class="ray" d="M64.6 5.2 L62.5 2.4"/><path class="ray" d="M70.0 3.5 L70.0 0.0"/><path class="ray" d="M75.4 5.2 L77.5 2.4"/><path class="ray" d="M78.9 9.8 L82.2 8.6"/><path class="ray" d="M79.2 15.5 L82.6 16.4"/><path class="ray" d="M60.8 15.5 L57.4 16.4"/>
-    <path class="glass" d="M70 4 C75 4, 78.5 7.6, 78.5 12.4 C78.5 16, 76 17.6, 74.6 20 L65.4 20 C64 17.6, 61.5 16, 61.5 12.4 C61.5 7.6, 65 4, 70 4 Z"/>
+    <path class="glass" d="M70 3.6 C75.4 3.6, 79 7.4, 79 12.4 C79 16, 76.6 17.8, 75 20.4 L65 20.4 C63.4 17.8, 61 16, 61 12.4 C61 7.4, 64.6 3.6, 70 3.6 Z"/><path class="lit" d="M70 3.6 C75.4 3.6, 79 7.4, 79 12.4 C79 16, 76.6 17.8, 75 20.4 L65 20.4 C63.4 17.8, 61 16, 61 12.4 C61 7.4, 64.6 3.6, 70 3.6 Z"/>
     <path class="fil" d="M67.4 19 L67.4 14.6 L69 12.4 L71 14.6 L72.6 12.4 L72.6 19"/>
-    <rect class="screw" x="65.6" y="20.6" width="8.8" height="2.6" rx="1"/>
-    <rect class="screw" x="66.4" y="23.8" width="7.2" height="2.4" rx="1"/>
+    <path class="shine" d="M63.70 10.89 A6.4 6.4 0 0 1 67.30 6.20"/>
+    <rect class="screw" x="65" y="19.8" width="10" height="3.6" rx="1.8"/><rect class="screw" x="66.2" y="23.2" width="7.6" height="3.4" rx="1.7"/>
   </g>
 </svg>

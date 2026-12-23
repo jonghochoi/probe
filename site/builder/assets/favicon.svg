@@ -1,40 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The PROBE mark as a tab icon: the same character the nav and the
-       masthead carry, at 1/2.365 of `components.mark()`'s own geometry, so a
-       reader who looks from the tab to the header sees one probe rather than
-       two drawings. Every coordinate here is that scale applied to the
-       corresponding number in `mark()` — moving one of them there moves this.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- The PROBE tab icon: the character close up, in the analysis icon's
+       deerstalker, one eye behind its loupe. It is a portrait and not a
+       scaled copy of `components.mark()`: at 16 px a whole figure leaves the
+       eyes a pixel each, so the face fills the tile, the hat fills its top
+       third, and one eye is drawn far larger than the other. What a tab strip
+       is scanned for is those three blocks, tweed, clay and the dark ring.
 
-       No tile behind it. A tile forces a ground colour to be chosen for a
-       strip whose colour the page does not know, and the orange hull already
-       carries the brand on light and dark alike; the silhouette — a rounded
-       hull under one sprout — is what a 16 px tab is scanned for, and a tile
-       squares it away. The sway, the shadow and the smile are dropped: a
-       tab holds still, and at 16 px the pair of eyes is the whole face.
+       The clay, the tweed and the light from the upper left are the README
+       icons' own (`assets/CLAUDE.md`). The tile brings its ground with it, so
+       one set of colours holds on a light strip and a dark one. A favicon is
+       fetched outside the page and cannot read a custom property, so they are
+       written out here.
 
-       The colours are the orange, iris and pupil tokens of `site.css`
-       resolved to sRGB, orange in both of its themes. A favicon is fetched
-       outside the page, so it cannot read a custom property and carries its
-       own `prefers-color-scheme` rule instead.
-
-       Two hyphens in a row close an XML comment, so the token names are
-       spelled out in prose here rather than written as CSS properties. -->
-  <style>
-    .hull, .leaf { fill: #d97756; }
-    .stem  { fill: none; stroke: #d97756; stroke-width: 1.52; stroke-linecap: round; }
-    .iris  { fill: #fffaf7; }
-    .pupil { fill: #2a1a12; }
-    @media (prefers-color-scheme: dark) {
-      .hull, .leaf { fill: #e8916f; }
-      .stem  { stroke: #e8916f; }
-    }
-  </style>
-  <path class="stem" d="M16 7.74 V4.36"/>
-  <path class="leaf" d="M16 5.21 C13.89 5.25 12.36 3.98 11.98 2.25 C13.97 2.04 15.66 3.14 16 5.21 Z"/>
-  <path class="leaf" d="M16 4.24 C18.2 3.98 20.06 2.46 20.44 0.56 C18.2 0.56 16.34 2.04 16 4.24 Z"/>
-  <rect class="hull" x="2.89" y="7.97" width="26.22" height="22.84" rx="8.03"/>
-  <circle class="iris" cx="10.93" cy="18.54" r="4.65"/>
-  <circle class="iris" cx="21.07" cy="18.54" r="4.65"/>
-  <circle class="pupil" cx="10.93" cy="18.54" r="2.11"/>
-  <circle class="pupil" cx="21.07" cy="18.54" r="2.11"/>
+       `favicon-32.png` is this file at 32 px. `apple-touch-icon.png` is it at
+       180 px with the tile's corners square, since iOS rounds them itself. -->
+  <defs>
+    <linearGradient id="clay" gradientUnits="userSpaceOnUse" x1="14" y1="0" x2="78" y2="96"><stop offset="0" stop-color="#FFA67A"/><stop offset=".45" stop-color="#E0744B"/><stop offset="1" stop-color="#A83E22"/></linearGradient>
+    <radialGradient id="deep" gradientUnits="userSpaceOnUse" cx="80" cy="98" r="48"><stop offset="0" stop-color="#6E1F0E" stop-opacity=".5"/><stop offset="1" stop-color="#6E1F0E" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tweed" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="80" y2="44"><stop offset="0" stop-color="#C9A67F"/><stop offset=".5" stop-color="#8B6B4E"/><stop offset="1" stop-color="#513824"/></linearGradient>
+    <linearGradient id="visor" gradientUnits="userSpaceOnUse" x1="10" y1="26" x2="86" y2="44"><stop offset="0" stop-color="#8A684D"/><stop offset=".5" stop-color="#5E4430"/><stop offset="1" stop-color="#38251A"/></linearGradient>
+    <linearGradient id="iris" gradientUnits="userSpaceOnUse" x1="0" y1="42" x2="0" y2="74"><stop offset=".3" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBE6D8"/></linearGradient>
+    <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="44" y1="24" x2="92" y2="90"><stop offset="0" stop-color="#7A5646"/><stop offset=".5" stop-color="#3A2016"/><stop offset="1" stop-color="#1B0D07"/></linearGradient>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="50" y1="30" x2="86" y2="78"><stop offset="0" stop-color="#F2FAFF"/><stop offset="1" stop-color="#FFE3CC"/></linearGradient>
+    <pattern id="weave" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0 H9 M0 0 V9" stroke="#4A3322" stroke-width="2" opacity=".35"/></pattern>
+    <clipPath id="tile"><rect width="96" height="96" rx="23"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="96" height="96" fill="url(#clay)"/>
+    <rect width="96" height="96" fill="url(#deep)"/>
+    <circle cx="24" cy="60" r="15.5" fill="#7E2A13" opacity=".35"/>
+    <circle cx="24" cy="58" r="15.5" fill="url(#iris)"/>
+    <circle cx="26.8" cy="57" r="9.3" fill="#22110A"/>
+    <circle cx="30.15" cy="53.47" r="3.16" fill="#FFFFFF"/>
+    <path d="M-2 2 H98 V37 Q48 49 -2 37 Z" fill="#4A1408" opacity=".35"/>
+    <path d="M-2 -2 H98 V33 Q48 45 -2 33 Z" fill="url(#tweed)"/>
+    <path d="M-2 -2 H98 V33 Q48 45 -2 33 Z" fill="url(#weave)"/>
+    <path d="M48 -2 C30 6 25 20 24.5 36 M48 -2 C66 6 71 20 71.5 36" fill="none" stroke="#4A3322" stroke-width="2.6" opacity=".55"/>
+    <path d="M-2 28.5 Q48 40.5 98 28.5 V38 Q48 50 -2 38 Z" fill="url(#visor)"/>
+    <path d="M7 34.6 Q24 38.6 42 39.4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+    <path d="M5 22 C6 12 13 5 24 4.4" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".4"/>
+  </g>
+  <path d="M77.5 78.2 L86.8 89" stroke="#2A150D" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="62" cy="59.4" r="22.5" fill="none" stroke="#5E1D0C" stroke-width="5.9" opacity=".35"/>
+  <circle cx="62" cy="57" r="22.5" fill="url(#glass)" stroke="url(#rim)" stroke-width="5.9"/>
+  <circle cx="64.9" cy="54.5" r="13.2" fill="#22110A"/>
+  <circle cx="69.7" cy="49.4" r="4.5" fill="#FFFFFF"/>
 </svg>

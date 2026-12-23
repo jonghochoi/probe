@@ -33,13 +33,26 @@
    and where it points the eyes; with no `data-w` the mark is the plain one.
    A prop is placed or worn, never held (`assets/CLAUDE.md`), and its hues
    are the README icons' own, so they hold one value in both themes, like
-   the eyes they sit beside. */
+   the eyes they sit beside. Each hue is one token, and the `w-c-<hue>`
+   gradient `components.py` draws for it runs that token light to deep: the
+   props are the mark's own clay, lit from the same corner. */
 .hm-mk {
   --w-paper: var(--mark-iris); --w-ink: #B06749; --w-tweed: #8B6B4E; --w-tweed-d: #5E4430;
   --w-scouter: #9141AC; --w-lens: #4FD08A; --w-signal: #2EA865; --w-bulb: #F5B700;
   --w-alert: #E5484D; --w-drop: #5AAEE0; --w-stone: #3E9BE0; --w-screw: #9A8C84;
-  --w-glove: #D8343A; --w-frame: #1E1E22; --w-slide: #3E7BD9;
+  --w-glove: #D8343A; --w-frame: #2A2A30; --w-slide: #3E7BD9;
+  --w-clay: #E27A52;
 }
+.probe-mark .w-c stop:nth-child(1) { stop-color: color-mix(in oklab, var(--c), #FFFFFF 42%); }
+.probe-mark .w-c stop:nth-child(2) { stop-color: var(--c); }
+.probe-mark .w-c stop:nth-child(3) { stop-color: color-mix(in oklab, var(--c), #2B0D05 38%); }
+/* Paper and the unlit bulb are near white, so their deep end is a tint of
+   the ink rather than a shade. */
+.probe-mark #w-c-paper stop:nth-child(1) { stop-color: #FFFFFF; }
+.probe-mark #w-c-paper stop:nth-child(3) { stop-color: color-mix(in oklab, var(--w-paper), var(--w-ink) 22%); }
+.probe-mark .w-c-glass stop:nth-child(1) { stop-color: var(--w-paper); }
+.probe-mark .w-c-glass stop:nth-child(2) { stop-color: color-mix(in oklab, var(--w-paper), var(--w-bulb) 18%); }
+.probe-mark .w-c-glass stop:nth-child(3) { stop-color: color-mix(in oklab, var(--w-bulb), var(--w-ink) 45%); }
 .hm-mk .probe-mark .w { opacity: 0; scale: .3; transform-box: fill-box; transform-origin: center;
   transition: opacity .28s ease, scale .5s cubic-bezier(.34, 1.56, .64, 1); }
 .probe-mark[data-w="scout"] .w-scout,
@@ -64,7 +77,7 @@
 .hm-mk .probe-mark[data-w="distinguish"] .pupil { transform: translate(3.6px, -3.2px); }
 .hm-mk .probe-mark[data-w="adapt"] .pupil { transform: translate(0, 3.6px); }
 .hm-mk .probe-mark[data-w="compare"] .pupil  { animation: w-dart 2.6s ease-in-out infinite; }
-/* The party keeps the eyes open and lit — wide pupils with a glint — so it
+/* The party keeps the eyes open and lit — wide pupils — so it
    never reads as the plain mark's own smile, which the mood swap shows
    every few seconds. */
 .hm-mk .probe-mark[data-w="party"] .pupil    { transform-box: fill-box; transform-origin: center; transform: scale(1.2); }
@@ -75,55 +88,67 @@
 /* A costume goes on with a squash, so the change reads as the mark's own. */
 .probe-mark.w-on { transform-origin: 50% 92%; animation: w-squash .55s cubic-bezier(.3, 1.6, .5, 1); }
 
-.probe-mark .w-flap  { fill: var(--w-tweed); stroke: var(--w-tweed-d); stroke-width: 1; }
-.probe-mark .w-cap   { fill: var(--w-tweed); }
+/* What every prop shares: the light along a lit edge, the shade it lays on
+   the hull, and the thickness of a slab under its frame. */
+.probe-mark .w-sheen { fill: none; stroke: #FFFFFF; stroke-width: 1.3; stroke-linecap: round; opacity: .55; }
+.probe-mark .w-thin  { stroke-width: .9; }
+.probe-mark .w-wide  { stroke-width: 2.4; opacity: .4; }
+.probe-mark .w-shine { fill: none; stroke: #FFFFFF; stroke-width: 1.6; stroke-linecap: round; opacity: .8; }
+.probe-mark .w-spec  { fill: #FFFFFF; opacity: .8; }
+.probe-mark .w-castl { fill: none; stroke: #3A1408; stroke-linecap: round; opacity: .2; }
+.probe-mark .w-slab  { fill: color-mix(in oklab, var(--w-ink), #2B0D05 42%); }
+.probe-mark .w-rimf  { fill: url(#w-c-ink) var(--w-ink); }
+
+.probe-mark .w-cap   { fill: url(#w-c-tweed) var(--w-tweed); }
 .probe-mark .w-tweed { fill: url(#w-tw); }
-.probe-mark .w-weave { stroke: var(--w-tweed-d); stroke-width: .7; opacity: .55; }
-.probe-mark .w-visor { fill: var(--w-tweed-d); }
-.probe-mark .w-page  { fill: var(--w-paper); stroke: var(--w-ink); stroke-width: 2; }
-.probe-mark .w-line  { fill: var(--w-ink); opacity: .3; }
-.probe-mark .w-bar   { fill: var(--w-ink); opacity: .55; }
-.probe-mark .w-seam  { fill: none; stroke: var(--w-tweed-d); stroke-width: 1.3; opacity: .75; }
-.probe-mark .w-grip  { stroke: var(--w-tweed-d); stroke-width: 2.6; stroke-linecap: round; }
+.probe-mark .w-weave { stroke: var(--w-tweed-d); stroke-width: 1; opacity: .38; }
+.probe-mark .w-visor { fill: url(#w-c-tweed-d) var(--w-tweed-d); }
+.probe-mark .w-page  { fill: url(#w-c-paper) var(--w-paper); }
+.probe-mark .w-line  { fill: var(--w-ink); opacity: .4; }
+.probe-mark .w-bar   { fill: url(#w-c-clay) var(--w-clay); }
+.probe-mark .w-seam  { fill: none; stroke: var(--w-tweed-d); stroke-width: 1.7; stroke-linecap: round; opacity: .55; }
+.probe-mark .w-grip  { stroke: url(#w-c-tweed-d) var(--w-tweed-d); stroke-width: 4; stroke-linecap: round; }
 .probe-mark .w-disc  { fill: var(--w-paper); }
 .probe-mark .w-ridge { fill: none; stroke: var(--w-alert); stroke-width: 1; stroke-linecap: round; }
 .probe-mark .w-loupe { transform: translate(38px, 73px); }
 .probe-mark .w-print { opacity: 0; }
 .probe-mark .w-lift  { transform-box: view-box; transform-origin: 48px 36px; }
-.probe-mark .w-stone { fill: var(--w-stone); fill-opacity: .14; stroke: var(--w-ink); stroke-width: 1.6; }
-.probe-mark .w-ring  { fill: none; stroke: var(--w-alert); stroke-width: 2.4; stroke-dasharray: 100;
+.probe-mark .w-stone { fill: url(#w-c-stone) var(--w-stone); fill-opacity: .2; }
+.probe-mark .w-hoop  { fill: none; stroke: url(#w-c-ink) var(--w-ink); stroke-width: 2.8; }
+.probe-mark .w-ring  { fill: none; stroke: url(#w-c-alert) var(--w-alert); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100;
   stroke-dashoffset: 100; animation: w-draw 2.6s ease-out infinite; }
-.probe-mark .w-mast  { fill: none; stroke: var(--w-scouter); stroke-width: 2.6; stroke-linecap: round; }
-.probe-mark .w-rim   { fill: var(--w-scouter); }
-.probe-mark .w-glass { fill: var(--w-lens); fill-opacity: .42; animation: w-alarm 3s linear infinite; }
-.probe-mark .w-shine { fill: var(--w-paper); opacity: .55; }
-.probe-mark .w-sig   { fill: var(--w-signal); }
+.probe-mark .w-scout .w-rimf { fill: url(#w-c-scouter) var(--w-scouter); }
+.probe-mark .w-mring { fill: none; stroke: url(#w-c-scouter) var(--w-scouter); stroke-width: 4; }
+.probe-mark .w-glass { fill: url(#w-c-lens) var(--w-lens); fill-opacity: .42; animation: w-alarm 3s linear infinite; }
+.probe-mark .w-scout .w-shine { stroke-width: 2.4; }
+.probe-mark .w-ball  { fill: url(#w-c-signal) var(--w-signal); }
 .probe-mark .w-wave  { fill: none; stroke: var(--w-signal); stroke-width: 2.2; stroke-linecap: round;
   animation: w-sig 1.4s linear infinite; }
 .probe-mark .w-w2    { animation-delay: .25s; }
-.probe-mark .w-ray   { stroke: var(--w-bulb); stroke-width: 2.2; stroke-linecap: round; animation: w-rays 3.6s linear infinite; }
-.probe-mark .w-bulbglass { fill: var(--w-paper); stroke: var(--w-ink); stroke-width: 1.6; animation: w-glow 3.6s linear infinite; }
-.probe-mark .w-fil   { fill: none; stroke: var(--w-ink); stroke-width: 1.2; stroke-linecap: round; }
-.probe-mark .w-screw { fill: var(--w-screw); }
+.probe-mark .w-ray   { stroke: var(--w-bulb); stroke-width: 2.6; stroke-linecap: round; animation: w-rays 3.6s linear infinite; }
+.probe-mark .w-bulbglass { fill: url(#w-c-glass) var(--w-paper); }
+.probe-mark .w-lit   { fill: url(#w-c-lit) var(--w-bulb); opacity: 0; animation: w-glow 3.6s linear infinite; }
+.probe-mark .w-fil   { fill: none; stroke: var(--w-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.probe-mark .w-screw { fill: url(#w-c-screw) var(--w-screw); }
 .probe-mark .w-closed { fill: none; stroke: var(--mark-pupil); stroke-width: 3.4; stroke-linecap: round; }
 .probe-mark .w-z     { fill: var(--text-muted); font: 700 11px var(--mono); animation: w-z 2.8s ease-out infinite; }
 .probe-mark .w-z:nth-child(2) { font-size: 13px; animation-delay: .9s; }
 .probe-mark .w-z:nth-child(3) { font-size: 15px; animation-delay: 1.8s; }
-.probe-mark .w-drop  { fill: var(--w-drop); transform-box: fill-box; animation: w-drip 1.8s ease-in infinite; }
-.probe-mark .w-caltop { fill: var(--w-alert); }
-.probe-mark .w-calx  { stroke: var(--w-alert); stroke-width: 2; stroke-linecap: round; }
-.probe-mark .w-cone  { fill: var(--w-alert); }
-.probe-mark .w-band  { fill: var(--w-bulb); }
-.probe-mark .w-brim  { fill: var(--w-bulb); stroke: var(--w-ink); stroke-width: 1; }
-.probe-mark .w-pom   { fill: var(--w-paper); stroke: var(--w-bulb); stroke-width: 1.6; }
-.probe-mark .w-glint { fill: var(--w-paper); }
+.probe-mark .w-drop  { fill: var(--w-drop); }
+.probe-mark .w-sweat > * { transform-box: fill-box; animation: w-drip 1.8s ease-in infinite; }
+.probe-mark .w-caltop { fill: url(#w-c-alert) var(--w-alert); }
+.probe-mark .w-calx  { stroke: var(--w-alert); stroke-width: 2.8; stroke-linecap: round; }
+.probe-mark .w-cone { fill: url(#w-c-alert) var(--w-alert); }
+.probe-mark .w-band { fill: url(#w-c-bulb) var(--w-bulb); }
+.probe-mark .w-brim { fill: url(#w-c-bulb) var(--w-bulb); }
+.probe-mark .w-pom { fill: url(#w-c-paper) var(--w-paper); }
 /* Each piece drifts a short way down past the spot it is drawn at, so with
    motion off the pieces rest scattered down both sides. */
 .probe-mark .w-cf    { animation: w-fall 2.4s linear infinite; }
-.probe-mark .w-cf0 { fill: var(--w-alert); }
-.probe-mark .w-cf1 { fill: var(--w-stone); animation-delay: -.6s; }
-.probe-mark .w-cf2 { fill: var(--w-bulb); animation-delay: -1.2s; }
-.probe-mark .w-cf3 { fill: var(--w-signal); animation-delay: -1.8s; }
+.probe-mark .w-cf0 { fill: url(#w-c-alert) var(--w-alert); }
+.probe-mark .w-cf1 { fill: url(#w-c-stone) var(--w-stone); animation-delay: -.6s; }
+.probe-mark .w-cf2 { fill: url(#w-c-bulb) var(--w-bulb); animation-delay: -1.2s; }
+.probe-mark .w-cf3 { fill: url(#w-c-signal) var(--w-signal); animation-delay: -1.8s; }
 
 /* 분석 — the analysis icon's cycle: the loupe scans, a print turns up in it,
    and the eyes go wide as the hat lifts. The hat covers the sprout, so the
@@ -156,30 +181,30 @@
    adaptation icons' props and their cycles, keyframes and all. The walk runs
    each cycle on a loop; the intro runs it once (`--wd`, `--wi`). */
 .probe-mark[data-w="distinguish"], .probe-mark[data-w="adapt"] { --wd: 7s; --wi: infinite; }
-.probe-mark .w-hb    { fill: var(--w-glove); }
-.probe-mark .w-gl    { fill: var(--w-glove); }
-.probe-mark .w-gls   { stroke: var(--w-paper); stroke-width: 1.2; stroke-linecap: round; fill: none; opacity: .55; }
-.probe-mark .w-cuff  { fill: var(--w-paper); }
-.probe-mark .w-peye  { fill: var(--w-paper); stroke: var(--w-ink); stroke-width: 1; }
-.probe-mark .w-ppup  { fill: var(--mark-pupil); transform-box: fill-box; transform-origin: center; }
-.probe-mark .w-pbrow { stroke: var(--w-ink); stroke-width: 1.4; stroke-linecap: round; fill: none; opacity: 0; }
-.probe-mark .w-pdrop { fill: var(--w-stone); opacity: 0; }
-.probe-mark .w-pow   { fill: var(--w-bulb); stroke: var(--w-alert); stroke-width: 1.2; stroke-linejoin: round; opacity: 0;
+.probe-mark .w-hb  { fill: url(#w-c-glove) var(--w-glove); }
+.probe-mark .w-gl  { fill: url(#w-c-glove) var(--w-glove); }
+.probe-mark .w-gls   { stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; fill: none; opacity: .6; }
+.probe-mark .w-cuff { fill: url(#w-c-paper) var(--w-paper); }
+.probe-mark .w-peye  { fill: url(#probe-iris) var(--w-paper); stroke: var(--w-ink); stroke-width: 1; }
+.probe-mark .w-ppup  { fill: url(#probe-pupil) var(--mark-pupil); transform-box: fill-box; transform-origin: center; }
+.probe-mark .w-pbrow { stroke: var(--w-ink); stroke-width: 1.7; stroke-linecap: round; fill: none; opacity: 0; }
+.probe-mark .w-pdrop { fill: url(#w-c-stone) var(--w-stone); opacity: 0; }
+.probe-mark .w-pow   { fill: url(#w-c-bulb) var(--w-bulb); stroke: var(--w-alert); stroke-width: 1.6; stroke-linejoin: round; opacity: 0;
   transform-box: fill-box; transform-origin: center; }
-.probe-mark .w-star  { fill: var(--w-bulb); opacity: 0; }
+.probe-mark .w-star  { fill: url(#w-c-bulb) var(--w-bulb); stroke: var(--w-bulb); stroke-width: .8; stroke-linejoin: round; opacity: 0; }
 .probe-mark :is(.w-reel, .w-spin) { transform-box: fill-box; transform-origin: center; }
 .probe-mark .w-tails { transform-origin: 19.6px 35.4px; }
-.probe-mark .w-arm   { stroke: var(--w-frame); stroke-width: 2.6; stroke-linecap: round; fill: none; }
-.probe-mark .w-acet  { fill: #FFFFFF; fill-opacity: .1; stroke: var(--w-frame); stroke-width: 3; }
+.probe-mark .w-arm   { stroke: url(#w-c-frame) var(--w-frame); stroke-width: 3.4; stroke-linecap: round; fill: none; }
+.probe-mark .w-acet  { fill: #FFFFFF; fill-opacity: .1; stroke: url(#w-c-frame) var(--w-frame); stroke-width: 3.4; }
 .probe-mark .w-sglint { stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; fill: none; opacity: 0; }
-.probe-mark .w-leg   { stroke: var(--w-ink); stroke-width: 2.2; stroke-linecap: round; fill: none; }
-.probe-mark .w-scrf  { fill: none; stroke: var(--w-ink); stroke-width: 2; }
-.probe-mark .w-sg    { fill: var(--w-paper); }
-.probe-mark .w-sb    { fill: var(--w-slide); }
-.probe-mark .w-sy    { fill: var(--w-bulb); }
-.probe-mark .w-sn    { fill: var(--w-signal); }
-.probe-mark .w-sp    { fill: var(--w-scouter); }
-.probe-mark .w-sr    { fill: var(--w-alert); }
+.probe-mark .w-leg   { stroke: url(#w-c-ink) var(--w-ink); stroke-width: 3.6; stroke-linecap: round; fill: none; }
+.probe-mark .w-scrf  { fill: none; stroke: url(#w-c-ink) var(--w-ink); stroke-width: 3.2; }
+.probe-mark .w-sg  { fill: url(#w-c-paper) var(--w-paper); }
+.probe-mark .w-sb  { fill: url(#w-c-slide) var(--w-slide); }
+.probe-mark .w-sy  { fill: url(#w-c-bulb) var(--w-bulb); }
+.probe-mark .w-sn  { fill: url(#w-c-signal) var(--w-signal); }
+.probe-mark .w-sp  { fill: url(#w-c-scouter) var(--w-scouter); }
+.probe-mark .w-sr  { fill: url(#w-c-alert) var(--w-alert); }
 .probe-mark .w-sd    { fill: var(--w-ink); opacity: .45; }
 .probe-mark .w-sw    { fill: #FFFFFF; }
 .probe-mark .w-se    { stroke: var(--w-ink); stroke-width: 1.3; opacity: .5; fill: none; }
@@ -234,8 +259,8 @@
 @keyframes w-draw   { 0%, 78% { stroke-dashoffset: 100; opacity: 0; } 79% { opacity: 1; } 90%, 100% { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes w-alarm  { 0%, 55% { fill-opacity: .42; } 60%, 70% { fill-opacity: .85; } 65%, 75%, 100% { fill-opacity: .42; } }
 @keyframes w-sig    { 0%, 30% { opacity: 0; } 45%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes w-glow   { 0%, 25% { fill: var(--w-paper); } 27% { fill: var(--w-bulb); } 30% { fill: var(--w-paper); }
-                      34% { fill: var(--w-bulb); } 36% { fill: var(--w-paper); } 40%, 88% { fill: var(--w-bulb); } 92%, 100% { fill: var(--w-paper); } }
+@keyframes w-glow   { 0%, 25% { opacity: 0; } 27% { opacity: 1; } 30% { opacity: 0; }
+                      34% { opacity: 1; } 36% { opacity: 0; } 40%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
 @keyframes w-rays   { 0%, 39% { opacity: 0; } 40%, 88% { opacity: 1; } 92%, 100% { opacity: 0; } }
 @keyframes w-z      { 0% { opacity: 0; translate: 0 6px; } 30% { opacity: 1; } 100% { opacity: 0; translate: 8px -14px; } }
 @keyframes w-drip   { 0%, 20% { translate: 0 0; opacity: 1; } 90% { translate: 0 18px; opacity: 1; } 100% { translate: 0 20px; opacity: 0; } }
@@ -244,7 +269,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-mk .probe-mark, .hm-mk .probe-mark * { animation: none !important; transition: none !important; }
   .probe-mark .w-wave, .probe-mark .w-ray, .probe-mark .w-z, .probe-mark .w-ring { opacity: 1; stroke-dashoffset: 0; }
-  .probe-mark[data-w="idea"] .w-bulbglass { fill: var(--w-bulb); }
+  .probe-mark[data-w="idea"] .w-lit { opacity: 1; }
 }
 
 .hm-two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.2rem; }
@@ -477,14 +502,21 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-bar { transform: scaleX(1); }
 .hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-q { opacity: 0; }
 
-/* The wordmark, the mark standing in for its O. The mark keeps its own
-   96-unit box; the slot is sized to the hull and sprout, so the box hangs
-   past it on every side. */
+/* The wordmark, the mark standing in for its O. Its letters are drawn, not
+   set (`pages._LETTERS`): round ends and one soft light from above sit beside
+   the clay, and no edge, gloss or shadow of theirs competes with it. The mark
+   keeps its own 96-unit box; the slot is sized to the hull and sprout, so
+   the box hangs past it on every side. */
 .hm-in-word {
   position: absolute; left: 0; right: 0; top: 38%; transform: translateY(-50%); margin: 0;
-  text-align: center; font: 200 clamp(88px, 14vw, 216px) / 1 var(--mono); letter-spacing: .02em; white-space: nowrap;
+  display: flex; justify-content: center; align-items: flex-end; gap: .1em; font-size: clamp(88px, 14vw, 216px); line-height: 1;
 }
-.hm-in .hm-in-mk { display: inline-block; position: relative; width: .87em; height: 1em; margin: 0 .04em; vertical-align: -.03em; }
+.hm-in-ltr { flex: none; height: .731em; margin-bottom: .03em; }
+.hm-in-ltr path { fill: none; stroke: url(#in-clay); stroke-width: 7.4; stroke-linecap: round; stroke-linejoin: round; }
+.hm-in-ltr stop { stop-color: var(--in-ink); }
+.hm-in-ltr stop:first-child { stop-color: #FFF8F3; }
+.hm-in-ltr stop:last-child { stop-color: #EFC6B4; }
+.hm-in .hm-in-mk { flex: none; position: relative; width: .87em; height: 1em; }
 .hm-in .hm-in-mk .probe-mark { position: absolute; left: -.197em; top: -.092em; width: 1.263em; height: 1.263em; }
 .hm-in .probe-mark .shadow { display: none; }
 
@@ -517,7 +549,7 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-mk .probe-mark .w-pages > :nth-child(2) .w-ring { animation-delay: .1s; }
 .hm-mk .probe-mark .w-pages > :nth-child(3) .w-ring { animation-delay: .2s; }
 .hm-in .hm-mk .probe-mark[data-w="compare"] .rig { animation: in-hop 5s cubic-bezier(.3, 1.5, .6, 1) both; }
-.hm-in .hm-mk .probe-mark[data-w="idea"] .w-bulbglass { animation: in-glow 4.6s linear both; }
+.hm-in .hm-mk .probe-mark[data-w="idea"] .w-lit { animation: in-glow 4.6s linear both; }
 .hm-in .hm-mk .probe-mark[data-w="idea"] .w-ray { animation: in-rays 4.6s linear both; }
 .hm-in .hm-mk .probe-mark[data-w="idea"] .pupil { animation: in-eureka 4.6s linear both; }
 .hm-in .hm-mk .probe-mark[data-w="idea"] .joy { animation: in-joy 4.6s cubic-bezier(.3, 1.6, .5, 1) both; }
@@ -544,9 +576,8 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 @keyframes in-draw   { 0%, 69% { stroke-dashoffset: 100; opacity: 0; } 70% { opacity: 1; } 86%, 100% { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes in-hop    { 0%, 72% { translate: 0 0; } 80% { translate: 0 -7px; } 88% { translate: 0 0; }
                        94% { translate: 0 -2px; } 100% { translate: 0 0; } }
-@keyframes in-glow   { 0%, 18% { fill: var(--w-paper); } 22% { fill: var(--w-bulb); } 26% { fill: var(--w-paper); }
-                       38% { fill: var(--w-bulb); } 41% { fill: var(--w-paper); } 52% { fill: var(--w-bulb); }
-                       55%, 66% { fill: var(--w-paper); } 70%, 100% { fill: var(--w-bulb); } }
+@keyframes in-glow   { 0%, 18% { opacity: 0; } 22% { opacity: 1; } 26% { opacity: 0; } 38% { opacity: 1; } 41% { opacity: 0; }
+                       52% { opacity: 1; } 55%, 66% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes in-rays   { 0%, 69% { opacity: 0; } 70%, 100% { opacity: 1; } }
 @keyframes in-eureka { 0%, 69% { opacity: 1; } 71%, 100% { opacity: 0; } }
 @keyframes in-joy    { 0%, 69% { opacity: 0; scale: .6; } 73% { opacity: 1; scale: 1.15; } 80%, 100% { opacity: 1; scale: 1; } }
