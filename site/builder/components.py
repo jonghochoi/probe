@@ -589,11 +589,18 @@ def icon_links(up: str) -> str:
     an SVG icon gets instead, listed after it so the SVG wins wherever both
     are understood. `theme-color` tints the browser chrome around the page on
     the platforms that paint it, and is a pair because the page itself is.
+
+    The manifest is what lets Chrome install the site as an app; without one
+    it offers a shortcut and nothing more. It names its own icons, and its
+    addresses are relative to itself, so it holds under `/probe/` and under a
+    local `--serve` alike. There is no service worker: installing does not
+    need one, and a cache of its own would answer with yesterday's pages.
     """
     return "\n".join([
         f'<link rel="icon" type="image/svg+xml" href="{asset(f"{up}assets/favicon.svg")}">',
         f'<link rel="icon" type="image/png" sizes="32x32" href="{asset(f"{up}assets/favicon-32.png")}">',
         f'<link rel="apple-touch-icon" sizes="180x180" href="{asset(f"{up}assets/apple-touch-icon.png")}">',
+        f'<link rel="manifest" href="{asset(f"{up}assets/manifest.webmanifest")}">',
         '<meta name="theme-color" content="#faf7f5" media="(prefers-color-scheme: light)">',
         '<meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)">',
     ])
