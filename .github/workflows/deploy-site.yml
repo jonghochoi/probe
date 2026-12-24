@@ -100,7 +100,7 @@ jobs:
             site-cache-
 
       - name: Build
-        run: python3 site/build-site.py --out .site --strict --scout-figures --gap-titles
+        run: python3 site/build-site.py --out .site --strict --scout-figures
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
