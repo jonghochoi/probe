@@ -52,11 +52,11 @@ of one height, so moving between them moves nothing but the words.
 **계보 is read, never written.** `builder/lineage.py` draws only what the
 rewrites already say — a `probe-lineage` rail entry and an arXiv link in the
 prose — so no file exists to keep in step with the corpus. It is a tab of a
-paper's page — what that paper stands on and what stands on it — and one list
-at the foot of the analysis list, 빈자리: the papers several rewrites stand on
-that the corpus has no rewrite of. There is no page of the whole graph and no
-ranking of what to read. A partial build (`--only`) prints neither, since a
-corner of the corpus shows every paper's ancestors as missing.
+paper's page — what that paper stands on and what stands on it — and nothing
+else: there is no page of the whole graph, no list of the papers the corpus
+has not rewritten and no ranking of what to read. A partial build (`--only`)
+prints none, since a corner of the corpus shows every paper's ancestors as
+missing.
 
 **Reader state never reaches the build.** 즐겨찾기, the 읽음 mark, 책갈피, memos,
 형광펜 marks, view and theme settings and what the first screen's mascot has
@@ -140,11 +140,9 @@ modules free of a third-party import at module scope.
 
 **The build reaches the network only when asked.** `--scout-figures` fetches
 the arXiv HTML of each written-up scouted paper to pick its overview figure,
-and every answer stays in `scout-figures.json` under `.site-cache/`;
-`--gap-titles` asks arXiv's metadata API for the title of each paper 빈자리
-prints, kept in `arxiv-titles.json` beside it. Without a flag the build prints
-what its cache holds: a paper it lacks shows no figure, or its rail name with
-no title. A paper arXiv cannot reach is not remembered, so the next fetch asks
+and every answer stays in `scout-figures.json` under `.site-cache/`. Without
+the flag the build prints what its cache holds: a paper it lacks shows no
+figure. A paper arXiv cannot reach is not remembered, so the next fetch asks
 again.
 
 **`corpus.json` carries front matter and relations, never bodies.** It exists

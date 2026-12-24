@@ -11,9 +11,7 @@ right. `near_svg` is that as inline SVG whose every node is a link, so the tab
 reads without a script; `assets/lineage.js` replaces it with the same three
 columns as cells. Only the paper's own edges are drawn — a neighbour's
 neighbours would read as a path the paper's ideas travelled, and the graph
-makes no such claim. `gaps` is the one reading of the whole: the papers
-several rewrites stand on that the corpus has no rewrite of, which the
-analysis list prints at its foot.
+makes no such claim.
 
 An edge is one of two kinds, and the drawings keep them apart. A **rail** edge
 joins a paper to one its lineage rail names — a claim that the two are one
@@ -36,9 +34,6 @@ from html import escape
 from .corpus import _ARXIV_IN_BODY, Paper
 
 RAIL, TEXT = "rail", "text"
-# How many rewrites must stand on a paper with no rewrite before the corpus
-# counts it as a gap: one rewrite's private ancestor is that rewrite's own.
-SHARED = 2
 OUTSIDE = "outside"          # the lane of a paper with no rewrite
 # A node outside the corpus links to arXiv, which is another site.
 _NEW_TAB = ' target="_blank" rel="noopener noreferrer"'
@@ -124,19 +119,6 @@ def build(papers: list[Paper], name) -> Graph:
         for aid in set(_ARXIV_IN_BODY.findall(p.body)) - railed - {p.stem}:
             g.link(aid, p.stem, TEXT)
     return g
-
-
-def gaps(g: Graph) -> list[tuple[Node, list[Node]]]:
-    """빈자리 — the papers with no rewrite that `SHARED` rewrites or more stand
-    on, each with those rewrites, the most stood-on first.
-
-    The one thing the graph says about the corpus as a whole: what it leans on
-    and has not written.
-    """
-    rows = [(node, [g.nodes[c] for c in g.children(nid)])
-            for nid, node in g.nodes.items()
-            if node.paper is None and len(g.down.get(nid, {})) >= SHARED]
-    return sorted(rows, key=lambda row: (-len(row[1]), row[0].id))
 
 
 def _clip(text: str, limit: int) -> str:

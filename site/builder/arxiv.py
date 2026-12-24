@@ -82,7 +82,7 @@ _APPENDIX_ID = re.compile(r"^A\d+\b")
 # A superscript of digits, signs or parentheses rises to its Unicode form
 # (`RT²C`, `M²`); one with a character that has no such form stays on the line
 # whole, since half-raised text reads as neither. One rule for a title from
-# the HTML edition (`<sup class="ltx_sup">`) and from arXiv's metadata
+# the HTML edition (`<sup class="ltx_sup">`) and from a scouting report
 # (`arxivtitles.plain_title`), so the same paper prints the same name.
 _SUPER = str.maketrans("0123456789+-=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ")
 
