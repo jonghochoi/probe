@@ -540,7 +540,7 @@ two answers about the paper itself.
 - One run scores Methodology, Real and Reproducibility **once per paper**,
   across every pillar it runs, and records them with their evidence in the
   run file (§8). Every report of the run prints those three.
-- A paper already scored in a report dated within the ~8-week
+- A paper already scored in a report dated within the 14-day
   de-duplication window, before this run's date, **keeps** that report's
   three — the most recent date, and on one date the lowest pillar number. A
   score line and a 📋 row carry all three, and no other line is a source:
@@ -600,7 +600,7 @@ which move with what the operator reads and what the field puts out:
   first `SEEDS` rows (`site/builder/corpus.py`) are the **seeds** the
   citation pass expands: what was read last is the current interest.
 - **The pillar's recent finds** — every paper its own reports surfaced in
-  the de-duplication window, ~8 weeks.
+  the de-duplication window, 14 days.
 
 A paper read long ago stays in the first set, so novelty is never read
 against the newest papers alone; the second keeps the bar at the frontier

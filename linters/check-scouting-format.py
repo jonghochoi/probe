@@ -105,7 +105,7 @@ def _label_ok(repro: int, label: str | None) -> bool:
 # an earlier judgement of them is kept from (AUTHORING §5-4).
 _SCORES = ("R", "N", "M", "Real", "Repro")
 _PAPER_DIMENSIONS = ("M", "Real", "Repro")
-_CARRY_WINDOW_DAYS = 56
+_CARRY_WINDOW_DAYS = 14
 _ARXIV_ID = re.compile(r"arxiv\.org/abs/(\d{4}\.\d{4,5})")
 
 # A paper header after `논문 N`: nothing for a medal, the 🌱 tag for the pick.
