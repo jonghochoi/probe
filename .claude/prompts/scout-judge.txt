@@ -15,7 +15,7 @@ with the `RUN=/tmp/probe-scout/<date>;` your instruction gave.
    pillars kept it.
 2. KEEP what an earlier report decided — for each id,
      `grep -n '<id>' scouting/P*/*.md`
-   over the reports dated within ~8 weeks before the run date. AUTHORING
+   over the reports dated within the 14 days before the run date. AUTHORING
    §5-4 names what each kind of line carries. Take the most recent date's
    source, and on one date the lowest pillar's, and keep the dimensions it
    carries; each reads `<pillar> <date> 판정 유지` as its evidence.

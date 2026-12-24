@@ -23,13 +23,13 @@ SOURCES — four, read-only, with DIFFERENT jobs. Do not collapse them.
    `## 2. Open Questions` — what Relevance is read against.
 
 2. **`scouting/P<n>/*.md` — this pillar's recent reports**, at three depths:
-     · DE-DUPLICATION — the last ~8 weeks, ids only:
+     · DE-DUPLICATION — the last 14 days, ids only:
          `grep -ho 'arxiv.org/abs/[0-9.]*' scouting/P<n>/*.md | sort -u`
-       bounded to the files inside the window. Pass 1 reaches 8 weeks back,
-       so a shorter window lets a surfaced paper return as "new".
-     · The 🔄 section — the last ~2 weeks, read in full. Every claim it
-       makes about re-appearance is quantified over the ~8-week window.
-     · NOVELTY — the same ~8 weeks, what each surfaced paper is: a medal's
+       bounded to the files inside the window. Both passes reach 14 days
+       back, so a shorter window lets a surfaced paper return as "new".
+     · The 🔄 section — the same 14 days, read in full. Every claim it
+       makes about re-appearance is quantified over that window.
+     · NOVELTY — the same 14 days, what each surfaced paper is: a medal's
        or 🌱's bold title line, a 📋 row's name and 한 줄 근거. These are
        the recent finds AUTHORING §5-6 reads Novelty against beside
        SOURCE 4, so `why_N` may name one of them.
@@ -52,7 +52,7 @@ PHASE SCOUT
    contract) and §6 (the `Papers scanned:` line) — the rest of the contract
    is the report's form, which WRITE reads.
 2. RETRIEVE — the two passes under RETRIEVAL below. Each drops a candidate
-   whose id is in `analysis/` or in the ~8-week id list; the Anti-topics filter what survives, except that the 🌱 proposal
+   whose id is in `analysis/` or in the 14-day id list; the Anti-topics filter what survives, except that the 🌱 proposal
    is never dropped for being in the slot's field (AUTHORING §5-6).
 3. SCORE Relevance and Novelty only, by the level tables of AUTHORING §5-6
    — the judge scores the other three. `why_R` names the question and
@@ -89,7 +89,7 @@ PHASE WRITE
 1. READ `scouting/AUTHORING.md` end to end, `scouting/templates/report.md`,
    `$RUN/P<n>.candidates.json`, `$RUN/P<n>.plan.json` and `$RUN/judged.json`
    — the Reproducibility quote for each score line and the Methodology
-   evidence behind each 🔍 `재검토 조건` live there — and the last ~2 weeks of
+   evidence behind each 🔍 `재검토 조건` live there — and the last 14 days of
    `scouting/P<n>/` in full for 🔄.
 2. WRITE `scouting/P<n>/<run date>.md` directly in Korean, into the
    template's form, with the plan's papers in the plan's places and the
@@ -154,9 +154,9 @@ thought about. A candidate either pass finds is scored by the same tables.
    A response carrying `next` was cut at the 1,000 cap, which is not a
    failure. A response stays on disk and is never printed — a widely cited
    seed's reaches megabytes. Reduce the pillar's seeds at once, in one Bash
-   call, to one line per citing paper of the past 8 weeks that has an arXiv
+   call, to one line per citing paper of the past 14 days that has an arXiv
    id:
-     RUN=/tmp/probe-scout/<date>; since=$(date -d '<date> -56 days' +%F)
+     RUN=/tmp/probe-scout/<date>; since=$(date -d '<date> -14 days' +%F)
      for id in <the pillar's seed ids>; do cat "$RUN/s2/$id.citations.json"; done | jq -r --arg s "$since" '.data[].citingPaper | select((.publicationDate // "") >= $s and .externalIds.ArXiv != null) | [.externalIds.ArXiv, .publicationDate, .title] | @tsv' | sort -u -t "$(printf '\t')" -k1,1 > "$RUN/P<n>.cited.tsv"; wc -l < "$RUN/P<n>.cited.tsv"
    Drop the de-duplicated ids from that file before reading it, then read it
    in slices of at most 250 lines. Rank the titles by semantic relevance to
@@ -223,7 +223,7 @@ What nothing parses (AUTHORING §9):
   - Did every arXiv id come from a response you actually received? (a
     fabricated id is the one unrecoverable failure)
   - Is every surfaced paper absent from `analysis/` and from the pillar's
-    last ~8 weeks of reports?
+    last 14 days of reports?
   - Is every paper the plan surfaces surfaced, and fewer than three said,
     never padded? (§5-1)
   - Does every (b) answer its six labels from the paper's introduction, every
