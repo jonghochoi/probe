@@ -95,6 +95,10 @@ Act 1 starts at the question that puts these papers on one table.
 `#` is the thesis: what emerges from reading them together, in one sentence.
 Not a title, and not a summary of any one paper.
 
+The four act headings are your scaffold. The page prints a fixed noun in the
+place of each — 질문, 공통, 갈림, 시사점 — so nothing a reader needs may live
+only in an act's heading.
+
 The contents list the drawn pieces each act carries (a figure tab's question,
 a timeline's or flow's title, a matrix's head) as stops, so write those
 titles as what a reader returning to the page would look for.

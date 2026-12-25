@@ -9,7 +9,7 @@ from __future__ import annotations
 import html
 import re
 
-from . import assets_out
+from . import assets_out, fonts
 
 # Where the repository lives. The nav links it on every page, and `pages.py`
 # builds the blob and Discussions URLs off the same string — one name for the
@@ -386,34 +386,14 @@ def mark(size: int, wardrobe: bool = False) -> str:
     )
 
 
-def mast(*, eyebrow: str, title: str, count: str = "") -> str:
-    """The masthead card every list page opens on.
+def page_name(name: str) -> str:
+    """A list page's `h1`, for a screen reader only.
 
-    One frame for the four destinations the nav names, because they are one
-    level of the site and a card that changed shape between them would say
-    otherwise — and the same poster card a paper's header is, so a list and
-    the page it opens stand on one panel. Two things and no third: what this
-    surface is, and what it does.
-    Nothing sits beside the title — the list under the card is what the page
-    is for, and anything set there either repeats that list or argues for it,
-    when the list makes its own case one scroll down.
-
-    `count` is the exception the analysis list earns — the pair it prints beside its
-    title for a reader whose filter bar has not arrived — and it is the only
-    number any masthead carries, because it is the only one the build has. What
-    this browser has kept is not a fact this generator holds.
+    The nav already names the destination on screen — the marked link in the
+    row, or the word beside the wordmark on a phone — so the page opens on its
+    list, and the heading stays for whoever moves through it by headings.
     """
-    count_html = f'<p class="mast-count">{esc(count)}</p>' if count else ""
-    return f"""<header class="mast">
-  <div class="mast-inner">
-    <div class="mast-text">
-      <p class="mast-eyebrow">{esc(eyebrow)}</p>
-      <div class="mast-line">
-        <h1>{esc(title)}</h1>{count_html}
-      </div>
-    </div>
-  </div>
-</header>"""
+    return f'<h1 class="sr-only">{esc(name)}</h1>'
 
 
 # One mark per `corpus.LINK_KINDS` kind, drawn on a 20-unit grid at a single
@@ -463,26 +443,23 @@ def src_mark(kind: str) -> str:
 
 
 # A rewrite's four acts, as the page names them: a short noun the act strip,
-# the contents and the 요약 cards can hold at a phone's width, and the question
-# under it in grey. The acts are fixed by `analysis/AUTHORING.md` R1, so their
-# names are the page's, keyed by act number.
-ACT_NAMES = {"1": ("문제", "무엇이 막혔나"), "2": ("방법", "무엇을 바꿨나"),
-             "3": ("검증", "정말 되는가"), "4": ("시사점", "연구 축에 걸리는 것")}
+# the contents and the act's own divider can hold at a phone's width. The noun
+# stands alone — a line beside it saying what it means would say the noun
+# twice. The acts are fixed by `analysis/AUTHORING.md` R1, so their names are
+# the page's, keyed by act number.
+ACT_NAMES = {"1": "문제", "2": "방법", "3": "검증", "4": "시사점"}
 
-# A comparison's acts, by the same rule: a short noun beside the question the
-# act's own heading asks, so the two kinds of page read with one set of
-# landmarks. Its question is the author's heading, not fixed here — the
-# comparison contract names the four, and a heading reworded for two papers
-# rather than three still prints as written. Act 0 is the background cards,
-# which the page prints before act 1 when the comparison names any.
+# A comparison's acts, by the same rule, so the two kinds of page read with
+# one set of landmarks. The question an act's heading asks is the contract's
+# scaffold for its author, the same in every comparison, so the page prints
+# the noun for it. Act 0 is the background cards, which the page prints before
+# act 1 when the comparison names any.
 CMP_ACT_NAMES = {"0": "배경", "1": "질문", "2": "공통", "3": "갈림", "4": "시사점"}
-CMP_BACKGROUND_Q = "먼저 알아 둘 것"
 
 
-def card_head(noun: str, sub: str = "") -> str:
-    """A 요약 card's head: its short noun, underlined, and a grey line."""
-    return (f'<div class="g-head"><b>{esc(noun)}</b>'
-            + (f'<span>{esc(sub)}</span>' if sub else "") + "</div>")
+def card_head(noun: str) -> str:
+    """A 요약 card's head: its short noun, underlined."""
+    return f'<div class="g-head"><b>{esc(noun)}</b></div>'
 
 
 def chip(label: str, cls: str = "", *, data: dict | None = None) -> str:
@@ -606,6 +583,19 @@ def icon_links(up: str) -> str:
     ])
 
 
+def font_preload(up: str) -> str:
+    """The body face, asked for with the page rather than after its CSS.
+
+    A face the browser only learns of from `fonts.css` arrives after the first
+    paint, and the text it re-measures pushes everything under it down. The
+    address carries no `?v=`, to be the one `fonts.css` names — with another,
+    the file would be fetched twice."""
+    if not fonts.has_gowun():
+        return ""
+    return (f'<link rel="preload" as="font" type="font/woff2" crossorigin '
+            f'href="{up}assets/{fonts.GOWUN_URL}">')
+
+
 def share_meta(title: str, description: str) -> str:
     """What a chat or a feed shows when a page's link is pasted into it.
 
@@ -686,6 +676,7 @@ def page(
 {f'<meta name="description" content="{esc(description)}">' if description else ""}
 {share_meta(title, description)}
 {icon_links(up)}
+{font_preload(up)}
 <link rel="stylesheet" href="{asset(f"{up}assets/fonts.css")}">
 <link rel="stylesheet" href="{asset(f"{up}assets/katex/katex.min.css")}">
 <link rel="stylesheet" href="{asset(f"{up}assets/site.css")}">
@@ -868,14 +859,17 @@ def nav(up: str, here: str = "") -> str:
     `here` is the destination this page sits under, and marking it is the
     other half of the same job: a row of four names that never says which one
     the reader is standing in is a row with a hole in it, and the hole is what
-    makes the labels beside the controls look unfinished.
+    makes the labels beside the controls look unfinished. A phone folds the
+    row into the pill's card, so there the name stands beside the wordmark.
     """
+    name = next((label for key, _, label in DESTINATIONS if key == here), "")
+    here_html = f'<span class="nav-here">{name}</span>' if name else ""
     links = "".join(
         f'<li><a href="{up}{href}"{_current(key, here)}>{label}{_badge(key)}</a></li>'
         for key, href, label in DESTINATIONS)
     return f"""<nav class="site-nav">
   <div class="nav-inner">
-    <a class="nav-logo" href="{up}index.html"><span class="nav-word">PROBE</span></a>
+    <a class="nav-logo" href="{up}index.html"><span class="nav-word">PROBE</span></a>{here_html}
     <span class="nav-spacer"></span>
     <ul class="nav-links">{links}</ul>
     <span class="nav-rule"></span>

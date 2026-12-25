@@ -258,7 +258,7 @@ def render(model: Glance, renderer, katex, figure_urls: dict[str, str]) -> str:
     fig = _figure(model.hub.get("figure"), model.hub.get("caption"), figure_urls)
     hub = (
         '<section class="g-hub">'
-        + c.card_head("주장", "이 논문이 말하는 것")
+        + c.card_head("주장")
         + '<div class="gh-text">'
         f'<h2 class="gh-thesis">{md(str(model.hub.get("thesis", "")))}</h2>'
         f'<p class="gh-line">{md(str(model.hub.get("line", "")))}</p>'
@@ -277,7 +277,7 @@ def render(model: Glance, renderer, katex, figure_urls: dict[str, str]) -> str:
     )
     narrative = (
         '<section class="g-narr">'
-        f'<div class="g-narr-h">{c.card_head("이야기", "한 번에 읽기")}</div>'
+        f'<div class="g-narr-h">{c.card_head("이야기")}</div>'
         f'<div class="g-narr-body">{stanzas}</div>'
         f'<aside class="g-rail">{rail}</aside>'
         "</section>"

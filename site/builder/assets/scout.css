@@ -93,7 +93,10 @@ html.js .sn-month[hidden] { display: none; }
 .sn-day.is-sel .sn-dn, .sn-day.is-sel .sn-cnt { color: var(--on-accent); }
 .sn-cnt { font-size: var(--fs-2xs); font-weight: 700; color: var(--accent-ink); line-height: 1; }
 
-.chip.sn-rk i { font-style: normal; opacity: .55; margin: 0 .2rem; }
+/* An axis and its rank: the chip every list prints, and the rank after it. */
+.sn-pick { display: inline-flex; align-items: center; gap: .35rem; }
+.sn-pick + .sn-pick { margin-left: .35rem; }
+.sn-rk { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; }
 
 /* The table under the cards is the shared `.tl` (`index.css`); here it only
    closes the grid's gap so the head band sits on its rows. */
@@ -149,8 +152,7 @@ html.js .dx-tabbar { display: flex; }
 html.js .dx-pane[hidden] { display: none; }
 .dx-pt { margin: 1rem 0 0; font-size: var(--fs-xs); color: var(--accent-ink); }
 html.js .dx-pt { display: none; }
-/* Every heading inside is a short noun and a grey line saying what it stands
-   for. The tab above is the pane's title, so the noun stays under it — the
+/* Every heading inside is a short noun. The tab above is the pane's title, so the noun stays under it — the
    body's size, the text colour — and takes only a small accent square as its
    scan anchor: a pill would read as one more chip or tag, and a bar on its
    left edge as an aside. */
@@ -161,7 +163,6 @@ html.js .dx-pt { display: none; }
   content: ""; flex: none; align-self: center; width: .38rem; height: .38rem; margin-right: .45rem;
   border-radius: 2px; background: var(--grad-fill);
 }
-.dx-nsub { margin-left: .5rem; font-size: var(--fs-2xs); font-weight: 500; color: var(--text-muted); }
 .dx-lead { color: var(--text); }
 .dx-ax + .dx-ax { margin-top: .8rem; }
 .dx-axl { margin-bottom: .1rem; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }

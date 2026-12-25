@@ -126,9 +126,9 @@ function renderMemos() {
         when: m.updatedAt, sub: esc(m.body || ""), subCls: " sh-memo",
         end: m.published
           ? `<span class="sh-tag is-pub" title="${esc(m.published.at.slice(0, 10))}">게시됨</span>`
-          : '<span class="sh-tag">초안</span>',
+          : "",
       })))
-    : empty("아직 메모가 없습니다. 논문 페이지 오른쪽 아래의 메모 버튼으로 남기면 여기에 모입니다.");
+    : empty("아직 메모가 없습니다. 논문 페이지의 메모 버튼으로 남기면 여기에 모입니다.");
   return memos.length;
 }
 

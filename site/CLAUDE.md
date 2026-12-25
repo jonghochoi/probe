@@ -42,12 +42,11 @@ the paper alone.
 `builder/comparisons.py` holds that line: every paper's own detail stays on its
 own page, and the comparison links out.
 
-**A masthead is its eyebrow and its title, and nothing beside them.**
-`components.mast()` prints those two lines and no more: whatever sits next to
-the title either repeats the list under the card or argues for it. The one
-exception is the analysis list's `count` — the number of rewrites and the
-newest date, the only number the build holds. The four mastheads are one card
-of one height, so moving between them moves nothing but the words.
+**A list page opens on its list.** 탐색, 분석, 비교 and 서재 carry no
+masthead: the nav names the destination — the marked link, or on a phone the
+word beside the wordmark — and `components.page_name()` prints it once more as
+an `h1` for a screen reader. The poster card heads only a page that says
+something of its own there, a paper's or a comparison's.
 
 **계보 is read, never written.** `builder/lineage.py` draws only what the
 rewrites already say — a `probe-lineage` rail entry and an arXiv link in the
@@ -68,13 +67,12 @@ read.
 **The article frame is the stylesheet's.** What `analysis/AUTHORING.md` R12
 forbids an author to write, `builder/assets/site.css` keeps:
 
-- A 3px left accent band means "aside" — the five callouts, a term panel, a
-  quiz — and every such card squares off on that edge, since a rounded band
-  reads as a different component. A card in a multi-card grid (`probe-split`)
-  is keyed by its heading color, never a band; the 요약 cards are the surface,
-  not asides, and carry none; a move in the story is named in the margin. A
-  2px accent rule with no ground behind it is an annotation bound to what it
-  sits beside; anything on a ground of its own is an aside and takes the band.
+- No card, row or line carries a colored left edge. A callout is keyed by its
+  label's color and a tint of it in the wash and the even frame; a term panel
+  and a quiz are plain framed cards; a card in a multi-card grid
+  (`probe-split`) is keyed by its heading color; a row under the pointer takes
+  a ground; an annotation bound to what it sits beside (`probe-eq`'s reading
+  line) is muted text.
 - Every component owns its internal spacing; body paragraph and list margins
   apply only to the article flow, a callout body and a `::: details` body.
 - A `###` section keeps its `id` (contents, scroll-spy and memo anchor resolve
@@ -83,6 +81,24 @@ forbids an author to write, `builder/assets/site.css` keeps:
 - Never `display:block` on an inline tag: `.X b{display:block}` catches body
   emphasis and breaks the line at every `<b>`. Titles get their own class, or
   a `>` child combinator.
+
+**The interface says a thing once, plainly.** These hold on every page:
+
+- A heading is its noun. No grey line beside it explains the word, and no
+  helper sentence restates what a control already shows; copy names the thing
+  rather than selling it.
+- A badge marks an exception — a near deadline, 새 갈래, 게시됨. What every row
+  has (a rank, a count, the hardware evidence) is plain text, and an ordinary
+  or zero state prints nothing. The `P#` chip is not a badge but a control: it
+  opens its axis.
+- A row of the analysis list opens from its title block: the title link covers
+  the title and the tagline (`::after`), and the star, the figure glyph, the
+  link icons and the chips stand outside that cover or above it.
+- No dialog opens over a dialog. A chip inside one is a plain label, and the
+  ⌘K palette's `probe:palette-open` event closes whatever dialog is open — a
+  new dialog listens for it.
+- Nothing moves once painted: the body face is preloaded, a figure holds its
+  box before it arrives, and a state that comes and goes keeps its slot.
 
 **A browser with no script loses only the extras.** Every control removes
 itself rather than sitting inert, and the analysis list falls back to one page.

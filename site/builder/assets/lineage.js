@@ -146,6 +146,9 @@
 
   var still = box.closest("[data-walk]").querySelector("[data-walk-still]");
   if (still) still.hidden = true;
+  // Each group of cells is headed by its own line now, so the key's is done.
+  var key = box.closest("[data-walk]").querySelector("[data-walk-key]");
+  if (key) key.hidden = true;
   frame.hidden = false;
   lines();
   if (window.ResizeObserver) new ResizeObserver(lines).observe(box);
