@@ -848,8 +848,10 @@ html.js .isl { display: block; }
 :root[data-desktop] .isl-view { display: grid; }
 @media (pointer: coarse) and (max-width: 979px) { .isl-view { display: grid; } }
 /* The desktop layout on an upright phone is drawn at under half size, so the
-   pill and its card are enlarged: the way back stays wide enough to tap. */
+   pill and its card are enlarged: the way back stays wide enough to tap. The
+   bar grows with the pill, which would otherwise stand on the strip. */
 @media (orientation: portrait) and (max-device-width: 640px) {
+  :root[data-desktop] { --nav-h: 72px; }
   :root[data-desktop] .isl-pill { zoom: 1.4; }
   :root[data-desktop] .isl-card { zoom: 2; }
 }
