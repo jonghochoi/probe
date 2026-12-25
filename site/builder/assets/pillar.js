@@ -9,6 +9,11 @@
  * `title` tooltip reaches only a mouse, so the script takes the title off and
  * opens this card on a resting pointer, on focus and on a tap instead.
  *
+ * Inside a dialog — 탐색's drawer, the ⌘K palette — an axis chip is a plain
+ * label again, since a dialog opened from a dialog is a stack the reader has
+ * to climb out of. A `D#` there still answers, as the small card over its
+ * word and never as a sheet, and Escape takes that card alone.
+ *
  * Every page carries it, because every page carries chips. The data is
  * `window.ProbeIndex` (`assets/corpus-index.js`): `axes` for both cards, each
  * paper's `d` for who cites what. With no script a chip is the plain label it
@@ -31,6 +36,7 @@ const esc = (t) => String(t == null ? "" : t)
 const box = document.createElement("div");
 box.className = "axp"; box.hidden = true;
 document.body.appendChild(box);
+const inDialog = (el) => !!el.closest('[aria-modal="true"]');
 document.documentElement.classList.add("axp-on");
 let cur = null;
 
@@ -58,12 +64,12 @@ function card(code) {
  * where the trigger meets the card. */
 function place() {
   const p = box.querySelector(".axp-p");
-  if (!p || !cur || PHONE.matches) return;
+  if (!p || !cur || box.classList.contains("axp-sheet")) return;
   const r = cur.getBoundingClientRect();
   const w = p.offsetWidth, h = p.offsetHeight;
   let top = r.bottom + 8, below = true;
   if (top + h > innerHeight - 12) { top = Math.max(12, r.top - h - 8); below = false; }
-  const left = Math.min(Math.max(12, r.left), innerWidth - w - 12);
+  const left = Math.min(Math.max(12, r.left), document.documentElement.clientWidth - w - 12);
   p.style.left = `${left}px`;
   p.style.top = `${top}px`;
   p.style.setProperty("--ox", `${Math.round(r.left + r.width / 2 - left)}px`);
@@ -71,11 +77,14 @@ function place() {
 }
 
 function show(trigger, html) {
-  box.className = `axp ${PHONE.matches ? "axp-sheet" : "axp-pop"}`;
+  const over = inDialog(trigger), sheet = PHONE.matches && !over;
+  // The dialog stands at the card's own level, so the card goes after it.
+  if (over) document.body.appendChild(box);
+  box.className = `axp ${sheet ? "axp-sheet" : "axp-pop"}`;
   box.innerHTML = '<div class="axp-bg" data-axp-close></div>' + html;
   box.hidden = false;
   cur = trigger;
-  document.documentElement.classList.toggle("axp-lock", PHONE.matches);
+  document.documentElement.classList.toggle("axp-lock", sheet);
   place();
 }
 
@@ -189,7 +198,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   const chip = e.target.closest(".chip.pillar[data-p]");
-  if (chip && !box.contains(chip) && AXES[chip.dataset.p]) {
+  if (chip && !box.contains(chip) && !inDialog(chip) && AXES[chip.dataset.p]) {
     e.preventDefault(); e.stopPropagation();
     if (cur === chip) close(); else open(chip);
     return;
@@ -197,9 +206,14 @@ document.addEventListener("click", (e) => {
   if (!box.hidden && !box.contains(e.target)) close();
 }, true);
 
-/* A chip is a control now, so the keyboard reaches it too. */
+/* A chip is a control now, so the keyboard reaches it too. A dialog's chips
+ * may be copies of ones already armed, so there the marks come off. */
 function arm(root) {
   root.querySelectorAll(".chip.pillar[data-p]").forEach((chip) => {
+    if (inDialog(chip)) {
+      ["tabindex", "role", "aria-haspopup"].forEach((a) => chip.removeAttribute(a));
+      return;
+    }
     if (box.contains(chip) || !AXES[chip.dataset.p] || chip.hasAttribute("tabindex")) return;
     chip.setAttribute("tabindex", "0");
     chip.setAttribute("role", "button");
@@ -211,7 +225,7 @@ new MutationObserver(() => { arm(document); armD(document); })
   .observe(document.body, { childList: true, subtree: true });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !box.hidden) { close(); return; }
+  if (e.key === "Escape" && !box.hidden) { e.stopImmediatePropagation(); close(); return; }
   const dref = e.target.closest && e.target.closest("abbr.dref[data-d]");
   if (dref && (e.key === "Enter" || e.key === " ") && !box.contains(dref)) {
     e.preventDefault(); e.stopPropagation();
@@ -219,11 +233,12 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   const chip = e.target.closest && e.target.closest(".chip.pillar[data-p]");
-  if (chip && (e.key === "Enter" || e.key === " ") && AXES[chip.dataset.p] && !box.contains(chip)) {
+  if (chip && (e.key === "Enter" || e.key === " ") && AXES[chip.dataset.p] && !box.contains(chip) && !inDialog(chip)) {
     e.preventDefault(); e.stopPropagation();
     open(chip);
   }
 }, true);
 addEventListener("scroll", place, { passive: true });
+document.addEventListener("probe:palette-open", close);
 addEventListener("resize", () => { if (!box.hidden) close(); });
 })();

@@ -146,11 +146,8 @@ def _pager(total: int) -> str:
 
 # ── 첫 화면 ─────────────────────────────────────────────────────────────────
 # The site's front door at its root: what came in lately, the axes it is
-# filed under, and the dates coming up. No masthead and no title — the nav names
+# filed under, and the dates coming up. No title — the nav names
 # the site, and the mascot's one line says where to start.
-_COUNT_WORD = {2: "두", 3: "세", 4: "네", 5: "다섯", 6: "여섯", 7: "일곱"}
-
-
 def _thesis(paper: Paper) -> str:
     """The rewrite's body H1 — its thesis line."""
     return next((l[2:].strip() for l in paper.body.splitlines() if l.startswith("# ")), "")
@@ -341,6 +338,11 @@ def _cmp_line(comp, papers_by_id: dict) -> str:
         for pid, stance in zip(comp.paper_ids, comp.stances))
 
 
+# How many days off an event still wears a badge: a week is what a reader acts
+# on, and past it the count is a plain number like the date under it.
+NEAR_DAYS = 7
+
+
 def home_page(papers: list[Paper], comps: list, runs: list, events: list,
               today: str) -> str:
     """첫 화면 — the intro once a session, one line from the mascot, then
@@ -348,11 +350,11 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
 
     최근 is one of each kind first — the newest rewrite, the run's first
     recommendation, the newest comparison — and on a wide screen the rest of
-    the latest under them. 연구 축 counts each axis's rewrites, what the
-    newest run surfaced on it, and what came in this week. 일정 is the rows of
+    the latest under them. 연구 축 counts each axis's rewrites and says what came
+    in this week where anything did; its chip opens the axis's own popup. 일정 is the rows of
     `context/EVENTS.md` that have not ended as of the build; `home.js` counts
-    the days to each against the reader's own date and drops what has passed
-    since.
+    the days to each against the reader's own date, marks the ones a week off
+    or nearer (`is-near`) and drops what has passed since.
     """
     import datetime as _dt
     ordered = sorted(papers, key=lambda p: p.order_key, reverse=True)
@@ -386,12 +388,11 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
     monday = (newest - _dt.timedelta(days=newest.weekday())).isoformat()
     filed = Counter(k for p in ordered for k in p.filed)
     week = Counter(k for p in ordered if p.date >= monday for k in p.filed)
-    scouted = Counter(k for p in (run.papers if run else []) for k in p.pillars)
     pillars = "".join(
-        f'<li><span class="hm-pchip">{c.pillar_chips([k])}</span><b>{c.esc(PILLAR_NAMES[k])}</b>'
-        + (f'<span class="hm-pnew">이번 주 +{week[k]}</span>' if week[k]
-           else '<span class="hm-pnew is-zero">이번 주 0</span>')
-        + f'<span class="hm-pn">분석 {filed[k]} · 이번 탐색 {scouted[k]}</span></li>'
+        f'<li><span class="hm-pchip">{c.pillar_chips([k])}</span>'
+        f'<b>{c.esc(PILLAR_NAMES[k])}</b>'
+        + (f'<span class="hm-pnew">이번 주 +{week[k]}</span>' if week[k] else "")
+        + f'<span class="hm-pn">{filed[k]}편</span></li>'
         for k in PILLAR_ORDER if k in PILLAR_NAMES and filed.get(k))
 
     upcoming = [e for e in events if e.end >= today][:6]
@@ -400,17 +401,20 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
         span = _md_date(e.start) if e.start == e.end else f"{_md_date(e.start)}–{_md_date(e.end)}"
         return span + (f" · {e.place}" if e.place else "")
 
+    def days(e) -> int:
+        return (_dt.date.fromisoformat(e.start) - _dt.date.fromisoformat(today)).days
+
     def dday(e) -> str:
-        n = (_dt.date.fromisoformat(e.start) - _dt.date.fromisoformat(today)).days
-        return "진행 중" if n <= 0 else f"D-{n}"
+        return "진행 중" if days(e) <= 0 else f"D-{days(e)}"
     evs = "".join(
-        f'<a class="hm-ev {e.kind}{" hm-x" if i >= 4 else ""}" href="{c.esc(e.url)}" target="_blank" '
+        f'<a class="hm-ev {e.kind}{" is-near" if days(e) <= NEAR_DAYS else ""}{" hm-x" if i >= 4 else ""}" '
+        f'href="{c.esc(e.url)}" target="_blank" '
         f'rel="noopener" data-start="{e.start}" data-end="{e.end}">'
         f'<span class="hm-dd" data-dday>{dday(e)}</span><b>{c.esc(e.name)}</b>'
         f'<span>{c.esc(when(e))}</span></a>'
         for i, e in enumerate(upcoming))
-    events_html = (f'<section class="hm-blk" data-events><h2 class="hm-h">일정'
-                   f'<span class="hm-sub">학회 · 투고 마감</span></h2>'
+    events_html = (f'<section class="hm-blk" data-events data-near="{NEAR_DAYS}">'
+                   f'<h2 class="hm-h">일정</h2>'
                    f'<div class="hm-evs">{evs}</div></section>' if evs else "")
 
     line = ""
@@ -421,15 +425,14 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
                 + (f" “{c.esc(_md_plain(thesis))}”" if thesis else ""))
     mascot = _mascot(line, ordered, cmps, run, monday) if line else ""
     intro = _intro(ordered, cmps) if mascot else ""
-    n_axes = _COUNT_WORD.get(len(PILLAR_NAMES), str(len(PILLAR_NAMES)))
 
     body = f"""<main class="hm">
   {intro}
   {mascot}
   <div class="hm-two">
-    <section class="hm-blk"><h2 class="hm-h">최근<span class="hm-sub">분석 · 탐색 · 비교</span></h2>
+    <section class="hm-blk"><h2 class="hm-h">최근</h2>
       <ul class="hm-feed">{feed_html}</ul></section>
-    <section class="hm-blk"><h2 class="hm-h">연구 축<span class="hm-sub">{n_axes} 갈래</span></h2>
+    <section class="hm-blk"><h2 class="hm-h">연구 축</h2>
       <ul class="hm-pl">{pillars}</ul></section>
   </div>
   {events_html}
@@ -506,12 +509,6 @@ def analysis_page(papers: list[Paper], katex=None,
 
     rows = "".join(_row(p, renderer) for p in ordered)
 
-    head = c.mast(
-        eyebrow="Dexterous manipulation",
-        title="분석, 원문을 읽기 좋게 풀어 둡니다",
-        count=f"{len(ordered)}편" + (f" · 최근 {ordered[0].date}" if ordered else ""),
-    )
-
     # The axes as one line over the list — the analysis page's only filter.
     # The icon cell on its left names the line without a word; the right end
     # carries the count the filter leaves standing.
@@ -524,10 +521,9 @@ def analysis_page(papers: list[Paper], katex=None,
         + "</span></div>"
     )
 
-    body = f"""{head}
-
-<div class="deck">
+    body = f"""<div class="deck">
   <main class="corpus" data-corpus>
+    {c.page_name("분석")}
     {line}
     {_first_run() if not ordered else ""}
     {_resume()}
@@ -685,7 +681,7 @@ def _row(paper: Paper, renderer=None) -> str:
     """One paper, one line.
 
     The title is the link to the paper, and its `::after` stretches over the
-    title and the tagline so the whole block still opens it; the link icons sit
+    title and the tagline so the whole block opens it; the link icons sit
     above that box right after the title. A link cannot hold a link, which is
     why the title rather than the block is the anchor. On a phone the icons
     move to the axis chips' line, where the row has room for them.
@@ -745,7 +741,9 @@ def shelf_page(papers: list[Paper]) -> str:
     rare, so they sit behind the ⋯ at the tab row's end. The two exports are
     printed `disabled`, because an empty shelf has nothing to write out and a
     file that downloads with nothing in it reports a success that did not
-    happen; `hub.js` opens them the moment a count is non-zero.
+    happen; `hub.js` opens them the moment a count is non-zero. The one line at
+    the foot says where the shelf lives, which no other control on the page
+    lets a reader find out before they change browsers.
     """
     tabs = "".join(
         f'<button type="button" role="tab" id="sh-t-{key}" aria-controls="sh-{key}" '
@@ -770,17 +768,12 @@ def shelf_page(papers: list[Paper]) -> str:
         'data-hub-import hidden></label></div></div>'
     )
 
-    head = c.mast(
-        eyebrow="Kept in this browser",
-        title="서재, 이 브라우저에만 남습니다",
-    )
-
-    body = f"""{head}
-
-<div class="deck"><main class="shelf" data-hub>
+    body = f"""<div class="deck"><main class="shelf" data-hub>
+  {c.page_name("서재")}
   <div class="sh-tabs" role="tablist" aria-label="서재 보기">{tabs}<span class="filter-spacer"></span>{menu}</div>
   <p class="hub-status" data-hub-status aria-live="polite"></p>
   {panels}
+  <p class="sh-foot">이 브라우저에만 저장됩니다.</p>
   <noscript><p class="corpus-empty">서재는 브라우저에 저장되므로 JavaScript 가 필요합니다.</p></noscript>
 </main></div>
 """
@@ -1074,9 +1067,9 @@ def _lin_panel(paper: Paper, graph: lineage.Graph | None) -> tuple[str, int]:
     every node a link; `assets/lineage.js` swaps in the same three columns as
     cells, which set the rail's papers apart from the ones only mentioned. A
     cell goes to that paper's own 계보, or to arXiv when the paper has no
-    rewrite. The key over the drawing is the drawing's own marks in two
-    groups — what a cell is, what a line is — so nothing in the tab is
-    explained in a sentence. A paper with no edge, and any paper in a partial build, has
+    rewrite. The key over the drawing says what a cell is, in the cells' own
+    marks; what a line is, the head of each group of cells says beside them
+    (`lineage.js`), and the key only until the script draws those. A paper with no edge, and any paper in a partial build, has
     no tab.
     """
     if not graph or paper.stem not in graph.nodes:
@@ -1090,7 +1083,7 @@ def _lin_panel(paper: Paper, graph: lineage.Graph | None) -> tuple[str, int]:
         '<div class="lin-key" aria-label="범례">'
         '<p><span><span class="lt-ax">P#</span>재작성본</span>'
         f'<span><span class="lt-ext">{_EXT_ICON}</span>arXiv 원문</span></p>'
-        f'<p><span>{_key_line("")}계보</span><span>{_key_line(" is-text")}언급</span></p>'
+        f'<p data-walk-key><span>{_key_line("")}계보</span><span>{_key_line(" is-text")}언급</span></p>'
         '</div>')
     return f"""<div class="panel wide" id="p-lin" role="tabpanel" aria-labelledby="t-lin" hidden>
   <section class="lin-tab" data-walk>
@@ -1208,8 +1201,8 @@ def _toc(entries: list[dict]) -> str:
 
     Built from the renderer's own heading pass rather than scraped from the DOM
     by `paper.js`: the act grouping is structure the renderer knows and the
-    rendered HTML does not spell out. An act prints its short noun, its
-    question in grey and how many sections it holds; a section prints its
+    rendered HTML does not spell out. An act prints its short noun and how
+    many sections it holds; a section prints its
     number in the whole document and its Korean title — the English keyword
     line stays on the heading in the body, where it has the width.
 
@@ -1236,9 +1229,8 @@ def _toc(entries: list[dict]) -> str:
             head = (
                 f'<a class="ms-act" href="#act-{c.esc(act["n"])}">'
                 f'<span class="ms-node">{c.esc(act["n"])}</span>'
-                f'<span class="ms-at"><b>{c.esc(act["label"])}</b>'
-                + (f'<span>{c.esc(act["sub"])}</span>' if act.get("sub") else "")
-                + f'</span><span class="ms-cnt">{len(rows)}</span></a>'
+                f'<span class="ms-at"><b>{c.esc(act["label"])}</b></span>'
+                f'<span class="ms-cnt">{len(rows)}</span></a>'
             )
         items = []
         for entry in rows:
@@ -1465,12 +1457,11 @@ def _cmp_background(comp) -> tuple[str, list[dict]]:
         return "", []
     noun = c.CMP_ACT_NAMES["0"]
     cards = "".join(primers.card(pid, anchor=f"bg-{pid}") for pid in ids)
-    entries = [{"kind": "act", "n": "0", "label": noun, "sub": c.CMP_BACKGROUND_Q}]
+    entries = [{"kind": "act", "n": "0", "label": noun}]
     entries += [{"kind": "sec", "id": f"bg-{pid}", "label": primers.PRIMERS[pid][0],
                  "nonum": True} for pid in ids]
     return ('<div class="pdiv pdiv-named" id="act-0"><span class="pn">0</span>'
-            f'<span class="pt">{c.esc(noun)}</span>'
-            f'<span class="ps">{c.esc(c.CMP_BACKGROUND_Q)}</span></div>\n'
+            f'<span class="pt">{c.esc(noun)}</span></div>\n'
             f'<div class="primer-row" data-n="{min(len(ids), 3)}">{cards}</div>\n',
             entries)
 
@@ -1679,14 +1670,8 @@ def comparison_index_page(comps: list, papers_by_id: dict) -> str:
     else:
         list_html = '<p class="corpus-empty">아직 비교한 글이 없습니다.</p>'
 
-    head = c.mast(
-        eyebrow="Side by side",
-        title="비교, 갈리는 자리만 봅니다",
-    )
-
-    body = f"""{head}
-
-<div class="deck"><main class="cmps">
+    body = f"""<div class="deck"><main class="cmps">
+  {c.page_name("비교")}
   {list_html}
 </main></div>
 """
@@ -1740,11 +1725,11 @@ def _scout_md(text: str, decisions: dict, *, inline: bool = False, katex=None) -
 
 
 def _scout_chip(pick) -> str:
-    """The axis and the rank it gave the paper, in one pill — `P3 · 1위`.
-    The same chip on a card, a row and the detail, so a rank reads the same
-    wherever the paper is."""
-    return (f'<span class="chip pillar sn-rk" data-p="{c.esc(pick.pillar)}">'
-            f'{c.esc(pick.pillar)}<i>·</i>{_PICK_LABEL[pick.kind]}</span>')
+    """The axis's own chip, and the rank it gave the paper as plain text after
+    it — `P3 2위`. Every row carries a rank, so a rank is a fact set in type
+    rather than a badge, and the chip is the one every other list prints."""
+    return (f'<span class="sn-pick">{c.pillar_chips([pick.pillar])}'
+            f'<span class="sn-rk">{_PICK_LABEL[pick.kind]}</span></span>')
 
 
 _BRANCH_ICON = ('<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" '
@@ -1833,11 +1818,10 @@ _REAL_LABEL = {3: "실물 정량, 다수 과제", 2: "실물 정량 결과", 1: 
 
 def _scout_tags(paper) -> str:
     """The two judgements a reader decides by — whether the result stands on
-    a robot, and whether the code is out — as quiet tags."""
+    a robot, and whether the code is out — as one quiet line."""
     real = paper.lead.dims.get("Real")
     tags = [t for t in ((_REAL_LABEL[real] if real is not None else ""), paper.code) if t]
-    return ('<p class="card-tags">' + "".join(f"<span>{c.esc(t)}</span>" for t in tags) + "</p>"
-            if tags else "")
+    return f'<p class="card-tags">{c.esc(" · ".join(tags))}</p>' if tags else ""
 
 
 def _scout_title(paper) -> str:
@@ -1859,11 +1843,13 @@ def _arxiv_href(paper_id: str) -> str:
 
 
 def _scout_card(paper, decisions: dict, fig: dict | None, katex=None) -> str:
-    """A recommended paper: its axes and rank, its arXiv id, its name, the
-    overview figure, the English title, one line, the two tags. The whole
+    """A recommended paper: its axes, its arXiv id, its name, the overview
+    figure, the English title, one line, the line of judgements. A card
+    is a paper some axis ranked first or more than one picked, so it prints no
+    rank — the detail does. The whole
     card opens the detail; the id is the one link out."""
     pid = c.esc(paper.paper_id)
-    chips = "".join(_scout_chip(p) for p in _scout_picks(paper))
+    chips = c.pillar_chips([p.pillar for p in _scout_picks(paper)])
     title = _scout_title(paper)
     figure = (f'<div class="card-fig"><img src="{c.esc(fig["url"])}" alt="" loading="lazy" '
               f'decoding="async"></div>' if fig else "")
@@ -1901,14 +1887,13 @@ def _scout_row(paper, decisions: dict, katex=None) -> str:
 # ── The detail ──────────────────────────────────────────────────────────────
 # The brief's six fields, read as four tabs of about one length each: three
 # fields to a tab would put three quarters of a write-up behind its first tab.
-# Every heading inside is a short bold noun after an accent square, then a
-# grey line saying what the noun stands for (`scout.css`).
+# Every heading inside is a short bold noun after an accent square
+# (`scout.css`).
 _TAB_FIELDS = (("q", "문제", ("문제", "기존 한계")),
                ("m", "방법", ("핵심 방법", "차별점")),
                ("r", "결과", ("핵심 기여", "가치")))
-_FIELD_NOUN = {"문제": ("질문", "이 논문이 푸는 것"), "기존 한계": ("한계", "기존 방법이 막힌 곳"),
-               "핵심 방법": ("핵심", "무엇을 하나"), "차별점": ("차이", "기존과 다른 점"),
-               "핵심 기여": ("기여", "저자가 내세우는 것"), "가치": ("가치", "남는 것")}
+_FIELD_NOUN = {"문제": "질문", "기존 한계": "한계", "핵심 방법": "핵심",
+               "차별점": "차이", "핵심 기여": "기여", "가치": "가치"}
 # A field's first line that only announces the list under it ("저자들이
 # 주장하는 세 가지") says nothing the list does not, and is left out.
 _ANNOUNCE_MAX = 22
@@ -1954,8 +1939,8 @@ def _caption(text: str, katex) -> str:
     return "".join(out) + c.esc(text[at:])
 
 
-def _noun_head(noun: str, sub: str) -> str:
-    return f'<h4 class="dx-nh">{c.esc(noun)}<span class="dx-nsub">{c.esc(sub)}</span></h4>'
+def _noun_head(noun: str) -> str:
+    return f'<h4 class="dx-nh">{c.esc(noun)}</h4>'
 
 
 def _brief_field(label: str, md: str, gist_words: list[str], decisions: dict,
@@ -1974,7 +1959,7 @@ def _brief_field(label: str, md: str, gist_words: list[str], decisions: dict,
             else f'<p class="dx-lead">{_figures(_scout_md(lead, decisions, inline=True, katex=katex))}</p>')
     if rest.strip():
         body += _figures(_scout_md(rest, decisions, katex=katex))
-    return f'<section class="dx-ns">{_noun_head(*_FIELD_NOUN[label])}{body}</section>'
+    return f'<section class="dx-ns">{_noun_head(_FIELD_NOUN[label])}{body}</section>'
 
 
 def _scout_axes(paper, decisions: dict, katex=None) -> str:
@@ -2052,15 +2037,13 @@ def _scout_detail(paper, decisions: dict, fig: dict | None, rewrite: str = "",
         # the paper is; it reads as one tab.
         what = _after_headline(lead.contrib)
         if what:
-            tabs.append(("w", "요지", "", f'<section class="dx-ns">{_noun_head("요지", "무엇인가")}'
+            tabs.append(("w", "요지", "", f'<section class="dx-ns">{_noun_head("요지")}'
                                          f'{_figures(_scout_md(what, decisions, katex=katex))}</section>'))
     checks = _bullets(lead.check) if lead.full else []
-    judge = (f'<section class="dx-ns">{_noun_head("시사점", "연구 축별")}'
+    judge = (f'<section class="dx-ns">{_noun_head("시사점")}'
              f'{_scout_axes(paper, decisions, katex)}</section>')
     if lead.full and lead.check.strip():
-        n = f" · {len(checks)}" if checks else ""
-        judge += (f'<section class="dx-ns"><h4 class="dx-nh">확인'
-                  f'<span class="dx-nsub">먼저 볼 것{n}</span></h4>'
+        judge += (f'<section class="dx-ns">{_noun_head("확인")}'
                   f'{_figures(_scout_md(lead.check, decisions, katex=katex))}</section>')
     tabs.append(("u", "판단", str(len(checks)) if checks else "", judge))
 
@@ -2155,13 +2138,6 @@ def scout_split(run) -> tuple[list, list]:
     return first, more
 
 
-# The masthead every scouting page opens on. It names the surface and what
-# it does, as the other mastheads do; which run is on screen is the date
-# line's business, under the card, so the card is the same on every run.
-SCOUT_EYEBROW = "Across the research axes"
-SCOUT_TITLE = "탐색, 읽을 논문을 먼저 고릅니다"
-
-
 def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
                       figures: dict, *, depth: int, katex=None) -> str:
     """One run: the date line, the recommended papers as cards, the rest of
@@ -2213,10 +2189,8 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
         sources += (f' · <a href="{BLOB}/scouting/runs/{c.esc(run.date)}.md" target="_blank" '
                     'rel="noopener">회차</a>')
 
-    head = c.mast(eyebrow=SCOUT_EYEBROW, title=SCOUT_TITLE)
-    body = f"""{head}
-
-<main class="sn" data-scout>
+    body = f"""<main class="sn" data-scout>
+  {c.page_name("탐색")}
   {_scout_dates(runs, run.date, href)}
   {cards}
   {table}
@@ -2238,10 +2212,8 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
 
 def scouting_empty_page() -> str:
     """`s/` before the first run lands."""
-    head = c.mast(eyebrow=SCOUT_EYEBROW, title=SCOUT_TITLE)
-    body = f"""{head}
-
-<main class="hub hub-wide">
+    body = f"""<main class="hub hub-wide">
+  {c.page_name("탐색")}
   <p class="corpus-empty">아직 탐색 회차가 없습니다.</p>
 </main>
 """

@@ -3,60 +3,6 @@
    site.css, so dark mode needs no work here beyond the two places that need a
    real surface color instead of a tint. */
 
-/* ── Masthead ─────────────────────────────────────────────────────────── */
-/* A card, not a hero: the same poster card a paper's header is, on the flat
-   ground with its edges on the column's, so a list and the paper it opens
-   stand on one panel, and the card lines up with the filter line and the
-   list under it. The list is what the page is for, so the title states what
-   this is in one line and gets out of the way — which is why the brand
-   arrives as the poster the card is painted with (`--poster`) rather than as
-   a block of its own, its title in the panel's own ink. Nothing sits beside
-   that line: a picture there either repeats the list under the card or
-   argues for it, and the list is one scroll away making its own case. */
-.mast { position: relative; isolation: isolate; padding-inline: 1.25rem; }
-/* The card is a heading for the list, not a pause before it, so it takes
-   only the room its two lines need. One box for all four mastheads, whatever
-   width the list under each one reads at: the nav names four destinations at
-   one level, and a card that changed shape between them would say they are
-   not. Its box is `.paper-head-inner`'s, so moving from a list to a paper
-   moves nothing but what the card holds. */
-.mast-inner {
-  position: relative;
-  max-width: calc(1240px - 2.5rem); margin: 1.4rem auto 0; padding: 1.6rem 1.8rem 1.5rem;
-  border-radius: 18px; background: var(--poster); color: var(--pp-ink);
-  box-shadow: var(--poster-ring), var(--shadow);
-}
-.mast-text { min-width: 0; }
-.mast-line { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
-/* The one line on the page that is allowed to be large. Hierarchy here is
-   made of type, not of colour: a title a reader's eye lands on before
-   anything else is what lets the accent go back to marking the corpus — the
-   axis a paper sits under, the number it is remembered by — instead of
-   standing in for a size the title never had. */
-.mast h1 {
-  font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 800;
-  letter-spacing: -.035em; line-height: 1.22;
-  text-wrap: balance; color: var(--pp-ink);
-}
-/* The label above the title — what this surface is, in the register a control
-   speaks in rather than a sentence. It is the corpus's own subject, the one
-   fact the title never states, and it is set the way the site sets every
-   other label: small, tracked, muted, and out of the way of the line under
-   it. */
-.mast-eyebrow {
-  font-size: var(--fs-3xs); font-weight: 700; letter-spacing: .16em;
-  text-transform: uppercase; color: var(--pp-muted);
-  margin-bottom: .3rem;
-}
-.mast-count {
-  font-size: var(--fs-2xs); color: var(--pp-muted); white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-/* 몇 편, 얼마나 새것 — asked and answered at the axis line's end, where the
-   count is live. This one is the same pair for the reader who has no axis
-   line because the page is unscripted, so it leaves as soon as the script arrives. */
-html.js .mast-count { display: none; }
-
 .filter-spacer { flex: 1; }
 
 .linkish {
@@ -289,9 +235,9 @@ html.js .lh-star { display: block; }
   content: "●"; color: var(--accent-ink); font-size: .62em;
   vertical-align: .15em; margin-right: .3rem;
 }
-/* A row under the pointer takes the accent as a tick on its leading edge. */
-.row { transition: background var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
-.row:hover { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); }
+/* A row under the pointer takes a ground. */
+.row { transition: background var(--dur-short) var(--ease-out); }
+.row:hover { background: var(--surface-2); }
 /* Dates and ids in the figure face, so the columns line up digit for digit. */
 .row-when, .row-id {
   font-family: var(--num); font-size: var(--fs-2xs); color: var(--text-muted);
@@ -309,20 +255,17 @@ html.js .lh-star { display: block; }
 .row-go { color: inherit; text-decoration: none; }
 .row-go::after { content: ""; position: absolute; inset: 0; }
 .row-main:hover .row-go { color: var(--accent-ink); }
-.row-links, .row-links-m { display: inline-flex; gap: .2rem; vertical-align: .1em; white-space: nowrap; }
+.row-links, .row-links-m { display: inline-flex; gap: .2rem; vertical-align: 0; white-space: nowrap; }
 .row-links { position: relative; z-index: 1; margin-left: .45rem; }
 .row-links-m { display: none; }
-/* The paper header's link pill closed to a circle: the same tinted ground and
-   the same accent answer under the pointer, at the row's scale. */
+/* The paper header's link closed to its mark, at the row's scale: bare at
+   rest, since every row carries them, and the accent's ground under the
+   pointer. */
 .row-link {
   display: inline-grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm);
-  border-radius: 50%; background: var(--surface-2);
-  color: var(--text-muted);
+  border-radius: 50%; color: var(--text-muted);
   transition: color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out);
 }
-/* A row under the pointer takes the links' own ground, so they step one shade
-   darker to stay circles. */
-.row:hover .row-link { background: var(--surface-3); }
 .row .row-link:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .row-link .src-mark { width: .8rem; height: .8rem; }
 .row-tagline {
@@ -409,13 +352,11 @@ html.js .pager[hidden] { display: none; }
 
 /* Says the bar dropped from "every term" to "any term". It sits above the rows
    rather than replacing them: the rows are the answer, this is the caveat —
-   an aside on a ground of its own, so it takes the aside's 3px band and
-   squares off on that edge. */
+   an aside on a ground of its own. */
 .corpus-partial {
   color: var(--text-muted); font-size: var(--fs-xs);
   padding: .55rem .75rem; margin: 0 0 .5rem;
-  border-left: 3px solid var(--accent); background: var(--surface-2);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface-2); border-radius: var(--radius);
 }
 .corpus-partial b { color: var(--text); font-weight: 600; }
 
@@ -492,6 +433,7 @@ html.js .sh-more { display: block; }
    link, rather than disappearing and taking the reader's record with it. */
 .tl-main.gone .tl-t { color: var(--text-muted); }
 .sh-note { display: block; font-size: var(--fs-2xs); color: var(--red); margin-top: .15rem; }
+.sh-foot { margin: 0 .35rem; font-size: var(--fs-2xs); color: var(--text-muted); }
 .sh-empty {
   margin: .4rem 0; padding: 1.4rem 1rem; text-align: center; font-size: var(--fs-sm); color: var(--text-muted);
   border: 1px dashed var(--border); border-radius: var(--radius);
@@ -530,14 +472,7 @@ html.js .notfound-find { display: inline-block; }
 }
 .notfound-list a:hover { color: var(--accent-ink); }
 
-/* The phone card takes `.paper-head`'s inset at `.paper-head`'s width. */
-@media (max-width: 640px) {
-  .mast { padding-inline: .9rem; }
-  .mast-inner { padding: 1.2rem 1.1rem; }
-}
 @media (max-width: 680px) {
-  .mast-line { flex-wrap: wrap; gap: .4rem; }
-  .mast h1 { white-space: normal; }
   .deck { padding: var(--head-gap) .9rem 4rem; }
   /* A five-column row cannot survive a phone, so it becomes a block: title
      and one line under it, with the numbers folded onto one trailing row. */
@@ -592,13 +527,11 @@ html.js .notfound-find { display: inline-block; }
 .card-fig img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .card-title { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.5; text-wrap: pretty; }
 .card-gist { margin: .1rem 0 0; font-size: var(--fs-sm); line-height: 1.65; }
-/* The tag line sits on each card's bottom edge, so a row's endings line up. */
-.card-tags { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+/* What a reader decides by, as one quiet line: every card has it, so it is
+   text and not a row of badges. It sits on each card's bottom edge, so a
+   row's endings line up. */
+.card-tags { margin: 0; font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-muted); }
 .card .card-tags { margin-top: auto; padding-top: .55rem; }
-.card-tags span {
-  font-size: var(--fs-3xs); line-height: 1.5; padding: .1rem .5rem; border-radius: var(--radius-pill);
-  background: var(--surface-2); color: var(--text-muted);
-}
 
 @media (max-width: 960px) { .card { flex-basis: calc((100% - 1rem) / 2); } }
 @media (max-width: 680px) { .card { flex-basis: 100%; padding: .9rem .95rem; gap: .35rem; } }
@@ -633,11 +566,11 @@ html.js .notfound-find { display: inline-block; }
 .tl { list-style: none; margin: 0; padding: 0; }
 .tl-row {
   padding: .65rem .35rem; border-bottom: 1px solid var(--border-soft);
-  transition: background var(--dur-short), box-shadow var(--dur-short);
+  transition: background var(--dur-short);
 }
 .tl-row[data-open] { cursor: pointer; }
-.tl-row:hover { background: var(--surface-2); box-shadow: inset 2px 0 0 var(--accent); }
-.tl-row.is-open { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+.tl-row:hover { background: var(--surface-2); }
+.tl-row.is-open { background: var(--accent-soft); }
 .tl-id {
   font-family: var(--num); font-size: var(--fs-2xs); color: var(--text); opacity: .8;
   font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none;

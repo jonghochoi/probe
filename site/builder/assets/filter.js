@@ -658,6 +658,7 @@ addEventListener("keydown", (e) => {
   box.addEventListener("click", (e) => {
     if (e.target === box || e.target.closest("[data-figbox-close]")) box.close();
   });
+  document.addEventListener("probe:palette-open", () => { if (box.open) box.close(); });
 })();
 
 /* The axis line scrolls sideways once its axes outrun it; its fade says so

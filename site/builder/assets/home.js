@@ -57,6 +57,7 @@ if (box) {
     const n = until(ev.dataset.start);
     const dd = ev.querySelector("[data-dday]");
     if (dd) dd.textContent = n <= 0 ? "진행 중" : `D-${n}`;
+    ev.classList.toggle("is-near", n <= Number(box.dataset.near));
   });
   if (!left) box.hidden = true;
 }

@@ -33,6 +33,7 @@ stack. The site is still fully readable — it just looks like the OS.
 
 from __future__ import annotations
 
+import importlib.util
 import io
 from pathlib import Path
 
@@ -46,6 +47,9 @@ _JBM_FACES = {400: "Regular", 700: "Bold"}
 # to the corpus and merged back into one file, so a page still fetches one
 # shared subset rather than a range per few hundred syllables.
 _GOWUN = _MODULES / "@fontsource" / "gowun-dodum" / "files"
+# Where the page finds it, from `assets/` — `fonts.css` names it and every
+# page preloads it.
+GOWUN_URL = "fonts/gowun-dodum-subset.woff2"
 
 # Characters the markup never contains because JavaScript writes them at
 # runtime. The asset sources are scanned for exactly this reason, but a string
@@ -59,6 +63,11 @@ def _face(family: str, url: str, weight: str, fmt: str = "woff2") -> str:
         f"src:url({url}) format('{fmt}');"
         f"font-weight:{weight};font-style:normal;font-display:swap}}"
     )
+
+
+def has_gowun() -> bool:
+    """Whether this build can cut the body face at all."""
+    return _GOWUN.is_dir() and importlib.util.find_spec("fontTools") is not None
 
 
 def subset_pretendard(charset: set[str]) -> bytes | None:
@@ -213,9 +222,9 @@ def emit(dest: Path, charset: set[str], mono_charset: set[str] | None = None) ->
 
     data = subset_gowun(charset | set(RUNTIME_CHARS))
     if data:
-        (fonts / "gowun-dodum-subset.woff2").write_bytes(data)
+        (dest / GOWUN_URL).write_bytes(data)
         stats["gowun"] = len(data)
-        faces.append(_face("Gowun Dodum", "fonts/gowun-dodum-subset.woff2", "400"))
+        faces.append(_face("Gowun Dodum", GOWUN_URL, "400"))
 
     data = subset_pretendard(charset | set(RUNTIME_CHARS))
     if data:

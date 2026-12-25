@@ -275,22 +275,15 @@ class DocRenderer:
             number, act = _split_act(label)
             self._acts_seen += 1
             n = html.escape(number or str(self._acts_seen))
-            if self.kind == "paper":
-                name = ACT_NAMES.get(n)
-            else:
-                # A comparison's question is its own heading; the noun is fixed.
-                noun = CMP_ACT_NAMES.get(n)
-                name = (noun, act) if noun else None
-            self.toc.append({"kind": "act", "n": n, "label": name[0] if name else act,
-                             "sub": name[1] if name else ""})
+            name = (ACT_NAMES if self.kind == "paper" else CMP_ACT_NAMES).get(n)
+            self.toc.append({"kind": "act", "n": n, "label": name or act})
             take_inline()
             self._pending_close = ""
             if name:
                 return (
                     f'<div class="pdiv pdiv-named" id="act-{n}">'
                     f'<span class="pn">{n}</span>'
-                    f'<span class="pt">{html.escape(name[0])}</span>'
-                    f'<span class="ps">{self._inline(name[1])}</span>'
+                    f'<span class="pt">{html.escape(name)}</span>'
                     "</div>\n"
                 )
             return (

@@ -190,6 +190,7 @@ if (root) {
   const shut = root.querySelector("[data-memo-close]");
   if (shut) shut.addEventListener("click", () => open(false));
   addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
+  document.addEventListener("probe:palette-open", () => open(false));
 
   /* Actions */
   root.querySelectorAll("[data-memo-action]").forEach((btn) => {

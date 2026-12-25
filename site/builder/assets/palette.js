@@ -277,6 +277,9 @@ function typed() {
 
 function open() {
   if (!root.hidden) return;
+  // Whatever dialog is open gives way — its own script closes it on this —
+  // so the palette is never a dialog over a dialog.
+  document.dispatchEvent(new CustomEvent("probe:palette-open"));
   opener = document.activeElement;
   root.hidden = false;
   document.documentElement.classList.add("cmdk-on");

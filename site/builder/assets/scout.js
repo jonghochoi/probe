@@ -143,6 +143,8 @@ document.addEventListener("keydown", (e) => {
   else if (cal && cal.open) { cal.open = false; cal.querySelector("summary").focus(); }
 });
 
+document.addEventListener("probe:palette-open", close);
+
 // An address that names a paper opens it, so a shared link lands on the detail.
 if (location.hash.startsWith("#p-")) open(decodeURIComponent(location.hash.slice(3)));
 })();

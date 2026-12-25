@@ -308,4 +308,5 @@
     if (e.target === sheet || (e.target.closest && e.target.closest("a"))) sheet.hidden = true;
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  document.addEventListener("probe:palette-open", close);
 })();
