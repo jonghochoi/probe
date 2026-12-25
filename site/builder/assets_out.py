@@ -16,6 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import fonts
+from .corpus import PILLAR_NAMES
 
 _HERE = Path(__file__).resolve().parent
 _ASSETS = _HERE / "assets"
@@ -76,6 +77,10 @@ ASSET_FILES = ("site.css", "index.css", "scout.css", "lineage.css", "theme.js",
 ICON_FILES = ("favicon.svg", "favicon-32.png", "apple-touch-icon.png", "og.png",
               "manifest.webmanifest", "icon-192.png", "icon-512.png",
               "icon-maskable-512.png")
+# One clay icon per pillar, drawn by `home.css` on the first screen's axis
+# list. Named from the pillar set, so a pillar added without its drawing fails
+# the strict build rather than printing a gap.
+PILLAR_FILES = tuple(f"pillar-{key.lower()}.svg" for key in PILLAR_NAMES)
 
 
 def asset_text() -> str:
@@ -119,7 +124,7 @@ def version() -> str:
     as a pair.
     """
     h = hashlib.sha256()
-    for name in sorted(ASSET_FILES + ICON_FILES):
+    for name in sorted(ASSET_FILES + ICON_FILES + PILLAR_FILES):
         src = _ASSETS / name
         if src.is_file():
             h.update(src.read_bytes())
@@ -133,7 +138,7 @@ def copy_all(out: Path, charset: set[str] | None = None,
     dest = out / "assets"
     dest.mkdir(parents=True, exist_ok=True)
 
-    for name in ASSET_FILES + ICON_FILES:
+    for name in ASSET_FILES + ICON_FILES + PILLAR_FILES:
         src = _ASSETS / name
         if src.is_file():
             shutil.copy2(src, dest / name)
@@ -141,6 +146,8 @@ def copy_all(out: Path, charset: set[str] | None = None,
     font_stats = fonts.emit(dest, charset or set(), mono_charset)
 
     stats = {"fonts": 0, "katex": False, "problems": [], **font_stats}
+    stats["problems"] += [f"assets/{name}: no icon for this pillar"
+                          for name in PILLAR_FILES if not (_ASSETS / name).is_file()]
     if _KATEX_DIST.is_dir():
         kdir = dest / "katex"
         (kdir / "fonts").mkdir(parents=True, exist_ok=True)

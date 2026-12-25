@@ -187,7 +187,17 @@ network.
 
 **The pillar set is hard-coded, not read.** `PILLAR_NAMES` and `PILLAR_GLOSS`
 in `builder/corpus.py` (the build refuses to start when the two disagree) and
-the `--p<n>` tokens in the CSS each carry it. Adding a pillar walks the checklist in `context/SETUP.md` §5.
+the `--p<n>` tokens in the CSS each carry it, and so does each pillar's icon,
+`builder/assets/pillar-p<n>.svg`, with its `--pic` line in `home.css`. Adding a
+pillar walks the checklist in `context/SETUP.md` §5 and draws its icon.
+
+**A pillar's icon is one object in the character's clay, on the first screen
+only.** That list introduces the axes; everywhere else an axis is its tinted
+chip. An icon follows `assets/CLAUDE.md`'s drawing rules — light from the upper
+left, a white sheen, an underside, no hairline outline, no eyes and no sprout —
+and shows what the pillar is about. Its `viewBox` is 96×96 and centred on what
+is drawn, since the row aligns the box: an off-centre drawing sits crooked. The
+code always stands beside it.
 
 ## What each build command sees
 
