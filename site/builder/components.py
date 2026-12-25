@@ -100,6 +100,9 @@ _ICON_PATHS = {
     # 설정 — two sliders, the button the nav's card opens from.
     "sliders": ('<path d="M2.4 4.6h6.2M12 4.6h1.6M2.4 11.4h1.6M7.4 11.4h6.2"/>'
                 '<circle cx="10.3" cy="4.6" r="1.7"/><circle cx="5.7" cy="11.4" r="1.7"/>'),
+    # 데스크톱 버전 · 모바일 버전 — the screen the button turns the page into.
+    "monitor": '<rect x="1.8" y="2.6" width="12.4" height="8.4" rx="1.4"/><path d="M8 11v2.6M5.4 13.6h5.2"/>',
+    "phone": '<rect x="4.4" y="1.8" width="7.2" height="12.4" rx="1.6"/><path d="M7.3 11.9h1.4"/>',
     # 닫기 — the cross a card closes with.
     "close": '<path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/>',
     # More — the three dots a menu of the rarer actions opens from.
@@ -682,12 +685,17 @@ def page(
 <link rel="stylesheet" href="{asset(f"{up}assets/site.css")}">
 {extra_head}
 <script>
-/* Runs before first paint. Three jobs: set the theme and the reader's colour
-   (otherwise a dark-mode reader gets a white flash on every navigation), mark
+/* Runs before first paint. Four jobs: set the theme and the reader's colour
+   (otherwise a dark-mode reader gets a white flash on every navigation), lay
+   the page out at desktop width when the reader asked for that on this phone
+   (`probeDesktop`, which `nav.js` calls again to switch in place), mark
    the document as scripted, so JS-only controls can hide themselves in CSS instead of
    appearing and then vanishing once a deferred script loads, and mark a
    session that has already seen the first screen open, so it opens still. */
 (function(){{document.documentElement.classList.add('js');
+window.probeDesktop=function(on){{document.documentElement.toggleAttribute('data-desktop',on);
+document.querySelector('meta[name="viewport"]').content=on?'width=980':'width=device-width, initial-scale=1.0';}};
+try{{if(localStorage.getItem('probe.desktop'))probeDesktop(true);}}catch(e){{}}
 try{{if(sessionStorage.getItem('probe.home.entered'))document.documentElement.classList.add('hm-entered');}}catch(e){{}}
 try{{var t=localStorage.getItem('probe.theme');
 if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -804,12 +812,15 @@ def nav_island(up: str, here: str = "") -> str:
     carries the destinations the row hands over.
 
     The card drops from under the pill, out of its right corner, so the row's
-    links stay in view while it is open. Its top line is its name and three
+    links stay in view while it is open. Its top line is its name and its
     glyphs: the repository, 화면 (one button that shows the theme it is in)
-    and ✕. Below it, on a phone, the destinations as a row of pills; then the
-    colours, each a card of its own gradient. Nothing in it carries a row
-    heading: each row is named by what it holds and by its `aria-label`.
-    `nav.js` opens and closes the card; `theme.js` owns what 화면 and the
+    and ✕ — and, on a touch screen narrower than the desktop layout, the
+    button that switches to that layout and back, drawn as the screen it
+    switches to, since an installed app has no browser menu to ask it of.
+    Below it, on a phone, the destinations as a row of pills; then the colours,
+    each a card of its own gradient. Nothing in it carries a row heading: each
+    row is named by what it holds and by its `aria-label`. `nav.js` opens and
+    closes the card and owns the desktop view; `theme.js` owns what 화면 and the
     colours set. Every control in it is printed here, so the scripts only
     toggle what already exists.
 
@@ -838,6 +849,8 @@ def nav_island(up: str, here: str = "") -> str:
       <div class="isl-top"><span>설정</span>
         <a class="isl-ic" href="{REPO_URL}" target="_blank" rel="noopener noreferrer"
            aria-label="GitHub (새 탭)" title="GitHub">{_github(15)}</a>
+        <button type="button" class="isl-ic isl-view" data-desktop-toggle aria-pressed="false"
+                aria-label="데스크톱 버전 보기" title="데스크톱 버전 보기">{icon("monitor", 15)}{icon("phone", 15)}</button>
         <button type="button" class="isl-ic isl-tt" data-theme-toggle aria-pressed="false"
                 aria-label="다크 모드" title="다크 모드 전환 (Ctrl+Shift+L)">{icon("sun", 15)}{icon("moon", 15)}</button>
         <button type="button" class="isl-ic" data-isl-close aria-label="닫기">{icon("close", 14)}</button></div>

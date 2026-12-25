@@ -839,6 +839,21 @@ html.js .isl { display: block; }
 }
 .isl-pal[aria-checked="true"] .isl-pal-chk { opacity: 1; transform: none; }
 
+/* 데스크톱 버전 보기 is offered where the layout is narrower than the desktop
+   one it switches to, and stays while that is on, showing the way back. It asks
+   for a coarse pointer and not for `hover: none`, since some phones report a
+   hover they do not have. */
+.isl-view { display: none; }
+:root:not([data-desktop]) .isl-view .ico-phone, :root[data-desktop] .isl-view .ico-monitor { display: none; }
+:root[data-desktop] .isl-view { display: grid; }
+@media (pointer: coarse) and (max-width: 979px) { .isl-view { display: grid; } }
+/* The desktop layout on an upright phone is drawn at under half size, so the
+   pill and its card are enlarged: the way back stays wide enough to tap. */
+@media (orientation: portrait) and (max-device-width: 640px) {
+  :root[data-desktop] .isl-pill { zoom: 1.4; }
+  :root[data-desktop] .isl-card { zoom: 2; }
+}
+
 /* A phone has no keyboard to name and no room for the row's destinations, so
    the pill is two glyphs and its second button opens a card that carries the
    destinations too — ☰ says so where the sliders would not. */

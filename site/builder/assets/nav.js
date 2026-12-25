@@ -6,7 +6,7 @@
  * `aria-expanded`, and moves focus, and builds nothing.
  *
  * The card closes on Escape, on its own ✕, on a press outside it, when focus
- * leaves it, and on following one of its links.
+ * leaves it, on following one of its links and on switching the desktop view.
  */
 (function () {
   const isl = document.querySelector("[data-isl]");
@@ -27,7 +27,7 @@
 
   btn.addEventListener("click", () => show(!open));
   card.addEventListener("click", (e) => {
-    if (e.target.closest("[data-isl-close]")) show(false, true);
+    if (e.target.closest("[data-isl-close], [data-desktop-toggle]")) show(false, true);
     else if (e.target.closest("a")) show(false);
   });
   document.addEventListener("pointerdown", (e) => { if (open && !isl.contains(e.target)) show(false); });
@@ -36,6 +36,52 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && open) show(false, true);
+  });
+})();
+
+/* 데스크톱 버전 보기 — a phone's page laid out at desktop width, as a browser's
+ * own desktop-site option does it. The head's boot script holds the switch
+ * (`probeDesktop`) and applies the stored choice before the first paint; this
+ * answers the card's button, stores the choice under `probe.desktop`, and
+ * keeps the reader's place.
+ *
+ * The page switches in place rather than reloading: a reload restores the zoom
+ * the reader left, so the wide page would open magnified on its corner. The
+ * layout has moved by the `resize` that follows, and there whatever stood
+ * mid-screen is brought back to it. */
+(function () {
+  const btn = document.querySelector("[data-desktop-toggle]");
+  const root = document.documentElement;
+  if (!btn) return;
+  const mark = () => btn.setAttribute("aria-pressed", String(root.hasAttribute("data-desktop")));
+  mark();
+
+  function hold() {
+    const main = document.getElementById("main");
+    const el = main && scrollY > 0 && document.elementsFromPoint(innerWidth / 2, innerHeight / 2)
+      .find((n) => main.contains(n));
+    if (!el) return;
+    const was = el.getBoundingClientRect();
+    const at = (innerHeight / 2 - was.top) / was.height;
+    addEventListener("resize", () => {
+      const now = el.getBoundingClientRect();
+      if (now.height) scrollBy({ top: now.top + at * now.height - innerHeight / 2, behavior: "instant" });
+    }, { once: true });
+  }
+
+  btn.addEventListener("click", () => {
+    const on = !root.hasAttribute("data-desktop");
+    try { if (on) localStorage.setItem("probe.desktop", "1"); else localStorage.removeItem("probe.desktop"); }
+    catch (e) { /* blocked storage: this page alone switches */ }
+    hold();
+    window.probeDesktop(on);
+    mark();
+  });
+  // A page the browser kept whole for Back still wears the view it was left in.
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    try { window.probeDesktop(!!localStorage.getItem("probe.desktop")); } catch (err) { /* as it was */ }
+    mark();
   });
 })();
 
