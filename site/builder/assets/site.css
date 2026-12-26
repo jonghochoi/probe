@@ -27,10 +27,12 @@
 
    Separation: in light the page sits only a hair under the card, so the
    edge and `--shadow` (Shape, below), not the ground, are what make a card
-   read as a card on a desktop panel. `--border` and `--border-soft` carry that edge and are measured
-   too: both clear 1.35:1 against the card, which is what keeps a hairline
-   visible at desktop viewing distance — `--border` is the rule that frames, `--border-soft` the one that
-   divides rows inside a frame. A control that is nothing but its glyph — a
+   read as a card on a desktop panel. In dark the ground carries it as well:
+   a card stands 1.26:1 over the page, and its frame 2.9:1 over the page and
+   2.3:1 over the card. `--border` is the rule that frames and
+   `--border-soft` the one that divides rows inside a frame; both are
+   measured too, and clear 1.35:1 against the card in light and 1.65:1 in
+   dark, which is what keeps a hairline visible at viewing distance. A control that is nothing but its glyph — a
    list row's star — takes `--control-quiet`, the faintest ink that still
    clears the 3:1 a control needs against the page. */
 
@@ -86,6 +88,10 @@
   /* A card is opaque, so the ground its text sits on is the one it was
      measured on. */
   --card-bg:     var(--surface);
+  /* The accent's pale ground: a pressed or hovered control, and the band
+     every head on a list page stands on — a card's, a table's column names,
+     a first-screen panel's — so the pages carry one colour, the palette's,
+     and an axis's hue stays on its chip. */
   --accent-soft: #F4EEE6;
   /* The accent as a line — a focused field's edge, a connector, a hit's rim
      — mixed toward the border so it sits a step under the brand value and
@@ -398,11 +404,11 @@
 :root[data-theme="dark"] {
   color-scheme: dark;   /* scrollbars and form controls follow the ground */
   --bg:          #1B1916;   /* night */
-  --surface:     #24211D;
-  --surface-2:   #2B2823;
-  --surface-3:   #34312B;
-  --border:      #4E4A41;
-  --border-soft: #3E3A33;
+  --surface:     #2F2C28;
+  --surface-2:   #38342F;
+  --surface-3:   #403D37;
+  --border:      #68645A;
+  --border-soft: #534F47;
   --text:        #FAF6EC;
   --text-muted:  #C6BCAD;
   --control-quiet: #867D71;
@@ -410,7 +416,7 @@
   --accent:      #E6D8C8;
   --accent-ink:  #F3E9DB;
   --on-accent:   #221F1A;
-  --accent-soft: #38332B;
+  --accent-soft: #413C34;
   --g1: #EADCCB; --g2: #C4B4A3; --g3: #A89A8C;
   --f1: #F2E8DA; --f2: #D8C9B6; --f3: #B8A998;
   --m1: #554837; --m2: #4A3F34; --m4: #AB9E8E;
@@ -442,7 +448,7 @@
 
   /* The same solve as the light pillars: every chip lands near
      oklch(30.2% 0.030 <hue>), the darker surface's stronger cast pulling the
-     tints' hues further, and every ink holds 7:1 on its chip over every
+     tints' hues further, and every ink holds 6.4:1 on its chip over every
      palette's card. P2's
      chip takes the most chroma sRGB holds at its lightness, its ink the
      same 90°. P8 turns from the metal face to a black glass one, its rim
@@ -3030,10 +3036,10 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 }
 :root[data-accent="glacier"][data-theme="dark"] {
   --hue: 262;
-  --bg: #10132A; --surface: #171B35; --surface-2: #1E233F; --surface-3: #262C4B;
-  --border: #434A70; --border-soft: #343A5C;
+  --bg: #10132A; --surface: #232843; --surface-2: #2B304E; --surface-3: #333959;
+  --border: #585F87; --border-soft: #444B6E;
   --text: #EEF3FF; --text-muted: #AEB5D2; --control-quiet: #777F9F;
-  --accent: #7EE6FF; --accent-ink: #A6EEFF; --on-accent: #0A0F33; --accent-soft: #1E2C4C;
+  --accent: #7EE6FF; --accent-ink: #A6EEFF; --on-accent: #0A0F33; --accent-soft: #2B395B;
   --g1: #7EE6FF; --g2: #6F94FF; --g3: #C9A6FF;
   --f1: #7EE6FF; --f2: #8AA6FF; --f3: #C9A6FF;
   --m1: #034B5E; --m2: #042ACB; --m4: #39A6BE;
@@ -3064,10 +3070,10 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 }
 :root[data-accent="forest"][data-theme="dark"] {
   --hue: 140;
-  --bg: #0C1D14; --surface: #13281C; --surface-2: #193024; --surface-3: #213A2C;
-  --border: #3B5845; --border-soft: #2C4636;
+  --bg: #0C1D14; --surface: #1C3125; --surface-2: #233A2D; --surface-3: #2A4335;
+  --border: #4D6B57; --border-soft: #3B5545;
   --text: #F2F5DA; --text-muted: #B3BCA0; --control-quiet: #7B8872;
-  --accent: #D9A652; --accent-ink: #EEC77C; --on-accent: #14130A; --accent-soft: #2B3A22;
+  --accent: #D9A652; --accent-ink: #EEC77C; --on-accent: #14130A; --accent-soft: #324129;
   --g1: #7FB274; --g2: #B9B45C; --g3: #E5AE5A;
   --f1: #9CCB8C; --f2: #CFC271; --f3: #E8B462;
   --m1: #255022; --m2: #604103; --m4: #8B9C53;
@@ -3098,10 +3104,10 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 }
 :root[data-accent="terracotta"][data-theme="dark"] {
   --hue: 20;
-  --bg: #1B1120; --surface: #241828; --surface-2: #2C1E31; --surface-3: #36263B;
-  --border: #56405A; --border-soft: #432F47;
+  --bg: #1B1120; --surface: #312536; --surface-2: #3B2D41; --surface-3: #46354B;
+  --border: #715A75; --border-soft: #5A455F;
   --text: #FFEDE4; --text-muted: #C9AEB4; --control-quiet: #8D7585;
-  --accent: #FF8A6B; --accent-ink: #FFBCA6; --on-accent: #2A0F18; --accent-soft: #3D2232;
+  --accent: #FF8A6B; --accent-ink: #FFBCA6; --on-accent: #2A0F18; --accent-soft: #4E3142;
   --g1: #FFB79C; --g2: #FF8A6B; --g3: #D38BC4;
   --f1: #FFC4AE; --f2: #FF9C80; --f3: #E59CCF;
   --m1: #832000; --m2: #851A0D; --m4: #CC866C;

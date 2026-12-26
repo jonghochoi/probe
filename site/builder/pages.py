@@ -364,35 +364,41 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
     tops = [p for p in first + more if p.lead.full]
     by_id = {p.stem: p for p in papers}
 
-    def li(kind: str, when: str, href: str, title: str, sub: str, extra: bool) -> str:
+    def li(kind: str, when: str, href: str, title: str, sub: str, axes: list[str],
+           extra: bool) -> str:
         sub = f'<span class="hm-s">{sub}</span>' if sub else ""
         return (f'<li{" class=\"hm-x\"" if extra else ""}><a href="{href}">'
                 f'<span class="hm-k">{kind}<small>{c.esc(when)}</small></span>'
-                f'<b>{c.esc(title)}</b>{sub}</a></li>')
+                f'<b>{c.esc(title)}</b><span class="hm-ax">{c.pillar_chips(axes[:2])}</span>'
+                f'{sub}</a></li>')
 
-    feed = ([("분석", p.date, f"p/{c.esc(p.stem)}/index.html", display_alias(p), c.esc(p.tagline)) for p in ordered[:3]]
-            + [("탐색", run.date, f"s/index.html#p-{c.esc(p.paper_id)}", p.alias, c.esc(_md_plain(p.gist)))
+    feed = ([("분석", p.date, f"p/{c.esc(p.stem)}/index.html", display_alias(p), c.esc(p.tagline), p.filed)
+             for p in ordered[:3]]
+            + [("탐색", run.date, f"s/index.html#p-{c.esc(p.paper_id)}", p.alias, c.esc(_md_plain(p.gist)),
+                [x.pillar for x in _scout_picks(p)])
                for p in tops[:2]]
-            + [("비교", x.date, f"c/{c.esc(x.slug)}/index.html", x.title, _cmp_line(x, by_id))
+            + [("비교", x.date, f"c/{c.esc(x.slug)}/index.html", x.title, _cmp_line(x, by_id), x.pillars)
                for x in cmps[:1]])
     feed.sort(key=lambda f: f[1], reverse=True)
     lean = [next(f for f in feed if f[0] == k) for k in ("분석", "탐색", "비교")
             if any(f[0] == k for f in feed)]
-    feed_html = ("".join(li(k, _md_date(d) + (" 회차" if k == "탐색" else ""), h, t, s, False)
-                         for k, d, h, t, s in lean)
-                 + "".join(li(k, _md_date(d) + (" 회차" if k == "탐색" else ""), h, t, s, True)
-                           for k, d, h, t, s in feed if (k, d, h, t, s) not in lean))
+    feed_html = ("".join(li(k, _md_date(d) + (" 회차" if k == "탐색" else ""), h, t, s, a, False)
+                         for k, d, h, t, s, a in lean)
+                 + "".join(li(k, _md_date(d) + (" 회차" if k == "탐색" else ""), h, t, s, a, True)
+                           for k, d, h, t, s, a in feed if (k, d, h, t, s, a) not in lean))
 
     # This week is the week of the newest rewrite, Monday on.
     newest = _dt.date.fromisoformat(ordered[0].date) if ordered else _dt.date.fromisoformat(today)
     monday = (newest - _dt.timedelta(days=newest.weekday())).isoformat()
     filed = Counter(k for p in ordered for k in p.filed)
     week = Counter(k for p in ordered if p.date >= monday for k in p.filed)
+    most = max(filed.values(), default=1)
     pillars = "".join(
         f'<li><span class="hm-pchip">{c.pillar_chips([k])}</span>'
         f'<b>{c.esc(PILLAR_NAMES[k])}</b>'
         + (f'<span class="hm-pnew">이번 주 +{week[k]}</span>' if week[k] else "")
-        + f'<span class="hm-pn">{filed[k]}편</span></li>'
+        + f'<span class="hm-pn">{filed[k]}편</span>'
+          f'<span class="hm-pbar" style="--n:{filed[k] / most:.1%};--c:var(--{k.lower()}-ink)"></span></li>'
         for k in PILLAR_ORDER if k in PILLAR_NAMES and filed.get(k))
 
     upcoming = [e for e in events if e.end >= today][:6]
@@ -413,7 +419,7 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
         f'<span class="hm-dd" data-dday>{dday(e)}</span><b>{c.esc(e.name)}</b>'
         f'<span>{c.esc(when(e))}</span></a>'
         for i, e in enumerate(upcoming))
-    events_html = (f'<section class="hm-blk" data-events data-near="{NEAR_DAYS}">'
+    events_html = (f'<section class="hm-blk hm-panel" data-events data-near="{NEAR_DAYS}">'
                    f'<h2 class="hm-h">일정</h2>'
                    f'<div class="hm-evs">{evs}</div></section>' if evs else "")
 
@@ -430,9 +436,9 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
   {intro}
   {mascot}
   <div class="hm-two">
-    <section class="hm-blk"><h2 class="hm-h">최근</h2>
+    <section class="hm-blk hm-panel"><h2 class="hm-h">최근</h2>
       <ul class="hm-feed">{feed_html}</ul></section>
-    <section class="hm-blk"><h2 class="hm-h">연구 축</h2>
+    <section class="hm-blk hm-panel"><h2 class="hm-h">연구 축</h2>
       <ul class="hm-pl">{pillars}</ul></section>
   </div>
   {events_html}
@@ -1624,8 +1630,8 @@ def _cmp_cards(comp, papers: list[Paper]) -> str:
 def comparison_index_page(comps: list, papers_by_id: dict) -> str:
     """비교 — every comparison, newest first, as cards under the axis line.
 
-    A card is one question: its axes and date on top, the question, what the
-    papers share, and under a rule each paper's name with what it does about
+    A card is one question: its axes, date and the question on the head band,
+    then what the papers share, and under a rule each paper's name with what it does about
     the question. Under the question, the thesis — the answer reading them
     together gives, which the comparison's own page leaves to its fork. The
     tagline is not printed here: it is the same thought again. The axis
@@ -1655,11 +1661,11 @@ def comparison_index_page(comps: list, papers_by_id: dict) -> str:
                       if x.common else "")
             return (f'<a class="card cmp-q" href="{c.esc(x.slug)}/index.html" '
                     f'data-pillars="{" ".join(x.pillars)}">'
-                    f'<div class="card-top"><p class="card-chips">{c.pillar_chips(x.pillars)}</p>'
+                    f'<div class="card-h"><div class="card-top"><p class="card-chips">{c.pillar_chips(x.pillars)}</p>'
                     f'<span class="card-id">{c.esc(_md_date(x.date))}</span></div>'
-                    f'<h3>{c.esc(x.title)}</h3>'
+                    f'<h3>{c.esc(x.title)}</h3></div><div class="card-b">'
                     + (f'<p class="cmp-thesis">{c.esc(x.thesis)}</p>' if x.thesis else "")
-                    + f'{common}<div class="cmp-sts">{sides}</div></a>')
+                    + f'{common}<div class="cmp-sts">{sides}</div></div></a>')
 
         # Three across at most, as many columns as keep the rows even.
         cols = -(-len(ordered) // -(-len(ordered) // 3))
@@ -1843,8 +1849,9 @@ def _arxiv_href(paper_id: str) -> str:
 
 
 def _scout_card(paper, decisions: dict, fig: dict | None, katex=None) -> str:
-    """A recommended paper: its axes, its arXiv id, its name, the overview
-    figure, the English title, one line, the line of judgements. A card
+    """A recommended paper: its axes and name on one line of the head band,
+    then the overview figure, the English title, one line, and at the foot
+    the line of judgements beside the arXiv id. A card
     is a paper some axis ranked first or more than one picked, so it prints no
     rank — the detail does. The whole
     card opens the detail; the id is the one link out."""
@@ -1857,13 +1864,13 @@ def _scout_card(paper, decisions: dict, fig: dict | None, katex=None) -> str:
             f'{_scout_md(paper.gist, decisions, inline=True, katex=katex)}</p>'
             if paper.gist else "")
     return (f'<article class="card" data-open="{pid}">'
-            f'<div class="card-top"><p class="card-chips">{chips}</p>'
-            f'<a class="card-id" href="{_arxiv_href(paper.paper_id)}" target="_blank" '
-            f'rel="noopener" title="arXiv 초록">{pid}</a></div>'
+            f'<div class="card-h card-h1"><p class="card-chips">{chips}</p>'
             f'<h3><a href="#p-{pid}" data-detail="{pid}" title="{c.esc(paper.title)}">'
-            f'{c.esc(paper.alias)}</a></h3>{figure}'
+            f'{c.esc(paper.alias)}</a></h3></div><div class="card-b">{figure}'
             + (f'<p class="card-title">{c.esc(title)}</p>' if title else "")
-            + f'{gist}{_scout_tags(paper)}</article>')
+            + f'{gist}<div class="card-foot">{_scout_tags(paper)}'
+            f'<a class="card-id" href="{_arxiv_href(paper.paper_id)}" target="_blank" '
+            f'rel="noopener" title="arXiv 초록">{pid}</a></div></div></article>')
 
 
 def _scout_row(paper, decisions: dict, katex=None) -> str:

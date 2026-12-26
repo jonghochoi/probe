@@ -202,12 +202,12 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
   grid-template-columns: 4.2rem 7rem minmax(0, 1fr) 7.8rem;
   gap: .9rem;
 }
-/* The column head is a band of its own, in the label voice at normal
-   tracking — its words are Korean. 비교 prints the same band. */
+/* The column head is the list's one loud line: the head band
+   (`--accent-soft`) with its names in the accent ink, over a firm rule. */
 .listhead {
-  font-family: var(--num); font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted);
-  background: var(--surface-2); padding: .5rem .35rem;
-  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  font-family: var(--num); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
+  background: var(--accent-soft); padding: .6rem .35rem;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0; border-bottom: 2px solid var(--accent-line);
 }
 .listhead[hidden] { display: none; }
 .row {
@@ -249,7 +249,7 @@ html.js .lh-star { display: block; }
    above that cover and open their own targets. */
 .row-main { position: relative; min-width: 0; }
 .row-title {
-  display: block; font-size: var(--fs-sm); font-weight: 700;
+  display: block; font-size: var(--fs-base); font-weight: 700;
   line-height: 1.45; letter-spacing: -.01em;
 }
 .row-go { color: inherit; text-decoration: none; }
@@ -506,11 +506,18 @@ html.js .notfound-find { display: inline-block; }
    widening to fill it. Two across on a tablet, one on a phone. */
 .cards { display: flex; flex-wrap: wrap; gap: 1rem; }
 .card {
-  flex: 1 1 calc((100% - (var(--cols) - 1) * 1rem) / var(--cols)); min-width: 0;
-  display: flex; flex-direction: column; gap: .45rem; padding: 1.1rem 1.15rem 1rem; cursor: pointer; color: inherit; text-decoration: none;
-  background: var(--card-bg, var(--surface)); border: 1px solid var(--border-soft); border-radius: var(--radius);
+  flex: 1 1 calc((100% - (var(--cols) - 1) * 1rem) / var(--cols)); min-width: 0; overflow: hidden;
+  display: flex; flex-direction: column; cursor: pointer; color: inherit; text-decoration: none;
+  background: var(--card-bg, var(--surface)); border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: var(--shadow-sm), var(--shadow); transition: border-color var(--dur-short), box-shadow var(--dur-short);
 }
+/* Every card opens on the same head band, whatever its axes: the palette's
+   pale accent, so a page of cards is one colour and the chips tell them
+   apart. A head of one line (`card-h1`) sets the name beside its chips. */
+.card-h, .card-b { display: flex; flex-direction: column; gap: .45rem; }
+.card-h { padding: .75rem 1.15rem .7rem; background: var(--accent-soft); border-bottom: 1px solid var(--border-soft); }
+.card-h1 { flex-direction: row; align-items: center; gap: .6rem; padding-block: .5rem; }
+.card-b { flex: 1; padding: .85rem 1.15rem 1rem; }
 .card:hover, .card.is-open { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-soft)); }
 .card.is-open { box-shadow: 0 0 0 3px var(--accent-soft); }
 .card-top { display: flex; align-items: center; gap: .5rem; }
@@ -518,7 +525,8 @@ html.js .notfound-find { display: inline-block; }
 .card-chips { margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .card-id { flex: none; text-decoration: none; font-size: var(--fs-3xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .card-id:hover { color: var(--accent-ink); }
-.card h3 { margin: .1rem 0 0; font-family: var(--t-display); font-size: var(--fs-xl); line-height: 1.3; }
+.card-h1 .card-chips { flex: none; }
+.card h3 { margin: 0; font-family: var(--t-display); font-size: var(--fs-xl); line-height: 1.3; }
 .card h3 a:hover, a.card:hover h3 { color: var(--accent-ink); }
 .card-fig {
   height: 150px; margin: .15rem 0 .1rem; overflow: hidden;
@@ -531,10 +539,16 @@ html.js .notfound-find { display: inline-block; }
    text and not a row of badges. It sits on each card's bottom edge, so a
    row's endings line up. */
 .card-tags { margin: 0; font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-muted); }
-.card .card-tags { margin-top: auto; padding-top: .55rem; }
+.card-foot { display: flex; align-items: baseline; gap: .8rem; margin-top: auto; padding-top: .55rem; }
+.card-foot .card-id { margin-left: auto; }
+.card .card-h1 h3 { font-size: var(--fs-lg); }
 
 @media (max-width: 960px) { .card { flex-basis: calc((100% - 1rem) / 2); } }
-@media (max-width: 680px) { .card { flex-basis: 100%; padding: .9rem .95rem; gap: .35rem; } }
+@media (max-width: 680px) {
+  .card { flex-basis: 100%; }
+  .card-h, .card-b { padding-inline: .95rem; }
+  .card-b { gap: .35rem; }
+}
 
 /* A comparison as a card: the question, its thesis, what the papers share, and under a
    rule each paper's name with its stance on the question. */
@@ -560,8 +574,9 @@ html.js .notfound-find { display: inline-block; }
   gap: .9rem; align-items: baseline;
 }
 .tl-head {
-  font-family: var(--num); font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted);
-  background: var(--surface-2); padding: .5rem .35rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  font-family: var(--num); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
+  background: var(--accent-soft); padding: .6rem .35rem;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0; border-bottom: 2px solid var(--accent-line);
 }
 .tl { list-style: none; margin: 0; padding: 0; }
 .tl-row {
