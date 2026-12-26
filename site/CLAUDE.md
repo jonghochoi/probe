@@ -188,7 +188,7 @@ network.
 **The pillar set is hard-coded, not read.** `PILLAR_NAMES` and `PILLAR_GLOSS`
 in `builder/corpus.py` (the build refuses to start when the two disagree) and
 the `--p<n>` tokens in the CSS each carry it, and so does each pillar's icon,
-`builder/assets/pillar-p<n>.svg`, with its `--pic` line in `home.css`. Adding a
+`builder/assets/pillar-p<n>.svg`, with its two `--pic` lines in `home.css`. Adding a
 pillar walks the checklist in `context/SETUP.md` §5 and draws its icon.
 
 **A pillar's icon is one object in the character's clay, on the first screen
@@ -198,6 +198,19 @@ left, a white sheen, an underside, no hairline outline, no eyes and no sprout �
 and shows what the pillar is about. Its `viewBox` is 96×96 and centred on what
 is drawn, since the row aligns the box: an off-centre drawing sits crooked. The
 code always stands beside it.
+
+**Each icon plays its own beat, one icon at a time.** The motion is the
+pillar's subject at work — a scan turns the data glove into the robot's hand,
+the platters land one by one, the cassette rewinds — so a new icon gets a beat
+of its own, not a borrowed one. It lives in the file's own `<style>`, under
+`prefers-reduced-motion: no-preference`. Every file runs the same 27 s cycle
+and moves for at most its first 3 s; `P<n>` starts at 1 + 3n seconds, so the
+beat walks down the list. The motion runs only under the file's `#go` address
+(`svg:target`), which `home.css` points at once `home.js` finds the list in
+view and the intro gone. A tenth pillar lengthens the cycle in every file.
+Outside its beat an icon rests as a finished still: a part that exists only in
+motion is class `o`, hidden at rest. The `viewBox` clips, so a part crosses its
+edge only to enter or leave the scene.
 
 ## What each build command sees
 

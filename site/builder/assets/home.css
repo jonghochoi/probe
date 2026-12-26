@@ -335,6 +335,17 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
 .hm-pchip [data-p="P6"] { --pic: url(pillar-p6.svg); }
 .hm-pchip [data-p="P7"] { --pic: url(pillar-p7.svg); }
 .hm-pchip [data-p="P8"] { --pic: url(pillar-p8.svg); }
+/* `home.js` marks the list once it is in view. An icon file moves only under
+   its `#go` address, so P0's beat opens as the reader arrives. */
+.hm-pl.is-on [data-p="P0"] { --pic: url(pillar-p0.svg#go); }
+.hm-pl.is-on [data-p="P1"] { --pic: url(pillar-p1.svg#go); }
+.hm-pl.is-on [data-p="P2"] { --pic: url(pillar-p2.svg#go); }
+.hm-pl.is-on [data-p="P3"] { --pic: url(pillar-p3.svg#go); }
+.hm-pl.is-on [data-p="P4"] { --pic: url(pillar-p4.svg#go); }
+.hm-pl.is-on [data-p="P5"] { --pic: url(pillar-p5.svg#go); }
+.hm-pl.is-on [data-p="P6"] { --pic: url(pillar-p6.svg#go); }
+.hm-pl.is-on [data-p="P7"] { --pic: url(pillar-p7.svg#go); }
+.hm-pl.is-on [data-p="P8"] { --pic: url(pillar-p8.svg#go); }
 .hm-pn { grid-column: 4; text-align: right; font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hm-pbar {
   grid-column: 2 / -1; height: 5px; margin-top: -.2rem; overflow: hidden;

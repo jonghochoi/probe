@@ -33,6 +33,10 @@
  * up against one of them and turns a rewrite into slides in about
  * thirty-two seconds, then lands in its row and is dressed as above.
  *
+ * The axis icons start their round of motion the first time their list is in
+ * view, never under the intro, so the round opens on P0 before the reader.
+ * With no script they stay still.
+ *
  * The first screen settles in as it opens once a session; this marks the
  * session (`probe.home.entered`, sessionStorage) so the head's boot script
  * opens it still on the next visit.
@@ -60,6 +64,17 @@ if (box) {
     ev.classList.toggle("is-near", n <= Number(box.dataset.near));
   });
   if (!left) box.hidden = true;
+}
+
+function playAxes() {
+  const list = document.querySelector(".hm-pl");
+  if (!list) return;
+  const seen = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    list.classList.add("is-on");
+  }, { threshold: .3 });
+  seen.observe(list);
 }
 
 const host = document.querySelector("[data-mascot]");
@@ -143,7 +158,7 @@ function dress() {
 const stage = document.querySelector("[data-intro]");
 const first = !document.documentElement.classList.contains("hm-entered");
 if (stage && first && !still && !document.hidden) intro();
-else { if (stage) stage.hidden = true; dress(); }
+else { if (stage) stage.hidden = true; dress(); playAxes(); }
 
 function intro() {
   const home = mark.parentNode;
@@ -330,6 +345,7 @@ function intro() {
       mark.dataset.w = "";
       dress();
       squash();
+      playAxes();
     }, 600);
   }
   function onKey(e) { if (e.key === "Escape") done(); }
