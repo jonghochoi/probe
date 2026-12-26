@@ -746,26 +746,19 @@ html.js .isl { display: block; }
   box-shadow: inset 0 0 0 1px var(--border);
 }
 .isl-q, .isl-b {
-  height: var(--ctl-md); border: 0; background: none; color: inherit; cursor: pointer;
+  width: var(--ctl-md); height: var(--ctl-md); padding: 0; border: 0;
+  background: none; color: inherit; cursor: pointer;
   border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center;
   transition: color var(--dur-short) var(--ease-out);
 }
-.isl-q { gap: .45rem; padding: 0 .55rem; }
-.isl-b { width: var(--ctl-md); }
 /* No ground behind a glyph: a disc inside the pill sits off its ring and
    beside the hairline, so it reads as a second shape. The glyph takes the
    accent, the open pill takes it on its ring, and a press shrinks the glyph. */
 .isl-q:hover, .isl-b:hover, .isl.is-open .isl-b { color: var(--accent-ink); }
-.isl-q:hover kbd { color: var(--accent-ink); border-color: var(--accent); }
 .isl-q .ico, .isl-b .ico { transition: transform var(--dur-press) var(--ease-out); }
 .isl-q:active .ico, .isl-b:active .ico { transform: scale(.86); }
 .isl-pill { transition: box-shadow var(--dur-short) var(--ease-out); }
 .isl.is-open .isl-pill { box-shadow: inset 0 0 0 1px var(--accent); }
-.isl-q kbd {
-  font-family: var(--mono); font-size: var(--fs-3xs); line-height: 1;
-  padding: .2rem .35rem; border: 1px solid var(--border); border-radius: var(--radius-xs);
-  color: var(--text-muted);
-}
 .isl-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; flex: none; }
 .isl-b .ico-menu { display: none; }
 
@@ -862,13 +855,11 @@ html.js .isl { display: block; }
   :root[data-desktop] .isl-card { zoom: 2; }
 }
 
-/* A phone has no keyboard to name and no room for the row's destinations, so
-   the pill is two glyphs and its second button opens a card that carries the
-   destinations too — ☰ says so where the sliders would not. */
+/* A phone has no room for the row's destinations, so the pill's second button
+   opens a card that carries them too — ☰ says so where the sliders would not. */
 @media (max-width: 640px) {
-  .isl-q kbd, .isl-b .ico-sliders { display: none; }
+  .isl-b .ico-sliders { display: none; }
   .isl-b .ico-menu { display: block; }
-  .isl-q { width: var(--ctl-md); padding: 0; }
   .isl-go { display: grid; }
   html.js .nav-here { display: block; }
   .isl-card { width: min(20rem, calc(100vw - 1.8rem)); }
@@ -2963,9 +2954,8 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 
 /* A device driven by a thumb has no key to name and no pointer to hover a
    tooltip with, so the dialog's own shortcuts go and the hit areas grow
-   instead — the pill's printed key included. */
+   instead. */
 @media (hover: none) and (pointer: coarse) {
-  .isl-q kbd { display: none; }
   .isl-q, .isl-b, .cmdk-esc { position: relative; }
   .cmdk-esc::after { content: ""; position: absolute; inset: -7px; }
   /* The pill's two glyphs grow up and down only: sideways they would reach
