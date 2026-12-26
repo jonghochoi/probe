@@ -805,11 +805,11 @@ def nav_island(up: str, here: str = "") -> str:
     """The nav's right end on a scripted page: one pill, and the card it opens.
 
     The pill holds two things. The magnifier opens the ⌘K palette
-    (`palette.js` answers any `[data-cmdk-open]`), with the shortcut printed
-    beside it on a viewport wide enough to have a keyboard; `palette.js`
-    rewrites it to `⌘K` on a Mac. The second button opens the card — the
-    sliders glyph on a desktop, ☰ on a phone, because on a phone the card also
-    carries the destinations the row hands over.
+    (`palette.js` answers any `[data-cmdk-open]`); its tooltip and its name
+    carry the shortcut, which `palette.js` rewrites to `⌘K` on a Mac. The second
+    button opens the card — the sliders glyph on a desktop, ☰ on a phone,
+    because on a phone the card also carries the destinations the row hands
+    over.
 
     The card drops from under the pill, out of its right corner, so the row's
     links stay in view while it is open. Its top line is its name and its
@@ -840,7 +840,7 @@ def nav_island(up: str, here: str = "") -> str:
     return f"""<div class="isl" data-isl>
     <div class="isl-pill">
       <button type="button" class="isl-q" data-cmdk-open aria-label="논문 찾기 (Ctrl K)"
-              title="논문 찾기 (Ctrl K)">{icon("search", 14)}<kbd data-cmdk-key>Ctrl K</kbd></button>
+              title="논문 찾기 (Ctrl K)">{icon("search", 14)}</button>
       <span class="isl-sep" aria-hidden="true"></span>
       <button type="button" class="isl-b" data-isl-open aria-expanded="false" aria-controls="isl-card"
               aria-label="설정" title="설정">{icon("sliders", 15)}{icon("menu", 15)}</button>
