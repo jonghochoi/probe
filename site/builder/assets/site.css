@@ -2078,9 +2078,11 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
   margin-left: calc(var(--fl-w) / -2); border-left: var(--fl-w) solid var(--fl-line);
 }
-/* The loop leaves the bottom of its last step and enters the top of its
-   first from the left, head on the box. */
-.fl-loop {
+/* The loop leaves the left side of its last step and enters the left side of
+   its first, head on the box. The margin holds both ends on the straight of
+   the side, clear of the box's rounded corners; two classes deep, or
+   `.flow .fgrid li` zeroes it. */
+.flow .fgrid .fl-loop {
   grid-column: 1; justify-self: end; position: relative; width: 1.25rem;
   margin-block: 1.1rem; border: var(--fl-w) solid var(--fl-line); border-right: 0;
   border-radius: var(--fl-r) 0 0 var(--fl-r);
