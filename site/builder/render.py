@@ -742,8 +742,8 @@ class DocRenderer:
                 "outside-dollar form `` `$X$` ``; the backticks go INSIDE the dollars"
             )
 
-        # A `probe-parts` label is set in a code tag for its mono face, but it
-        # is inline markdown (paper notation), so it is scanned like prose.
+        # A `probe-parts` label is set in a code tag, but it is inline
+        # markdown (paper notation), so it is scanned like prose.
         prose = re.sub(r'(<div class="pt-label">)<code>(.*?)</code>', r"\1\2",
                        prose, flags=re.S)
         prose = re.sub(r"<code\b[^>]*>.*?</code>", "", prose, flags=re.S)

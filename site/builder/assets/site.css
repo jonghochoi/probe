@@ -2206,15 +2206,24 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 /* One object decomposed into named regions. */
 /* Rows run edge to edge and divide themselves: the regions are one object cut
    into parts, and floating them as separate rounded chips said the opposite. */
+/* The name column is as wide as the block's longest name, shared by every row
+   through the subgrid, up to a cap: a fixed narrow one stacked a name over
+   three lines beside a one-line body. */
+.parts { display: grid; grid-template-columns: fit-content(36%) minmax(0, 1fr); }
+.parts > .box-head { grid-column: 1 / -1; }
 .pt-row {
-  display: grid; grid-template-columns: 9rem minmax(0, 1fr);
-  gap: .9rem; padding: .7rem .95rem; font-size: var(--fs-sm);
+  display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
+  gap: 1.2rem; padding: .7rem .95rem; font-size: var(--fs-sm);
   border-bottom: 1px solid var(--border); align-items: baseline;
 }
 .pt-row:last-child { border-bottom: none; }
 .pt-label { font-family: var(--num); font-size: var(--fs-xs); font-weight: 800; }
-.pt-label code { background: none; padding: 0; color: inherit; font-size: 1em; }
-.pt-range { margin-left: .35rem; font-weight: 400; color: var(--text-muted); }
+/* The label is Korean far more often than an identifier, and the mono face has
+   no Hangul: left to `.article code`, it falls to the system's monospace. */
+.pt-label code { margin-right: .35rem; font-family: inherit; background: none; padding: 0; color: inherit; font-size: 1em; }
+/* Inline-block, so a range that does not fit moves down whole rather than
+   breaking inside its formula. */
+.pt-range { display: inline-block; font-weight: 400; color: var(--text-muted); }
 /* The state, printed under the region's name. The color groups the rows and
    this says what the group is — without it two rows sharing a wash read as a
    palette that ran out rather than as two regions in the same condition. */
