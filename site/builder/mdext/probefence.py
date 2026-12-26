@@ -613,7 +613,7 @@ def split(data: dict, inline_md) -> str:
         out += (
             f'<div class="sp-card{" sp-us" if us else ""}">'
             f'<p class="sp-head">{inline_md(str(card["title"]))}'
-            + (f'<span class="sp-tag">{inline_md(tag)}</span>' if tag else "")
+            + (f' <span class="sp-tag">{inline_md(tag)}</span>' if tag else "")
             + "</p>"
             f'<div class="sp-body">{inline_md(str(card["body"]))}</div>'
             + (f'<p class="sp-note">{inline_md(note)}</p>' if note else "")

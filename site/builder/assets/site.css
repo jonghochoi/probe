@@ -2177,8 +2177,12 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--surface); padding: .85rem .95rem; font-size: var(--fs-sm);
 }
-.sp-head { display: flex; align-items: center; gap: .45rem; font-weight: 800; margin: 0 0 .45rem; }
+/* The tag runs on after the title's last word as one unbroken pill and moves
+   down whole when the line is full. As a flex item beside the title the two
+   squeezed each other, and both folded. */
+.sp-head { font-weight: 800; margin: 0 0 .45rem; }
 .sp-tag {
+  display: inline-block; vertical-align: .08em;
   font-size: var(--fs-2xs); font-weight: 700; padding: .06rem .4rem; border-radius: var(--radius-pill);
   border: 1px solid var(--border); color: var(--text-muted); background: var(--surface-2);
 }
