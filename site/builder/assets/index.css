@@ -195,6 +195,19 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
 .rowstar[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent-soft); }
 
 /* ── The list ─────────────────────────────────────────────────────────── */
+/* The frame a table stands in — the list's and the light tables' — is a
+   card's: the same edge, ground and shadow. It clips, which rounds the head
+   band and the end rows, and hides the last row's rule: a row's rule is its
+   shadow, so the last one falls outside. While a filter change is fading rows
+   out it stops clipping, so one that stood under a shorter list still fades. */
+.tframe {
+  overflow: clip; background: var(--card-bg, var(--surface));
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm), var(--shadow);
+}
+.tframe:has(.is-leaving) { overflow: visible; }
+/* A filter that leaves nothing leaves no box either. */
+.tframe:has(> .listhead[hidden]) { background: none; border-color: transparent; box-shadow: none; }
 /* The rows' box anchors the rows a filter change is fading out. */
 .rows { position: relative; }
 .listhead, .row {
@@ -206,14 +219,13 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
    (`--accent-soft`) with its names in the accent ink, over a firm rule. */
 .listhead {
   font-family: var(--num); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
-  background: var(--accent-soft); padding: .6rem .35rem;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0; border-bottom: 2px solid var(--accent-line);
+  background: var(--accent-soft); padding: .6rem 1rem; border-bottom: 2px solid var(--accent-line);
 }
 .listhead[hidden] { display: none; }
 .row {
   /* the star anchors to this on a phone, where the row is a block */
   position: relative;
-  padding: .65rem .35rem; border-bottom: 1px solid var(--border-soft);
+  padding: .65rem 1rem; box-shadow: 0 1px 0 var(--border-soft);
 }
 .row[hidden] { display: none; }
 /* The star is a control and nothing else, so with JavaScript off it leaves and
@@ -281,9 +293,8 @@ html.js .lh-star { display: block; }
    which is what the scroll margin is for. */
 .corpus { scroll-margin-top: calc(var(--nav-h) + 3rem); }
 .pager { display: none; }
-/* The strip reads as the list's last line rather than a widget parked under
-   it: the last row's own hairline is the only rule between them, and the
-   controls sit on the page ground with no card or hairline of their own. */
+/* The strip stands under the list's frame, on the page ground with no card or
+   hairline of its own. */
 html.js .pager {
   display: flex; flex-wrap: wrap; align-items: center; gap: .1rem;
   padding: .85rem .35rem 0;
@@ -477,7 +488,7 @@ html.js .notfound-find { display: inline-block; }
   /* A five-column row cannot survive a phone, so it becomes a block: title
      and one line under it, with the numbers folded onto one trailing row. */
   .listhead { display: none; }
-  .row { display: block; padding: .8rem .2rem; }
+  .row { display: block; padding: .8rem .95rem; }
   .row-when, .row-id { font-size: var(--fs-2xs); }
   .row-when::after { content: " ·"; margin-right: .3rem; }
   .row-main { margin: .15rem 0 .35rem; }
@@ -488,8 +499,8 @@ html.js .notfound-find { display: inline-block; }
   .pline-ic { width: 2.5rem; }
   /* The block row has no column to keep the star in, so it goes to the corner
      the thumb reaches for and the text makes room for it. */
-  .row { padding-right: 1.7rem; }
-  html.js .rowstar { position: absolute; top: .45rem; right: 0; margin: 0; }
+  .row { padding-right: 2.4rem; }
+  html.js .rowstar { position: absolute; top: .45rem; right: .5rem; margin: 0; }
   /* A phone fits one chip and a bit of the next, which is what says the rail
      swipes. Hiding the others would make `외 N개` a lie about what is there. */
   .resume { padding-left: .55rem; gap: .3rem; }
@@ -566,7 +577,7 @@ html.js .notfound-find { display: inline-block; }
 .cmps > .pline { margin-bottom: 1.2rem; }
 
 /* ── A light table ────────────────────────────────────────────────────── */
-/* The analysis list's head band and ruled rows for a list with fewer facts
+/* The analysis list's frame, head band and ruled rows for a list with fewer facts
    per row (탐색's candidates, 서재): an id or date column, the title over one
    line, and a trailing column. `--tl-cols` sets the columns. */
 .tl-head, .tl-row {
@@ -575,12 +586,11 @@ html.js .notfound-find { display: inline-block; }
 }
 .tl-head {
   font-family: var(--num); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
-  background: var(--accent-soft); padding: .6rem .35rem;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0; border-bottom: 2px solid var(--accent-line);
+  background: var(--accent-soft); padding: .6rem 1rem; border-bottom: 2px solid var(--accent-line);
 }
 .tl { list-style: none; margin: 0; padding: 0; }
 .tl-row {
-  padding: .65rem .35rem; border-bottom: 1px solid var(--border-soft);
+  padding: .65rem 1rem; box-shadow: 0 1px 0 var(--border-soft);
   transition: background var(--dur-short);
 }
 .tl-row[data-open] { cursor: pointer; }
@@ -609,8 +619,7 @@ a.tl-main:hover .tl-t { color: var(--accent-ink); }
 .tl-p { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; align-self: center; }
 @media (max-width: 680px) {
   .tl-head { display: none; }
-  .tl { border-top: 1px solid var(--border-soft); }
-  .tl-row { display: block; padding: .8rem .2rem; }
+  .tl-row { display: block; padding: .8rem .95rem; }
   .tl-id { display: block; margin-bottom: .2rem; }
   .tl-p { margin-top: .45rem; }
 }

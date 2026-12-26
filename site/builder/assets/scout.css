@@ -98,10 +98,8 @@ html.js .sn-month[hidden] { display: none; }
 .sn-pick + .sn-pick { margin-left: .35rem; }
 .sn-rk { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; }
 
-/* The table under the cards is the shared `.tl` (`index.css`); here it only
-   closes the grid's gap so the head band sits on its rows. */
-.sn .tl-head { margin-top: .6rem; }
-.sn .tl-head + .tl { margin-top: -1.2rem; }
+/* The table under the cards is the shared `.tl` in its frame (`index.css`). */
+.sn .tframe { margin-top: .6rem; }
 
 .sc-sources { margin: 1rem 0 0; font-size: var(--fs-2xs); color: var(--text-muted); }
 .sn .sc-sources a { color: var(--accent-ink); }
@@ -195,7 +193,6 @@ html.sd-on { overflow: hidden; }
   .sn-cal { width: auto; left: 0; max-width: none; }
   .card-fig { height: 130px; }
   .card .card-title, .card .card-tags { display: none; }
-  .sn .tl-head + .tl { margin-top: 0; }
   .sd-p { top: 8vh; left: 0; width: auto; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; animation-name: sd-up; }
   .sd-p .sd-h { border-radius: 16px 16px 0 0; padding: .9rem 1.1rem .8rem; }
   .sd-fig { margin: .8rem 1.1rem .2rem; }

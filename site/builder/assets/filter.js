@@ -374,10 +374,10 @@ function played(change) {
   const statWas = statEl && { text: statEl.textContent, when: whenEl && whenEl.hidden,
                               rect: statEl.getBoundingClientRect(), copy: statEl.cloneNode(true) };
   const tokWas = !qtok.hidden && { rect: qtok.getBoundingClientRect(), copy: qtok.cloneNode(true) };
-  // What stands under the list — the pager — rides on its length, so it
+  // What stands under the list's frame — the pager — rides on its length, so it
   // travels with the rows instead of jumping to where a shorter list ends.
   const below = [];
-  for (let el = list.nextElementSibling; el; el = el.nextElementSibling) below.push(el);
+  for (let el = list.parentElement.nextElementSibling; el; el = el.nextElementSibling) below.push(el);
   const belowWas = below.map((el) => el.getBoundingClientRect().top);
   const pills = plineItems ? [...plineItems.children].filter((el) => el !== qtok) : [];
   const pillsWas = pills.map((el) => el.getBoundingClientRect().left);
