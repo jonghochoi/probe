@@ -90,8 +90,8 @@ function rowHtml(id, { when, hash = "", sub = "", subCls = "", end }) {
 }
 
 function table(kind, rows) {
-  return `<div class="tl-head" aria-hidden="true">${HEAD[kind].map((h) => `<span>${h}</span>`).join("")}</div>` +
-    `<ul class="tl">${rows.join("")}</ul>`;
+  return `<div class="tframe"><div class="tl-head" aria-hidden="true">${HEAD[kind].map((h) => `<span>${h}</span>`).join("")}</div>` +
+    `<ul class="tl">${rows.join("")}</ul></div>`;
 }
 
 function renderStars() {

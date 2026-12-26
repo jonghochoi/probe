@@ -533,13 +533,15 @@ def analysis_page(papers: list[Paper], katex=None,
     {line}
     {_first_run() if not ordered else ""}
     {_resume()}
-    <div class="listhead" data-listhead{" hidden" if len(ordered) < 2 else ""}>
-      <span class="lh-star"></span><span>재작성</span><span>arXiv</span><span>논문 · 한 줄</span><span>연구 축</span>
-    </div>
     <p class="corpus-partial" data-partial hidden>
       모든 단어를 포함하는 논문이 없어, <b>일부만 일치</b>하는 논문을 관련도순으로 보여줍니다.
     </p>
-    <div class="rows" data-rows>{rows}</div>
+    <div class="tframe">
+      <div class="listhead" data-listhead{"" if ordered else " hidden"}>
+        <span class="lh-star"></span><span>재작성</span><span>arXiv</span><span>논문 · 한 줄</span><span>연구 축</span>
+      </div>
+      <div class="rows" data-rows>{rows}</div>
+    </div>
     {_pager(len(ordered))}
     <p class="corpus-empty" data-empty hidden>
       조건에 맞는 논문이 없습니다. <button type="button" class="linkish" data-reset>필터를 지워</button> 보세요.
@@ -2177,9 +2179,9 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
     table = ""
     if more:
         rows = "".join(_scout_row(p, decisions, katex) for p in more)
-        table = ('<div class="tl-head" aria-hidden="true"><span>arXiv</span>'
+        table = ('<div class="tframe"><div class="tl-head" aria-hidden="true"><span>arXiv</span>'
                  '<span>논문 · 한 줄</span><span>연구 축</span></div>'
-                 f'<ul class="tl">{rows}</ul>')
+                 f'<ul class="tl">{rows}</ul></div>')
     details = "".join(
         _scout_detail(p, decisions, figures.get(p.paper_id),
                       f"{up}p/{p.paper_id}/index.html" if p.paper_id in papers_by_id else "",
