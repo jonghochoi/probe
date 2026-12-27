@@ -455,6 +455,11 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
     )
 
 
+# How many of the newest comparisons 비교's drawer holds; past that count the
+# page has a list of every one beside it.
+RECENT_COMPARISONS = 10
+
+
 def _axis_chip(key: str, n: int) -> str:
     """One axis on the analysis and comparison lines — swatch, code, count.
 
@@ -1655,14 +1660,27 @@ def _cmp_cards(comp, papers: list[Paper]) -> str:
 
 
 def comparison_index_page(comps: list, papers_by_id: dict) -> str:
-    """비교 — every comparison, newest first, as cards under the axis line.
+    """비교 — the newest comparisons as a card drawer, and every one as a list.
+
+    The cards stand one behind another, each showing its question over the one
+    in front. One is open whole; the ones leafed past lie folded before it,
+    their questions still showing, so the drawer runs both ways and keeps one
+    screen's height. It holds the newest `RECENT_COMPARISONS`, since leafing
+    one card at a time is for reading what came in, not for finding; past
+    that count the line carries a 최근 / 전체 switch, and 전체 is a line a
+    comparison under its first axis. The markup is a plain card list:
+    `index.css` stands it up from each card's place (`--d`) and the count
+    (`--n`), which the build writes so the first paint is the finished drawer,
+    and `cards.js` moves the places as the reader leafs. With no script the
+    same cards are a grid.
 
     A card is one question: its axes, date and the question on the head band,
-    then what the papers share, and under a rule each paper's name with what it does about
-    the question. Under the question, the thesis — the answer reading them
+    then what the papers share, and side by side each paper's overview figure
+    over its name and what it does about the question. Under the question, the thesis — the answer reading them
     together gives, which the comparison's own page leaves to its fork. The
     tagline is not printed here: it is the same thought again. The axis
-    line above is the analysis list's: pressing an axis keeps its comparisons
+    line above is the analysis list's: pressing an axis keeps its comparisons,
+    and so does pressing the name of a paper that more than one holds
     (`cards.js`).
     """
     ordered = sorted(comps, key=lambda x: x.order_key, reverse=True)
@@ -1675,18 +1693,45 @@ def comparison_index_page(comps: list, papers_by_id: dict) -> str:
             '<div class="pline" data-filters role="group" aria-label="연구 축으로 거르기">'
             f'<span class="pline-ic" aria-hidden="true">{c.icon("layers", 18)}</span>'
             f'<div class="pline-items" data-pline>{items}</div>'
-            f'<span class="pline-stat"><span data-result-count>{len(ordered)}편</span>'
-            f' · 최근 {c.esc(ordered[0].date)}</span></div>')
+            + (f'<div class="cmp-view" role="group" aria-label="보는 범위">'
+               f'<button type="button" data-view="recent" aria-pressed="true">최근 '
+               f'<span data-recent-count>{RECENT_COMPARISONS}편</span></button>'
+               f'<button type="button" data-view="all" aria-pressed="false">전체 '
+               f'<span data-result-count>{len(ordered)}편</span></button></div>'
+               if len(ordered) > RECENT_COMPARISONS else
+               f'<span class="pline-stat"><span data-result-count>{len(ordered)}편</span>'
+               f' · 최근 {c.esc(ordered[0].date)}</span>')
+            + '</div>')
 
-        def card(x) -> str:
+        held = Counter(pid for x in ordered for pid in x.paper_ids)
+
+        def name(pid: str, n: str) -> str:
+            """A paper's name on a card — a control when other comparisons hold it too."""
+            if held[pid] < 2:
+                return f"<b>{c.esc(n)}</b>"
+            return (f'<b><span class="cmp-pick" data-paper="{c.esc(pid)}" data-name="{c.esc(n)}" '
+                    f'title="{c.esc(n)} 비교 {held[pid]}편 모아 보기">{c.esc(n)}'
+                    f'<span class="cmp-pick-n">{held[pid]}</span></span></b>')
+
+        def figure(pid: str, n: str) -> str:
+            """The paper's overview figure, as its own page shows it, or its name."""
+            fig = main_figure(papers_by_id[pid].body) if pid in papers_by_id else None
+            if not fig:
+                return f'<div class="cmp-fig" aria-hidden="true">{c.esc(n)}</div>'
+            return (f'<div class="cmp-fig"><img src="{c.esc(fig["url"])}" alt="" loading="lazy" '
+                    'decoding="async" draggable="false"></div>')
+
+        def card(i, x) -> str:
             names = [display_alias(papers_by_id[pid]) if pid in papers_by_id else pid
                      for pid in x.paper_ids]
             stances = x.stances if len(x.stances) == len(names) else [""] * len(names)
-            sides = "".join(f'<p class="cmp-st"><b>{c.esc(n)}</b><span>{c.esc(s)}</span></p>'
-                            for n, s in zip(names, stances))
+            sides = "".join(f'<div class="cmp-st">{figure(pid, n)}{name(pid, n)}<span>{c.esc(s)}</span></div>'
+                            for pid, n, s in zip(x.paper_ids, names, stances))
             common = (f'<p class="cmp-common"><b>공통</b>{c.esc(x.common)}</p>'
                       if x.common else "")
-            return (f'<a class="card cmp-q" href="{c.esc(x.slug)}/index.html" '
+            return (f'<a class="card cmp-q{"" if i else " is-front"}" style="--d:{i}" '
+                    f'href="{c.esc(x.slug)}/index.html" draggable="false" '
+                    f'data-papers="{c.esc(" ".join(x.paper_ids))}" '
                     f'data-pillars="{" ".join(x.pillars)}">'
                     f'<div class="card-h"><div class="card-top"><p class="card-chips">{c.pillar_chips(x.pillars)}</p>'
                     f'<span class="card-id">{c.esc(_md_date(x.date))}</span></div>'
@@ -1694,11 +1739,32 @@ def comparison_index_page(comps: list, papers_by_id: dict) -> str:
                     + (f'<p class="cmp-thesis">{c.esc(x.thesis)}</p>' if x.thesis else "")
                     + f'{common}<div class="cmp-sts">{sides}</div></div></a>')
 
+        def row(i, x) -> str:
+            names = " · ".join(display_alias(papers_by_id[pid]) if pid in papers_by_id else pid
+                               for pid in x.paper_ids)
+            return (f'<li data-row="{i}"><a class="cmp-row" href="{c.esc(x.slug)}/index.html">'
+                    f'<span class="cmp-row-q" title="{c.esc(x.title)}">{c.esc(x.title)}</span>'
+                    f'<span class="cmp-row-p" title="{c.esc(names)}">{c.esc(names)}</span>'
+                    f'<span class="cmp-row-c">{c.pillar_chips(x.pillars)}</span>'
+                    f'<span class="card-id">{c.esc(_md_date(x.date))}</span></a></li>')
+
+        def axis(k: str) -> str:
+            own = [(i, x) for i, x in enumerate(ordered) if x.pillars[:1] == [k]]
+            return (f'<section data-axis="{k}"{"" if own else " hidden"}>'
+                    f'<h2>{c.pillar_chips([k])}{c.esc(PILLAR_NAMES.get(k, ""))} '
+                    f'<span class="rn" data-axis-n>{len(own)}편</span></h2>'
+                    f'<ul class="tframe">{"".join(row(i, x) for i, x in own)}</ul></section>')
+
+        every = ('<div class="cmp-list" data-cmp-list hidden>'
+                 + "".join(axis(k) for k in PILLAR_ORDER if counts.get(k)) + "</div>"
+                 if len(ordered) > RECENT_COMPARISONS else "")
+        stood = min(len(ordered), RECENT_COMPARISONS)
         # Three across at most, as many columns as keep the rows even.
         cols = -(-len(ordered) // -(-len(ordered) // 3))
         list_html = (
-            f'{line}<div class="cards" style="--cols:{cols}" data-cards>'
-            + "".join(card(x) for x in ordered) + "</div>"
+            f'{line}<div class="crate" style="--n:{stood}" data-crate data-recent="{RECENT_COMPARISONS}">'
+            f'<div class="crate-sc" data-crate-sc><div class="cards" style="--cols:{cols}" data-cards>'
+            + "".join(card(i, x) for i, x in enumerate(ordered)) + f"</div></div></div>{every}"
             '<p class="corpus-empty" data-empty hidden>이 연구 축의 비교가 아직 없습니다.</p>')
     else:
         list_html = '<p class="corpus-empty">아직 비교한 글이 없습니다.</p>'
@@ -1714,7 +1780,7 @@ def comparison_index_page(comps: list, papers_by_id: dict) -> str:
         description="재작성본이 있는 논문 두세 편을 한 질문 아래 놓고, 갈리는 자리만 원문에서 확인한 비교",
         body=body,
         depth=1,
-        scripts=["cards.js"],
+        scripts=["leaf.js", "cards.js"],
         extra_head=f'<link rel="stylesheet" href="{c.asset("../assets/index.css")}">',
     )
 

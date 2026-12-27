@@ -101,7 +101,8 @@ forbids an author to write, `builder/assets/site.css` keeps:
   box before it arrives, and a state that comes and goes keeps its slot.
 
 **A browser with no script loses only the extras.** Every control removes
-itself rather than sitting inert, and the analysis list falls back to one page.
+itself rather than sitting inert, the analysis list falls back to one page, and
+비교's card drawer falls back to a grid of the same cards.
 
 **One query is read by one rule.** `assets/match.js` is what both the analysis
 list (a `#q=` address) and the ⌘K palette ask their question with; two
