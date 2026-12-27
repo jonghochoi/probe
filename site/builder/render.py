@@ -130,6 +130,7 @@ class DocRenderer:
         self._current_section = ""
         self._term_panels: dict[str, str] = {}
         self._term_stack: list[str] = []
+        self._in_panel = False  # a term cited inside another's panel is plain text
         self._sib_stack: list[str] = []
         self._printed_chars = 0
         self.md = self._build()
@@ -372,6 +373,8 @@ class DocRenderer:
             tid = href[len("term:"):].strip()
             self._terms_used.add(tid)
             self._term_stack.append(tid)
+            if self._in_panel:
+                return ""
             return (
                 f'<button type="button" class="tref" data-term="{html.escape(tid, quote=True)}" '
                 f'aria-expanded="false">'
@@ -395,6 +398,8 @@ class DocRenderer:
             return "</a>" + self._sibling_marker(self._sib_stack.pop())
         if self._term_stack:
             tid = self._term_stack.pop()
+            if self._in_panel:
+                return ""
             return (
                 '<span class="ti" aria-hidden="true">ⓘ</span></button>'
                 + self._term_panels.get(tid, "")
@@ -508,6 +513,7 @@ class DocRenderer:
 
     def _prescan_terms(self, masked: str) -> None:
         self._term_panels = {}
+        self._in_panel = True
         for match in self._TERM_FENCE.finditer(masked):
             try:
                 tid, panel = probefence.term(
@@ -516,6 +522,7 @@ class DocRenderer:
             except probefence.FenceError:
                 continue
             self._term_panels.setdefault(tid, panel)
+        self._in_panel = False
 
     def check_text(self, source: str, out: str) -> None:
         self._check_stray_emphasis(out)
@@ -526,7 +533,7 @@ class DocRenderer:
         self._printed_chars = len(_printed(source))
         masked = ghmath.mask_source(source)
         self._prescan_terms(masked)
-        out = self.md.render(masked)
+        out = self.md.render(masked).replace(ghmath.PIPE_SENTINEL, "|")
         self._close_section()
         self._check()
         self.check_text(source, self.lead_html + out)

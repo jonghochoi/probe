@@ -272,7 +272,7 @@ class Record:
 
 def _guess(text: str, names: set[str]) -> str:
     known = names | {n for _, n in _CONTAINERS if n} | {"ECCV", "ICCV", "AAAI", "T-RO"}
-    for name in sorted(known, key=len, reverse=True):
+    for name in sorted(known, key=lambda n: (-len(n), n)):
         m = re.search(rf"\b{re.escape(name)}\W{{0,2}}'?(\d{{4}}|\d{{2}})\b", text, re.I)
         if m:
             y = m.group(1)

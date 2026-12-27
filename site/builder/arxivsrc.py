@@ -7,6 +7,7 @@ import io
 import posixpath
 import re
 import tarfile
+from itertools import pairwise
 
 from builder.arxiv import (
     Figure, Paper, Section, Table, Unavailable, bib_line, cache_read, cache_write, download,
@@ -91,7 +92,7 @@ def _optional(text: str, start: int) -> int:
 
 
 def _command_arg(text: str, name: str) -> str:
-    m = re.search(rf"\\{name}\*?\s*", text)
+    m = re.search(rf"\\{name}(?![A-Za-z])\*?\s*", text)
     if not m:
         return ""
     return _group(text, _optional(text, m.end()))[0]
@@ -133,12 +134,17 @@ def _expand_inputs(files: dict[str, str], path: str, depth: int = 0) -> str:
     return re.sub(r"\\(input|include|subfile)\s*\{([^}]*)\}", sub, text)
 
 
+# A source that restyles these still means them, so they are never expanded.
+_STRUCTURE = {"section", "subsection", "subsubsection", "appendix", "title", "abstract",
+              "caption", "label"}
+
+
 def _macros(text: str) -> dict[str, str]:
     out: dict[str, str] = {}
     rx = re.compile(r"\\(?:re)?newcommand\*?\s*\{?\\([A-Za-z]+)\}?(\s*\[)?|\\def\\([A-Za-z]+)(\s*[#\[])?")
     for m in rx.finditer(text):
         name = m.group(1) or m.group(3)
-        if m.group(2) or m.group(4):
+        if m.group(2) or m.group(4) or name in _STRUCTURE:
             continue
         body, _ = _group(text, m.end())
         if body:
@@ -213,9 +219,7 @@ def _detex(text: str, labels: dict[str, tuple[str, str]]) -> str:
                                "citeyear", "parencite", "textcite", "autocite"), cite)
     text = _replace_cmd(text, ("ref", "autoref", "cref", "Cref", "eqref", "pageref",
                                "nameref"), ref)
-    text = _replace_cmd(text, ("href",), lambda _n, url, t, end: (
-        _group(t, end)[0] or url))
-    text = re.sub(r"\\href\s*\{[^}]*\}", "", text)
+    text = _last_of(text, "href", 2)
     text = _replace_cmd(text, ("url",), lambda _n, arg, *_: arg)
     text = _replace_cmd(text, ("footnote",), lambda _n, arg, *_: f" ({arg})")
     text = _replace_cmd(text, ("paragraph", "subparagraph"), lambda _n, arg, *_: f"\n\n{arg} ")
@@ -275,17 +279,22 @@ def _last_of(text: str, name: str, nargs: int) -> str:
 
 
 _TABULAR_ARGS = {"tabular": 1, "tabular*": 2, "tabularx": 2, "tabulary": 2, "longtable": 1}
+_TABULAR = re.compile(r"\\begin\{(tabular\*?|tabularx|tabulary|longtable)\}")
 
 
 def _tabular_markdown(body: str, labels: dict[str, tuple[str, str]]) -> str:
-    m = re.search(r"\\begin\{(tabular\*?|tabularx|tabulary|longtable)\}", body)
-    if not m:
-        return ""
-    pos = _optional(body, m.end())
-    for _ in range(_TABULAR_ARGS[m.group(1)]):
-        pos = _group(body, _optional(body, pos))[1]
-    close = body.find(f"\\end{{{m.group(1)}}}", pos)
-    grid = body[pos:close if close > 0 else len(body)]
+    grids, pos = [], 0
+    while m := _TABULAR.search(body, pos):
+        start = _optional(body, m.end())
+        for _ in range(_TABULAR_ARGS[m.group(1)]):
+            start = _group(body, _optional(body, start))[1]
+        close = body.find(f"\\end{{{m.group(1)}}}", start)
+        pos = close if close > 0 else len(body)
+        grids.append(_grid_markdown(body[start:pos], labels))
+    return "\n\n".join(filter(None, grids))
+
+
+def _grid_markdown(grid: str, labels: dict[str, tuple[str, str]]) -> str:
     rows = []
     for line in _split_top(grid, "\\\\"):
         line = re.sub(r"\\(hline|toprule|midrule|bottomrule|cline\{[^}]*\}|"
@@ -295,7 +304,8 @@ def _tabular_markdown(body: str, labels: dict[str, tuple[str, str]]) -> str:
         line = _last_of(line, "rotatebox", 2)
         line = _replace_cmd(line, ("shortstack", "makecell"),
                             lambda _n, a, *_: a.replace("\\\\", " "))
-        rows.append([_detex(c, labels).replace("\n", " ").strip() for c in _split_top(line, "&")])
+        rows.append([_detex(c, labels).replace("\n", " ").replace("|", "\\|").strip()
+                     for c in _split_top(line, "&")])
     return markdown_table(rows)
 
 
@@ -305,6 +315,40 @@ _NUMBERED_EQ = re.compile(r"\\begin\{(equation|align|gather|multline|eqnarray)\}
 _SUBFLOAT = re.compile(r"\\begin\{(subfigure|subtable)\}.*?\\end\{\1\}", re.S)
 _LABEL = re.compile(r"\\label\{([^}]*)\}")
 _HEAD = re.compile(r"\\(section|subsection|subsubsection)(\*?)|\\appendix(?![A-Za-z])")
+
+
+_CAPTION = re.compile(r"\\caption(?![A-Za-z*])")
+_CONTENT = re.compile(r"\\includegraphics|" + _TABULAR.pattern)
+
+
+_BOXED = re.compile(r"\\begin\{minipage\}((?:(?!\\(?:begin|end)\{minipage\}).)*?)"
+                    r"\\captionof\{(table|figure)\}(.*?)\\end\{minipage\}", re.S)
+
+
+def _float_boxes(doc: str) -> str:
+    """A minipage outside any float that `\\captionof` numbers becomes the float it stands for."""
+    def box(text: str) -> str:
+        return _BOXED.sub(lambda m: f"\\begin{{{m[2]}}}{m[1]}\\caption{m[3]}\\end{{{m[2]}}}", text)
+
+    out, pos = [], 0
+    for m in _FLOAT.finditer(doc):
+        out += [box(doc[pos:m.start()]), m[0]]
+        pos = m.end()
+    return "".join([*out, box(doc[pos:])])
+
+
+def _captioned(body: str) -> list[tuple[int, str]]:
+    """(offset, text) per numbered caption: one float can hold several figures or tables."""
+    flat = _SUBFLOAT.sub(lambda m: " " * len(m[0]), body)
+    captions = [m.start() for m in _CAPTION.finditer(flat)]
+    content = [m.start() for m in _CONTENT.finditer(flat)]
+    if len(captions) < 2 or not content:
+        return [(0, body)]
+    if captions[0] < content[0]:
+        cuts = captions[1:]
+    else:
+        cuts = [next((c for c in content if c > at), after) for at, after in pairwise(captions)]
+    return [(a, body[a:b]) for a, b in pairwise([0, *cuts, len(body)])]
 
 
 def _letter(n: int) -> str:
@@ -319,7 +363,7 @@ def parse_source(version: str, files: dict[str, str]) -> Paper:
         if name.endswith((".tex", ".cls", ".sty")):
             macros.update(_macros(_strip_comments(text)))
     full = _apply_macros(full, macros)
-    title = squeeze(_command_arg(full, "title"))
+    title = squeeze(_command_arg(full, "title").replace("\\\\", " "))
     doc = re.search(r"\\begin\{document\}(.*?)(\\end\{document\}|$)", full, re.S)
     doc = doc.group(1) if doc else full
 
@@ -333,6 +377,7 @@ def parse_source(version: str, files: dict[str, str]) -> Paper:
         if cm:
             doc = doc.replace(full[cm.start():end], "")
 
+    doc = _float_boxes(doc)
     heads: list[tuple[int, Section]] = []
     labels: dict[str, tuple[str, str]] = {}
     in_app, counts, unnumbered = False, [0, 0, 0], 0
@@ -363,12 +408,13 @@ def parse_source(version: str, files: dict[str, str]) -> Paper:
     floats = []
     seen = {"Table": 0, "Fig.": 0}
     for m in _FLOAT.finditer(doc):
-        kind, body = "Table" if "table" in m.group(1) else "Fig.", m.group(2)
-        seen[kind] += 1
-        number = str(seen[kind])
-        for lab in _LABEL.findall(body):
-            labels.setdefault(lab, (kind, number))
-        floats.append((m.start(), kind, number, body))
+        kind = "Table" if "table" in m.group(1) else "Fig."
+        for offset, body in _captioned(m.group(2)):
+            seen[kind] += 1
+            number = str(seen[kind])
+            for lab in _LABEL.findall(body):
+                labels.setdefault(lab, (kind, number))
+            floats.append((m.start() + offset, kind, number, body))
 
     n_eq = 0
     for m in _NUMBERED_EQ.finditer(doc):

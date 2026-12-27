@@ -578,6 +578,8 @@ def problems(where: str, fence: str, spec) -> list[str]:
             for p in pts:
                 if not (isinstance(p, dict) and _is_num(p.get("x")) and _is_num(p.get("y"))):
                     say(f"scatter point {p!r} needs numeric `x` and `y`")
+                elif p.get("place") not in (None, *_LABEL_AT):
+                    say(f"scatter point {p.get('label')!r}: `place` is right, left, above or below")
         for ax in ("x", "y"):
             a = spec.get(ax) or {}
             if not all(_is_num(a.get(k)) for k in ("min", "max", "step")):

@@ -256,7 +256,8 @@ fences stand among §6's bullets, each one JSON object that
   place of ticks, an `x` scale (`better: "lower"` when less is better), the
   gap to `us` drawn on every row, `group` for the rows the paper singles out.
   `scatter` is one quantity against another — `x` and `y` scales, `points`
-  of `{x, y, label, place}` per series, `frontier` and `guides`.
+  of `{x, y, label, place}` per series, `place` the label's side (`right`,
+  `left`, `above`, `below`), `frontier` and `guides`.
 - **At most one series is `us`**, in the accent: the scope's series when the
   chart holds one, else the paper's own method. `vs` names the strongest
   baseline at the point the note reads; a gap a `dots` row measures against a
