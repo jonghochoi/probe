@@ -349,22 +349,22 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
    days left as the figure a reader scans for. What stands out is the one to
    act on, by its badge. */
 .hm-ev {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .8rem; align-items: center; padding: .8rem 1rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.9rem; gap: .2rem .4rem; align-items: center; padding: .8rem .6rem .8rem 1rem;
   box-shadow: 1px 0 0 var(--border-soft), 0 1px 0 var(--border-soft); transition: background var(--dur-short) var(--ease-out);
 }
 .hm-ev:hover { background: var(--surface-2); }
 .hm-ev b { font-size: var(--fs-sm); }
 .hm-ev > span:last-child { font-size: var(--fs-2xs); color: var(--text-muted); }
 /* The days left are plain figures until the event is near (`home.js`), and
-   only then a badge, red for a deadline. Both hold one height, so a badge
-   moves nothing in its cell. */
+   only then a badge, red for a deadline. The column holds three digits at one
+   width and every figure starts at its left with the badge's padding, so the
+   D's stand in one line down the cells and a badge moves nothing. */
 .hm-dd {
-  grid-column: 2; grid-row: 1 / span 2; padding: .1rem 0; font-size: var(--fs-lg); font-weight: 700; color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
+  grid-column: 2; grid-row: 1 / span 2; justify-self: start; padding: .1rem .7rem; font-size: var(--fs-lg); font-weight: 700; color: var(--text-muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .hm-ev.is-near .hm-dd {
-  padding-inline: .7rem; border-radius: var(--radius-pill);
-  background: var(--accent-soft); color: var(--accent-ink);
+  border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink);
 }
 .hm-ev.deadline.is-near .hm-dd { background: color-mix(in oklab, var(--p0) 60%, var(--surface)); color: var(--p0-ink); }
 
