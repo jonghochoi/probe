@@ -39,6 +39,10 @@ alias: <the paper's own name for its method>   # optional — omit rather than i
 tagline: <one line: what this paper does>
 authors: <first authors et al. (affiliation)>
 pillars: P<a>, P<b>              # ours — most relevant first; the site files it under two
+asks: |                          # what this paper does to each open question
+  D<a> | compares | <what it varies> | <the result of each side>
+  D<b> | changes | <what it proposes> | <the result, if any>
+  D<c> | uses | <what it takes as found>
 links: [arxiv|<url>, code|<url>]
 published: YYYY-MM-DD            # the paper's date, from arXiv
 venue: <VENUE> <YEAR>            # optional — where it was accepted; omit until a source says (the venue rule)
@@ -65,7 +69,8 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 | `tagline` | required. **One line naming what the paper does**, printed under the paper's title. The H1 is our thesis, often a metaphor, and does not say which paper this is; the tagline does. **It never restates the paper's name** — `<코드명> — <무엇을 하는가>` under a title reading `<코드명>: <…>` spends its one line on the word directly above it. Open with what the paper does |
 | `summary` | required. 2–3 sentences, read cold; not printed on the page (the 요약 tab says it at length) but flattened for the `<meta>` description and `card.json`. Authored as markdown — bold marks the three or four phrases that carry the argument for a reader of the source (§3-2 applies) |
 | `authors` | one line, as printed |
-| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only, and those two pillars track it — scouting reads novelty against it and seeds from it while it is among the newest (`tracks/scouting/AUTHORING.md` §5-6); a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar |
+| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only, and those two pillars track it — scouting reads novelty against it and seeds from it while it is among the newest (`tracks/scouting/AUTHORING.md` §5-6); a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar. Each of the first two needs an `asks` line of its own that `compares` or `changes` something |
+| `asks` | **the record of what the paper does to our open questions**, one `D# \| verb \| what \| evidence` line each, most relevant first — the asks rule below |
 | `links` | `kind\|url` pairs — kinds and sourcing rules in R10 |
 | `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The list orders the corpus by the commit that lands the file; `generated` dates a rewrite that has not landed yet and separates two landing in one commit, which is why it carries the clock time |
 | `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule (below); a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. `/analyze` writes it with the rewrite; the venue routine (`.claude/prompts/find-venue.txt`) adds and corrects it later, touching those two keys and nothing else |
@@ -76,6 +81,29 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 | `metric` | **optional.** The one result the paper is remembered by, as a printable fragment — `<지표> <전> → <후> <단위>` for a number the paper moved, `<수치> <단위> · <함께 성립한 조건>` for one it holds under a constraint. A card cannot pull a number out of `summary`'s prose, so it is stated once here. Under 40 characters, no verb, no claim the paper does not make. A paper whose contribution is not a single number **omits the key** — an invented headline number is worse than none |
 | `generator` | `analyze/v3` |
 | `proofread` | required. How many `/proofread` rounds this version has been through, or `none`. `/analyze` writes `none` — on a redo too, since a redone rewrite is a new version nobody has checked — and `/proofread` writes the count when its loop ends, adding its rounds to any count already there. `none` is an honest answer and never a defect |
+
+**The asks rule.** A question's title and its threads live in the pillar file,
+which is rewritten as the axis moves; what this paper did does not move. So the
+rewrite records only the second, once, here. `python3 site/query.py decision
+<D#>` reads the lines of every rewrite back as the directions the corpus has
+taken on a question, and the build draws the table act 4 opens on from them.
+
+- **The verb is the paper's, not ours.** `compares` — it varies the thing with
+  the rest held, or sets it against an alternative, and reports each side.
+  `changes` — it proposes one, its own share of the gain not separated. `uses`
+  — it takes one as it found it; written only where that choice is what a
+  reader of the question would look the paper up for.
+- **`what`** names the choice in the paper's terms, readable beside other
+  papers' lines and without the question: `자기회귀 대 한 번에 내기`, not
+  `생성 과정을 바꿈`. At most 60 characters.
+- **`evidence`** is the number that settles it, with what each side scored; at
+  most 90 characters. Required on `compares`, against the strongest
+  alternative the paper reports, not the widest gap; a confound the paper or
+  its code shows goes in the cell too. `시뮬 —` or `이미지 생성 —`
+  opens it when the result is not from a real robot manipulating.
+- One line per choice, so one question may take two. A question the paper only
+  brushes, or that only our own checks raise, gets a citation in act 4 and no
+  line. Plain text: no bold, no math, no `D#` or `P#` past the first cell.
 
 **The `alias` ladder.** The paper's own name for its method, never invented.
 Take the first rung that yields one:
@@ -109,8 +137,12 @@ one.
 
 **Stance.** Facts are the paper's; every claim keeps its owner (R18). What the
 paper means for us is said against a `D#` — one of the pillars' open
-questions — as what the paper adds to it: a thread it argues, two threads it
-measures against each other, a thread it opens, or a premise it unsettles.
+questions — by setting the paper beside other papers: what it did that a named
+sibling did differently, or what it measured that none had.
+**Never restate the question's threads** — list them, count them, or say the
+paper argues, widens or opens one (`갈래를 편다`, `다섯 갈래가 있습니다`). That
+list is `context/`'s and changes under the rewrite; `InDex 는 한 점에서
+변조하고, 이 논문은 매 층에서 섞습니다` stays true.
 `context/` holds questions, not positions, so a rewrite never argues for or
 against an answer; where the paper bears on no question, relay without one.
 Our judgements take a hedge (`~인 것 같아요`); a flat opinion reads as AI.
@@ -126,8 +158,11 @@ the pillar files and the site all resolve on it — not a name the reader knows.
 So the sentence says the question in Korean and the `D#` rides along in
 parentheses:
 
-    디코더를 어디서 나눌지에 구현 종류라는 갈래가 하나 더 생깁니다(D3GS).   ← 이렇게
-    D3GS 에 구현 종류라는 갈래가 더해집니다.                                ← 이렇게 말고
+    GALA 는 로봇마다 머리를 두는데, 이 논문은 머리 하나를 같이 씁니다(D3GS).   ← 이렇게
+    D3GS 에서 이 논문은 머리 하나를 같이 씁니다.                              ← 이렇게 말고
+
+Say what is being decided, in the sentence's own words; do not quote the
+question's title, which the pillar file may reword.
 
 This binds everywhere the reader reads a sentence: prose, callout bodies, a
 section heading's Korean half, and the Korean inside a fence — a `probe-quiz`
@@ -137,7 +172,7 @@ cell, a heading's keyword slot, a `co-ten` label, and the `P# / D#` form naming
 an allocation — because there the reader is looking at a label.
 
 Anchor the question once per paragraph or bullet, on its first mention; a
-second `(D3GS)` three lines down is noise. Naming the question is also what
+second `(D3GS)` three lines down is noise. Saying what is decided is also what
 stops `D3AG 과 충돌한다` — a sentence that satisfies the anchor rule while
 telling the reader nothing.
 
@@ -155,15 +190,19 @@ to fill in.
 1 무엇이 문제인가   — the problem, and where existing approaches stop
 2 무엇을 바꿨나     — the core insight + the design. The paper's method
 3 정말 되는가       — experiments, numbers, ablations
-4 연구축에 무엇이 걸리나 — the axis layer: what the paper adds to which `D#`, and what it checks
+4 연구축에 무엇이 걸리나 — the axis layer: the paper beside its siblings on each `D#`, and what to check
 ```
 
 Section count varies per paper; the acts are always four. **Act 2 legitimately
 thins out** on a dataset, benchmark or survey paper — it then covers what was
 built and the choices behind it (collection protocol, annotation, splits,
 filtering) and stays short. Say so plainly rather than inflating it; act 4 for
-such a paper leans on what it adds to our corpus rather than on the threads
-it argues.
+such a paper leans on what it adds to our corpus.
+
+**Act 4 opens on a table the build draws** from `asks:`, so the body writes no
+question table of its own and its prose does not read the rows back: it says
+what a row cannot — which sibling chose otherwise, under what conditions the
+number holds, what nobody has measured.
 
 ### 2-2. R2 — The heading spine
 
@@ -472,7 +511,7 @@ is used. Never write the `co-*` class by hand.
 | `[!NOTE]` | `co-key` | 작동 원리 | explains why/how it works |
 | `[!TIP]` | `co-win` | 확인된 이득 | a measured result (numbers) |
 | `[!WARNING]` | `co-warn` | 한계·비용 | a cost, failure mode, limit |
-| `[!CAUTION]` | `co-ten` | 질문을 흔든다 | a thread or premise of a `D#`/`P#` is shaken |
+| `[!CAUTION]` | `co-ten` | 질문을 흔든다 | what the corpus took for granted on a `D#` is shaken |
 | `[!IMPORTANT]` | `co-ctx` | 논문 밖 맥락 | lineage, background, corpus |
 
 - **`co-ten` is ACT-4 ONLY.** A problem the paper points out about itself is

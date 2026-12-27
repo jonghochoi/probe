@@ -38,9 +38,9 @@ Two, with DIFFERENT jobs. Do not collapse them.
 
 2. **`context/MASTER.md` + `context/P#.md` (read-only) — the source of OUR
    VIEW.** The pillars' open questions are what act 4 is built from: which
-   `D#` this paper adds to — a thread it argues, threads it measures against
-   each other, a thread it opens, a premise it unsettles — and what we would
-   check. A question has no answer to defend, so act 4 never scores the paper
+   `D#` this paper changes, compares or uses as found (`asks:`, AUTHORING §1),
+   which sibling did otherwise, and what we would check. The threads a
+   pillar file lists are its own; a rewrite never repeats them. A question has no answer to defend, so act 4 never scores the paper
    for or against one. Never edit any
    `context/` file — propose in the document, never in the source.
 
@@ -116,7 +116,9 @@ PROCEDURE
 
 5. SURVEY what we have already written for the 계보 component (AUTHORING
    §2-5) — the rest of `tracks/analysis/` for papers in this lineage
-   (`python3 site/query.py tracked P<n>` lists a pillar's, newest first).
+   (`python3 site/query.py tracked P<n>` lists a pillar's, newest first;
+   `python3 site/query.py decision <D#>` lists what each paper did on one
+   question, which is where act 4's siblings come from).
    Verify each link resolves, and read each rewrite before describing it
    (AUTHORING R18).
 

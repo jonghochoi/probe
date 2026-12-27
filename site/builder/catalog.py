@@ -20,8 +20,8 @@ and only the first has to fit one context window whatever the corpus grows to:
 1. `corpus.json` — every paper and comparison, without the per-paper prose
    (`CARD_FIELDS`) and with each URL a template on the root (`URLS`), which
    is what keeps a record near one kilobyte;
-2. `p/<id>/card.json` — that prose for one paper: `summary`, `keywords` and
-   the scored `neighbours`;
+2. `p/<id>/card.json` — that prose for one paper: `summary`, `keywords`, the
+   scored `neighbours` and `asks`, what the paper does to each open question;
 3. `p/<id>/sections.json` and `p/<id>/s/<anchor>.md` — the body, one H3 at
    a time (`section_files`);
 4. the raw Markdown, whole.
@@ -60,7 +60,7 @@ CORPUS_JSON_BUDGET = 256 * 1024
 
 # The per-paper fields `corpus.json` leaves to `p/<id>/card.json` — the
 # largest ones, read only once a paper is on the shortlist.
-CARD_FIELDS = ("summary", "keywords", "neighbours")
+CARD_FIELDS = ("summary", "keywords", "neighbours", "asks")
 
 # Each record's URLs, written once on the root of `corpus.json` instead of on
 # every record: `{id}` is the paper's arXiv id, `{slug}` a comparison's slug.
@@ -281,6 +281,7 @@ def records(papers: list[Paper], comps: list, decisions: dict,
             "mentions": named.get(p.stem, []),
             "mentioned_by": sorted(by_mention.get(p.stem, [])),
             "decisions": [d for d in refs[p.stem] if d not in retired],
+            "asks": [vars(a) for a in p.asks],
             "retired_decisions": [d for d in refs[p.stem] if d in retired],
             "neighbours": [{"id": o.stem, "score": s} for s, _, o in near[:NEIGHBOURS] if s],
         })
@@ -373,9 +374,11 @@ def llms_txt(cat: dict) -> str:
         "filled with a record's `id` (or a comparison's `slug`). No bodies. "
         "Shortlist from it.",
         f"2. `{site}p/<arxiv-id>/card.json`: one paper's `summary`, English "
-        "`keywords` (its section glosses) and `neighbours`, scored by the "
-        "open-question codes both cite, rarer codes weighing more, plus shared "
-        "pillars. Open it for each paper on the shortlist.",
+        "`keywords` (its section glosses), `asks` (each open question the paper "
+        "changes, compares or uses as found, with the result) and "
+        "`neighbours`, scored by the open-question codes both cite, rarer "
+        "codes weighing more, plus shared pillars. Open it for each paper on "
+        "the shortlist.",
         f"3. `{site}p/<arxiv-id>/sections.json`: the rewrite's H3 sections — "
         "act, Korean heading, English keywords, anchor — and each is `" + site
         + "p/<arxiv-id>/s/<anchor>.md`, a few KB instead of the whole rewrite.",

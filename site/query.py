@@ -210,20 +210,39 @@ def cmd_section(cat: dict, a, by_id: dict) -> None:
     sys.stdout.write(text)
 
 
-def cmd_decision(cat: dict, a) -> None:
+def cmd_decision(a) -> None:
+    """The papers on one question — what each does to it, then who only cites it.
+
+    The first rows come from the rewrites' `asks:` records, a comparison before
+    a change before a part used as found: read down, they are the directions
+    the corpus has taken on the question. It needs the papers alone, so it
+    skips the catalog.
+    """
+    papers, _ = corpus.discover()
+    papers.sort(key=lambda p: p.order_key, reverse=True)
     code = a.code.upper()
-    info = cat["decisions"].get(code)
-    if not info:
+    citing = [p for p in papers if code in p.decisions]
+    if not citing:
         sys.exit(f"query: no rewrite cites {code}")
-    key = "retired_decisions" if info.get("retired") else "decisions"
-    rows = [[code, info["pillar"] or "retired", info["title"], r["id"], name(r), r["tagline"]]
-            for r in cat["papers"] if code in r[key]]
+    retired = code in retired_decisions()
+    owner, title = harvest_decisions().get(code, (None, ""))
+    pillar = "retired" if retired or owner is None else f"P{owner}"
+    rank = list(corpus.ASK_VERBS)
+    asked = sorted(((ask, p) for p in citing for ask in p.asks
+                    if ask.code == code and ask.verb in rank),
+                   key=lambda t: rank.index(t[0].verb))
+    rows = [[p.stem, p.alias or p.title, ask.verb, ask.what, ask.evidence]
+            for ask, p in asked]
+    recorded = {p.stem for _, p in asked}
+    rows += [[p.stem, p.alias or p.title, "cites", p.tagline, ""]
+             for p in citing if p.stem not in recorded]
     if a.json:
-        emit(rows, True, ["decision", "pillar", "title", "id", "name", "tagline"])
+        emit([[code, pillar, title, *row] for row in rows], True,
+             ["decision", "pillar", "title", "id", "name", "verb", "what", "evidence"])
         return
-    print(f"# {code} (retired — context/MASTER.md)" if info.get("retired")
-          else f"# {code} ({info['pillar']}) {info['title']}")
-    emit([row[3:] for row in rows], False, [])
+    print(f"# {code} (retired — context/MASTER.md)" if retired
+          else f"# {code} ({pillar}) {title}")
+    emit(rows, False, [])
 
 
 def cmd_tracked(a) -> None:
@@ -397,7 +416,7 @@ def main() -> int:
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--act", type=int, help="the numbered part, 1–4")
     g.add_argument("--match", help="a substring of any H2–H4 heading; every hit prints")
-    p = command("decision", "an open-question code and the rewrites citing it")
+    p = command("decision", "an open question: what each paper does to it, then the rewrites that only cite it")
     p.add_argument("code")
     p = command("tracked", "a pillar's tracked rewrites, newest first; the first are its seeds")
     p.add_argument("pillar")
@@ -417,13 +436,16 @@ def main() -> int:
     if a.cmd == "tracked":
         cmd_tracked(a)
         return 0
+    if a.cmd == "decision":
+        cmd_decision(a)
+        return 0
     cat, by_id = load()
     if a.cmd in ("outline", "section", "pairs", "related"):
         {"outline": cmd_outline, "section": cmd_section, "pairs": cmd_pairs,
          "related": cmd_related}[a.cmd](cat, a, by_id)
     else:
         {"catalog": cmd_catalog, "show": cmd_show,
-         "decision": cmd_decision, "proofread": cmd_proofread}[a.cmd](cat, a)
+         "proofread": cmd_proofread}[a.cmd](cat, a)
     return 0
 
 
