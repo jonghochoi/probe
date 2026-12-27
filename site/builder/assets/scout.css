@@ -14,7 +14,6 @@
   position: relative; z-index: var(--z-raised); display: flex; align-items: stretch; margin: 0; min-width: 0;
   border-radius: var(--radius); background: var(--surface); overflow: visible;
   border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 8%, transparent);
 }
 /* One row however many runs there are: the line scrolls sideways (a wheel
    turns into that scroll, `scout.js`), and each edge fades while more of the
