@@ -180,11 +180,11 @@ commas not `;`, ≤ ~12 words:
 | `D#` | the Open Questions' `#### [D#] <title>` — a Korean question | the question, glossed in English |
 
 **Anchors.** Each legend row carries `<a id="ref-<CODE>"></a>` before its
-badge, `<CODE>` verbatim (`P5`, `D9ZP`); the legend badge itself is not a link.
+badge, `<CODE>` verbatim (`P5`, `D3GS`); the legend badge itself is not a link.
 
 **In-body links — first occurrence per `##` section.** The first occurrence of
 each code in a `##` section is a linked badge
-`[![D9ZP](https://img.shields.io/badge/D9ZP-d97706.svg)](#ref-D9ZP)`; later
+`[![D3GS](https://img.shields.io/badge/D3GS-d97706.svg)](#ref-D3GS)`; later
 ones in that section stay plain. Codes in table cells and code blocks are not
 linked.
 
