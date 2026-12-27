@@ -33,9 +33,11 @@
  * up against one of them and turns a rewrite into slides in about
  * thirty-two seconds, then lands in its row and is dressed as above.
  *
- * The axis icons start their round of motion the first time their list is in
- * view, never under the intro, so the round opens on P0 before the reader.
- * With no script they stay still.
+ * The axis icons move one at a time, in a round that opens on P0 the first
+ * time their list is in view, never under the intro. An icon under the
+ * pointer plays its scene at once, and the round waits until the pointer
+ * leaves. With no script, or for a reader who asked for less motion, they
+ * stay still.
  *
  * The first screen settles in as it opens once a session; this marks the
  * session (`probe.home.entered`, sessionStorage) so the head's boot script
@@ -68,13 +70,71 @@ if (box) {
 
 function playAxes() {
   const list = document.querySelector(".hm-pl");
-  if (!list) return;
-  const seen = new IntersectionObserver((entries) => {
-    if (!entries.some((e) => e.isIntersecting)) return;
-    seen.disconnect();
-    list.classList.add("is-on");
-  }, { threshold: .3 });
-  seen.observe(list);
+  if (!list || still) return;
+  const icons = [].slice.call(list.querySelectorAll(".hm-pchip .chip"));
+  const TAKE = 3200;  // the length of a scene in `pillar-p<n>.svg`
+  const PACE = 3000, REST = 1000;
+  let on = null, off = 0, turn = 0, inView = false, held = false, next = 0;
+
+  // The drawing behind each icon, fetched once. A browser keeps one document
+  // per image address and never rewinds it, so every take is given an address
+  // of its own; `#go` is what sets the file moving.
+  const files = new Map();
+  function file(icon) {
+    if (!files.has(icon)) {
+      const [, url] = getComputedStyle(icon, "::before").backgroundImage.match(/url\("?(.*?)"?\)/) || [];
+      files.set(icon, fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))));
+    }
+    return files.get(icon);
+  }
+  function stop() {
+    clearTimeout(off);
+    if (!on) return;
+    on.icon.style.removeProperty("--pic");
+    if (on.url) URL.revokeObjectURL(on.url);
+    on = null;
+  }
+  async function play(icon) {
+    if (on && on.icon === icon) return;
+    stop();
+    const take = on = { icon, url: "" };
+    try {
+      const drawing = await file(icon);
+      if (on !== take) return;
+      take.url = URL.createObjectURL(new Blob([drawing], { type: "image/svg+xml" }));
+      const ready = new Image();
+      ready.src = `${take.url}#go`;
+      await ready.decode();
+      if (on !== take) return;
+      icon.style.setProperty("--pic", `url("${take.url}#go")`);
+      off = setTimeout(stop, TAKE);
+    } catch (e) { if (on === take) stop(); /* it stays still */ }
+  }
+  function wait(ms) { clearTimeout(next); next = setTimeout(step, ms); }
+  function step() {
+    if (!inView || held) return;
+    if (!document.hidden) { play(icons[turn]); turn = (turn + 1) % icons.length; }
+    wait(PACE);
+  }
+
+  // A tap also reports a pointer, and no leave after it: only a mouse holds.
+  icons.forEach((icon) => {
+    icon.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      held = true;
+      play(icon);
+    });
+    icon.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      held = false;
+      wait(PACE);
+    });
+  });
+  new IntersectionObserver((entries) => {
+    const was = inView;
+    inView = entries[entries.length - 1].isIntersecting;
+    if (inView && !was) wait(REST);
+  }, { threshold: .3 }).observe(list);
 }
 
 const host = document.querySelector("[data-mascot]");
