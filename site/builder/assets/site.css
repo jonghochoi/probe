@@ -3179,6 +3179,12 @@ html.axp-lock { overflow: hidden; }
   background: linear-gradient(100deg, color-mix(in oklab, var(--pc) 70%, var(--surface)), var(--surface) 85%);
 }
 .axp-h .chip { flex: none; margin-top: .15rem; }
+/* An axis card opens on the axis's clay icon and two lines beside it: the
+   name, which needs the whole width, then the code with the Korean name. */
+.axp-pic { flex: none; align-self: center; width: 60px; height: 60px; }
+.axp-pic + .axp-names { align-self: center; gap: .25rem; }
+.axp-sub { display: flex; align-items: center; gap: .45rem; }
+.axp-sub .chip { margin: 0; }
 .axp-names { display: grid; flex: 1; min-width: 0; }
 .axp-names b { font-family: var(--t-display); font-size: var(--fs-lg); line-height: 1.3; }
 .axp-names span { font-size: var(--fs-2xs); color: var(--text-muted); }

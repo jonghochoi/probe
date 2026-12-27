@@ -113,7 +113,9 @@ function playAxes() {
   function wait(ms) { clearTimeout(next); next = setTimeout(step, ms); }
   function step() {
     if (!inView || held) return;
-    if (!document.hidden) { play(icons[turn]); turn = (turn + 1) % icons.length; }
+    // An open axis card plays its own icon, so the round waits under it.
+    const card = document.querySelector(".axp:not([hidden])");
+    if (!document.hidden && !card) { play(icons[turn]); turn = (turn + 1) % icons.length; }
     wait(PACE);
   }
 

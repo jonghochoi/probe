@@ -191,13 +191,14 @@ the `--p<n>` tokens in the CSS each carry it, and so does each pillar's icon,
 `builder/assets/pillar-p<n>.svg`, with its `--pic` line in `home.css`. Adding a
 pillar walks the checklist in `context/SETUP.md` §5 and draws its icon.
 
-**A pillar's icon is one object in the character's clay, on the first screen
-only.** That list introduces the axes; everywhere else an axis is its tinted
-chip. An icon follows `assets/CLAUDE.md`'s drawing rules — light from the upper
-left, a white sheen, an underside, no hairline outline, no eyes and no sprout —
-and shows what the pillar is about. Its `viewBox` is 96×96 and centred on what
-is drawn, since the row aligns the box: an off-centre drawing sits crooked. The
-code always stands beside it.
+**A pillar's icon is one object in the character's clay, in the two places
+that introduce an axis**: the first screen's list and the popup an axis chip
+opens. Everywhere else an axis is its tinted chip. An icon follows
+`assets/CLAUDE.md`'s drawing rules — light from the upper left, a white sheen,
+an underside, no hairline outline, no eyes and no sprout — and shows what the
+pillar is about. Its `viewBox` is 96×96 and centred on what is drawn, since
+the row aligns the box: an off-centre drawing sits crooked. The code always
+stands beside it.
 
 **Each icon plays its own beat, one icon at a time.** The motion is the
 pillar's subject at work — a scan turns the data glove into the robot's hand,
@@ -208,7 +209,9 @@ file's `#go` address (`svg:target`). `home.js` keeps the order: once the list
 is in view and the intro gone it gives the icons their turns down the list,
 and an icon under the mouse plays at once while the round waits. Each take
 loads the file under a new address, since a browser never rewinds an image it
-already holds.
+already holds. The popup (`pillar.js`) loops its icon's scene while the card
+is open, so a scene ends on the frame it starts from, and the list's round
+waits.
 Outside its beat an icon rests as a finished still: a part that exists only in
 motion is class `o`, hidden at rest. The `viewBox` clips, so a part crosses its
 edge only to enter or leave the scene.

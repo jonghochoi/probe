@@ -1,5 +1,5 @@
-/* 연구 축 — what an axis chip opens: the axis's introduction where its owner
- * wrote one, the rewrites a scouting run expands for it (its seeds, each a
+/* 연구 축 — what an axis chip opens: the axis's clay icon with its scene
+ * playing round and round, the axis's introduction where its owner wrote one, the rewrites a scouting run expands for it (its seeds, each a
  * pill that opens the rewrite), and the open questions it keeps (the titles
  * of the entries its pillar file owns). A card under the chip on a desktop,
  * a sheet from below on a phone.
@@ -49,14 +49,44 @@ function card(code) {
     `<a class="axp-seed" href="${esc(ROOT)}p/${esc(id)}/index.html" title="${esc(name)}">${esc(name)}</a>`).join("");
   return `<div class="axp-p" role="dialog" aria-label="${esc(`${code} ${NAMES[code] || ""}`)}" ` +
     `style="--pc:var(--${code.toLowerCase()})">` +
-    `<header class="axp-h"><span class="chip pillar" data-p="${esc(code)}">${esc(code)}</span>` +
-    `<div class="axp-names"><b>${esc(NAMES[code] || code)}</b><span>${esc(GLOSS[code] || "")}</span></div>` +
+    `<header class="axp-h"><img class="axp-pic" src="${esc(picture(code))}" alt="" width="60" height="60">` +
+    `<div class="axp-names"><b>${esc(NAMES[code] || code)}</b><div class="axp-sub">` +
+    `<span class="chip pillar" data-p="${esc(code)}">${esc(code)}</span><span>${esc(GLOSS[code] || "")}</span></div></div>` +
     `<button type="button" class="axp-x" data-axp-close aria-label="닫기">${X}</button></header>` +
     (a.intro ? `<p class="axp-intro">${esc(a.intro)}</p>` : "") +
     (seeds ? `<section class="axp-decs"><h3>스카우팅 씨앗<span>${a.seeds.length}</span></h3>` +
       `<div class="axp-seeds">${seeds}</div></section>` : "") +
     (decs ? `<section class="axp-decs"><h3>열린 질문<span>${a.decisions.length}</span></h3><ul>${decs}</ul></section>` : "") +
     "</div>";
+}
+
+/* The icon's scene, looping for as long as the card is open. The file plays
+ * its scene once, under `#go`, so the card shows a copy told to repeat. The
+ * copy gets an address of its own each time, since a browser never rewinds an
+ * image it already holds. The still stands until the copy is ready, and stays
+ * where it cannot be made or the reader asked for less motion. */
+const STILL = matchMedia("(prefers-reduced-motion: reduce)");
+const drawings = {};
+let loopUrl = "";
+const picture = (code) => `${ROOT}assets/pillar-${code.toLowerCase()}.svg${VER}`;
+async function loop(code) {
+  if (STILL.matches) return;
+  const pic = box.querySelector(".axp-pic");
+  try {
+    if (!drawings[code]) {
+      const r = await fetch(picture(code));
+      if (!r.ok) return;
+      drawings[code] = (await r.text())
+        .replace("</style>", "svg:target *{animation-iteration-count:infinite!important}</style>");
+    }
+    if (!pic.isConnected || box.hidden) return;
+    URL.revokeObjectURL(loopUrl);
+    loopUrl = URL.createObjectURL(new Blob([drawings[code]], { type: "image/svg+xml" }));
+    const ready = new Image();
+    ready.src = `${loopUrl}#go`;
+    await ready.decode();
+    pic.src = ready.src;
+  } catch (e) { /* it stays still */ }
 }
 
 /* Under the trigger, inside the screen; above it when there is no room below.
@@ -92,6 +122,7 @@ function open(chip) {
   const code = chip.dataset.p;
   if (!AXES[code]) return;
   show(chip, card(code));
+  loop(code);
   box.querySelector(".axp-x").focus({ preventScroll: true });
 }
 
@@ -117,6 +148,7 @@ const here = document.querySelector("[data-paper-acts]");
 const SELF = here ? here.dataset.paperId : "";
 const me = document.currentScript || document.querySelector('script[src*="assets/pillar.js"]');
 const ROOT = me ? me.src.replace(/assets\/pillar\.js(\?.*)?$/, "") : "";
+const VER = me ? new URL(me.src).search : "";
 const MORE = 5;
 
 function dcard(el) {
