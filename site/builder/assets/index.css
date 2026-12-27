@@ -205,15 +205,16 @@ html.js .browse .rows { flex: 1; min-width: 0; overflow-y: auto; overscroll-beha
 }
 html.js .browse .month { position: sticky; top: 0; z-index: 2; }
 html.js .browse .row {
-  isolation: isolate; grid-template-columns: 1.6rem 4.1rem minmax(0, 1fr) auto; gap: .6rem;
+  isolation: isolate; grid-template-columns: 1.6rem 4.1rem minmax(0, 1fr) auto auto; gap: .6rem;
   align-items: center; min-height: 2.5rem; padding: .15rem .9rem .15rem .7rem; cursor: pointer;
 }
-html.js .browse :is(.row-id, .row-links, .row-tagline) { display: none; }
+html.js .browse :is(.row-links, .row-tagline) { display: none; }
 html.js .browse .rowstar { z-index: 1; align-self: center; margin: 0; }
 html.js .browse .row-pillars { order: 1; flex-wrap: nowrap; gap: .1rem; }
 html.js .browse .row-pillars .chip { transform: scale(.88); }
 html.js .browse .row-main { order: 2; margin: 0; }
-html.js .browse .row-when { order: 3; }
+html.js .browse .row-id { order: 3; }
+html.js .browse .row-when { order: 4; }
 html.js .browse .row-title {
   font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -299,7 +300,7 @@ html.js .sheet-h .rowstar { display: none; }
 }
 @media (max-width: 680px) {
   html.js .browse .row { display: grid; grid-template-columns: 4.1rem minmax(0, 1fr) auto; }
-  html.js .browse .row .rowstar { display: none; }
+  html.js .browse .row :is(.rowstar, .row-id) { display: none; }
   html.js .browse .row-when::after { content: none; }
   html.js .sheet-h .rowstar { display: grid; align-self: start; margin: -.2rem -.4rem 0 0; }
   html.js .pane { height: 34rem; }
@@ -309,7 +310,6 @@ html.js .sheet-h .rowstar { display: none; }
   .sheet dl div { padding: .3rem .6rem; }
   .sheet dd { font-size: var(--fs-xs); }
   .sheet-f { gap: .5rem; }
-  .sheet-id { display: none; }
 }
 
 .corpus-empty {
@@ -475,8 +475,8 @@ html.js .notfound-find { display: inline-block; }
 .card[hidden] { display: none; }
 .cmp-q h3 { font-size: var(--fs-lg); line-height: 1.4; text-wrap: balance; }
 .cmp-thesis { font-size: var(--fs-sm); line-height: 1.55; color: var(--text); text-wrap: pretty; }
-.cmp-common { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.55; }
-.cmp-common b { font-weight: 700; color: var(--text); margin-right: .35rem; }
+.cmp-common, .card-ask { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.55; }
+.cmp-common b, .card-ask b { font-weight: 700; color: var(--text); margin-right: .35rem; }
 .cmp-sts { margin-top: auto; display: grid; gap: .35rem; padding-top: .55rem; border-top: 1px solid var(--border-soft); }
 .cmp-st { display: grid; grid-template: auto auto / 6rem minmax(0, 1fr); align-content: center; gap: 0 .8rem; font-size: var(--fs-xs); line-height: 1.45; }
 .cmp-fig {

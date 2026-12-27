@@ -126,7 +126,6 @@ class Run:
     date: str
     reports: list[Report]
     papers: list[Paper]
-    run_file: Path | None
 
 
 def brief(contrib: str) -> list[tuple[str, str]]:
@@ -267,6 +266,5 @@ def discover() -> tuple[list[Run], list[str]]:
         aliases = _run_aliases(run_path) if run_path.exists() else {}
         for pick in (p for r in reports for p in r.picks):
             pick.alias = aliases.get(pick.paper_id, pick.alias)
-        runs.append(Run(date=date, reports=reports, papers=papers,
-                        run_file=run_path if run_path.exists() else None))
+        runs.append(Run(date=date, reports=reports, papers=papers))
     return runs, problems

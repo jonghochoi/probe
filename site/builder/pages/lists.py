@@ -160,9 +160,7 @@ def _sheet(paper: Paper, inline, fig: dict | None, star: str, links: str, comps:
         f'<p class="sheet-g">{inline(paper.tagline)}</p>'
         + (f"<dl>{facts}</dl>" if facts else "")
         + (f'<p class="sheet-c"><b>비교</b>{held}</p>' if held else "")
-        + '<div class="sheet-f">'
-        + (f"<span>공개 {esc(paper.published)}</span>" if paper.published else "")
-        + f'<span class="sheet-id">{stem}</span><span>읽기 {paper.read_minutes}분</span>'
+        + f'<div class="sheet-f"><span>{stem}</span><span>읽기 {paper.read_minutes}분</span>'
         f'<span class="sheet-l">{links}</span></div></div></article>'
     )
 
