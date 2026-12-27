@@ -175,7 +175,7 @@ def build(args) -> int:
 
     # The analysis list indexes whatever was built — with `--only`, a subset.
     rendered[out / "p" / "index.html"] = pages.analysis_page(
-        papers, katex, partial=bool(args.only))
+        papers, katex, partial=bool(args.only), comps=comps)
     # The first screen, at the root: what came in lately, the axes, the dates.
     import datetime as _dt
     rendered[out / "index.html"] = pages.home_page(

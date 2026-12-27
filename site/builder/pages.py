@@ -6,6 +6,7 @@ import html
 import json
 import re
 from collections import Counter
+from itertools import groupby
 
 from . import components as c
 from . import corpus, primers, scouting, glance as glance_mod
@@ -19,15 +20,6 @@ from .render import DocRenderer, _decorate_refs
 SITE_BASE = f"/{c.REPO.split('/')[1]}/"
 BLOB = f"{c.REPO_URL}/blob/main"
 DISCUSSIONS_NEW = f"{c.REPO_URL}/discussions/new?category=paper-notes"
-
-# How many rewrites one page of the list holds — the choices the menu at the
-# end of the page strip offers. A browser with no script gets the whole list.
-#
-# The default is a page rather than the whole corpus: the list is the one part
-# of this page that grows without limit, and a reader arriving at it should
-# meet a screen of papers, not a year of them.
-PAGE_SIZES = (10, 20, 30)
-PAGE_DEFAULT = 10
 
 # How large `assets/corpus-index.js` may get before it stops being a file every
 # page can afford to carry. It is fetched once and cached across the whole site,
@@ -96,52 +88,6 @@ def corpus_index(papers: list[Paper], comps: list | None = None,
     }
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     return f"window.ProbeIndex={body};\n"
-
-
-def _page_sizes() -> str:
-    """10편 · 20편 · 30편 — how much of the list one page holds.
-
-    The menu at the end of the page strip; only the current choice shows until
-    it is opened. The pressed state printed here is the default; `filter.js`
-    moves it to whatever the hash or this browser's last choice says.
-    """
-    return "".join(
-        f'<button type="button" data-size="{n}" '
-        f'aria-pressed="{"true" if n == PAGE_DEFAULT else "false"}">{n}편</button>'
-        for n in PAGE_SIZES
-    )
-
-
-def _pager(total: int) -> str:
-    """The page strip under the list — every page it could ever need, at once.
-
-    The number of pages depends on what the filter left standing, which is the
-    reader's business and not the build's. Rendering the most it can take
-    (`total` at the smallest page size) and letting the script hide the rest
-    keeps the rule this page is built on: the script toggles `hidden` on nodes
-    that already exist and never builds markup.
-
-    The two `…` gaps sit at fixed positions — after the first page and before
-    the last — so a long list windows down to `1 … 6 7 8 … 20` without any
-    button having to be relabelled.
-    """
-    pages = -(-total // PAGE_SIZES[0]) if total else 1
-    nums = []
-    for n in range(1, pages + 1):
-        if n == 2:
-            nums.append('<span class="pggap" data-gap="lo" aria-hidden="true" hidden>…</span>')
-        if n == pages and pages > 2:
-            nums.append('<span class="pggap" data-gap="hi" aria-hidden="true" hidden>…</span>')
-        nums.append(f'<button type="button" class="pgn" data-page="{n}" hidden>{n}</button>')
-    return f"""<nav class="pager" data-pager aria-label="쪽 이동" hidden>
-  <button type="button" class="pgstep" data-page-rel="-1">이전</button>
-  <span class="pgnums">{"".join(nums)}</span>
-  <button type="button" class="pgstep" data-page-rel="1">다음</button>
-  <div class="psize" data-psize>
-    <button type="button" class="psize-cur" data-psize-open aria-haspopup="true" aria-expanded="false" title="한 쪽에 몇 편">{c.icon("menu", 15)}<span data-psize-label>{PAGE_DEFAULT}</span><span class="psize-caret" aria-hidden="true">▾</span></button>
-    <div class="psize-menu" role="group" aria-label="한 쪽에 몇 편" hidden>{_page_sizes()}</div>
-  </div>
-</nav>"""
 
 
 # ── 첫 화면 ─────────────────────────────────────────────────────────────────
@@ -475,30 +421,28 @@ def _axis_chip(key: str, n: int) -> str:
 
 
 def analysis_page(papers: list[Paper], katex=None,
-                 partial: bool = False) -> str:
-    """The corpus index — one line of axes over one row per paper, newest first.
+                 partial: bool = False, comps: list | None = None) -> str:
+    """The corpus index — one line of axes over a list of every paper, newest
+    first, and beside it the card of the paper the reader is on.
 
-    The page opens on the list itself: the axes as a line over it (the only
-    filter here — a word search is ⌘K's, from any page), then the rows, the
-    newest at the top. Each row is the paper's title with its link icons, the
-    tagline under it, and the axes it is filed under.
+    The axes are the only filter here — a word search is ⌘K's, from any page.
+    With a script a row is one line, the list scrolls in a frame of its own
+    under its month, and `stack.js` stands the paper's card beside it, over
+    the next few. A row carries its card in a `<template>`, so nothing of it
+    loads until the reader is near it.
 
     Every row is server-rendered with its facets on `data-` attributes rather
     than hydrated from an inline JSON blob. That keeps the page fully readable
-    with JavaScript off (the axis line and the page strip hide themselves, the
-    rows stay, newest first, all of them), and the filter script only ever
+    with JavaScript off (the axis line hides itself, and the rows stand as a
+    table with their taglines and links), and the filter script only ever
     reorders and toggles `hidden` on nodes that already exist.
 
-    The list is paged — `PAGE_DEFAULT` rewrites at a time, the strip's menu
-    offering `PAGE_SIZES` — because it is the one part of this page that grows
-    with the corpus.
-
-    Order is `Paper.order_key` — the order the rewrites landed on `main`, which
-    is the order a reader watched them appear — and the rows carry that key on
-    `data-order`, so the script's newest-first reproduces this list rather than
-    a near-miss of it.
+    Order is the day a row prints and then `Paper.order_key` — the order the
+    rewrites landed on `main` — so the months run unbroken. The rows carry the
+    same key on `data-order`, so the script's newest-first reproduces this
+    list rather than a near-miss of it.
     """
-    ordered = sorted(papers, key=lambda p: p.order_key, reverse=True)
+    ordered = sorted(papers, key=lambda p: (p.date, p.order_key), reverse=True)
 
     # Taglines are authored markdown — emphasis is what makes a line
     # scannable, and a line that opens with math is common enough that
@@ -518,7 +462,15 @@ def analysis_page(papers: list[Paper], katex=None,
         for k in PILLAR_ORDER if filed.get(k)
     )
 
-    rows = "".join(_row(p, renderer) for p in ordered)
+    held = {}
+    for comp in comps or []:
+        for pid in comp.paper_ids:
+            held.setdefault(pid, []).append(comp)
+    rows = "".join(
+        _month(month, len(in_month := list(group)))
+        + "".join(_row(p, renderer, held.get(p.stem, [])) for p in in_month)
+        for month, group in groupby(ordered, key=lambda p: p.date[:7])
+    )
 
     # The axes as one line over the list — the analysis page's only filter.
     # The icon cell on its left names the line without a word; the right end
@@ -541,13 +493,15 @@ def analysis_page(papers: list[Paper], katex=None,
     <p class="corpus-partial" data-partial hidden>
       모든 단어를 포함하는 논문이 없어, <b>일부만 일치</b>하는 논문을 관련도순으로 보여줍니다.
     </p>
-    <div class="tframe">
-      <div class="listhead" data-listhead{"" if ordered else " hidden"}>
-        <span class="lh-star"></span><span>재작성</span><span>arXiv</span><span>논문 · 한 줄</span><span>연구 축</span>
+    <div class="browse" data-browse{"" if ordered else " hidden"}>
+      <div class="tframe">
+        <div class="listhead">
+          <span>재작성</span><span>arXiv</span><span>논문 · 한 줄</span><span>연구 축</span>
+        </div>
+        <div class="rows" data-rows>{_month("", 0)}{rows}</div>
       </div>
-      <div class="rows" data-rows>{rows}</div>
+      <div class="pane" data-pane></div>
     </div>
-    {_pager(len(ordered))}
     <p class="corpus-empty" data-empty hidden>
       조건에 맞는 논문이 없습니다. <button type="button" class="linkish" data-reset>필터를 지워</button> 보세요.
     </p>
@@ -561,7 +515,7 @@ def analysis_page(papers: list[Paper], katex=None,
         description=f"Dexterous manipulation 논문 {len(ordered)}편을 원문에서 다시 쓴 한글 판",
         body=body,
         depth=1,
-        scripts=["shelf.js", "filter.js"],
+        scripts=["shelf.js", "stack.js", "filter.js"],
         # `llms.txt` is where an agent handed this URL finds the corpus as
         # data; a partial build writes none, so it links none.
         extra_head=(f'<link rel="stylesheet" href="{c.asset("../assets/index.css")}">'
@@ -571,10 +525,9 @@ def analysis_page(papers: list[Paper], katex=None,
 
 
 def _figbox() -> str:
-    """The dialog a row's picture glyph opens on a click or a tap — the whole
+    """The dialog a card's figure opens on a click or a tap — the whole
     figure, its caption and where it stands in the original, at the size the
-    screen allows. On a phone it is the only way to the figure from the list;
-    `filter.js` fills it from the row's `data-fig*`."""
+    screen allows. `stack.js` fills it from the row's `data-fig*`."""
     return (
         '<dialog class="figbox" data-figbox aria-label="대표 그림">'
         '<div class="figbox-bar"><button type="button" class="figbox-x" data-figbox-close '
@@ -634,14 +587,14 @@ def _facets(paper: Paper) -> str:
     return (
         f'data-id="{c.esc(paper.stem)}" '
         f'data-pillars="{c.esc(" ".join(paper.filed))}" '
-        f'data-order="{c.esc(paper.order_token)}" '
+        f'data-order="{c.esc(f"{paper.date} {paper.order_token}")}" '
         f'data-key="{c.esc(paper.search_key)}" '
         f'data-hay="{c.esc(paper.search_hay)}"'
     )
 
 
 def _star(paper: Paper) -> str:
-    """The star on a row of the analysis list.
+    """The star on a row of the analysis list, and on its card.
 
     Server-rendered hollow; `shelf.js` presses it and `index.css` fills the one
     path from `currentColor`. Which papers are starred is the reader's, not the
@@ -690,41 +643,76 @@ def _row_links(paper: Paper, cls: str) -> str:
     )
 
 
-def _row(paper: Paper, renderer=None) -> str:
-    """One paper, one line.
+def _month(month: str, n: int) -> str:
+    """The band a month's rows stand under: its name, how many it holds, and
+    a slot for where in the list the reader is (`stack.js`). The one with no
+    month heads a search's answer, which runs by relevance."""
+    name = f"{month[:4]}년 {int(month[5:7])}월" if month else "관련도순"
+    return (f'<h2 class="month" data-month="{month}"{"" if month else " hidden"}>{name}'
+            f'<span data-month-n>{n}편</span><i data-at></i></h2>')
+
+
+def _row(paper: Paper, renderer=None, comps: list = ()) -> str:
+    """One paper, one line, with its card beside it in a `<template>`.
 
     The title is the link to the paper, and its `::after` stretches over the
-    title and the tagline so the whole block opens it; the link icons sit
-    above that box right after the title. A link cannot hold a link, which is
-    why the title rather than the block is the anchor. On a phone the icons
-    move to the axis chips' line, where the row has room for them.
+    row so the whole line opens it; the star and the chips sit above that
+    cover. A link cannot hold a link, which is why the title rather than the
+    row is the anchor. The tagline, the id and the links print only where no
+    script stands the card up.
     """
     # The axes the paper is filed under, which are also the ones the axis line
     # counts and filters on — the chips on a row are what a reader checks the
     # line's number against.
     pillars = c.pillar_chips(paper.filed)
     links = _row_links(paper, "row-link")
-    # The figure the glyph after the arXiv id shows (`filter.js`): the
-    # paper's overview, at the URL its own page shows it from. Only the glyph
-    # brings it up — a pointer resting on it previews, a click or a tap opens
-    # it whole — so a pointer crossing the list on its way to a title does
-    # not; a rewrite with no linkable figure has no glyph.
     fig = main_figure(paper.body)
     figattrs = (f' data-fig="{c.esc(fig["url"])}" data-fig-cap="{c.esc(fig["caption"])}" '
                 f'data-fig-src="{c.esc(fig["source"])}"' if fig else "")
-    peek = ('<button type="button" class="row-peek" aria-label="대표 그림 보기" aria-haspopup="dialog">'
-            f'{c.icon("image", 14)}</button>' if fig else "")
     return f"""<article class="row" data-card{figattrs}
   data-read-of="{c.esc(paper.stem)}" {_facets(paper)}>
   {_star(paper)}
   <span class="row-when">{c.esc(paper.date[5:] or paper.date)}</span>
-  <span class="row-id">{c.esc(paper.stem)}{peek}</span>
+  <span class="row-id">{c.esc(paper.stem)}</span>
   <div class="row-main">
-    <span class="row-title"><a class="row-go" href="{c.esc(paper.stem)}/index.html">{c.esc(paper.title)}</a>{f'<span class="row-links">{links}</span>' if links else ""}</span>
+    <span class="row-title"><a class="row-go" href="{c.esc(paper.stem)}/index.html" title="{c.esc(paper.title)}">{c.esc(paper.title)}</a>{f'<span class="row-links">{links}</span>' if links else ""}</span>
     <span class="row-tagline">{_md(renderer, paper.tagline)}</span>
   </div>
-  <span class="row-pillars">{pillars}{f'<span class="row-links-m">{links}</span>' if links else ""}</span>
+  <span class="row-pillars">{pillars}</span>
+  <template>{_sheet(paper, renderer, fig, links, comps)}</template>
 </article>"""
+
+
+def _sheet(paper: Paper, renderer, fig: dict | None, links: str, comps: list) -> str:
+    """A paper's card: what a reader decides by before opening it — the
+    overview figure, who wrote it and where it appeared, the thesis and the
+    numbers of its 요약, the tagline, and the comparisons that hold it."""
+    hub = paper.glance.hub if paper.glance else {}
+    if fig:
+        pic = (f'<button type="button" class="sheet-fig" data-figopen aria-haspopup="dialog" '
+               f'aria-label="대표 그림 크게 보기"><img src="{c.esc(fig["url"])}" alt="" decoding="async" draggable="false"></button>')
+    else:
+        pic = f'<div class="sheet-fig">{c.esc(paper.alias or paper.stem)}</div>'
+    names, orgs = _byline(paper)
+    who = " · ".join(x for x in (orgs or names, paper.venue) if x)
+    facts = "".join(
+        f'<div><dt>{_md(renderer, str(f["k"]))}</dt><dd>{_md(renderer, str(f["v"]))}</dd></div>'
+        for f in hub.get("facts", []))
+    held = "".join(f'<a href="../c/{c.esc(x.slug)}/index.html">{c.esc(x.title)}</a>' for x in comps)
+    return (
+        f'<article class="sheet">{pic}<div class="sheet-b">'
+        f'<div class="sheet-h">{c.pillar_chips(paper.filed)}'
+        f'<h2><a class="sheet-go" href="{c.esc(paper.stem)}/index.html">{c.esc(paper.title)}</a></h2>{_star(paper)}</div>'
+        + (f'<p class="sheet-who" title="{c.esc(names)}">{c.esc(who)}</p>' if who else "")
+        + f'<p class="sheet-th">{_md(renderer, str(hub.get("thesis", "")))}</p>'
+        f'<p class="sheet-g">{_md(renderer, paper.tagline)}</p>'
+        + (f"<dl>{facts}</dl>" if facts else "")
+        + (f'<p class="sheet-c"><b>비교</b>{held}</p>' if held else "")
+        + '<div class="sheet-f">'
+        + (f"<span>공개 {c.esc(paper.published)}</span>" if paper.published else "")
+        + f'<span class="sheet-id">{c.esc(paper.stem)}</span><span>읽기 {paper.read_minutes}분</span>'
+        f'<span class="sheet-l">{links}</span></div></div></article>'
+    )
 
 
 # The three lists 서재 holds, in the order a reader meets them: what they
@@ -1331,20 +1319,24 @@ def _header(paper: Paper, tagline: str = "") -> str:
 </header>"""
 
 
-def _authors(paper: Paper) -> str:
-    """The byline, names on one line and affiliations under them.
+def _byline(paper: Paper) -> tuple[str, str]:
+    """`authors:` as its names and its affiliations — it is written
+    `names (affiliations)`, and one not in that shape is all names."""
+    m = re.match(r"^(.*?)\s*\((.+)\)\s*$", paper.authors)
+    return m.groups() if m else (paper.authors, "")
 
-    `authors:` is written `names (affiliations)`; split, each half wraps on its
-    own rather than an affiliation list starting mid-line after the names. A
-    byline that is not in that shape prints as it stands.
-    """
+
+def _authors(paper: Paper) -> str:
+    """The byline, names on one line and affiliations under them: split, each
+    half wraps on its own rather than an affiliation list starting mid-line
+    after the names."""
     if not paper.authors:
         return ""
-    m = re.match(r"^(.*?)\s*\((.+)\)\s*$", paper.authors)
-    if not m:
-        return f'<p class="paper-authors">{c.esc(paper.authors)}</p>'
-    return (f'<p class="paper-authors"><span class="au-n">{c.esc(m.group(1))}</span>'
-            f'<span class="au-a">{c.esc(m.group(2))}</span></p>')
+    names, orgs = _byline(paper)
+    if not orgs:
+        return f'<p class="paper-authors">{c.esc(names)}</p>'
+    return (f'<p class="paper-authors"><span class="au-n">{c.esc(names)}</span>'
+            f'<span class="au-a">{c.esc(orgs)}</span></p>')
 
 
 def _src_group(paper: Paper) -> str:
