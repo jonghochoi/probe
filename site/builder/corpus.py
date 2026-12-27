@@ -98,6 +98,14 @@ PILLAR_RE = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, PILLAR_NAMES)))
 # line prints beside an axis is the number of papers clicking it returns.
 FILED_PILLARS = 2
 
+# What a rewrite's `asks:` line says its paper does to an open question
+# (`tracks/analysis/AUTHORING.md` §1), and the word the page prints for it. The first
+# two are what files a paper under a pillar; a part used as found does not.
+ASK_VERBS = {"compares": "비교했다", "changes": "바꿨다", "uses": "그대로 썼다"}
+FILING_VERBS = ("compares", "changes")
+ASK_WHAT_MAX = 60
+ASK_EVIDENCE_MAX = 90
+
 # Link kind → (label, sort rank). THE single source for the resource links'
 # labels and display order — AUTHORING §2-10 deliberately does not restate
 # them, and states only the kind names, which is what an author types. The
@@ -209,6 +217,27 @@ def _git_error(proc: subprocess.CompletedProcess) -> str:
     return lines[-1] if lines else f"exit {proc.returncode}"
 
 
+@dataclass(frozen=True)
+class Ask:
+    """One `asks:` line — what the paper does to one open question."""
+    code: str
+    verb: str
+    what: str
+    evidence: str
+
+
+def parse_asks(value: str) -> tuple[list[Ask], list[str]]:
+    """`(asks, malformed lines)` from the `asks: |` block."""
+    asks, bad = [], []
+    for line in filter(None, (l.strip() for l in value.split("\n"))):
+        cells = [c.strip() for c in line.split("|")]
+        if len(cells) in (3, 4) and all(cells[:3]):
+            asks.append(Ask(*cells[:3], cells[3] if len(cells) == 4 else ""))
+        else:
+            bad.append(line)
+    return asks, bad
+
+
 @dataclass
 class Paper:
     stem: str                    # arXiv id — the file name
@@ -248,8 +277,13 @@ class Paper:
 
     @property
     def decisions(self) -> list[str]:
-        """The open-question codes the rewrite cites anywhere in its source."""
-        return sorted(set(DREF.findall(self.body)))
+        """The open-question codes the rewrite cites in its body or its `asks:`."""
+        return sorted(set(DREF.findall(self.body)) | {a.code for a in self.asks})
+
+    @property
+    def asks(self) -> list[Ask]:
+        """What the paper does to each open question, as the rewrite records it."""
+        return parse_asks(self.front.get("asks", ""))[0]
 
     @property
     def generated_at(self) -> str:
@@ -604,6 +638,9 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
     # A rewrite the walk does not know — the file is there, no commit adds it —
     # is one being previewed before it lands, so it ranks above everything that
     # has: it is the next thing to arrive, and locally it is already here.
+    # Imported here: `decisions` imports this module.
+    from .decisions import harvest_decisions
+    questions = harvest_decisions()
     landed, no_history = landings()
     pending = Landing(rank=len(landed) + 1, date="")
 
@@ -652,6 +689,7 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
                 f"`/proofread` rounds this version has been through, or `none`"
             )
         problems += _venue_problems(path.name, front)
+        problems += _ask_problems(path.name, front, questions)
         problems += _source_coverage(path.name, front, body)
 
         article, surfaces = split_surfaces(body)
@@ -754,6 +792,40 @@ def _venue_problems(name: str, front: dict[str, str]) -> list[str]:
         out.append(f"tracks/analysis/{name}: `venue_source` is {source!r} — the https "
                    f"page that states the acceptance")
     return out
+
+
+def _ask_problems(name: str, front: dict[str, str],
+                  questions: dict[str, tuple[int, str]]) -> list[str]:
+    """`asks:` in shape, and the filing it has to justify.
+
+    A pillar is a claim that the paper bears on it, and nothing in the prose
+    can be held to that claim. The record can: a pillar the site files the
+    paper under needs a line saying the paper changes or compares something one
+    of that pillar's questions asks about.
+    """
+    if "asks" not in front:
+        return []
+    asks, bad = parse_asks(front["asks"])
+    out = [f"`asks` line is not `D# | verb | what | evidence`: {line!r}" for line in bad]
+    for a in asks:
+        if a.code not in questions:
+            out.append(f"`asks` names {a.code}, which no pillar file asks")
+        if a.verb not in ASK_VERBS:
+            out.append(f"`asks` {a.code}: verb {a.verb!r} — one of {', '.join(ASK_VERBS)}")
+        if a.verb == "compares" and not a.evidence:
+            out.append(f"`asks` {a.code}: `compares` needs the result of each side")
+        for label, text, limit in (("what", a.what, ASK_WHAT_MAX),
+                                   ("evidence", a.evidence, ASK_EVIDENCE_MAX)):
+            if len(text) > limit:
+                out.append(f"`asks` {a.code}: {label} is {len(text)} chars — "
+                           f"keep it within {limit}")
+    earned = {f"P{questions[a.code][0]}" for a in asks
+              if a.code in questions and a.verb in FILING_VERBS}
+    for pillar in PILLAR_RE.findall(front.get("pillars", ""))[:FILED_PILLARS]:
+        if pillar not in earned:
+            out.append(f"filed under {pillar}, but no `asks` line changes or "
+                       f"compares anything {pillar} asks about")
+    return [f"tracks/analysis/{name}: {line}" for line in out]
 
 
 def _source_coverage(name: str, front: dict, body: str) -> list[str]:

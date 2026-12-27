@@ -166,7 +166,7 @@ to fit one context window beside an agent's question, so a record points at the
 raw Markdown rather than holding it, and the build refuses the file past
 `catalog.CORPUS_JSON_BUDGET`. It is the first of the tiers `catalog.tiers` cuts
 `catalog.records` into: the per-paper prose (`catalog.CARD_FIELDS` — summary,
-keywords, neighbours) goes to `p/<id>/card.json`, and every URL is a template
+keywords, neighbours, asks) goes to `p/<id>/card.json`, and every URL is a template
 on the root, so the index grows by about a kilobyte a paper. Past the budget, a
 field moves down a tier; the budget does not move. From `context/` it carries
 only what the pages already print in a `D#` card — the code, its pillar and
@@ -235,7 +235,7 @@ it. A rule moved between modules moves its row.
 
 | Rule | Enforced by |
 |---|---|
-| Front matter required keys, `proofread:` a count or `none` (§1), `analysis_of` == file name, `tagline` not echoing the title, `alias:` and `metric:` within their widths (§1), `appendix:` present (R15), the `::: glance` container present (§4) | `site/builder/corpus.py` |
+| Front matter required keys, `proofread:` a count or `none` (§1), `analysis_of` == file name, `tagline` not echoing the title, `alias:` and `metric:` within their widths (§1), `asks:` lines in shape, naming live questions, and earning each filed pillar (§1), `appendix:` present (R15), the `::: glance` container present (§4) | `site/builder/corpus.py` |
 | `figures:` ↔ every `probe-figure` and `probe-hub` figure id across both surfaces, and every 요약 figure id declared by a body `probe-figure` (R6, G3) | `site/builder/corpus.py` |
 | `###` keyword line (R2), planted-context component (R5), one quiz per section (R11), term anchor ↔ definition pairing (R4), code fence without a caption (R8), raw HTML published as text (R13), unclosed `**` (§3-2), math published as literal text and notation outside math (§3-1) | `site/builder/render.py` |
 | `probe-*` fence schemas — term, eq, figure, flow (incl. its required `why`, the nine-row ceiling, `loop.to` resolving to one earlier step and the `lanes` · `loop` · `hot` limits, R6), lineage, scale, split (at most one `us`), parts (all-or-none `state`, four-state ceiling, R5) | `site/builder/mdext/probefence.py` |

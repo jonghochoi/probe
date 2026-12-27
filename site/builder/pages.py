@@ -840,6 +840,31 @@ TABS = (("glance", "요약"), ("full", "상세"), ("cmp", "비교"), ("lin", "�
 COUNTED_TABS = ("cmp", "lin")
 
 
+_ACT4 = re.compile(r"^## 4 .*$", re.M)
+
+
+def with_asks(paper: Paper, decisions: dict | None) -> str:
+    """The body, act 4 opening on the table its `asks:` record makes.
+
+    Drawn here rather than authored, so a question's title is written in its
+    pillar file alone: rewording one reaches every page on the next build.
+    """
+    body = paper.article or paper.body
+    rows: list[str] = []
+    titled: set[str] = set()
+    for a in paper.asks:
+        if a.code not in (decisions or {}) or a.verb not in corpus.ASK_VERBS:
+            continue
+        question = a.code if a.code in titled else f"{decisions[a.code][1]} ({a.code})"
+        titled.add(a.code)
+        rows.append(f"| {question} | {corpus.ASK_VERBS[a.verb]} | {a.what} "
+                    f"| {a.evidence or '—'} |")
+    if not rows:
+        return body
+    table = "\n".join(["| 질문 | 이 논문은 | 무엇을 | 결과 |", "|---|---|---|---|", *rows])
+    return _ACT4.sub(lambda m: f"{m.group(0)}\n\n{table}", body, count=1)
+
+
 def paper_page(paper: Paper, katex, decisions: dict,
                problems: list[str] | None = None,
                neighbours: list[Paper] | None = None,
@@ -876,7 +901,7 @@ def paper_page(paper: Paper, katex, decisions: dict,
     # it too.
     tagline = renderer.inline(paper.tagline) if paper.tagline else ""
     renderer.lead_html = tagline
-    rendered = renderer.render(paper.article or paper.body)
+    rendered = renderer.render(with_asks(paper, decisions))
 
     urls = corpus.figure_urls(paper.body)
     glance_html = glance_mod.render(paper.glance, renderer, katex, urls)
