@@ -62,35 +62,49 @@
 .sn-calw[open] > .sn-lab .ico { transform: rotate(180deg); }
 .sn-lab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sn-cal {
-  position: absolute; right: 0; top: calc(100% + .4rem); z-index: var(--z-raised); width: 21rem; max-width: calc(100vw - 1.8rem);
-  display: grid; gap: 1rem; padding: .9rem .9rem .8rem; border-radius: var(--radius); background: var(--surface);
+  position: absolute; right: 0; top: calc(100% + 1.15rem); z-index: var(--z-raised); width: 21rem; max-width: calc(100vw - 1.8rem);
+  display: grid; gap: 1rem; padding: 1.35rem .9rem .8rem; border-radius: var(--radius); background: var(--surface);
   box-shadow: var(--shadow-overlay);
 }
-.sn-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
-.sn-cal-h h2 { margin: 0; font-size: var(--fs-md); font-weight: 700; }
+/* The pad opens a loop's height lower than another popup would, for its wire
+   binding (`.wire`, `site.css`). */
+.sn-cal-h { display: flex; align-items: center; gap: .2rem; min-height: var(--ctl-md); margin-bottom: .3rem; }
+.sn-cal-h h2 { flex: 1; margin: 0; padding-left: .5rem; font-size: var(--fs-xl); font-weight: 700; line-height: 1.3; }
+.sn-cal-h h2 span { margin-left: .15rem; font-weight: 400; color: var(--text-muted); }
 .sn-nav {
   display: none; width: var(--ctl-md); height: var(--ctl-md); border-radius: var(--radius-pill); border: 0;
-  background: transparent; color: var(--text); cursor: pointer; font-size: 1.1rem; line-height: 1;
+  background: transparent; color: var(--text); cursor: pointer;
 }
-html.js .sn-nav { display: block; }
+html.js .sn-nav { display: grid; place-items: center; }
+.sn-nav .ico { transform: rotate(90deg); }
+.sn-nav + .sn-nav .ico { transform: rotate(-90deg); }
 .sn-nav:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); }
-/* A month at either end of the runs has nowhere to step to: the arrow keeps
-   its box, so the month title does not slide, and goes unseen. */
-.sn-nav:disabled { visibility: hidden; }
+/* A month at either end of the runs has nowhere to step to: the arrow stays
+   in its place, faint, as the deck's does. */
+.sn-nav:disabled { opacity: .3; cursor: default; }
 html.js .sn-month[hidden] { display: none; }
-.sn-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-.sn-dow { text-align: center; font-size: var(--fs-3xs); color: var(--text-muted); padding: .2rem 0 .3rem; }
-.sn-day {
-  min-height: 2.9rem; padding: .2rem .25rem; border-radius: var(--radius-sm); display: flex; flex-direction: column;
-  align-items: center; gap: .05rem; color: var(--text); border: 1px solid transparent;
+.sn-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.sn-dow { text-align: center; font-size: var(--fs-2xs); color: var(--text-muted); padding: .2rem 0 .3rem; }
+.sn-day { position: relative; display: grid; place-items: center; height: 2.9rem; color: var(--text); }
+.sn-dn { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.sn-day.is-out:not(.has-run) { color: var(--control-quiet); }
+/* A run's day is a tile laid on the page a little askew, and the date steps
+   down to its corner on a patch of the page's own ground. The whole cell is
+   the link; the tile straightens under the pointer. */
+.sn-cnt {
+  display: grid; place-items: center; width: 2.3rem; height: 2.2rem; border-radius: var(--radius);
+  background: var(--accent-soft); border: 1px solid var(--accent-line); box-shadow: var(--shadow);
+  font-size: var(--fs-2xs); font-weight: 700; line-height: 1; color: var(--accent-ink);
+  transform: translate(-2px, -3px) rotate(-4deg); transition: transform var(--dur-short) var(--ease-out);
 }
-.sn-day.is-pad { visibility: hidden; }
-.sn-dn { font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
-.sn-day.has-run { background: var(--accent-soft); }
-.sn-day.has-run:hover { border-color: var(--accent); }
-.sn-day.is-sel { background: var(--grad-fill); }
-.sn-day.is-sel .sn-dn, .sn-day.is-sel .sn-cnt { color: var(--on-accent); }
-.sn-cnt { font-size: var(--fs-2xs); font-weight: 700; color: var(--accent-ink); line-height: 1; }
+.sn-day:nth-child(even) .sn-cnt { transform: translate(-2px, -3px) rotate(4deg); }
+.sn-grid .sn-day.has-run:hover .sn-cnt { transform: translate(-2px, -3px); }
+.sn-day.has-run .sn-dn {
+  position: absolute; left: calc(50% + .55rem); bottom: 0; padding: 0 .2rem; border-radius: var(--radius-sm);
+  background: var(--surface); font-size: var(--fs-2xs); font-weight: 700; line-height: 1.3;
+}
+.sn-day.is-sel .sn-cnt { background: var(--grad-fill); border-color: transparent; color: var(--on-accent); }
+@media (prefers-reduced-motion: reduce) { .sn-cnt { transition: none; } }
 
 /* An axis and its rank: the chip every list prints, and the rank after it. */
 .sn-pick { display: inline-flex; align-items: center; gap: .35rem; }

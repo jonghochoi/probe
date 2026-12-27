@@ -391,6 +391,11 @@ def mark(size: int, wardrobe: bool = False) -> str:
     )
 
 
+def wire(loops: int = 12) -> str:
+    """The wire binding along the top edge of a calendar sheet (`.wire`, `site.css`)."""
+    return f'<span class="wire" aria-hidden="true">{"<i></i>" * loops}</span>'
+
+
 def page_name(name: str) -> str:
     """A list page's `h1`, for a screen reader only.
 

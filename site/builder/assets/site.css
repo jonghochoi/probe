@@ -318,6 +318,9 @@
   --shadow:      0 1px 2px oklch(21% 0.018 var(--hue) / .06), 0 4px 14px oklch(21% 0.018 var(--hue) / .05);
   --shadow-sm:   0 1px 0 oklch(21% 0.018 var(--hue) / .06);
   --poster-ring: inset 0 0 0 1px color-mix(in srgb, var(--text) 20%, transparent);
+  /* A calendar's wire binding (`.wire`): a round steel wire, lit
+     along its left. One metal under every palette. */
+  --wire: linear-gradient(90deg, #8F8A83, #F7F5F2 38%, #B7B1A8 62%, #6F6A63);
   --shadow-lg:   0 14px 40px oklch(21% 0.018 var(--hue) / .18), 0 0 0 1px oklch(21% 0.018 var(--hue) / .04);
 
   /* ── Overlays ───────────────────────────────────────────────────────── */
@@ -403,6 +406,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;   /* scrollbars and form controls follow the ground */
+  --wire: linear-gradient(90deg, #BDB6AB, #FFFFFF 38%, #DDD7CD 62%, #9A9388);
   --bg:          #1B1916;   /* night */
   --surface:     #2F2C28;
   --surface-2:   #38342F;
@@ -3049,6 +3053,20 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
    by dark a plum night lit coral. Each
    swatch on the card is drawn from its palette's reference poster, the same
    in either theme, so a palette is recognised by the poster it came from. */
+/* ── A calendar's wire binding ────────────────────────────────────────── */
+/* The run calendar's and the first screen's month pads': each loop comes over
+   the sheet's top edge from its hole (`components.wire`). The sheet is
+   positioned and its own stacking context, so a hole lies on its ground and
+   under its loop. In dark the hole is the page's own night, so the bright
+   wire ends in it. */
+.wire { position: absolute; left: 1.4rem; right: 1.4rem; top: -.8rem; display: flex; justify-content: space-between; pointer-events: none; }
+.wire i { position: relative; width: 6px; height: 1.6rem; border-radius: 3px; background: var(--wire); box-shadow: var(--shadow); }
+.wire i::before {
+  content: ""; position: absolute; z-index: -1; left: -2px; bottom: -3px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--border);
+}
+:root[data-theme="dark"] .wire i::before { background: var(--bg); box-shadow: 0 0 0 1px var(--border); }
+
 /* 빙하 */
 :root[data-accent="glacier"] {
   --r1: #E6FBFF; --r2: #7EE6FF; --r3: #2861FF; --r4: #C9A6FF;

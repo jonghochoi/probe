@@ -1,12 +1,12 @@
 /* 첫 화면 — the intro, once a session, then the mascot's line, 최근 and
-   연구 축 side by side, then 일정.
+   연구 축 side by side, then 학회 일정.
    The page opens on the line, with no masthead. Every heading is a short noun. */
 
 .hm { max-width: 1240px; margin: 0 auto; padding: 2.4rem 1.25rem 5rem; display: grid; gap: 2.2rem; }
 .hm a { color: inherit; text-decoration: none; }
 .hm-blk { display: grid; gap: .8rem; align-content: start; min-width: 0; }
 .hm-h { margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.4; }
-/* 최근, 연구 축 and 일정: a frame whose head is the band every list page's cards
+/* 최근 and 연구 축: a frame whose head is the band every list page's cards
    open on (`.card-h`, `index.css`), its rows ruled inside. A row's rule is
    its shadow, so the last one falls outside the frame and is clipped. */
 .hm-panel {
@@ -290,9 +290,7 @@
 .hm-k small { display: block; font-weight: 500; font-size: var(--fs-2xs); margin-top: .1rem; font-variant-numeric: tabular-nums; }
 .hm-s { grid-column: 2 / -1; font-size: var(--fs-sm); color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .hm-s .hm-a { font-weight: 700; color: var(--text); }
-/* Two classes, so it outweighs `.hm-ev { display: grid }` further down,
-   which would otherwise show every event on a phone. */
-.hm-feed .hm-x, .hm-evs .hm-x { display: none; }
+.hm-feed .hm-x { display: none; }
 
 .hm-feed a { transition: background var(--dur-short) var(--ease-out); }
 .hm-feed a:hover { background: var(--surface-2); }
@@ -343,44 +341,76 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
 .hm-pbar::before { content: ""; display: block; width: var(--n); height: 100%; border-radius: inherit; background: var(--c); }
 .hm-pnew { grid-column: 3; font-size: var(--fs-2xs); white-space: nowrap; color: var(--accent-ink); }
 
-/* 일정 */
-.hm-evs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-/* The cells are alike and in date order: the event and its dates, and the
-   days left as the figure a reader scans for. What stands out is the one to
-   act on, by its badge. */
+/* 학회 일정 */
+/* A wire-bound sheet per month, two more sheets showing under it. A row is the
+   day, what falls on it and the days left; the ruling goes on down the rest
+   of a month that holds less. A phone binds the months into one sheet. */
+.hm-cal { --row: 3.7rem; gap: 1.6rem; }
+.hm-cal > .hm-h { padding-left: .3rem; }
+.hm-pads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.hm-pad, .hm-cal { position: relative; isolation: isolate; }
+.hm-cal > .wire { display: none; }
+.hm-pad {
+  display: flex; flex-direction: column; min-height: calc(3.9rem + 4 * var(--row) + 2.4rem); padding: 1.35rem .8rem .5rem;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--card-bg, var(--surface));
+  box-shadow: 0 8px 0 -5px var(--surface-2), 0 8px 0 -4px var(--border), 0 15px 0 -9px var(--surface-2), 0 15px 0 -8px var(--border), var(--shadow);
+}
+.hm-pad[hidden], .hm-ev[hidden] { display: none; }
+.hm-pad::after {
+  content: ""; flex: 1; border-top: 1px solid var(--border-soft);
+  background: repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--border-soft) 0 var(--row));
+}
+.hm-pad:has(.hm-more)::after { background: none; border: 0; }
+.hm-pad h3 { padding: 0 .5rem .55rem; font-size: var(--fs-xl); font-weight: 700; line-height: 1.4; }
+.hm-pad h3 span { font-weight: 400; color: var(--text-muted); }
 .hm-ev {
-  display: grid; grid-template-columns: minmax(0, 1fr) 4.9rem; gap: .2rem .4rem; align-items: center; padding: .8rem .6rem .8rem 1rem;
-  box-shadow: 1px 0 0 var(--border-soft), 0 1px 0 var(--border-soft); transition: background var(--dur-short) var(--ease-out);
+  display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .6rem; align-items: center; height: var(--row); padding: 0 .1rem 0 .3rem;
+  border-top: 1px solid var(--border-soft); transition: background var(--dur-short) var(--ease-out);
 }
 .hm-ev:hover { background: var(--surface-2); }
-.hm-ev b { font-size: var(--fs-sm); }
-.hm-ev > span:last-child { font-size: var(--fs-2xs); color: var(--text-muted); }
+.hm-day { text-align: center; font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hm-ev.deadline .hm-day { color: var(--p0-ink); }
+.hm-ev small { display: block; font-size: var(--fs-2xs); font-weight: 400; line-height: 1.3; color: var(--text-muted); }
+.hm-en { min-width: 0; }
+.hm-en b { display: block; font-size: var(--fs-base); line-height: 1.35; }
+.hm-en small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The days left are plain figures until the event is near (`home.js`), and
-   only then a badge, red for a deadline. The column holds three digits at one
-   width and every figure starts at its left with the badge's padding, so the
-   D's stand in one line down the cells and a badge moves nothing. */
+   only then a badge, red for a deadline; the badge's padding is there all
+   along, so it moves nothing. */
 .hm-dd {
-  grid-column: 2; grid-row: 1 / span 2; justify-self: start; padding: .1rem .7rem; font-size: var(--fs-lg); font-weight: 700; color: var(--text-muted);
+  padding: .1rem .6rem; font-size: var(--fs-md); font-weight: 700; color: var(--text-muted);
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .hm-ev.is-near .hm-dd {
   border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink);
 }
 .hm-ev.deadline.is-near .hm-dd { background: color-mix(in oklab, var(--p0) 60%, var(--surface)); color: var(--p0-ink); }
+/* What a full month holds past its rows, folded into its last line. */
+.hm-more { border-top: 1px solid var(--border-soft); }
+.hm-more summary { padding: .5rem .5rem .3rem; font-size: var(--fs-xs); color: var(--text-muted); cursor: pointer; }
+.hm-more summary:hover { color: var(--accent-ink); }
 
 /* A desktop fills with more of each; a phone keeps the first few. */
 @media (min-width: 900px) {
   .hm-feed .hm-x { display: list-item; list-style: none; }
-  .hm-evs .hm-x { display: grid; }
-  .hm-evs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The two panels end together: the axes share out the feed's height. */
   .hm-panel { grid-template-rows: auto 1fr; align-content: stretch; }
   .hm-pl { display: grid; }
   .hm-pl li { align-content: center; }
 }
-@media (max-width: 900px) { .hm-two { grid-template-columns: minmax(0, 1fr); } }
-/* A date `home.js` dropped as ended stays dropped, extra or not. */
-.hm-evs > .hm-ev[hidden] { display: none; }
+@media (max-width: 900px) {
+  .hm-two { grid-template-columns: minmax(0, 1fr); }
+  .hm-cal {
+    gap: .3rem; margin-top: .8rem; padding: 1.35rem .8rem .6rem; border: 1px solid var(--border); border-radius: 16px;
+    background: var(--card-bg, var(--surface));
+    box-shadow: 0 8px 0 -5px var(--surface-2), 0 8px 0 -4px var(--border), 0 15px 0 -9px var(--surface-2), 0 15px 0 -8px var(--border), var(--shadow);
+  }
+  .hm-cal > .wire { display: flex; }
+  .hm-pads { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .hm-pad { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .hm-pad > .wire, .hm-pad::after { display: none; }
+  .hm-pad h3 { padding: .2rem .5rem .3rem; font-size: var(--fs-sm); }
+}
 @media (max-width: 680px) {
   .hm { padding: 1.6rem .9rem 4rem; gap: 1.6rem; }
   /* The name has its line to itself, so it fits on one from 360px up; the
@@ -405,19 +435,19 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
    comes back to most, and an entrance seen twice is a wait. */
 @keyframes hm-up { from { opacity: 0; transform: translateY(6px); filter: blur(6px); } }
 html:not(.hm-entered) .hm > :not(.hm-in),
-html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
+html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-pad) {
   animation: hm-up var(--dur-enter) var(--ease-out) both;
   animation-delay: calc(var(--hm-g, 0) * 40ms + var(--hm-i, -1) * 30ms + 30ms);
 }
 .hm > .hm-two { --hm-g: 1; }
 .hm > [data-events] { --hm-g: 2; }
-:is(.hm-feed li, .hm-pl li, .hm-evs > *) { --hm-g: 2; }
-:is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(1) { --hm-i: 0; }
-:is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(2) { --hm-i: 1; }
-:is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(3) { --hm-i: 2; }
-:is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(4) { --hm-i: 3; }
-:is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(5) { --hm-i: 4; }
-:is(.hm-feed li, .hm-pl li, .hm-evs > *):nth-child(n+6) { --hm-i: 5; }
+:is(.hm-feed li, .hm-pl li, .hm-pad) { --hm-g: 2; }
+:is(.hm-feed li, .hm-pl li, .hm-pad):nth-child(1) { --hm-i: 0; }
+:is(.hm-feed li, .hm-pl li, .hm-pad):nth-child(2) { --hm-i: 1; }
+:is(.hm-feed li, .hm-pl li, .hm-pad):nth-child(3) { --hm-i: 2; }
+:is(.hm-feed li, .hm-pl li, .hm-pad):nth-child(4) { --hm-i: 3; }
+:is(.hm-feed li, .hm-pl li, .hm-pad):nth-child(5) { --hm-i: 4; }
+:is(.hm-feed li, .hm-pl li, .hm-pad):nth-child(n+6) { --hm-i: 5; }
 @media (prefers-reduced-motion: reduce) { .hm *, .hm > * { animation: none !important; } }
 
 /* The intro — a screen of its own over the first screen, once a session

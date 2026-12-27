@@ -111,7 +111,7 @@ def _mascot(line: str, ordered: list[Paper], cmps: list, run, monday: str) -> st
     the first `hidden`, and the script only swaps which one shows — so with
     no script the reader gets the plain mark and where to start this week.
     What it wears is the reader's business, not the build's: the dates a
-    costume turns on (`data-new`, `data-run`, the 일정 rows' own) are read
+    costume turns on (`data-new`, `data-run`, the 학회 일정 rows' own) are read
     against the reader's own day and hour, and `data-new-key` — the newest
     piece's own path — against the one this browser last celebrated.
 
@@ -285,22 +285,64 @@ def _cmp_line(comp, papers_by_id: dict) -> str:
 
 
 # How many days off an event still wears a badge: a week is what a reader acts
-# on, and past it the count is a plain number like the date under it.
+# on, and past it the count is a plain number.
 NEAR_DAYS = 7
+# The months 학회 일정 shows, and the rows a month lists before the rest fold
+# into its last line.
+PADS, PAD_ROWS = 3, 4
+
+
+def _month_pads(events: list, today: str) -> str:
+    """학회 일정 — the next months that hold a date, a wire-bound sheet each.
+
+    The months past those are printed `hidden`, for `home.js` to bring in as a
+    month's last date passes on the reader's own clock; the script
+    also draws a folded row up when one above it is dropped."""
+    import datetime as _dt
+
+    def row(e) -> str:
+        day = _dt.date.fromisoformat(e.start)
+        n = (day - _dt.date.fromisoformat(today)).days
+        sub = " · ".join(x for x in (
+            f"{_md_date(e.end)}까지" if e.end != e.start else "", e.place) if x)
+        # The sheet's head says the year, so the name need not.
+        return (f'<a class="hm-ev {e.kind}{" is-near" if n <= NEAR_DAYS else ""}" href="{c.esc(e.url)}" '
+                f'target="_blank" rel="noopener" data-start="{e.start}" data-end="{e.end}">'
+                f'<span class="hm-day">{day.day}<small>{_WEEKDAYS[day.weekday()]}</small></span>'
+                f'<span class="hm-en"><b>{c.esc(re.sub(r" 20[0-9]{2}(?= |$)", "", e.name))}</b>'
+                + (f'<small>{c.esc(sub)}</small>' if sub else "")
+                + f'</span><span class="hm-dd" data-dday>{"진행 중" if n <= 0 else f"D-{n}"}</span></a>')
+
+    months: dict[str, list] = {}
+    for e in events:
+        months.setdefault(e.start[:7], []).append(e)
+    pads = []
+    for i, (ym, es) in enumerate(months.items()):
+        rest = es[PAD_ROWS:]
+        more = (f'<details class="hm-more"><summary>외 <span data-more>{len(rest)}</span>건</summary>'
+                f'{"".join(map(row, rest))}</details>' if rest else "")
+        pads.append(f'<div class="hm-pad"{" hidden" if i >= PADS else ""}>{c.wire()}'
+                    f'<h3>{int(ym[5:])}월 <span>{ym[:4]}</span></h3>'
+                    f'{"".join(map(row, es[:PAD_ROWS]))}{more}</div>')
+    if not pads:
+        return ""
+    return (f'<section class="hm-blk hm-cal" data-events data-near="{NEAR_DAYS}" data-pads="{PADS}" '
+            f'data-rows="{PAD_ROWS}">{c.wire()}<h2 class="hm-h">학회 일정</h2>'
+            f'<div class="hm-pads">{"".join(pads)}</div></section>')
 
 
 def home_page(papers: list[Paper], comps: list, runs: list, events: list,
               today: str) -> str:
     """첫 화면 — the intro once a session, one line from the mascot, then
-    최근 and 연구 축 side by side, then 일정.
+    최근 and 연구 축 side by side, then 학회 일정.
 
     최근 is one of each kind first — the newest rewrite, the run's first
     recommendation, the newest comparison — and on a wide screen the rest of
     the latest under them. 연구 축 counts each axis's rewrites and says what came
-    in this week where anything did; its chip opens the axis's own popup. 일정 is the rows of
-    `context/EVENTS.md` that have not ended as of the build; `home.js` counts
-    the days to each against the reader's own date, marks the ones a week off
-    or nearer (`is-near`) and drops what has passed since.
+    in this week where anything did; its chip opens the axis's own popup. 학회 일정 is the rows of
+    `context/EVENTS.md` that have not ended as of the build, a sheet per month;
+    `home.js` counts the days to each against the reader's own date, marks the
+    ones a week off or nearer (`is-near`) and drops what has passed since.
     """
     import datetime as _dt
     ordered = sorted(papers, key=lambda p: p.order_key, reverse=True)
@@ -347,27 +389,7 @@ def home_page(papers: list[Paper], comps: list, runs: list, events: list,
           f'<span class="hm-pbar" style="--n:{filed[k] / most:.1%};--c:var(--{k.lower()}-ink)"></span></li>'
         for k in PILLAR_ORDER if k in PILLAR_NAMES and filed.get(k))
 
-    upcoming = [e for e in events if e.end >= today][:6]
-
-    def when(e) -> str:
-        span = _md_date(e.start) if e.start == e.end else f"{_md_date(e.start)}–{_md_date(e.end)}"
-        return span + (f" · {e.place}" if e.place else "")
-
-    def days(e) -> int:
-        return (_dt.date.fromisoformat(e.start) - _dt.date.fromisoformat(today)).days
-
-    def dday(e) -> str:
-        return "진행 중" if days(e) <= 0 else f"D-{days(e)}"
-    evs = "".join(
-        f'<a class="hm-ev {e.kind}{" is-near" if days(e) <= NEAR_DAYS else ""}{" hm-x" if i >= 4 else ""}" '
-        f'href="{c.esc(e.url)}" target="_blank" '
-        f'rel="noopener" data-start="{e.start}" data-end="{e.end}">'
-        f'<span class="hm-dd" data-dday>{dday(e)}</span><b>{c.esc(e.name)}</b>'
-        f'<span>{c.esc(when(e))}</span></a>'
-        for i, e in enumerate(upcoming))
-    events_html = (f'<section class="hm-blk hm-panel" data-events data-near="{NEAR_DAYS}">'
-                   f'<h2 class="hm-h">일정</h2>'
-                   f'<div class="hm-evs">{evs}</div></section>' if evs else "")
+    events_html = _month_pads([e for e in events if e.end >= today], today)
 
     line = ""
     if ordered:
@@ -2155,41 +2177,45 @@ def _md_date(date: str) -> str:
 def _scout_calendar(runs: list, here: str, href) -> str:
     """Every month that has a run, as a month grid with each run's day a link.
 
-    The months stand one under another; `scout.js` shows the one the page's
-    run is in and steps between them. The grid is a native `<details>` behind
-    the date line's calendar cell, so it opens with no script."""
+    A run's day is a tile holding how many papers it read, the date at the
+    tile's corner, and the pad hangs from a wire binding; the days that fill the first and last week out are the
+    neighbouring months', set quieter. The months stand one under another;
+    `scout.js` shows the one the page's run is in and steps between them. The
+    grid is a native `<details>` behind the date line's calendar cell, so it
+    opens with no script."""
     import calendar as _cal
     by_date = {r.date: r for r in runs}
     months = sorted({r.date[:7] for r in runs}, reverse=True)
     out = []
     for ym in months:
         y, m = int(ym[:4]), int(ym[5:])
-        start, days = _cal.monthrange(y, m)          # Monday is 0
         cells = [f'<span class="sn-dow">{d}</span>' for d in _WEEKDAYS]
-        cells += ['<span class="sn-day is-pad"></span>'] * start
-        for d in range(1, days + 1):
-            key = f"{ym}-{d:02d}"
+        for day in _cal.Calendar().itermonthdates(y, m):     # Monday first
+            key = day.isoformat()
             run = by_date.get(key)
+            off = "" if day.month == m else " is-out"
             if run:
                 sel = ' is-sel" aria-current="page' if key == here else ""
-                cells.append(f'<a class="sn-day has-run{sel}" href="{href(key)}" '
-                             f'aria-label="{m}월 {d}일 회차, {len(run.papers)}편">'
-                             f'<span class="sn-dn">{d}</span>'
-                             f'<span class="sn-cnt">{len(run.papers)}편</span></a>')
+                cells.append(f'<a class="sn-day has-run{off}{sel}" href="{href(key)}" '
+                             f'aria-label="{day.month}월 {day.day}일 회차, {len(run.papers)}편">'
+                             f'<span class="sn-cnt">{len(run.papers)}편</span>'
+                             f'<span class="sn-dn">{day.day}</span></a>')
             else:
-                cells.append(f'<span class="sn-day"><span class="sn-dn">{d}</span></span>')
+                cells.append(f'<span class="sn-day{off}"><span class="sn-dn">{day.day}</span></span>')
         out.append(f'<div class="sn-month" data-month="{ym}">'
-                   '<div class="sn-cal-h">'
-                   '<button type="button" class="sn-nav" data-cal="1" aria-label="이전 달">‹</button>'
-                   f'<h2>{y}년 {m}월</h2>'
-                   '<button type="button" class="sn-nav" data-cal="-1" aria-label="다음 달">›</button>'
+                   f'<div class="sn-cal-h"><h2>{m}월 <span>{y}</span></h2>'
+                   '<button type="button" class="sn-nav" data-cal="1" aria-label="이전 달">'
+                   f'{c.icon("chevron", 18)}</button>'
+                   '<button type="button" class="sn-nav" data-cal="-1" aria-label="다음 달">'
+                   f'{c.icon("chevron", 18)}</button>'
                    f'</div><div class="sn-grid">{"".join(cells)}</div></div>')
     total = len(runs)
     return (f'<details class="sn-calw" data-scout-cal>'
             f'<summary class="sn-lab" title="달력으로 보기" aria-label="달력으로 보기, 전체 {total}회">'
             f'<span data-cal-word>전체</span> <b class="sn-lab-n"><span data-cal-n>{total}</span>회</b>'
             f'{c.icon("chevron", 12)}</summary>'
-            f'<div class="sn-cal" data-here="{here[:7]}">{"".join(out)}</div></details>')
+            f'<div class="sn-cal" data-here="{here[:7]}">'
+            f'{c.wire()}{"".join(out)}</div></details>')
 
 
 def _scout_dates(runs: list, here: str, href) -> str:
