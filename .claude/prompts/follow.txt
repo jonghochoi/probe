@@ -110,7 +110,7 @@ THE RUN
      re-dated, so the table says how long a host has waited.
 
 5. CHECK the file against its own shape (standard library only):
-     python3 -I -S -c "import sys; sys.path.insert(0, 'site'); from builder import events; e, p = events.discover(); print(len(e), 'rows'); [print(x) for x in p]; sys.exit(1 if p else 0)"
+     python3 -I -S site/builder/events.py
    It must exit 0. A problem it prints is fixed in the row, never by
    loosening the check.
 

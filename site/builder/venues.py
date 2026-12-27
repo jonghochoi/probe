@@ -5,6 +5,7 @@ import difflib
 import html
 import json
 import re
+import subprocess
 import sys
 import time
 import unicodedata
@@ -409,6 +410,19 @@ def set_venue(stem: str, venue: str, source: str) -> Path:
     return path
 
 
+def check() -> list[str]:
+    """Front-matter problems, then every changed rewrite line that is not one of the two venue keys."""
+    from . import corpus
+
+    papers, problems = corpus.discover(partial=True)
+    print(len(papers), "rewrites")
+    diff = subprocess.run(["git", "diff", "-U0", "HEAD", "--", "tracks/analysis/"], cwd=REPO_ROOT,
+                          capture_output=True, text=True, check=True).stdout
+    return problems + [f"not a venue line: {ln}" for ln in diff.splitlines()
+                       if re.match(r"[+-]", ln)
+                       and not re.match(r"\+\+\+ |--- |[+-]venue(_source)?: ", ln)]
+
+
 def _main(argv: list[str]) -> int:
     import argparse
 
@@ -420,7 +434,14 @@ def _main(argv: list[str]) -> int:
                     help="only this rewrite (repeatable); default every rewrite")
     ap.add_argument("--set", nargs=3, metavar=("ID", "VENUE", "SOURCE"),
                     help="write venue/venue_source into tracks/analysis/<ID>.md and exit")
+    ap.add_argument("--check", action="store_true",
+                    help="check every front matter, and that the working tree changed "
+                         "only the two venue keys, and exit")
     a = ap.parse_args(argv)
+    if a.check:
+        found = check()
+        print(*found, sep="\n", end="\n" if found else "")
+        return 1 if found else 0
     if a.set:
         try:
             path = set_venue(*a.set)

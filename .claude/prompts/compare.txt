@@ -101,10 +101,6 @@ characteristic failure, so they are stated separately.
    the full `Paper`. The version it reports is what goes in `sources:` — that
    is the one fact a comparison cannot recover later.
 
-A comparison written only from rewrites inherits each one's choices about
-what to foreground — a digest of a digest at three times the scale. The
-rewrites tell you WHERE TO LOOK, and the papers tell you WHAT IS TRUE.
-
 3. **`context/MASTER.md` + `context/P#.md` (read-only) — THE AXIS VIEW**,
    which is act 4 and nothing else. Never edit any `context/` file: propose in the
    document, never in the source.

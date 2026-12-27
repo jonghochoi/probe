@@ -389,18 +389,9 @@ checks, by section. It is the routine's own gate (prompt step 8), run by
 hand after editing a document, and in no workflow, because what it checks is
 in no checkout.
 
-What the lint cannot see is whether a difference is a difference — whether §2
-names an axis on which the two really chose differently, or restates a paper's
-abstract against a config key — whether §3 came from the paper's own
-ablation rather than from what it did not mention, and whether a quote says
-what the bullet claims it says. Those are the verify pass's (prompt step 6):
-a separate agent that never saw the versus note being written reads it against the
-original and grades every paper-side statement (§4-1). The writer reads its
-own work with the reasons it wrote it. The verifier reads only the page. The
-audit (prompt step 7) sends a versus note nothing changed under back to a fresh
-verifier and re-resolves its code and method anchors, so a miss or a moved
-line does not stand for longer than two runs. A code note gets readers of
-its own (prompt D2 and D4): the errata pass reads the rewrite against the
-original before anything is written on it, and a code reader opens every
-`path:line` and `cfg:` anchor and checks it says what the bullet uses it
-for.
+What the lint cannot see is whether a difference is a difference: whether §2
+names an axis on which the two really chose differently, whether §3 came from
+the paper's own ablation, and whether a quote says what the bullet claims.
+Readers that did not write the document check those, against the original and
+the code — the verify pass and the audit (prompt steps 6 and 7), and for a
+code note D2 and D4.

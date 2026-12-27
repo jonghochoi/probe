@@ -4,10 +4,7 @@ its guard (step 0), its rules for ideas (step 4), its verifier (step 6), its
 lint (step 8) and WHAT THIS MODE NEVER DOES bind this run too. The format is
 `tracks/distinction/AUTHORING.md` §3-5, with §1, §2, §3-6, §4 – §7.
 
-The versus note is short so the schedule can re-read it. The code note is the
-long reading of one paper the human chose, against the part of the codebase
-they named. Its format is `tracks/distinction/AUTHORING.md` §3-5. Resolve the
-paper's id with `python3 site/query.py show <paper>`. No
+Resolve the paper's id with `python3 site/query.py show <paper>`. No
 `tracks/analysis/<id>.md` → STOP and name `/analyze <id>`.
 
 D1. DIGEST. The scope's own digest, not the method's:

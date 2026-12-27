@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from .corpus import REPO_ROOT
-
+REPO_ROOT = Path(__file__).resolve().parents[2]
 PATH = REPO_ROOT / "context" / "EVENTS.md"
 KINDS = {"학회": "conf", "마감": "deadline", "발표": "notice"}
 _ROW = re.compile(r"^\|(.*)\|\s*$")
@@ -60,3 +60,10 @@ def discover(path: Path = PATH) -> tuple[list[Event], list[str]]:
         events.append(Event(start, end, KINDS[kind], name, place, url))
     events.sort(key=lambda e: (e.start, e.end))
     return events, problems
+
+
+if __name__ == "__main__":
+    rows, bad = discover()
+    print(len(rows), "rows")
+    print(*bad, sep="\n", end="\n" if bad else "")
+    sys.exit(1 if bad else 0)

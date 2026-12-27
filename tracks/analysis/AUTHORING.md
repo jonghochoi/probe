@@ -119,9 +119,44 @@ Take the first rung that yields one:
    a hyphenated compound, so "our quantized hand state policy" yields nothing.
 4. Otherwise **omit the key.**
 
-**The venue value.** Which sources place a paper — the venue rule — is
-`.claude/prompts/find-venue.txt`, which both commands that write the pair
-follow. The value is `<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or
+**The venue rule.** `venue:` records an acceptance, and only three sources
+state one, each outranking the next:
+
+1. **The venue's own list** — its accepted papers or its program: the
+   page on the host its row in `context/EVENTS.md` links, that site's own
+   data for it, the program system it publishes through (PaperCept for the
+   IEEE RAS conferences), or its official proceedings (the CVF's open
+   access). An entry is this paper when it links the rewrite's arXiv id, or
+   when its title equals — once case, spacing and punctuation are set
+   aside — the rewrite's `title:` or the title arXiv carries for that id
+   now, which is where a camera-ready retitling usually shows. A near title
+   is not a match, however close: a retitling arXiv has not caught up with
+   and a different paper look the same from here, and a person settles
+   which. A program's late-breaking, workshop and keynote sessions present
+   no paper of the venue's own. `venue_source` is the entry's own page where
+   the list links one, else the list's page.
+2. **The publisher's record** of the published paper — the DOI the venue's
+   publisher registered with Crossref, whose title equals one of the same
+   two titles and whose container is the venue's proceedings or journal.
+   It reaches every venue, followed or not, but only once the proceedings
+   or the issue are out, and it is how a journal (`RA-L`, `T-RO`) is
+   placed. `venue_source` is `https://doi.org/<DOI>`.
+3. **The paper's own arXiv record**, when it states the acceptance in words —
+   the comment field's `Accepted to/at/by`, `To appear in/at`, `Published
+   in/at`, or a `journal_ref` naming the venue. `venue_source` is the abstract
+   page of the version that says it, `https://arxiv.org/abs/<id>v<n>`. A bare
+   venue tag (`CoRL 2026`, `[ICRA 2026]`) and `Submitted to`/`Under review`
+   state no acceptance.
+
+Nothing else is a source — not a project page, a citation index (Semantic
+Scholar, DBLP), a search result, a tweet or what you remember. An index that
+names a venue is a lead a person follows to one of the three sources. Where
+two sources name the same venue, `venue_source` is the stronger one's page.
+Where they name different venues — an RA-L paper presented at ICRA is the
+common case — a person decides. A **workshop** paper has no `venue:`. The
+key names a main conference track or a journal.
+
+**The venue value.** The value is `<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or
 ` (Highlight)` appended when the source states that tier — a poster is the
 default and says nothing. `<VENUE>` is the name the venues table of
 `context/EVENTS.md` uses (`CoRL`, `RA-L`), and a venue that table does not
@@ -241,7 +276,7 @@ number holds, what nobody has measured.
 
 ### 2-3. R3 — Density: high
 
-Roughly 20 lines per section expanded, and rewrites in this corpus run 600–1,100
+Roughly 20 lines per section expanded, and rewrites in this corpus run 650–1,300
 lines per paper, both surfaces included. Quotes, numbers and our callouts stay
 in the body. Only **equation derivations, training configs, task definitions
 and appendix detail** are collapsed, with a container:

@@ -170,7 +170,7 @@ Use **Run now** and open the transcript:
 
 A third routine records where each rewritten paper was accepted — `venue:`
 and `venue_source:` in its front matter, under the venue rule of
-`.claude/prompts/find-venue.txt`.
+`tracks/analysis/AUTHORING.md` §1.
 
 | | Venue routine |
 |---|---|
@@ -205,8 +205,7 @@ Use **Run now** and open the transcript:
 
 - [ ] Every followed venue with a reader printed `entries` for at least one
       edition under `== lists`, and no `blocked:` line.
-- [ ] The check in step 5 of the prompt exited 0, and the diff touched only
-      `venue:` and `venue_source:` lines.
+- [ ] The check in step 5 of the prompt exited 0.
 - [ ] Every `?` line in the report is a case for a person — a retitled
       camera-ready, two venues claiming one title, or arXiv words that name
       no single venue.

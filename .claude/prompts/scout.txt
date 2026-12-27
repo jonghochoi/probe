@@ -42,9 +42,9 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
      git pull --rebase origin main
      TZ=Asia/Seoul date +%Y-%m-%d          → the run date
      RUN=/tmp/probe-scout/<run date>; rm -rf "$RUN"; mkdir -p "$RUN/arxiv" "$RUN/s2"
-     python3 -c 'import datetime as d,sys;e=d.date.fromisoformat(sys.argv[2]);r=d.date.fromisoformat(sys.argv[1]);n=(r-e).days//14;s=e+d.timedelta(14*n);print("ABCD"[n%4],s,s+d.timedelta(13))' <run date> <the anchor date context/MASTER.md §5 names>
+     python3 tracks/scouting/slot.py <run date>
                                            → the 🌱 slot: letter, first day, last day,
-                                             and §5 names the letter's field
+                                             field
    The run date is every filename and the commit subject. Never re-derive
    it. Every Bash call is a fresh shell, so a variable set in one call is
    empty in the next: begin each call that uses the run directory with
@@ -59,7 +59,7 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
 
 2. SCOUT — one pillar agent per pillar, all in one message so they run in
    parallel: `scout-pillar.txt`, task "run phase SCOUT for pillar P<n>. 🌱
-   slot <letter> (<its field, as §5 names it>), <first day>–<last day>. You
+   slot <letter> (<its field>), <first day>–<last day>. You
    are agent <i> of <k>: wait <i×20> seconds before your first network call,
    inside that same Bash call." The stagger and the shared `$RUN/arxiv/`
    cache space the agents' arXiv calls. Each leaves
@@ -120,9 +120,8 @@ Commit and push per `.claude/prompts/push-main.txt`:
 - Paths: `tracks/scouting/runs/<run date>.md tracks/scouting/P*/<run date>.md`.
 - Subject: `scout: report <run date> (<pillars written, e.g. P0 P1 P3>)`.
   A failed pillar is named in the body with its error.
-- Body: the S2 line, the run's Semantic Scholar traffic from the gate's log:
-    awk '$2=="FAIL"{last[$3]="FAIL";next}{a++;last[$3]=$2}$2==429{r++}END{for(u in last)if(last[u]=="FAIL")f++;printf "S2: %d attempts, %d HTTP 429, %d failed\n",a,r,f+0}' /tmp/probe-scout/<date>/s2.log
-  With no log — no pillar reached Semantic Scholar — it is `S2: no calls`.
+- Body: the S2 line, the run's Semantic Scholar traffic, as this prints it:
+    sh tracks/scouting/s2-get.sh tally /tmp/probe-scout/<date>
 - A rebase conflict means a file of this date was written twice.
 
 

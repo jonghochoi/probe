@@ -38,7 +38,8 @@ The canonical path index, one line per path.
 | `tracks/scouting/` | agent | One run per date — `P#/YYYY-MM-DD.md` per pillar and `runs/YYYY-MM-DD.md`, filling `tracks/scouting/templates/` |
 | `tracks/scouting/AUTHORING.md` | human | Format contract for scouting reports |
 | `tracks/scouting/SETUP.md` | human | Operator guide for the scheduled routines — scouting, follow (§5), venue (§6) |
-| `tracks/scouting/s2-get.sh` | human | The gate every Semantic Scholar call goes through |
+| `tracks/scouting/s2-get.sh` | human | The gate every Semantic Scholar call goes through, and the tally of a run's calls |
+| `tracks/scouting/slot.py` | human | The 🌱 slot of a run date, read from `context/MASTER.md` §5 |
 | `tracks/analysis/` | agent | One `<arxiv-id>.md` Korean rewrite per paper, from `/analyze` |
 | `tracks/analysis/AUTHORING.md` | human | Format contract for `tracks/analysis/<id>.md` |
 | `tracks/comparison/` | agent | One `<slug>.md` per comparison, from `/compare` |
