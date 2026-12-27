@@ -562,7 +562,7 @@ html.js .notfound-find { display: inline-block; }
 }
 
 /* A comparison as a card: the question, its thesis, what the papers share, and under a
-   rule each paper's name with its stance on the question. */
+   rule each paper's figure, its name and its stance on the question. */
 .card[hidden] { display: none; }
 .cmp-q h3 { font-size: var(--fs-lg); line-height: 1.4; text-wrap: balance; }
 /* The thesis under the question: the answer reading the papers together
@@ -571,10 +571,204 @@ html.js .notfound-find { display: inline-block; }
 .cmp-common { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.55; }
 .cmp-common b { font-weight: 700; color: var(--text); margin-right: .35rem; }
 .cmp-sts { margin-top: auto; display: grid; gap: .35rem; padding-top: .55rem; border-top: 1px solid var(--border-soft); }
-.cmp-st { margin: 0; display: grid; grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: .6rem; font-size: var(--fs-xs); line-height: 1.45; }
-.cmp-st b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cmp-st span { color: var(--text-muted); }
+.cmp-st { display: grid; grid-template: auto auto / 6rem minmax(0, 1fr); align-content: center; gap: 0 .8rem; font-size: var(--fs-xs); line-height: 1.45; }
+.cmp-fig {
+  grid-row: 1 / 3; height: 3.4rem; overflow: hidden; display: grid; place-items: center;
+  background: var(--fig-pad); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
+}
+div.cmp-fig:not(:has(img)) { background: var(--surface-2); color: var(--text-muted); }
+.cmp-fig img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.cmp-st b { align-self: end; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-st > span { color: var(--text-muted); }
 .cmps > .pline { margin-bottom: 1.2rem; }
+
+/* ── The card drawer ──────────────────────────────────────────────────── */
+/* 비교's cards stood up in a drawer: one open, each one behind it showing its
+   question over the last, and each one already leafed past folded to its
+   question in front of it. Everything about a card's place comes from `--d`,
+   how many cards behind the open one it stands — a fraction while the drawer
+   is moving, negative once it has been passed — and `--s`, how many of the
+   `--seen` folded places are in front rather than behind. As the reader leafs,
+   the open card climbs from the foot of the drawer to its top, and a passed
+   card folds down where it stood.
+   The build writes the resting places and `cards.js` moves them.
+   The drawer is its own scroller, one card to `--step`, with the cards stuck
+   to its frame, so a wheel, a finger and a scroll key leaf it natively and
+   the page itself keeps one height. `--back` is how many cards show besides
+   the open one, by the room the window has. Without a script these rules
+   stand aside and the cards are the grid above. */
+/* A card's place is its own: none of it is handed down, or every frame of a
+   turn would restyle every word on every card. */
+@property --d { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --s { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --b { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --f { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --o { syntax: "<number>"; inherits: false; initial-value: 0; }
+html.js .crate {
+  --back: 10; --step: 96px; --card-h: 18.5rem; --band: 3.25rem; --strip: 44px;
+  --seen: min(var(--back), var(--n) - 1);
+  position: relative; isolation: isolate;
+  height: calc(var(--card-h) + 2.6rem + var(--seen) * var(--strip));
+}
+html.js .crate-sc {
+  position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: none; outline: 0;
+}
+.crate-sc::-webkit-scrollbar { display: none; }
+html.js .crate-sc::after { content: ""; display: block; height: calc((var(--n) - 1) * var(--step)); }
+html.js .crate .cards {
+  position: sticky; top: 0; display: block; height: 100%; overflow: hidden;
+  perspective: 1500px; perspective-origin: 50% 38%;
+}
+/* `--b` counts back from the open card and `--p` forward from it. `--o` is how
+   far the card is open and `--f` how far it has crossed to the front; the two
+   are apart so that a card can cross without opening. A folded card is its
+   question's band alone, and behind the open one a little more, tucked under
+   the next. */
+html.js .crate .card {
+  --b: max(0, var(--d)); --p: max(0, 0 - var(--d));
+  --slot: calc(var(--seen) - var(--s) - var(--d));
+  position: absolute; left: 50%; top: .6rem;
+  width: min(880px, 100% - 3rem);
+  height: calc(var(--band) + var(--o) * (var(--card-h) - var(--band)) + (1 - var(--o)) * (1 - var(--f)) * 1rem);
+  z-index: calc(200 - var(--d)); transform-origin: 50% 0; backface-visibility: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
+  transform:
+    translateX(-50%)
+    translateY(calc(var(--slot) * var(--strip) + var(--f) * (var(--card-h) - .5rem - var(--strip))))
+    scale(calc(1 - .016 * var(--b) + .006 * min(4, var(--p))))
+    rotateX(calc(var(--o) * var(--f) * 64deg));
+  opacity: min(var(--slot) + 1, var(--seen) + 1 - var(--slot));
+  box-shadow: 0 -5px 14px oklch(21% 0.018 var(--hue) / .08);
+  transition: translate var(--dur-mid) var(--ease-out);
+}
+/* A layer of its own only while it moves, so a card at rest is drawn at its
+   own scale and its type stays sharp. */
+html.js .crate.is-moving .card:not(.is-off) { will-change: transform, opacity; }
+html.js .crate .card[hidden], html.js .crate .card.is-off { visibility: hidden; }
+/* Depth as shade: a card further back is dimmer, never too dim to read. */
+html.js .crate .card::after {
+  --b: inherit; content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--accent); opacity: min(.2, .02 * var(--b));
+}
+html.js[data-theme="dark"] .crate .card::after { background: var(--bg); opacity: min(.42, .042 * var(--b)); }
+html.js .crate .card.is-front { --o: 1; border-color: var(--accent-line); box-shadow: 0 16px 38px oklch(21% 0.018 var(--hue) / .18); }
+html.js .crate .card:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* On the card's one-line band the chips, the question and the date share the
+   row, since the band is all a card behind the front shows. */
+html.js .crate .card-h { flex: none; flex-direction: row; align-items: center; gap: .75rem; height: calc(var(--band) - 1px); padding-block: 0; }
+html.js .crate .card-top { display: contents; }
+html.js .crate .card-chips { flex: none; flex-wrap: nowrap; }
+html.js .crate .card h3 { order: 1; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.js .crate .card-id { order: 2; }
+/* The answer and what the papers share, then the papers side by side, each
+   an equal share of the card however many there are: its figure, and centred
+   under it its name and its stance. */
+html.js .crate .card-b { flex: none; gap: .3rem; height: calc(var(--card-h) - var(--band) - 2px); padding: .8rem 1.35rem .75rem; }
+html.js .crate .cmp-thesis { font-size: var(--fs-base); }
+html.js .crate .cmp-sts {
+  flex: 1; min-height: 0; margin: .4rem 0 0; padding: 0; border: 0; gap: 1rem;
+  grid-template: minmax(0, 1fr) / none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+}
+html.js .crate .cmp-st {
+  min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: baseline; gap: .35rem .6rem;
+}
+html.js .crate .cmp-fig { flex: none; width: 100%; height: 8.2rem; }
+/* A card that is not open answers as one thing — it opens — so its chips
+   wait until it has. */
+html.js .crate .card:not(.is-front) :is(.chip, .cmp-pick) { pointer-events: none; }
+/* A paper other comparisons hold too: its name gathers them, and the number
+   says how many there are. */
+html.js .cmp-pick {
+  position: relative; cursor: pointer; color: var(--text); font-weight: 700;
+  text-decoration: underline 1.5px var(--accent-line); text-underline-offset: 3px;
+}
+.cmp-pick-n { display: none; }
+html.js .cmp-pick-n {
+  display: inline-block; margin-left: .35rem; padding: 0 .38rem; border-radius: var(--radius-pill);
+  background: var(--accent-soft); font-size: var(--fs-3xs); line-height: 1.5; vertical-align: .08em;
+}
+html.js .cmp-pick::before { content: ""; position: absolute; inset: -.4rem -.5rem; }
+html.js .cmp-pick:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+html.js .cmp-pick[aria-pressed="true"] .cmp-pick-n { background: var(--accent); color: var(--on-accent); }
+@media (hover: hover) { html.js .crate .card:not(.is-front):hover { translate: 0 -8px; } }
+
+/* 최근 / 전체 at the line's right end, where the count stands otherwise. */
+.cmp-view { flex: none; align-self: center; display: flex; gap: .15rem; margin: 0 .55rem; padding: .18rem; border-radius: var(--radius-pill); background: var(--surface-3); }
+.cmp-view button {
+  padding: .28rem .75rem; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer;
+  font: inherit; font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.cmp-view button:hover { color: var(--text); }
+.cmp-view button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: var(--shadow-sm); }
+
+/* ── Every comparison ─────────────────────────────────────────────────── */
+/* One line each, under its first axis: the question, the papers, the axes and
+   the date. */
+.cmp-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.cmp-list[hidden], .cmp-list [hidden] { display: none; }
+.cmp-list h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .5rem; font-size: var(--fs-md); }
+.cmp-list h2 .rn { font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); }
+.cmp-list ul { list-style: none; margin: 0; padding: 0; }
+.cmp-list li + li { border-top: 1px solid var(--border-soft); }
+.cmp-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem) 6rem 2.6rem; align-items: center; gap: 1rem;
+  min-height: 2.75rem; padding: .3rem 1rem; color: inherit; text-decoration: none;
+}
+.cmp-row:hover { background: var(--surface-2); }
+.cmp-row:hover .cmp-row-q { color: var(--accent-ink); }
+.cmp-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-row-q { font-size: var(--fs-sm); font-weight: 700; }
+.cmp-row-p { font-size: var(--fs-xs); color: var(--text-muted); }
+.cmp-row .cmp-row-c { display: flex; justify-content: flex-end; gap: .2rem; overflow: visible; }
+.cmp-row .card-id { text-align: right; }
+@media (max-width: 680px) {
+  .cmp-view { margin: 0 .35rem; }
+  .cmp-view button { padding-inline: .5rem; }
+  .cmp-row { grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .6rem; padding: .6rem .85rem; }
+  .cmp-row .cmp-row-q { white-space: normal; }
+  .cmp-row .cmp-row-p { grid-row: 2; }
+  .cmp-row .card-id { grid-row: 2; }
+}
+
+html.js .deck:has(.crate) { padding-bottom: 1.2rem; }
+/* As many folded cards as leave the whole drawer on the screen. */
+@media (max-height: 879px) { html.js .crate { --back: 8; } }
+@media (max-height: 839px) { html.js .crate { --back: 7; } }
+@media (max-height: 799px) { html.js .crate { --back: 6; } }
+@media (max-height: 749px) { html.js .crate { --back: 5; } }
+@media (max-height: 709px) { html.js .crate { --back: 4; } }
+@media (max-height: 659px) { html.js .crate { --back: 3; } }
+@media (max-height: 619px) { html.js .crate { --back: 2; } }
+/* A narrower card wraps its answer and its stances once more. */
+@media (max-width: 960px) { html.js .crate { --card-h: 21rem; } }
+@media (max-width: 960px) and (min-height: 880px) and (max-height: 959px) { html.js .crate { --back: 8; } }
+@media (max-width: 680px) {
+  html.js .crate { --back: 5; --card-h: 22.8rem; }
+  html.js .crate .card { width: calc(100% - 1rem); }
+  html.js .crate .card-h { gap: .5rem; padding-inline: .75rem; }
+  html.js .crate .card h3 { font-size: var(--fs-md); }
+  html.js .crate .card-id { display: none; }
+  /* The front card has the room to say its question whole. */
+  html.js .crate .card.is-front .card-h { height: auto; min-height: var(--band); padding-block: .55rem; }
+  html.js .crate .card.is-front h3 { white-space: normal; }
+  html.js .crate .card-b { padding: .7rem .85rem .75rem; }
+  html.js .crate .cmp-thesis { font-size: var(--fs-sm); }
+  html.js .crate .cmp-sts {
+    grid-template: none; grid-auto-flow: row; grid-auto-columns: auto; align-content: center; gap: .4rem;
+  }
+  html.js .crate .cmp-st { display: grid; align-items: normal; justify-content: normal; align-content: center; gap: 0 .8rem; }
+  html.js .crate .cmp-fig { height: 2.9rem; }
+}
+@media (max-width: 680px) and (max-height: 819px) { html.js .crate { --back: 4; } }
+@media (max-width: 680px) and (max-height: 739px) { html.js .crate { --back: 3; } }
+@media (max-width: 680px) and (max-height: 689px) { html.js .crate { --back: 2; } }
+@media (max-width: 380px) { html.js .crate { --card-h: 24.2rem; } }
+/* Leafing without the tilt: a passed card only folds. */
+@media (prefers-reduced-motion: reduce) {
+  html.js .crate .card { transition: none; }
+  html.js .crate .cards { perspective: none; }
+}
 
 /* ── A light table ────────────────────────────────────────────────────── */
 /* The analysis list's frame, head band and ruled rows for a list with fewer facts
