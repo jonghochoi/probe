@@ -104,7 +104,7 @@ the lints.
       file (`tracks/scouting/SETUP.md` §3).
 - [ ] **Extend the pillar-keyed tooling**: `PILLAR_NAMES` and
       `PILLAR_GLOSS` in `site/builder/corpus.py`, and the `--p<n>` token
-      pair plus its `[data-p]` rules in `site/builder/assets/site.css` and
-      `index.css` — the one source of a pillar's colour. The lints glob the
-      pillar files and need no edit.
+      pair plus its `[data-p]` rules in `site/builder/assets/site.css` — the
+      one source of a pillar's colour. The lints glob the pillar files and
+      need no edit.
 - [ ] **Run `python3 .github/linters/check-doc-links.py`.**

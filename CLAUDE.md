@@ -58,8 +58,8 @@ The canonical path index, one line per path.
 | `.claude/vendor/html-plan/` | human | The runtime that packs `/ideate`'s page. Folder map: `.claude/vendor/html-plan/README.md` |
 | `.github/assets/` | human | The README images and `build-art.py`. Rules: `.github/assets/CLAUDE.md` |
 | `site/` | human | The reading site's generator and `site/query.py`. Folder map: `site/README.md`; rules: `site/CLAUDE.md` |
-| `.github/linters/` | human | One gate per rule set — each script's docstring says what it checks |
-| `.github/workflows/` | human | Every lint on PRs, `check-scouting-format` also on `push` to `main`, and the site's build and deploy |
+| `.github/linters/` | human | One gate per rule set — each script's docstring says what it checks — over the shared `lintlib.py` |
+| `.github/workflows/` | human | `lint.yml` — every lint on PRs, `check-scouting-format` also on `push` to `main` — and the site's build and deploy |
 
 ## Commit message style
 
@@ -101,7 +101,7 @@ CI runs each of these on the PR except `build-art.py --check`, the
 `render-distinction.py` draw, `numcheck.py` and the distinction and
 adaptation lints. Run the ones your change touches before pushing. In a
 Claude Code session the hook `.claude/hooks/lint-on-edit.py` already runs the
-per-file ones after each edit — its docstring maps path to lint — so a
+per-file ones after each edit — `commands()` there maps path to lint — so a
 failure shows beside the edit; the full build and the commit-subject lint
 stay yours to run.
 
@@ -150,15 +150,20 @@ whose `<summary>` is a bold name, an em dash and one line.
 `tracks/scouting/` and the templates those folders ship — are Korean.
 Contributor docs and `README.md` are English. No `_KO` / `_EN` suffix.
 
-## No change history in code or guides
+## Comments and history
 
-Code comments, docstrings, guides, contracts and prompts describe **what the
-repo is now**. When a requirement changes, the text that stated it is
-rewritten, not annotated — no "X used to be Y", "renamed from", "kept for
-now" or incident logs; the change lives in `git log`. Rationale is not
-history and stays: "a barrier because stage N needs every stage N-1 result"
-explains a live design. Dead code and dead rules are deleted, not commented
-out.
+**Code carries no comment by default.** The code is what a reader, model or
+human, reads, and a comment beside it drifts unnoticed. The one that earns its line states what
+the code cannot show and an edit would silently break: an external constraint
+(a browser bug, a library or file-format quirk) or a coupling nothing
+enforces. One line, two at most, stating the fact. A docstring is held to the
+same bar; a linter's module docstring naming its checks, and one `--help`
+prints, stay. The reason for a design goes in the commit body.
+
+**Guides, contracts and prompts describe what the repo is now.** When a
+requirement changes, the text that stated it is rewritten, not annotated — no
+"X used to be Y", "renamed from", "kept for now" or incident logs; the change
+lives in `git log`. Dead code and dead rules are deleted, not commented out.
 
 ## When adding a new doc
 
