@@ -98,6 +98,70 @@ html.js .sn-month[hidden] { display: none; }
 .sn-pick + .sn-pick { margin-left: .35rem; }
 .sn-rk { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; }
 
+/* ── The deck ─────────────────────────────────────────────────────────── */
+/* The recommended papers, one facing the reader and the others turned away on
+   both sides. A card's place comes from `--d`, how many cards to the right of
+   the open one it stands — a fraction while the deck moves, negative on the
+   left; the build writes the first places and `fan.js` moves them. The deck
+   is its own sideways scroller with the cards stuck to its frame, so a finger
+   and a trackpad leaf it natively and an upright wheel still scrolls the
+   page. Without a script the cards are the grid of `index.css`. */
+@property --d { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --m { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --a { syntax: "<number>"; inherits: false; initial-value: 0; }
+.card-n { display: flex; align-items: center; gap: .6rem; }
+.card-n .card-chips { flex: none; }
+.card-n h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn .card-fig { margin: 0; border: 0; border-bottom: 1px solid var(--border-soft); border-radius: 0; }
+.card-fig.is-word {
+  display: grid; place-items: center; padding: 1.5rem; background: var(--surface-2);
+  color: var(--text-muted); font-size: var(--fs-xl); line-height: 1.5; text-align: center; text-wrap: balance;
+}
+.fan-nav { display: none; }
+html.js .fan { --step: 110px; --fan-h: 28rem; isolation: isolate; }
+html.js .fan-sc {
+  display: flex; height: calc(var(--fan-h) + 2.6rem); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.fan-sc::-webkit-scrollbar { display: none; }
+html.js .fan-sc::after { content: ""; flex: none; width: calc((var(--n) - 1) * var(--step)); }
+html.js .fan .cards {
+  position: sticky; left: 0; flex: none; display: block; width: 100%; height: 100%; overflow: clip;
+  perspective: 1600px; perspective-origin: 50% 45%;
+}
+/* `--m` is the turn, over by one card's distance; `--a` how far off it is. */
+html.js .fan .card {
+  --m: clamp(-1, var(--d), 1); --a: max(var(--d), 0 - var(--d));
+  --out: max(0, var(--a) - 1);
+  position: absolute; left: 50%; top: .6rem; width: min(560px, 100% - 3rem); height: var(--fan-h);
+  z-index: calc(100 - 2 * var(--a)); opacity: clamp(0, 5 - var(--a), 1);
+  transform:
+    translateX(calc(-50% + var(--m) * (62% + var(--out) * 17%)))
+    translateZ(calc(-200px * min(1, var(--a)) - 60px * var(--out)))
+    rotateY(calc(var(--m) * -46deg));
+  box-shadow: 0 14px 30px oklch(21% 0.018 var(--hue) / .15);
+  -webkit-user-select: none; user-select: none;
+}
+html.js .fan.is-moving .card:not(.is-off) { will-change: transform, opacity; }
+html.js .fan .card.is-off { visibility: hidden; }
+html.js .fan .card.is-front { border-color: var(--accent-line); }
+html.js .fan .card::after {
+  --a: inherit; content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--accent); opacity: min(.3, .09 * var(--a));
+}
+html.js[data-theme="dark"] .fan .card::after { background: var(--bg); opacity: min(.6, .2 * var(--a)); }
+html.js .fan .card-fig { flex: none; height: 15.5rem; }
+html.js .fan-nav { display: flex; justify-content: center; align-items: center; gap: .9rem; }
+.fan-nav :is(button, a) {
+  display: grid; place-items: center; min-width: var(--ctl-lg); height: var(--ctl-lg); padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);
+  color: var(--text); font: inherit; font-size: var(--fs-xl); line-height: 1; cursor: pointer;
+}
+.fan-nav .fan-run { padding: 0 1rem; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.fan-nav :is(button, a):hover:not(:disabled) { border-color: var(--accent-line); background: var(--surface-2); }
+.fan-nav button:disabled { opacity: .4; cursor: default; }
+.fan-nav [hidden] { display: none; }
+.fan-n { min-width: 3.6rem; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
 /* The table under the cards is the shared `.tl` in its frame (`index.css`). */
 .sn .tframe { margin-top: .6rem; }
 
@@ -191,8 +255,6 @@ html.sd-on { overflow: hidden; }
   .sn-lab { padding: .3rem .45rem .3rem .6rem; }
   .sn-lab-n { display: none; }
   .sn-cal { width: auto; left: 0; max-width: none; }
-  .card-fig { height: 130px; }
-  .card .card-title, .card .card-tags { display: none; }
   .sd-p { top: 8vh; left: 0; width: auto; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; animation-name: sd-up; }
   .sd-p .sd-h { border-radius: 16px 16px 0 0; padding: .9rem 1.1rem .8rem; }
   .sd-fig { margin: .8rem 1.1rem .2rem; }

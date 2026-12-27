@@ -129,7 +129,8 @@ document.addEventListener("click", (e) => {
   if (step) { showMonth(shown + Number(step.dataset.cal)); return; }
   // A click outside the open calendar closes it.
   if (cal && cal.open && !e.target.closest("[data-scout-cal]")) cal.open = false;
-  if (!root.contains(e.target)) return;
+  // A press the deck took to bring a card to the front (`fan.js`).
+  if (!root.contains(e.target) || e.defaultPrevented) return;
   const link = e.target.closest("[data-detail]");
   if (link) { e.preventDefault(); open(link.dataset.detail, link); return; }
   // The whole card or row opens the detail; its arXiv id still goes out.
