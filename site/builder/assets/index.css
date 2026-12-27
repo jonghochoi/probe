@@ -140,12 +140,10 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
 .row[hidden] { display: none; }
 .rowstar { display: none; }
 html.js .rowstar { display: grid; }
-.row[data-read="done"] .row-when::before {
-  content: "✓"; color: var(--green); font-weight: 700; margin-right: .28rem;
-}
-.row[data-fresh="1"] .row-when::before {
-  content: "●"; color: var(--accent-ink); font-size: .62em;
-  vertical-align: .15em; margin-right: .3rem;
+.row[data-fresh="1"] .row-when { position: relative; color: var(--accent-ink); font-weight: 800; }
+html.js .row[data-fresh="1"] .row-when::after {
+  content: ""; position: absolute; top: -.2rem; right: -.45rem;
+  width: .4rem; height: .4rem; border-radius: 50%; background: var(--grad-fill);
 }
 .row-when, .row-id, .tl-id {
   font-size: var(--fs-2xs); color: var(--text-muted);
@@ -214,7 +212,7 @@ html.js .browse .row-pillars { order: 1; flex-wrap: nowrap; gap: .1rem; }
 html.js .browse .row-pillars .chip { transform: scale(.88); }
 html.js .browse .row-main { order: 2; margin: 0; }
 html.js .browse .row-id { order: 3; }
-html.js .browse .row-when { order: 4; }
+html.js .browse .row-when { order: 4; width: 5.2ch; text-align: right; }
 html.js .browse .row-title {
   font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
