@@ -211,7 +211,7 @@ arXiv record.
 
 The hosts of §5-1, plus `export.arxiv.org`, `openaccess.thecvf.com`,
 `ras.papercept.net` and `api.crossref.org`. Which page of each venue
-`venues.py` reads is its module docstring. DBLP and OpenReview sit behind a
+is read is in `venues.py`, one reader per venue. DBLP and OpenReview sit behind a
 bot check a script cannot pass, so allowing their hosts does not help. A host
 the allowlist refuses is named in the report's `허용 주소 추가 필요:` line.
 
