@@ -1,20 +1,20 @@
-/* 비교's card drawer, the list of every comparison, and the axis line over them.
+/* 비교's card drawer, the list of the older comparisons under it, and the axis
+ * line over both.
  *
  * The drawer (`index.css`) is for what came in lately: the newest few cards,
  * leafed by `leaf.js` and drawn from `--d`, each one's distance behind the
  * open card, and three more numbers beside it. A folded card, behind the open
  * one or already passed, opens when pressed or focused; the open one is a
- * plain link to its comparison. 전체 puts the list in its place: one line a
- * comparison, filed under its first axis.
+ * plain link to its comparison. Every comparison past the drawer is a line in
+ * the list.
  *
- * One axis at a time keeps the comparisons filed under it, in the drawer and
- * the list alike, and pressing the axis that is on lets every one back; a
- * paper's name on the open card gathers the comparisons that hold it the same
- * way. No choice is remembered but the view, which the address carries
- * (`#all`), so coming back from a comparison lands where the reader left.
+ * One axis at a time keeps the comparisons filed under it — the newest of them
+ * in the drawer, the rest in the list — and pressing the axis that is on lets
+ * every one back; a paper's name on the open card gathers the comparisons that
+ * hold it the same way.
  *
- * With no script the line, the drawer and the list all stand aside and every
- * card is on the page.
+ * With no script the line stands aside, and the drawer's cards are a grid over
+ * the list.
  */
 (function () {
 "use strict";
@@ -28,8 +28,7 @@ const count = bar.querySelector("[data-result-count]");
 const empty = document.querySelector("[data-empty]");
 const recent = Number(crate.dataset.recent);   // how many cards the drawer holds
 const list = document.querySelector("[data-cmp-list]");
-const rows = list ? [...list.querySelectorAll("[data-row]")].sort((a, b) => a.dataset.row - b.dataset.row) : [];
-const homes = rows.map((row) => row.closest("section"));
+const rows = list ? [...list.querySelectorAll("[data-row]")] : [];   // one for every card, in its order
 let on = "";
 let kept = cards.map((_, i) => i);    // indexes into `cards`: what the line lets through
 let shown = kept.slice(0, recent);    // the newest of them, front to back in the drawer
@@ -103,45 +102,22 @@ const KEYS = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown
                Home: -Infinity, End: Infinity };
 addEventListener("keydown", (e) => {
   if (crate.hidden || !(e.key in KEYS) || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-  // The drawer is the page's list, so its keys work before anything is
-  // focused, and from the axis line; a field or a dialog keeps its own.
+  // Its keys work before anything is focused, and from the axis line; a field
+  // or a dialog keeps its own, and so does the page once it has scrolled on to
+  // the list or the drawer has no card further that way.
   if (e.target !== document.body && !crate.contains(e.target) && !bar.contains(e.target)) return;
   if (document.querySelector("dialog[open]")) return;
-  e.preventDefault();
+  const box = crate.getBoundingClientRect();
+  if (box.top + box.height / 2 < 0) return;
   // Counted from where the last key was going, not from the card passing now.
   const aim = Math.max(0, Math.min(shown.length - 1, leaf.front() + KEYS[e.key]));
+  if (aim === leaf.front()) return;
+  e.preventDefault();
   if (scroller.contains(document.activeElement)) {
     cards[shown[aim]].classList.remove("is-off");   // a hidden card takes no focus
     cards[shown[aim]].focus({ preventScroll: true });
   }
   leaf.go(aim);
-});
-
-/* ── The list ────────────────────────────────────────────────────────── */
-/* Each comparison under its first axis; with an axis on, every one filed
- * there stands under that axis, newest first. */
-let view = list && location.hash === "#all" ? "all" : "recent";
-
-function file() {
-  const keep = new Set(kept);
-  rows.forEach((row, i) => {
-    row.hidden = !keep.has(i);
-    const home = on ? list.querySelector(`[data-axis="${on}"]`) : homes[i];
-    home.querySelector("ul").append(row);
-  });
-  list.querySelectorAll("[data-axis]").forEach((s) => {
-    const n = s.querySelectorAll("[data-row]:not([hidden])").length;
-    s.hidden = !n;
-    s.querySelector("[data-axis-n]").textContent = `${n}편`;
-  });
-}
-
-bar.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-view]");
-  if (!b || b.dataset.view === view) return;
-  view = b.dataset.view;
-  history.replaceState(null, "", view === "all" ? "#all" : location.pathname + location.search);
-  apply(cards[shown[leaf.front()]]);
 });
 
 /* ── The axis line ───────────────────────────────────────────────────── */
@@ -166,14 +142,11 @@ function apply(open = null) {
   });
   if (count) count.textContent = `${kept.length}편`;
   if (empty) empty.hidden = kept.length > 0;
-  crate.hidden = !kept.length || view === "all";
+  crate.hidden = !kept.length;
   if (list) {
-    list.hidden = view !== "all";
-    bar.querySelector("[data-recent-count]").textContent = `${shown.length}편`;
-    bar.querySelectorAll("[data-view]").forEach((b) => {
-      b.setAttribute("aria-pressed", String(b.dataset.view === view));
-    });
-    file();
+    const older = new Set(kept.slice(recent));
+    rows.forEach((row, i) => { row.hidden = !older.has(i); });
+    list.hidden = !older.size;
   }
   crate.style.setProperty("--n", String(Math.max(1, shown.length)));
   crate.querySelectorAll("[data-paper]").forEach((b) => {
@@ -231,8 +204,5 @@ if (items) {
 }
 
 addEventListener("resize", () => { seen = seenNow(); leaf.stand(leaf.front()); });
-cards.forEach((card, i) => { card.hidden = i >= recent; });
-seen = seenNow();
-if (view === "all") apply();
-else leaf.stand();
+leaf.stand();
 })();

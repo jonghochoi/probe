@@ -91,10 +91,11 @@ forbids an author to write, `builder/assets/site.css` keeps:
   has (a rank, a count, the hardware evidence) is plain text, and an ordinary
   or zero state prints nothing. The `P#` chip is not a badge but a control: it
   opens its axis.
-- A row of the analysis list opens from anywhere on it: the title link covers
-  the row (`::after`), and the star and the chips stand above that cover. Its
-  card opens the same way, with the figure, the links and the comparisons
-  above.
+- A press on a row of the analysis list brings its card and never leaves the
+  page; the arrow at the end of the row the reader is on opens the paper, and
+  so does Enter. The card itself opens nothing but its figure, its links and
+  its comparisons. With no script the title link, which covers the row
+  (`::after`), opens the paper.
 - No dialog opens over a dialog. A chip inside one is a plain label, and the
   ⌘K palette's `probe:palette-open` event closes whatever dialog is open — a
   new dialog listens for it.

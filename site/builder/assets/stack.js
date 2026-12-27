@@ -5,8 +5,9 @@
  * in the pane and the rest are not there, so only their figures load. A mouse
  * resting on a row, a wheel that brings one under it, an arrow key, focus and
  * a press on a card behind all move the same one place, and `index.css` moves
- * the cards by `--d`. A row and its open card are plain links to the paper;
- * where nothing hovers, the first tap on a row opens its card.
+ * the cards by `--d`. A press on a row only brings its card; the arrow at the
+ * end of the row the reader is on opens the paper, and so do Enter and a press
+ * that asks for a new tab.
  *
  *   ProbeStack({ root, list, pane })  →  { set(rows) }   // the rows now shown
  *
@@ -20,7 +21,6 @@ const AHEAD = 3;    // how many cards show behind the open one
 const KEEP = 12;    // how far from it a card stays built
 
 window.ProbeStack = function ({ root, list, pane }) {
-  const hover = matchMedia("(hover: hover)");
   const built = new Map();   // row → its card
   let rows = [], cur = -1, timer = 0, lastY = -1;
 
@@ -67,7 +67,7 @@ window.ProbeStack = function ({ root, list, pane }) {
   // One stop for the Tab key, the way a list is one thing.
   function mark(row, on) {
     row.classList.toggle("is-on", on);
-    row.querySelectorAll(".row-go, .rowstar, .chip").forEach((el) => { el.tabIndex = on ? 0 : -1; });
+    row.querySelectorAll(".row-go, .row-open, .rowstar, .chip").forEach((el) => { el.tabIndex = on ? 0 : -1; });
   }
 
   function reveal() {
@@ -81,12 +81,13 @@ window.ProbeStack = function ({ root, list, pane }) {
 
   list.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" || e.clientY === lastY) return;
-    // On its way across to the card the mouse passes over rows it is not after.
-    if (e.movementX > Math.abs(e.movementY)) { clearTimeout(timer); return; }
+    // On its way across to the card the mouse passes over rows it is not
+    // after, and on its way to a row's arrow it stops on the one it is.
+    const across = e.movementX > Math.abs(e.movementY);
     lastY = e.clientY;
     const i = rowAt(e.target);
     clearTimeout(timer);
-    if (i >= 0) timer = setTimeout(() => show(i), 60);
+    if (i >= 0) timer = setTimeout(() => show(i), across ? 200 : 60);
   });
   list.addEventListener("pointerleave", () => clearTimeout(timer));
   list.addEventListener("wheel", (e) => {
@@ -103,7 +104,8 @@ window.ProbeStack = function ({ root, list, pane }) {
   });
   list.addEventListener("click", (e) => {
     const i = e.target.closest(".row-go") ? rowAt(e.target) : -1;
-    if (i < 0 || i === cur || hover.matches || !e.detail) return;
+    if (i < 0 || !e.detail || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    clearTimeout(timer);
     e.preventDefault();
     show(i);
   });
@@ -117,7 +119,7 @@ window.ProbeStack = function ({ root, list, pane }) {
 
   // The paper being left for, for the way back.
   root.addEventListener("click", (e) => {
-    if (e.target.closest(".row-go, .sheet a") && !e.defaultPrevented && rows[cur]) {
+    if (e.target.closest(".row-go, .row-open, .sheet a") && !e.defaultPrevented && rows[cur]) {
       history.replaceState({ at: rows[cur].dataset.id }, "", location.href);
     }
   });

@@ -109,6 +109,8 @@ _ICON_PATHS = {
     "more": '<circle cx="3.6" cy="8" r=".7"/><circle cx="8" cy="8" r=".7"/><circle cx="12.4" cy="8" r=".7"/>',
     # 탐색 회차 — a month page, the icon cell that names the date line.
     "calendar": '<rect x="2.4" y="3.4" width="11.2" height="10.4" rx="1.6"/><path d="M2.4 6.6h11.2M5.6 1.8v2.8M10.4 1.8v2.8"/>',
+    # 논문 열기 — the way on from a row of the analysis list to its paper.
+    "arrow": '<path d="M3 8h10M9 4l4 4-4 4"/>',
     # A fold that opens below — the date line's calendar button; its CSS
     # turns it over while the calendar is open.
     "chevron": '<path d="m4 6 4 4 4-4"/>',
