@@ -6,8 +6,8 @@ run keeps in this folder are `context/CLAUDE.md`.
 
 ## 1. Open-question entries
 
-A pillar is a set of open questions — what the axis keeps asking, and the
-threads the corpus has followed on each — not a record of answers. The
+A pillar is a set of open questions — what the axis keeps asking and why it
+stays open — not a record of answers. The
 operator's own answers and bets belong in the private method file the
 distinction track reads (`tracks/distinction/templates/MY-METHOD.md`), never in
 `context/`: an answer written into the context turns every paper a run reads
@@ -20,7 +20,7 @@ parse it:
 
 ```
 #### [D<id>] <the question, in Korean> (P<m>)
-- <what the question turns on>. Threads: <thread>; <thread>; ….
+- <what the question turns on>.
 ```
 
 1. **The title is the question, in Korean** — the axis popup prints it to a
@@ -28,10 +28,15 @@ parse it:
 2. **The bullet opens with what the question turns on** — one or two
    sentences on why the axis keeps it open. No evidence or results: those
    live in the rewrites and comparisons that cite the question.
-3. **`Threads:` lists the directions the corpus has followed**, separated by
-   semicolons, none marked as preferred. A paper is named only as a pointer
-   (`(XL-VLA)`). A thread is added when a paper opens one and dropped when
-   nothing in the corpus argues it any more; the question is never closed.
+3. **The threads are read, not kept.** A thread is one way of answering the
+   question that the corpus has followed. Each rewrite records what its paper
+   does to a question in `asks:` (`tracks/analysis/AUTHORING.md` §1), and
+   `python3 site/query.py threads P<n>` lists those lines question by
+   question. A pillar whose rewrites do not all carry `asks:` ends each of its
+   bullets on `Threads: <thread>; <thread>; ….` instead, none marked as
+   preferred and a paper named only as a pointer (`(XL-VLA)`). It is one or
+   the other for the whole file: once the lists are gone, the build asks for
+   `asks:` on every rewrite filed under the pillar.
 4. **A question stands whatever its siblings' threads turn out to be.** One
    that only makes sense under one thread of another is folded into it.
 5. **Plain text**, one line, at most 420 characters.
@@ -69,8 +74,8 @@ keeps the same:
   closing on `Recall runs wide across all three; the ranking anchor stays
   tier 1.`
 - **Open Questions** opens with the paragraph the template carries.
-- **No literature list.** A pillar file names papers only as a question's
-  threads. What the pillar tracks — the papers novelty is scored against and
+- **No literature list.** A pillar file names papers only in a `Threads:`
+  list. What the pillar tracks — the papers novelty is scored against and
   the seeds a scouting run expands — is the rewrites whose `pillars:` file
   them under it, read by `python3 site/query.py tracked P<n>`
   (`tracks/scouting/AUTHORING.md` §5-6). To track a paper, rewrite it.

@@ -582,12 +582,17 @@ the paper's text must show, and a level the text does not reach is not
 given. Both are scored from the abstract and the arXiv comment the pillar
 agent holds.
 
-**Relevance** — what the paper adds to one of the pillar's open questions.
+**Relevance** — what the paper adds to one of the pillar's open questions. A
+question's **threads** are the ways of answering it the corpus has followed,
+as `python3 site/query.py threads P<n>` lists them: one row per rewrite that
+compares, changes or uses one, where a comparison names a thread on each side.
+Where the pillar file ends a question on a `Threads:` list, that list counts
+too.
 
 | Score | Condition |
 |---|---|
 | 3 | The paper puts a question's threads against each other — it compares, ablates or measures two of them, so its result bears on what the question turns on |
-| 2 | The paper argues one thread of a question, or opens a thread the question does not list yet, without testing it against another |
+| 2 | The paper argues one thread of a question, or opens a thread the corpus has not followed yet, without testing it against another |
 | 1 | Inside the pillar's Scope, on none of its questions — the area, not a question |
 | 0 | Outside the Scope, or an Anti-topic |
 

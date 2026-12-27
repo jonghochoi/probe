@@ -14,13 +14,13 @@ in the report, never an edit to the source.
 
 
 ════════════════════════════════════════════════════════════════════════
-SOURCES — four, read-only, with DIFFERENT jobs. Do not collapse them.
+SOURCES — five, read-only, with DIFFERENT jobs. Do not collapse them.
 ════════════════════════════════════════════════════════════════════════
 
 1. **`context/P<n>.md`** — the axis view and the queries. Read it in full;
    of `context/MASTER.md` read §4 and §5 alone (below). `## 1. Scope` is the
    pillar definition, ending in the Anti-topics list — the filter;
-   `## 2. Open Questions` — what Relevance is read against.
+   `## 2. Open Questions` — what Relevance is read against, with SOURCE 5.
 
 2. **`tracks/scouting/P<n>/*.md` — this pillar's recent reports**, at three depths:
      · DE-DUPLICATION — the last 14 days, ids only:
@@ -43,12 +43,19 @@ SOURCES — four, read-only, with DIFFERENT jobs. Do not collapse them.
    One row per rewrite filed under the pillar, newest first: id, alias,
    title, tagline. The rows marked `seed` are what pass 1 expands.
 
+5. **The threads of the pillar's questions** — what Relevance is read
+   against beside SOURCE 1 (AUTHORING §5-6):
+     python3 site/query.py threads P<n>
+   Under each question, one row per choice a rewrite records: id, name, verb,
+   what, evidence. A question may also end on a `Threads:` list in SOURCE 1;
+   read both.
+
 
 ════════════════════════════════════════════════════════════════════════
 PHASE SCOUT
 ════════════════════════════════════════════════════════════════════════
 
-1. READ the four sources, and of `tracks/scouting/AUTHORING.md` §5 (the scoring
+1. READ the five sources, and of `tracks/scouting/AUTHORING.md` §5 (the scoring
    contract) and §6 (the `Papers scanned:` line) — the rest of the contract
    is the report's form, which WRITE reads.
 2. RETRIEVE — the two passes under RETRIEVAL below. Each drops a candidate

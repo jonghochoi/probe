@@ -52,6 +52,15 @@ def harvest_decisions() -> dict[str, tuple[int, str]]:
     return out
 
 
+def recorded_pillars() -> set[str]:
+    """The pillars whose file lists no `Threads:` — their threads are the
+    rewrites' `asks:` lines and nothing else (`context/SETUP.md` §1), so every
+    rewrite filed under one has to carry them."""
+    return {path.stem for path in (REPO_ROOT / "context").glob("P*.md")
+            if _PILLAR_FILE.match(path.name)
+            and "Threads:" not in path.read_text(encoding="utf-8")}
+
+
 _RETIRED_LINE = re.compile(r"^Retired:(.*)$", re.MULTILINE)
 _CODE = re.compile(r"\bD\d[A-Z]{2}\b")
 

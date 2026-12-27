@@ -22,7 +22,7 @@
 
 **Update protocol**
 - Purpose / Scope of work: change only with deliberate review (semantic shift, not phrasing)
-- Pillars: structure stable; the open questions and their threads evolve as evidence accumulates
+- Pillars: structure stable; the open questions evolve as evidence accumulates
 
 **Output formatting & authoring rules**
 Output format is one contract per track — `tracks/scouting/AUTHORING.md`, `tracks/analysis/AUTHORING.md`, `tracks/comparison/AUTHORING.md`. The agent reads its track's contract before producing any output. Do not duplicate formatting rules here; edit the contract instead.
@@ -36,7 +36,7 @@ Output format is one contract per track — `tracks/scouting/AUTHORING.md`, `tra
 This document serves *two coupled functions*:
 
 1. **Filter (outward)** — enables the retrieval agent and collaborators to surface external content (papers, methods, ideas) that bears on the pillars' open questions, and to set the rest aside. Requires signal-density and structured fields.
-2. **Anchor (inward)** — keeps the open questions each pillar asks and the threads followed on each. Counters drift when external noise (trends, hype) pulls: a paper is read for what it adds to a question, not for whether it agrees with an answer.
+2. **Anchor (inward)** — keeps the open questions each pillar asks and what each turns on. Counters drift when external noise (trends, hype) pulls: a paper is read for what it adds to a question, not for whether it agrees with an answer.
 
 **Audience scope**: future-self + AI retrieval agent + future collaborators
 **Question depth**: skeleton (the questions that shape a pillar; not every sub-question)

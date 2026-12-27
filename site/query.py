@@ -14,6 +14,7 @@ one JSON object per line, the same keys on every line of one command.
     python3 site/query.py outline <id|alias|slug>
     python3 site/query.py section <id|alias|slug> (--act 1-4 | --match "Flow Matching")
     python3 site/query.py decision <D#>
+    python3 site/query.py threads <P#>
     python3 site/query.py tracked <P#> [--seeds]
     python3 site/query.py pairs [--with <id|alias>] [--by score|contrast] [--limit 20]
     python3 site/query.py proofread [--by tag|rule|lens] [--min 2]
@@ -210,6 +211,15 @@ def cmd_section(cat: dict, a, by_id: dict) -> None:
     sys.stdout.write(text)
 
 
+def asks_on(code: str, papers: list) -> list[tuple]:
+    """(ask, paper) for every `asks:` line on one question — a comparison
+    before a change before a part used as found."""
+    rank = list(corpus.ASK_VERBS)
+    return sorted(((ask, p) for p in papers for ask in p.asks
+                   if ask.code == code and ask.verb in rank),
+                  key=lambda t: rank.index(t[0].verb))
+
+
 def cmd_decision(a) -> None:
     """The papers on one question — what each does to it, then who only cites it.
 
@@ -227,10 +237,7 @@ def cmd_decision(a) -> None:
     retired = code in retired_decisions()
     owner, title = harvest_decisions().get(code, (None, ""))
     pillar = "retired" if retired or owner is None else f"P{owner}"
-    rank = list(corpus.ASK_VERBS)
-    asked = sorted(((ask, p) for p in citing for ask in p.asks
-                    if ask.code == code and ask.verb in rank),
-                   key=lambda t: rank.index(t[0].verb))
+    asked = asks_on(code, citing)
     rows = [[p.stem, p.alias or p.title, ask.verb, ask.what, ask.evidence]
             for ask, p in asked]
     recorded = {p.stem for _, p in asked}
@@ -243,6 +250,30 @@ def cmd_decision(a) -> None:
     print(f"# {code} (retired — context/MASTER.md)" if retired
           else f"# {code} ({pillar}) {title}")
     emit(rows, False, [])
+
+
+def cmd_threads(a) -> None:
+    """Every question of one pillar, each with the `asks:` lines on it.
+
+    The rows under a question are the ways of answering it the corpus has
+    followed. A question no rewrite records anything on prints its heading alone.
+    """
+    pillar = a.pillar.upper()
+    if pillar not in corpus.PILLAR_NAMES:
+        sys.exit(f"query: no pillar {pillar} — {', '.join(corpus.PILLAR_NAMES)}")
+    papers, _ = corpus.discover()
+    papers.sort(key=lambda p: p.order_key, reverse=True)
+    for code, (owner, title) in harvest_decisions().items():
+        if f"P{owner}" != pillar:
+            continue
+        rows = [[p.stem, p.alias or p.title, ask.verb, ask.what, ask.evidence]
+                for ask, p in asks_on(code, papers)]
+        if a.json:
+            emit([[code, pillar, title, *row] for row in rows], True,
+                 ["decision", "pillar", "title", "id", "name", "verb", "what", "evidence"])
+            continue
+        print(f"# {code} ({pillar}) {title}")
+        emit(rows, False, [])
 
 
 def cmd_tracked(a) -> None:
@@ -418,6 +449,8 @@ def main() -> int:
     g.add_argument("--match", help="a substring of any H2–H4 heading; every hit prints")
     p = command("decision", "an open question: what each paper does to it, then the rewrites that only cite it")
     p.add_argument("code")
+    p = command("threads", "a pillar's questions, each with what every rewrite does to it")
+    p.add_argument("pillar")
     p = command("tracked", "a pillar's tracked rewrites, newest first; the first are its seeds")
     p.add_argument("pillar")
     p.add_argument("--seeds", action="store_true", help="the seeds alone")
@@ -435,6 +468,9 @@ def main() -> int:
 
     if a.cmd == "tracked":
         cmd_tracked(a)
+        return 0
+    if a.cmd == "threads":
+        cmd_threads(a)
         return 0
     if a.cmd == "decision":
         cmd_decision(a)

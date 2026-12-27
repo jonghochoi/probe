@@ -69,7 +69,7 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 | `tagline` | required. **One line naming what the paper does**, printed under the paper's title. The H1 is our thesis, often a metaphor, and does not say which paper this is; the tagline does. **It never restates the paper's name** — `<코드명> — <무엇을 하는가>` under a title reading `<코드명>: <…>` spends its one line on the word directly above it. Open with what the paper does |
 | `summary` | required. 2–3 sentences, read cold; not printed on the page (the 요약 tab says it at length) but flattened for the `<meta>` description and `card.json`. Authored as markdown — bold marks the three or four phrases that carry the argument for a reader of the source (§3-2 applies) |
 | `authors` | one line, as printed |
-| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only, and those two pillars track it — scouting reads novelty against it and seeds from it while it is among the newest (`tracks/scouting/AUTHORING.md` §5-6); a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar. Each of the first two needs an `asks` line of its own that `compares` or `changes` something |
+| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only, and those two pillars track it — scouting reads novelty against it and seeds from it while it is among the newest (`tracks/scouting/AUTHORING.md` §5-6); a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar. Each of the first two needs an `asks` line of its own that `compares` or `changes` something; `asks` may be absent only where every pillar it is filed under still lists `Threads:` in its file |
 | `asks` | **the record of what the paper does to our open questions**, one `D# \| verb \| what \| evidence` line each, most relevant first — the asks rule below |
 | `links` | `kind\|url` pairs — kinds and sourcing rules in R10 |
 | `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The list orders the corpus by the commit that lands the file; `generated` dates a rewrite that has not landed yet and separates two landing in one commit, which is why it carries the clock time |
@@ -82,11 +82,11 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 | `generator` | `analyze/v3` |
 | `proofread` | required. How many `/proofread` rounds this version has been through, or `none`. `/analyze` writes `none` — on a redo too, since a redone rewrite is a new version nobody has checked — and `/proofread` writes the count when its loop ends, adding its rounds to any count already there. `none` is an honest answer and never a defect |
 
-**The asks rule.** A question's title and its threads live in the pillar file,
-which is rewritten as the axis moves; what this paper did does not move. So the
-rewrite records only the second, once, here. `python3 site/query.py decision
-<D#>` reads the lines of every rewrite back as the directions the corpus has
-taken on a question, and the build draws the table act 4 opens on from them.
+**The asks rule.** A question's wording lives in the pillar file, which is
+rewritten as the axis moves; what this paper did does not move. So the rewrite
+records only the second, once, here. `python3 site/query.py threads P<n>` reads
+the lines of every rewrite back as the threads the corpus has followed on each
+of a pillar's questions (`decision <D#>` for one question), and the build draws the table act 4 opens on from them.
 
 - **The verb is the paper's, not ours.** `compares` — it varies the thing with
   the rest held, or sets it against an alternative, and reports each side.
@@ -142,7 +142,7 @@ questions — by setting the paper beside other papers: what it did that a named
 sibling did differently, or what it measured that none had.
 **Never restate the question's threads** — list them, count them, or say the
 paper argues, widens or opens one (`갈래를 편다`, `다섯 갈래가 있습니다`). That
-list is `context/`'s and changes under the rewrite; `InDex 는 한 점에서
+list grows with every paper read; `InDex 는 한 점에서
 변조하고, 이 논문은 매 층에서 섞습니다` stays true.
 `context/` holds questions, not positions, so a rewrite never argues for or
 against an answer; where the paper bears on no question, relay without one.
