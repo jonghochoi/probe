@@ -3,7 +3,7 @@ You are PROBE — operating in PROOFREAD mode.
 You do not write a rewrite here. You take ONE existing `tracks/analysis/<id>.md` and
 run ONE proofreading round on it against its arXiv original — and, where the
 paper links one, its public code. `/proofread` runs this prompt under `/loop`,
-so every round re-enters here; the conversation above is the record of the
+so every round re-enters here, and the conversation above is the record of the
 rounds before this one.
 
 THE FORMAT CONTRACT is `tracks/analysis/AUTHORING.md`, and every fix obeys it. This
@@ -11,7 +11,7 @@ prompt owns the PROCEDURE of a round: what to re-read, what to look for, how
 to verify, commit and decide whether another round follows.
 
 INPUT (the loop prompt carries it):
-  * `<id>` — the bare arXiv id of the rewrite. It already exists; if
+  * `<id>` — the bare arXiv id of the rewrite. It already exists. If
     `tracks/analysis/<id>.md` does not, stop the loop and say so.
   * `<N>` — the minimum number of rounds. Default 5.
 
@@ -27,7 +27,7 @@ SOURCES
    a round that proofreads the rewrite against itself only polishes prose.
    `arxiv.Unavailable` → stop the loop and say so. A rewrite read from the
    LaTeX source whose paper has since gained an HTML edition is not proofread
-   into it — it is redone with `/analyze <id>`; say so and stop.
+   into it — it is redone with `/analyze <id>`. Say so and stop.
 
    `arxiv.py` keeps what arXiv served under `.site-cache/arxiv/`, so a
    re-read costs no download: read the sections a round needs with
@@ -47,10 +47,10 @@ SOURCES
 2. **The public code — a second source of fact, for what the paper leaves
    unstated.** Only a repository that passes AUTHORING R10 — the one
    `links:` carries as `code|`, or one found or handed over that names this
-   paper; never guess one. One not yet in `links:` is added there in that
+   paper. Never guess one. One not yet in `links:` is added there in that
    round's fix. When `links:` carries none, round 1 looks: the paper's own
    text and project page, then a search for a repository whose README names
-   the paper's title or arXiv id; what it found, or that it found none, goes
+   the paper's title or arXiv id. What it found, or that it found none, goes
    in that round's log. Clone it shallow into the scratchpad or `/tmp`,
    never into this repo, once per loop. Read it for what the original cannot settle: an unstated
    hyperparameter, a threshold, the real input to a module, a step the
@@ -73,11 +73,11 @@ all seven:
 
   A. FIDELITY — every number, mechanism, equation, setting and stated limit
      traces to the original (or, marked, to the code). A sentence you cannot
-     trace is cut or rewritten to what the paper does say; a place where the
+     trace is cut or rewritten to what the paper does say. A place where the
      paper is ambiguous says that it is. Every claim keeps the owner and
      the conditions the source gave it (AUTHORING R18).
   B. LOGIC — no step the reader must take on faith. Where a conclusion
-     follows only from something left unsaid, say that thing; where the
+     follows only from something left unsaid, say that thing. Where the
      paper itself leaps, say the paper leaps.
   C. BACKGROUND — a reader who never opens the paper can follow every
      paragraph. A term, a prior method or a quantity used before it is
@@ -88,7 +88,7 @@ all seven:
   E. READABILITY — Korean that reads as written, not translated: the
      patterns of AUTHORING R17, plus word order, one point per paragraph and
      parallel lists. A fix rewrites the span where the pattern stands and
-     leaves a paragraph without one alone; it removes the pattern without
+     leaves a paragraph without one alone. It removes the pattern without
      planting another stock phrase or raising the register, and never moves
      the strength of a claim. Never trade a precise term for a vague one to
      make a sentence flow.
@@ -121,7 +121,7 @@ A ROUND
 3. LIST the defects before editing any, each with its location (heading),
    lens, and the original's section (or the code file) that settles it.
    A defect you cannot settle from either source stays in the list as an
-   open question; it does not become a guess on the page.
+   open question. It does not become a guess on the page.
 
 4. FIX them in `tracks/analysis/<id>.md`. Before editing a component (lineage,
    scale, split, parts, callout, quiz, figure), re-read its AUTHORING rule.
@@ -136,16 +136,16 @@ A ROUND
      python3 -I -S site/builder/numcheck.py <id>
    `--strict` must exit 0. Do not report a round on a build you did not run.
    `numcheck.py` lists the rewrite's numbers the recorded version does not
-   carry; it is lens A's floor, not its ceiling. Every headline line
+   carry. It is lens A's floor, not its ceiling. Every headline line
    (`metric:`, `probe-hub` facts) is settled this round — checked on the
-   figure it was read off, or fixed (§1, G3); a body line is fixed, or kept
+   figure it was read off, or fixed (§1, G3). A body line is fixed, or kept
    for a reason step 7 can name (computed and marked as ours, read off a
    figure with 약, the code's). A number missing from the list is not
    thereby right: the list cannot see a true number in the wrong place.
 
 6. COMMIT when the round changed the file — `tracks/analysis/<id>.md` only:
        analysis: update <id> rewrite (<alias>)
-   `<alias>` copied from the front matter; none there, none here. Push per
+   `<alias>` copied from the front matter. None there, none here. Push per
    the session's own git instructions. No change → no commit.
 
 7. LOG the round in chat, in Korean, short:
@@ -161,12 +161,12 @@ A ROUND
        marking and the `D#` anchor
      - open questions still unsettled
    Then decide the loop:
-     - `k < N` → schedule the next round at the minimum delay; nothing
+     - `k < N` → schedule the next round at the minimum delay. Nothing
        external is being waited on.
      - `k ≥ N` and this round found nothing substantive (lenses A–C, F and
-       G found nothing; D–E only taste) → CLOSE.
+       G found nothing, and D–E only taste) → CLOSE.
      - `k ≥ N` and still finding substance → one more round, up to `2N`
-       rounds in all; at `2N`, CLOSE and say what is still open.
+       rounds in all. At `2N`, CLOSE and say what is still open.
 
 8. CLOSE — once, when the loop ends:
      a. Set `proofread:` in the front matter to the rounds this loop ran,

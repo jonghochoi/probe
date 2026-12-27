@@ -1,17 +1,15 @@
 # Writing the Research Context
 
 Operator guide for the human-owned files in `context/` — how a pillar file is
-written and how a pillar is added. A run never reads this guide; the rules a
-run keeps in this folder are `context/CLAUDE.md`.
+written and how a pillar is added. The rules a run keeps in this folder are
+`context/CLAUDE.md`.
 
 ## 1. Open-question entries
 
-A pillar is a set of open questions — what the axis keeps asking and why it
-stays open — not a record of answers. The
-operator's own answers and bets belong in the private method file the
-distinction track reads (`tracks/distinction/templates/MY-METHOD.md`), never in
-`context/`: an answer written into the context turns every paper a run reads
-into evidence for or against it.
+A pillar is a set of open questions, not a record of answers. The operator's
+own answers and bets belong in the private method file
+(`tracks/distinction/templates/MY-METHOD.md`): an answer written into the
+context turns every paper a run reads into evidence for or against it.
 
 Every entry in a `P#.md` Open Questions section has exactly this shape —
 `.github/linters/check-decision-refs.py`,
@@ -24,10 +22,10 @@ parse it:
 ```
 
 1. **The title is the question, in Korean** — the axis popup prints it to a
-   Korean reader. It asks; it never states an answer.
+   Korean reader. It never states an answer.
 2. **The bullet opens with what the question turns on** — one or two
-   sentences on why the axis keeps it open. No evidence or results: those
-   live in the rewrites and comparisons that cite the question.
+   sentences on why the axis keeps it open. Evidence and results live in the
+   rewrites and comparisons that cite the question.
 3. **The threads are read, not kept.** A thread is one way of answering the
    question that the corpus has followed. Each rewrite records what its paper
    does to a question in `asks:` (`tracks/analysis/AUTHORING.md` §1), and
@@ -44,7 +42,7 @@ parse it:
 ## 2. Question ids
 
 `<id>` is `D` + one digit + two letters (`I` and `O` excluded), drawn at random,
-unique across the repo and **opaque** — it carries no pillar and no order;
+unique across the repo and **opaque**: it carries no pillar and no order, and
 ownership comes from the file the question is defined in. An id is never
 re-issued. A question folded into another or dropped goes on
 `context/MASTER.md`'s `Retired:` line, and every citation of it in
@@ -52,13 +50,11 @@ re-issued. A question folded into another or dropped goes on
 the id it folded into in the same change — or dropped, where the question became
 a premise.
 
-Rephrasing a question rewrites the bullet in place; `git log` keeps the old
-wording.
+Rephrasing a question rewrites the bullet in place.
 
 ## 3. The other pillar sections
 
-`context/_TEMPLATE.md` is the skeleton. The shapes inside it every pillar
-keeps the same:
+`context/_TEMPLATE.md` is the skeleton. Every pillar keeps these shapes:
 
 - **Questions** — one line, `**Questions**: <short form> (D<id>), …`, in the
   order §2 of the pillar lists them.
@@ -84,14 +80,14 @@ keeps the same:
 
 Optional: one Korean blockquote, anywhere in the file, whose first line opens
 `> **소개** —`, for a reader of the site. The axis-chip popup prints it above
-the pillar's open questions (`site/builder/decisions.py`); a run does not
+the pillar's open questions (`site/builder/decisions.py`). A run does not
 read it.
 
 ## 5. Adding a pillar
 
-Several surfaces key off the pillar set without updating on their own. Walk
-the list end to end; a half-added pillar silently drops out of the index and
-the lints.
+Several surfaces key off the pillar set without updating on their own, and a
+half-added pillar silently drops out of the index and the lints. Walk the list
+end to end.
 
 - [ ] **Copy `context/_TEMPLATE.md` to `context/P<N>.md`** and fill every
       `<placeholder>`, keeping the section spine and the `[STABLE]` /
@@ -104,7 +100,8 @@ the lints.
       file (`tracks/scouting/SETUP.md` §3).
 - [ ] **Extend the pillar-keyed tooling**: `PILLAR_NAMES` and
       `PILLAR_GLOSS` in `site/builder/corpus.py`, and the `--p<n>` token
-      pair plus its `[data-p]` rules in `site/builder/assets/site.css` — the
-      one source of a pillar's colour. The lints glob the pillar files and
-      need no edit.
+      pair plus its `[data-p]` rules in `site/builder/assets/site.css`. The
+      lints glob the pillar files and need no edit.
+- [ ] **Draw its icon**, `site/builder/assets/pillar-p<n>.svg`, with its
+      `--pic` line in `home.css` (`site/CLAUDE.md`).
 - [ ] **Run `python3 .github/linters/check-doc-links.py`.**

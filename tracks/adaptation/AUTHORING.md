@@ -4,7 +4,7 @@ The format contract for what `/adapt` writes: one kit per paper — a slide
 deck, an infographic, an audio overview or a mind map that NotebookLM draws
 from one rewrite, with the brief that was sent and a check note that grades
 every drawn page against the original. `.claude/prompts/adapt.txt` owns the
-procedure and defers to this file for what the kit must look like;
+procedure and defers to this file for what the kit must look like.
 `tracks/adaptation/SETUP.md` owns the account, the CLI and the folder. Edit this
 file first, then the prompt, then the lint.
 
@@ -65,18 +65,18 @@ Each `##` is a kind exactly as the NotebookLM CLI names it — `slide-deck`,
 kind's prompt, verbatim. The body:
 
 - asks for Korean and names the reader — a researcher working in the scope
-  `context/MASTER.md` §2 sets;
-- follows the rewrite's thesis and its four acts, in order;
+  `context/MASTER.md` §2 sets.
+- follows the rewrite's thesis and its four acts, in order.
 - gives the numbers the rewrite's 요약 cards carry, with their units, and
-  asks that no other number be stated;
+  asks that no other number be stated.
 - leaves the pictures to NotebookLM — its own illustrations, scenes and
   metaphors carry the deck, and nothing points at the original's figure
   numbers, because a reader who needs the original's figures reads the
   original — but asks that a drawn mechanism follow the paper's own steps
   and arrows, and that no shape's size, length or position stand for a
-  quantity — a bubble, a bar, an axis — so the numbers stand as text;
+  quantity — a bubble, a bar, an axis — so the numbers stand as text.
 - asks that each claim keep the original's strength: its hedges stay ("개선
-  여지", not "취약"), and no word of degree ("급락", "수직 하락") is added;
+  여지", not "취약"), and no word of degree ("급락", "수직 하락") is added.
 - closes on the paper's own stated limits and the `D#` its act 4 argues
   with, each `D#` beside the paper's fact that bears on it and no reading
   of ours added to it.
@@ -137,13 +137,13 @@ of it>"`, as `tracks/distinction/AUTHORING.md` §4 defines it.
 
 | What | Cap | Why |
 |---|---|---|
-| Brief per kind | 2,000 characters | NotebookLM follows a short instruction; a longer one restates the rewrite it already holds as a source |
+| Brief per kind | 2,000 characters | NotebookLM follows a short instruction. A longer one restates the rewrite it already holds as a source |
 | Revision passes on the slides | 1 | what one pass does not fix is the operator's to judge, under `4 남은 오류` |
 
 ## 6. Enforcement
 
 `.github/linters/check-adaptation-format.py` reads the folder (`PROBE_ADAPT_DIR`, or
-a path argument); its docstring lists what it checks, by section. It is the
+a path argument). Its docstring lists what it checks, by section. It is the
 routine's own gate, run before a brief is sent and before the check note is
 final, and in no workflow, because what it checks is in no checkout.
 

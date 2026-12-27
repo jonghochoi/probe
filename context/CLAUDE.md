@@ -15,7 +15,7 @@ live in the private method file (`tracks/distinction/templates/MY-METHOD.md`), s
 run reads a paper as evidence for or against a position.
 
 The Scope, Anti-topics and Open Questions are **owned by the relevant
-`P#.md`**; `MASTER.md` holds only what crosses pillars — Purpose, Long-term
+`P#.md`**. `MASTER.md` holds only what crosses pillars — Purpose, Long-term
 Context, the pillar overview, Venue, Cross-pollination. A proposal names the
 file that owns what it would change. What a pillar tracks is not context: it
 is the rewrites filed under it, so a proposal to track a paper is a proposal

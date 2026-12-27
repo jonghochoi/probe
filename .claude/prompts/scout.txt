@@ -45,7 +45,7 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
      python3 -c 'import datetime as d,sys;e=d.date.fromisoformat(sys.argv[2]);r=d.date.fromisoformat(sys.argv[1]);n=(r-e).days//14;s=e+d.timedelta(14*n);print("ABCD"[n%4],s,s+d.timedelta(13))' <run date> <the anchor date context/MASTER.md §5 names>
                                            → the 🌱 slot: letter, first day, last day,
                                              and §5 names the letter's field
-   The run date is every filename and the commit subject; never re-derive
+   The run date is every filename and the commit subject. Never re-derive
    it. Every Bash call is a fresh shell, so a variable set in one call is
    empty in the next: begin each call that uses the run directory with
    `RUN=/tmp/probe-scout/<run date>;`, and hand it to every agent as that
@@ -63,7 +63,7 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
    are agent <i> of <k>: wait <i×20> seconds before your first network call,
    inside that same Bash call." The stagger and the shared `$RUN/arxiv/`
    cache space the agents' arXiv calls. Each leaves
-   `$RUN/P<n>.candidates.json`; when all have returned, a pillar with no file
+   `$RUN/P<n>.candidates.json`. When all have returned, a pillar with no file
    there is FAILED, with its agent's error verbatim, and the run goes on.
 
 3. JUDGE — once, over every candidate id in every `$RUN/P*.candidates.json`:
@@ -73,13 +73,13 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
    AUTHORING §5 and write `$RUN/P<n>.plan.json`:
      · the surfaced papers (the §5-1 gate), ranked per §5-3 — the first
        three are 🥇 🥈 🥉, the rest 📋 rows, after §5-3's exploration
-       slot, which reads each candidate's `source`; a 🥉 the slot placed
-       carries `"explore": true`, and only that one;
+       slot, which reads each candidate's `source`. A 🥉 the slot placed
+       carries `"explore": true`, and only that one.
      · the 🌱 pick, when the pillar agent proposed one and it clears the 🌱
-       gate (§5-1) — one that does not is printed nowhere;
-     · the 🔍 rows per AUTHORING §5-5;
+       gate (§5-1) — one that does not is printed nowhere.
+     · the 🔍 rows per AUTHORING §5-5.
      · the filter count for 🔄 — `dropped` plus what this step drops, by
-       reason;
+       reason.
      · for every listed paper, its five scores, M, Real and Repro taken from
        `judged.json` unchanged.
    The plan is arithmetic over scores already given. It re-scores nothing.
@@ -103,7 +103,7 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
 8. CHECK —
      python3 .github/linters/check-scouting-format.py tracks/scouting/runs/<date>.md tracks/scouting/P*/<date>.md
    FIX THE FILE, never the linter: a report-level fix goes back to its
-   pillar agent; a run-file fix is yours. If the linter itself cannot run,
+   pillar agent, and a run-file fix is yours. If the linter itself cannot run,
    say so verbatim in the commit body and continue.
 
 9. COMMIT AND PUSH — per GIT below. Before committing, confirm every
@@ -118,8 +118,8 @@ GIT — the master only
 Commit and push per `.claude/prompts/push-main.txt`:
 
 - Paths: `tracks/scouting/runs/<run date>.md tracks/scouting/P*/<run date>.md`.
-- Subject: `scout: report <run date> (<pillars written, e.g. P0 P1 P3>)`;
-  a failed pillar is named in the body with its error.
+- Subject: `scout: report <run date> (<pillars written, e.g. P0 P1 P3>)`.
+  A failed pillar is named in the body with its error.
 - Body: the S2 line, the run's Semantic Scholar traffic from the gate's log:
     awk '$2=="FAIL"{last[$3]="FAIL";next}{a++;last[$3]=$2}$2==429{r++}END{for(u in last)if(last[u]=="FAIL")f++;printf "S2: %d attempts, %d HTTP 429, %d failed\n",a,r,f+0}' /tmp/probe-scout/<date>/s2.log
   With no log — no pillar reached Semantic Scholar — it is `S2: no calls`.

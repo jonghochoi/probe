@@ -4,7 +4,7 @@ One run reads the official site of every venue `context/EVENTS.md` follows
 and brings that file's dates table in line with what those sites state: a
 date a site states and the table lacks is added, a date the site has moved is
 corrected, and a row whose end has passed is dropped. The run lands as at most
-ONE commit, straight to `main`; a run that finds nothing to change commits
+ONE commit, straight to `main`, and a run that finds nothing to change commits
 nothing. The reading site's first screen counts down to these rows.
 
 This is the one mode that writes into `context/`, and it writes ONE file:
@@ -58,7 +58,7 @@ THE RUN
    that carry dates — important dates, call for papers, the conference
    program or venue — on the hosts the source rule allows, and to the next
    edition's site when the current edition has ended. Read the HTML for the
-   dates; a PDF linked from the site is a source too.
+   dates. A PDF linked from the site is a source too.
    - The session's network allowlist refuses a host in one of two ways:
      `HTTP 403` with `x-deny-reason: host_not_allowed`, or the proxy
      refusing the tunnel itself — curl exits 56 with `CONNECT tunnel
@@ -70,10 +70,10 @@ THE RUN
      edition site not yet live, a 5xx. That is not a host to add.
    - LOOK AHEAD for every venue whose listed edition has ended, or ends
      within 60 days: the next edition's site is the one the routine will
-     need. Take its host from a link on the listed page; failing that, try
+     need. Take its host from a link on the listed page. Failing that, try
      the listed host with its year raised by one (`2027.ieee-icra.org` →
      `2028.ieee-icra.org`), once. A host refused by the allowlist is
-     recorded as `ahead: <host>`; one that does not exist yet is nothing.
+     recorded as `ahead: <host>`, and one that does not exist yet is nothing.
    - Any other failure after one retry: record `unreachable: <url> <code>`
      and go on. A venue you could not read keeps its rows untouched.
 
@@ -95,16 +95,16 @@ THE RUN
      the journal, stays out. A venue whose `범위` is `전체` is followed for
      every date of the three kinds.
    - A row of a venue you read that its site no longer states (a date
-     withdrawn, not moved) stays — say so in the report; a person decides.
+     withdrawn, not moved) stays — say so in the report. A person decides.
    - Rows of a venue that is not in the venues table were added by hand:
      never edit them.
    Then, for every row in the table: `끝` before the run date → drop it.
    Keep the table sorted by `시작`, then `끝`.
    - The venues table's link moves only when the listed page itself links
      to the next edition's site and the listed edition has ended. Its host
-     must be fetchable; if it is blocked, record it and still move the link.
+     must be fetchable. If it is blocked, record it and still move the link.
    - The hosts-to-allow table: a `blocked:` host is a row with 이유 `막힘`,
-     an `ahead:` host one with 이유 `다음 회차`; 처음 본 날 is the run date
+     an `ahead:` host one with 이유 `다음 회차`. 처음 본 날 is the run date
      the first time, and kept after. A listed host the allowlist let through
      this run is dropped, whatever the site then answered. A row is never
      re-dated, so the table says how long a host has waited.
@@ -134,8 +134,8 @@ THE RUN
    The first line is always there, with the counts the commit subject
    carries. Every other line is one per item, in that order, and appears only
    when there is one: a host-to-add line for each row of the hosts-to-allow
-   table, newest first; the added, corrected and dropped rows; a row whose
-   site no longer states its date; and each `unreachable:`. A run with
+   table, newest first, then the added, corrected and dropped rows, then a row
+   whose site no longer states its date, then each `unreachable:`. A run with
    nothing to change and nothing for the operator to do is the first line
    alone, `추가 0 · 수정 0 · 삭제 0`.
 
@@ -148,7 +148,7 @@ Commit and push per `.claude/prompts/push-main.txt`:
 
 - Path: `context/EVENTS.md`.
 - Subject: `events: update <run date> (+<added> -<dropped> ~<corrected>)`,
-  the counts of the body's `+`, `-` and `~` lines; each zero keeps its sign:
+  the counts of the body's `+`, `-` and `~` lines. Each zero keeps its sign:
   `(+0 -0 ~0)`.
 - Body: every change as `+ <name> <시작>–<끝> <출처>`, `- <name>` or
   `~ <name> <old> → <new> <출처>`, then the hosts-to-allow table's rows and

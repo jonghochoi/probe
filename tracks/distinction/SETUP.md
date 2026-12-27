@@ -1,14 +1,14 @@
 # Distinction Routine Setup
 
 Running `/distinguish` on the machine that holds the codebase — by hand first,
-then on a schedule. The scouting routine runs in the cloud and pushes to
-`main`; this one runs **locally** and pushes nothing, because what it reads
-and writes must not be in a repository (`tracks/distinction/AUTHORING.md` §1).
+then on a schedule. It runs **locally** and pushes nothing, because what it
+reads and writes must not be in a repository
+(`tracks/distinction/AUTHORING.md` §1).
 
 | | Distinction routine |
 |---|---|
-| **Where** | A Linux machine with the codebase on disk — a workstation or server that stays on, or one that is not, with a timer that runs a missed job at the next boot |
-| **Durable asset** | `.claude/prompts/distinguish.txt` and `tracks/distinction/run-distinguish.sh` in the checkout. The schedule runs `git pull` first, so a merged change to either reaches the next run with nothing to re-paste |
+| **Where** | A Linux machine with the codebase on disk |
+| **Durable asset** | `.claude/prompts/distinguish.txt` and `tracks/distinction/run-distinguish.sh` in the checkout. The schedule pulls first, so a merged change to either reaches the next run |
 | **Reads** | The checkout (`context/`, `tracks/analysis/` through `site/query.py`) and the private folder (§2) |
 | **Writes** | The private folder only. No commit, no PR, no site |
 
@@ -16,17 +16,16 @@ and writes must not be in a repository (`tracks/distinction/AUTHORING.md` §1).
 
 | Item | Note |
 |---|---|
-| Claude Code CLI on the machine, logged in | `claude --version` prints; `claude -p "say ok"` answers without a prompt |
+| Claude Code CLI on the machine, logged in | `claude -p "say ok"` answers without a prompt |
 | `python3` | `site/query.py` and the lint are standard library only |
-| A checkout of this repository | Kept current by the schedule's `git pull`; `/distinguish` runs from its root |
+| A checkout of this repository | `/distinguish` runs from its root |
 | The codebase | On the same disk, at a path the private folder points at (§2-4) |
 
 ## 2. The private folder
 
 One folder **outside the checkout** — `~/probe-private` in every example here
-— named by the environment variable `PROBE_PRIVATE_DIR`. Outside, because a
-folder inside the checkout is one `git add -A` away from the public remote
-even when `.gitignore` lists it.
+— named by the environment variable `PROBE_PRIVATE_DIR`. Inside the checkout
+it would be one `git add -A` away from the public remote.
 
 ```
 $PROBE_PRIVATE_DIR/
@@ -42,9 +41,9 @@ $PROBE_PRIVATE_DIR/
   .scratch/        the run's working files           the routine writes
 ```
 
-The two human-written files start from `tracks/distinction/templates/BASKET.md` and
-`tracks/distinction/templates/MY-METHOD.md`. Both are read-only to the routine, as
-`context/` is: a change it wants arrives under 제안 in the run's report.
+`BASKET.md` and `MY-METHOD.md` start from the skeletons in
+`tracks/distinction/templates/`. Both are read-only to the routine: a change
+it wants arrives under 제안 in the run's report.
 
 ### 2-1. `BASKET.md`
 
@@ -59,21 +58,19 @@ One table, one paper per row.
 | `status` | `active` read every run · `parked` kept, not read · `graduated` carried into the paper, kept for the record |
 | `note` | why it is here, one line |
 
-At most 12 `active` rows (`tracks/distinction/AUTHORING.md` §5). The routine never
-adds a row: a new paper it finds citing a basket paper is a candidate under
-제안, and whether it enters is yours.
+At most 12 `active` rows (`tracks/distinction/AUTHORING.md` §5). A new paper
+the routine finds citing a basket paper is a candidate under 제안, and whether
+it enters is yours.
 
 ### 2-2. `MY-METHOD.md`
 
-The private counterpart of `context/MASTER.md`. MASTER and the pillar files
-hold no bet; the stance — which default limits dexterity, and what the
-method bets on — is §0 here. The spine,
-which the lint reads:
+The private counterpart of `context/MASTER.md`, and the only place the stance
+is written. The spine, which the lint reads:
 
 ```
 # METHOD — <working title>
 name: <short name>                    what every output calls this method
-code: <absolute path>                 optional; else the `code` symlink
+code: <absolute path>                 optional — else the `code` symlink
 
 ## 0. 문제의식                        the stance and the bet — none of it public
 ## 1. 주장                            #### [C<n>] <title> + one bullet each
@@ -84,20 +81,17 @@ code: <absolute path>                 optional; else the `code` symlink
 ## 6. 외부 발화 금지                  literal strings no output may carry
 ```
 
-A claim is one `####` heading and one bullet, like an open-question entry
-(`context/SETUP.md` §1): `#### [C1] <title>` then the claim, its 반증 조건 and
-the `D#` — the open question — it answers. The pillar files keep the
-questions; the operator's answers to them live here and nowhere public. Three to five claims is the working range — the
-scoreboard has one row per claim, and more rows than the basket can fill leaves
-cells empty, while fewer blurs the differences the versus note needs.
+A claim is one heading, `#### [C1] <title>`, and one bullet: the claim, its
+반증 조건 and the `D#` — the open question — it answers. Three to five claims
+is the working range. The scoreboard has one row per claim, so more leaves
+cells empty and fewer blurs the differences the versus note needs.
 
 ### 2-3. `CODEMAP.md` and `codemap.sh`
 
-The routine reads the codebase through a digest, not whole: a repository does
-not fit a context window, and the versus note's code anchors have to be lines that
-exist. `codemap.sh` is yours — it lives in the private folder, is run by the
-routine at the start of every run, and must write `CODEMAP.md` next to itself.
-What it writes is the contract:
+The routine reads the codebase through a digest, because a repository does not
+fit a context window and the versus note's code anchors have to be lines that
+exist. `codemap.sh` is yours. The routine runs it at the start of every run,
+and it must write `CODEMAP.md` next to itself, in these sections:
 
 | Section of `CODEMAP.md` | Holds | Every entry carries |
 |---|---|---|
@@ -106,18 +100,15 @@ What it writes is the contract:
 | `## Entry points` | the classes and functions a versus note would name — signature and docstring first line | `path:line` |
 | `## Results` | the current numbers, from the experiment logs, as a table | the run or log the row comes from |
 
-Run with no arguments, `codemap.sh` digests the code `MY-METHOD.md` describes
-into `CODEMAP.md`. `--code` also calls it as `codemap.sh <scope> <out>`:
-`<scope>` is a bare name (`[a-z0-9_]+`) the script maps to a part of the
-codebase — which part is the script's alone, and no file in the checkout
-names it — and `<out>` is where the digest of that part goes, in the same
-four sections. A scope the script does not know exits non-zero and writes
-nothing, which stops the run.
+With no arguments, `codemap.sh` digests the code `MY-METHOD.md` describes.
+`--code` calls it as `codemap.sh <scope> <out>`: `<scope>` is a bare name
+(`[a-z0-9_]+`) the script maps to a part of the codebase, and `<out>` is where
+that part's digest goes, in the same four sections. Which part a scope means
+is the script's alone, and no file in the checkout names it. A scope the
+script does not know exits non-zero and writes nothing, which stops the run.
 
-A digest that lists a key without its file gives the versus note nothing to cite
-(`tracks/distinction/AUTHORING.md` §4). With no `codemap.sh` the routine reads the
-`CODEMAP.md` it finds and notes its age in the report; with no `CODEMAP.md`
-either, it stops.
+With no `codemap.sh` the routine reads the `CODEMAP.md` it finds and notes its
+age in the report. With neither, it stops.
 
 ### 2-4. `code`
 
@@ -127,9 +118,21 @@ only to `grep` for an anchor the digest lacks, never to read a directory.
 
 ### 2-5. `PROBE_PRIVATE_DIR`
 
-Set by the scheduler entry (§4), or exported by hand before a session.
-The prompt's first step stops when it is unset or names no `BASKET.md`, so the
+Set by the scheduler entry (§4), or exported by hand before a session. The
+prompt's first step stops when it is unset or names no `BASKET.md`, so the
 routine cannot run in a cloud session by mistake.
+
+### 2-6. Keeping its history
+
+The folder may be a git repository of its own. Its `.gitignore` lists
+`runs/distinguish.log`, `.scratch/`, `CODEMAP.md` and `code`, and its commits
+take one of two subjects, which `.github/linters/check-commit-style.py`
+accepts:
+
+```
+run: record YYYY-MM-DD                          # what one run date wrote
+versus: add <arxiv-id> × <scope> (<alias>)      # one code note, `update` when redone
+```
 
 ## 3. By hand
 
@@ -146,41 +149,35 @@ claude --add-dir "$PROBE_PRIVATE_DIR"
 /distinguish <alias> --code <scope>   # one paper against one code scope
 ```
 
-Each versus note, report and code note has a page drawn from its Markdown
-(`tracks/distinction/AUTHORING.md` §3-6). After editing one by hand, draw them
-again:
+`--add-dir` is what lets the session write outside the checkout. After editing
+a document by hand, draw the HTML pages again:
 
 ```bash
 python3 tracks/distinction/render-distinction.py # every page in $PROBE_PRIVATE_DIR
 ```
 
-`--add-dir` is what lets the session write outside the checkout. The first
-run is `--all`, with two or three active rows and the `MY-METHOD.md` sections 1
-and 4 written with care: those two sections are what the versus note argues with,
-and the first versus notes are what the rules in `tracks/distinction/AUTHORING.md` are
-tightened against.
+The first run is `--all`, with two or three active rows and `MY-METHOD.md` §1
+and §4 written with care, since those two sections are what the versus note
+argues with.
 
 ## 4. The schedule
 
-The scheduler calls `tracks/distinction/run-distinguish.sh` in the checkout. The
-script finds the checkout from its own path, appends everything it prints to
-`$PROBE_PRIVATE_DIR/runs/distinguish.log`, stops unless the checkout is on
-`main`, pulls, and runs `/distinguish` in delta mode with `claude -p` — which also
-audits half the active versus notes (prompt step 7).
+The scheduler calls `tracks/distinction/run-distinguish.sh`, which stops
+unless the checkout is on `main`, pulls, and runs `/distinguish` in delta mode
+with `claude -p`. It appends everything it prints to
+`$PROBE_PRIVATE_DIR/runs/distinguish.log`, the place to read a run no one
+watched.
 
-`-p` runs one turn with no one to approve a tool, so the script grants every
-tool the procedure uses up front and nothing it must not — no `git add`,
-`commit` or `push`. The tool list lives in the script alone and reaches the
-schedule through the pull. Check the flag names against `claude --help` on
-the machine before the first scheduled run.
+`-p` has no one to approve a tool, so the script grants every tool the
+procedure uses up front, and no `git add`, `commit` or `push`. Check its flag
+names against `claude --help` on the machine before the first scheduled run.
 
-The scheduler entry is the machine-specific half — it names the checkout,
-sets `PROBE_PRIVATE_DIR`, and puts `claude` on `PATH`, which a scheduled job
-does not inherit from the login shell. `<days>` and `<hour>` below stand for
-the schedule the operator picks — systemd's weekday list or cron's
-day-of-week field, and an hour of the day. Every versus note is re-read
-within two runs (`tracks/distinction/AUTHORING.md` §5), so the spacing between runs
-sets how long a moved anchor can stand:
+The scheduler entry names the checkout, sets `PROBE_PRIVATE_DIR` and puts
+`claude` on `PATH`, which a scheduled job does not inherit from the login
+shell. `<days>` and `<hour>` are the scheduler's own fields. Every versus note
+is re-read within two runs (`tracks/distinction/AUTHORING.md` §5), so the
+spacing between runs sets how long a moved anchor can stand. Never let two
+runs overlap: both would report against the same previous state.
 
 | Scheduler | Entry |
 |---|---|
@@ -209,29 +206,16 @@ WantedBy=timers.target
 `systemctl --user enable --now distinguish.timer` starts it, and
 `systemctl --user start distinguish.service` runs it once now. A user timer
 runs only while the user is logged in unless `loginctl enable-linger` is on.
-The log is the place to read a run that no one watched. When the private
-folder is a git repository of its own — the way to keep its history — its
-`.gitignore` lists the log, `.scratch/`, `CODEMAP.md` (regenerated each run)
-and `code`, and its commits take one of two subjects, which
-`.github/linters/check-commit-style.py` reads like this repo's:
-
-```
-run: record YYYY-MM-DD                          # what one run date wrote
-versus: add <arxiv-id> × <scope> (<alias>)      # one code note; `update` when redone
-```
-
-One run at a time: the report reads the previous run's state block, and two
-runs reading the same block write two reports against one baseline.
 
 ## 5. First run
 
 Run `/distinguish --all` by hand (§3) before the schedule, then check:
 
 - [ ] The session stopped at step 0 when `PROBE_PRIVATE_DIR` was unset, and
-      ran when it was set — the guard works.
+      ran when it was set.
 - [ ] `codemap.sh` ran and `CODEMAP.md` carries `path:line` and `cfg:` anchors
-      in every section (§2-3). A digest without them gives the versus note nothing
-      to cite.
+      in every section (§2-3). Without them the versus note has nothing to
+      cite.
 - [ ] `python3 .github/linters/check-distinction-format.py` exits 0 over the folder,
       and the transcript shows it ran before anything was saved.
 - [ ] The transcript shows one verify agent per versus note (prompt step 6), and
@@ -245,7 +229,7 @@ Run `/distinguish --all` by hand (§3) before the schedule, then check:
       run on a later day writes a no-change report, rewrites no versus note, and
       lists the versus notes it audited under `8 감사` with their dates in
       `verified`.
-- [ ] `git status` in the checkout is clean. Nothing the run wrote is there.
+- [ ] `git status` in the checkout is clean.
 
 If a check fails, fix `.claude/prompts/distinguish.txt`, `tracks/distinction/AUTHORING.md`
 or the private files, re-run by hand, and only then let the schedule run.

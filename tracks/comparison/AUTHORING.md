@@ -46,7 +46,7 @@ summary: >
 
 | Key | Rule |
 |---|---|
-| `compares` | 2–3 arXiv ids, **each with a rewrite in `tracks/analysis/`**. Two is a contrast, three is a field; four is a survey and wants a different shape. No duplicates. This list fixes the column order of every `probe-matrix` and the order of the paper cards |
+| `compares` | 2–3 arXiv ids, **each with a rewrite in `tracks/analysis/`**. Two is a contrast and three is a field. Four is a survey and wants a different shape. No duplicates. This list fixes the column order of every `probe-matrix` and the order of the paper cards |
 | `sources` | The arXiv edition actually read, `<id>v<n>`, **one per entry of `compares`, in the same order**. Which version was read is the one fact a comparison cannot recover later |
 | `title` | The comparison's **question**, not a list of the papers' names. The cards below the header already name them |
 | `tagline` | One line: what reading these together tells you |
@@ -58,9 +58,9 @@ summary: >
 | `pillars` | Ours, comma-separated. Which pillars this question sits in |
 | `generated` | `YYYY-MM-DD HH:MM` — the clock as you write |
 | `generator` | Literal `compare/v1` |
-| `summary` | 2–3 sentences read cold. Not printed on the page; it feeds the `<meta>` description and `corpus.json` |
+| `summary` | 2–3 sentences read cold. Not printed on the page. It feeds the `<meta>` description and `corpus.json` |
 
-**Two registers, one thought.** `tagline` is the claim as prose; `stances`
+**Two registers, one thought.** `tagline` is the claim as prose, and `stances`
 and `common` are the same claim as structure — a fork, a branch per paper
 (labelled with its `alias:`, `tracks/analysis/AUTHORING.md` §1) and the trunk for
 what they all accept.
@@ -79,7 +79,7 @@ front matter that is already written. That is the introduction, and the first
 sentence does not repeat it. Each paper keeps one mark (● ▲ ■ in `compares:`
 order) across the page, so the prose names papers by alias and never as "the
 first" or "the left column". Three paragraphs opening "A 는 ~하는
-논문이다" are not a comparison; they are three rewrites' introductions stacked.
+논문이다" are not a comparison. They are three rewrites' introductions stacked.
 Act 1 starts at the question that puts these papers on one table.
 
 ### 2-3. The spine — four acts
@@ -133,7 +133,7 @@ that zoom into one paper are not** — that paper's own page has them.
 | `probe-timeline` | Available | papers that part over time (§3-4) |
 | `probe-term` | Available, **shared vocabulary only** | a term only one paper uses belongs to that paper's panel |
 | `probe-figure` | **Unavailable** | one paper's detail — `probe-figs` shows it beside the others |
-| `probe-eq` | **Unavailable** | a derivation is one paper's detail; inline `` $`x`$ `` carries what an axis needs |
+| `probe-eq` | **Unavailable** | a derivation is one paper's detail, and inline `` $`x`$ `` carries what an axis needs |
 | `probe-quiz` | **Unavailable** | it teaches one paper |
 
 An unavailable fence is **reported and rendered as an error block**, never
@@ -163,7 +163,7 @@ rewrite or drop the axis.
 **Every number, mechanism and stated limitation in a cell is confirmed in the
 arXiv original**, never inherited from a rewrite, and `sources:` records which
 edition it was confirmed against. A number the paper does not give is not in a
-cell; a paper that is ambiguous on an axis gets a cell saying so — that is a
+cell. A paper that is ambiguous on an axis gets a cell saying so — that is a
 finding, and one only a comparison produces.
 
 ### 2-7. What publishes as literal text
@@ -189,18 +189,18 @@ collapse into three summaries sharing a file.
     "cells": [{"of": "<arxiv-id>", "v": "<이 논문의 답>", "note": "<선택 — 한 줄>"}]}]}
 ```
 
-- **3–7 axes.** Fewer than three is a sentence; more than seven is a
+- **3–7 axes.** Fewer than three is a sentence, and more than seven is a
   spreadsheet.
 - Each axis needs `k`, the question it asks.
 - **Each axis needs one cell per compared paper.** `of` must name one of
   `compares:`, with no duplicates and none missing. An axis that fits only two
   papers is reworded until it fits all three, or dropped — that rewording is
   where the comparison happens.
-- `v` is required; `note` is one optional line under it.
+- `v` is required, and `note` is one optional line under it.
 - Cells are placed by `of`, not by position, so they may be written in whatever
   order the axis reads best.
 - A cell is an answer. A paper with nothing on an axis gets a cell saying
-  **what it does instead** — never `해당 없음` or another placeholder; if no
+  **what it does instead** — never `해당 없음` or another placeholder. If no
   such sentence exists, the axis is the wrong one.
 
 Columns run in `compares:` order and their heads link to the rewrites, so the
@@ -213,9 +213,9 @@ cell still carries its `v`:
 
 | `type` | Each cell adds | Drawn as |
 |---|---|---|
-| `stops` | `at` — the index of a stop; the axis adds `stops`, 3–5 names of 16 characters or fewer | a strip of equal-width places, each paper's mark on the one it holds; the sentences fold under it |
+| `stops` | `at` — the index of a stop, and the axis adds `stops`, 3–5 names of 16 characters or fewer | a strip of equal-width places, each paper's mark on the one it holds, and the sentences fold under it |
 | `mark` | `mark` — `●` 한다 · `◐` 일부 · `○` 못 한다 · `–` 원문 언급 없음 | the word with its dot, before the sentence |
-| `measure` | `metric` — what the number measures, 20 characters or fewer | the yardstick on each cell; a paper off the majority's is flagged `다른 잣대`, and a row with no majority says its yardsticks all differ |
+| `measure` | `metric` — what the number measures, 20 characters or fewer | the yardstick on each cell. A paper off the majority's is flagged `다른 잣대`, and a row with no majority says its yardsticks all differ |
 
 ```probe-matrix
 {"k": "정렬을 무엇이 감독하나", "type": "stops",
@@ -226,7 +226,7 @@ cell still carries its `v`:
 
 - **Stops say order, never distance.** Name them from values the compared
   papers actually reach, and use `stops` only when the places have an order a
-  reader would agree with; otherwise the axis is sentences.
+  reader would agree with. Otherwise the axis is sentences.
 - `probes` (optional) marks a place a paper reached **only in an ablation** —
   drawn as its mark hollow, so a stop that was tried and failed does not read
   as one nobody tried.
@@ -252,12 +252,12 @@ mismatched shapes pad out with blank space.
 - `q` — one question, 40 characters or fewer, that every figure answers.
 - `figs` — a figure from **at least two** compared papers, one each. `fig` is
   the figure's id in that paper's own rewrite, which already declares where it
-  lives; the build takes the URL and the original's figure number from there.
-  A figure the rewrite does not carry cannot be shown.
+  lives, and the build takes the URL and the original's figure number from
+  there. A figure the rewrite does not carry cannot be shown.
 - `look` — where in the figure to look, 60 characters or fewer.
 - Pick figures of one kind and similar shape — photographs with photographs,
   diagrams with diagrams — whose text stays legible at the column's width.
-  Look at each figure before choosing it; a figure whose point needs a crop to
+  Look at each figure before choosing it. A figure whose point needs a crop to
   find is the wrong figure.
 
 ### 3-3. `probe-flow` as a map of where each paper acts
@@ -277,7 +277,7 @@ draws a flow, with two keys a comparison adds to a step:
   or fewer, drawn with the paper's mark. A paper acts where it is marked.
 - `blind` is a step **every** paper leaves as it found it — the shared blind
   spot act 2 names, drawn dashed. A step is marked or blind, never both.
-- Write the steps in order; the build places them.
+- Write the steps in order, and the build places them.
 
 ### 3-4. `probe-timeline`
 
@@ -294,24 +294,24 @@ the ruler is checkable against the paper by reading the fence.
            "every": {"at": 1, "label": "<무엇을 매번 읽나>"}}]}
 ```
 
-- `span` is the ruler's length in `unit` (6 characters or fewer); `ticks`
+- `span` is the ruler's length in `unit` (6 characters or fewer). `ticks`
   default to quarters. Every value must lie on the ruler.
 - One row per compared paper, at least two. `label` is what the paper does,
-  12 characters or fewer; `note` one line of 60.
-- A span's `style`: `solid` — the paper does it; `part` — handed over
-  half-made; `faint` — made and thrown away; `over` — a thin layer added on
+  12 characters or fewer, and `note` one line of 60.
+- A span's `style`: `solid` — the paper does it, `part` — handed over
+  half-made, `faint` — made and thrown away, `over` — a thin layer added on
   top. `level` 0–3 stacks a span on its own sub-row, for a paper that redoes
   the same stretch.
 - `every` ticks a row at a fixed period, for a signal read again and again.
 - `cuts` are places every row shares, drawn through the bars and never
-  through the words; `cut_label` (40 characters or fewer) says what they are.
+  through the words. `cut_label` (40 characters or fewer) says what they are.
 - Every value is one the papers state — a number derived from two stated
   values says so in `note`.
 
 ## 4. What the build checks
 
 The full build under `--strict` fails on every fence, width, length and
-source rule above (which module checks which: `site/CLAUDE.md`);
+source rule above (which module checks which: `site/CLAUDE.md`).
 `--check` reads front matter only, so it is not the gate.
 `.github/linters/check-decision-refs.py` checks every `D#` cited.
 

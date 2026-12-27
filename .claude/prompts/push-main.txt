@@ -12,7 +12,7 @@ Three steps, each its OWN Bash call — never chained with `&&`, `;` or a loop:
 
 BOTH PUSHES, EVERY RUN. Step 2 is the persistence and redeploys the site.
 Step 3 re-points the harness's dev branch (`git branch --show-current` names
-it) at the same commit; without it the stop hook sees diverged history and
+it) at the same commit. Without it the stop hook sees diverged history and
 re-prompts. GitHub's `Create a pull request` banner is not a stop signal,
 and this overrides the harness's "push to the specified branch" default.
 Separate calls keep each push judged on its own by the permission check.
@@ -21,7 +21,7 @@ Separate calls keep each push judged on its own by the permission check.
 - A push that fails on a transient network error: retry up to 4 times with
   exponential backoff (2s, 4s, 8s, 16s), each retry its own call.
 - Step 2 rejected as non-fast-forward: `git pull --rebase origin main` and
-  retry, up to 5 times. A rebase conflict: STOP and report it; do not
+  retry, up to 5 times. A rebase conflict: STOP and report it. Do not
   resolve it.
 - Step 3 rejected as non-fast-forward (the rebase moved HEAD): issue it
   again, as its own call, as

@@ -8,7 +8,7 @@ you run no git command, and you never commit.
 Every Bash call is a fresh shell: begin each call that uses the run directory
 with the `RUN=/tmp/probe-scout/<date>;` your instruction gave.
 
-THE FORMAT CONTRACT is `tracks/scouting/AUTHORING.md`; this prompt owns the
+THE FORMAT CONTRACT is `tracks/scouting/AUTHORING.md`. This prompt owns the
 procedure. `context/` is read-only: a paper's tie to a question is its badges
 in the report, never an edit to the source.
 
@@ -17,9 +17,9 @@ in the report, never an edit to the source.
 SOURCES — five, read-only, with DIFFERENT jobs. Do not collapse them.
 ════════════════════════════════════════════════════════════════════════
 
-1. **`context/P<n>.md`** — the axis view and the queries. Read it in full;
-   of `context/MASTER.md` read §4 and §5 alone (below). `## 1. Scope` is the
-   pillar definition, ending in the Anti-topics list — the filter;
+1. **`context/P<n>.md`** — the axis view and the queries. Read it in full,
+   and of `context/MASTER.md` read §4 and §5 alone (below). `## 1. Scope` is the
+   pillar definition, ending in the Anti-topics list — the filter.
    `## 2. Open Questions` — what Relevance is read against, with SOURCE 5.
 
 2. **`tracks/scouting/P<n>/*.md` — this pillar's recent reports**, at three depths:
@@ -47,8 +47,8 @@ SOURCES — five, read-only, with DIFFERENT jobs. Do not collapse them.
    against beside SOURCE 1 (AUTHORING §5-6):
      python3 site/query.py threads P<n>
    Under each question, one row per choice a rewrite records: id, name, verb,
-   what, evidence. A question may also end on a `Threads:` list in SOURCE 1;
-   read both.
+   what, evidence. A question may also end on a `Threads:` list in SOURCE 1.
+   Read both.
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -59,12 +59,12 @@ PHASE SCOUT
    contract) and §6 (the `Papers scanned:` line) — the rest of the contract
    is the report's form, which WRITE reads.
 2. RETRIEVE — the two passes under RETRIEVAL below. Each drops a candidate
-   whose id is in `tracks/analysis/` or in the 14-day id list; the Anti-topics filter what survives, except that the 🌱 proposal
+   whose id is in `tracks/analysis/` or in the 14-day id list. The Anti-topics filter what survives, except that the 🌱 proposal
    is never dropped for being in the slot's field (AUTHORING §5-6).
 3. SCORE Relevance and Novelty only, by the level tables of AUTHORING §5-6
    — the judge scores the other three. `why_R` names the question and
    quotes the words that compare its threads (R3) or argue or open one
-   (R2); `why_N` names the closest tracked paper and quotes what the paper
+   (R2). `why_N` names the closest tracked paper and quotes what the paper
    adds over it. A 3 whose `why_` cannot name both is a 2. Keep a candidate
    when one of R and N is 3 and the other is ≥ 1 — the only ones that can
    surface or near-miss (AUTHORING §5-1, §5-5) — and the 🌱 proposal, whose
@@ -108,7 +108,7 @@ PHASE WRITE
    well, for every 🥇 🥈 🥉 🌱 paper:
      python3 site/builder/arxiv.py <id>          # the section tree
      python3 site/builder/arxiv.py <id> --section <intro anchor>
-   The introduction is usually `S1`; read the tree rather than assume it.
+   The introduction is usually `S1`, but read the tree rather than assume it.
    On `Unavailable` the paper has no HTML edition: brief it from the
    abstract and open (d) with the line AUTHORING §2-2 gives for that case.
 3. LINT
@@ -139,13 +139,13 @@ the cloud where local MCP servers are unreachable. Parse arXiv responses
   One gate call per Bash call, with the Bash tool's timeout at 600000 —
   never in a loop, a pipeline or in parallel. The gate queues the whole
   run's calls, backs off on 429, and skips a call whose output file already
-  holds a body. Exit 1 is a failed call; exit 75 means the queue held the
+  holds a body. Exit 1 is a failed call. Exit 75 means the queue held the
   call past its limit — issue it once more, and a second 75 is a failed
-  call. Pass 1 gives a failed seed ONE late retry (below), a single attempt;
-  nothing else is retried, so no seed costs more than five attempts.
+  call. Pass 1 gives a failed seed ONE late retry (below), a single attempt.
+  Nothing else is retried, so no seed costs more than five attempts.
 
 TWO PASSES, read with the same care — neither outranks the other. Pass 1
-reaches what cites the papers the operator read last; pass 2 reaches what
+reaches what cites the papers the operator read last. Pass 2 reaches what
 cites none of them, which is where a pillar finds what it has not yet
 thought about. A candidate either pass finds is scored by the same tables.
 
@@ -167,7 +167,7 @@ thought about. A candidate either pass finds is scored by the same tables.
      for id in <the pillar's seed ids>; do cat "$RUN/s2/$id.citations.json"; done | jq -r --arg s "$since" '.data[].citingPaper | select((.publicationDate // "") >= $s and .externalIds.ArXiv != null) | [.externalIds.ArXiv, .publicationDate, .title] | @tsv' | sort -u -t "$(printf '\t')" -k1,1 > "$RUN/P<n>.cited.tsv"; wc -l < "$RUN/P<n>.cited.tsv"
    Drop the de-duplicated ids from that file before reading it, then read it
    in slices of at most 250 lines. Rank the titles by semantic relevance to
-   `## 1. Scope` and the open questions, not keyword overlap; a title that
+   `## 1. Scope` and the open questions, not keyword overlap. A title that
    passes reaches scoring with its abstract from THE ARXIV RECORD below.
 2. **Keyword Sweep & topic-watch** — query arXiv for cs.RO + cs.LG, newest
    first — four to six queries worded from the pillar's `## 1. Scope` and
@@ -198,7 +198,7 @@ Keep TWO fields verbatim in the candidate: `<arxiv:comment>` — code links,
 release promises and the venue ("Accepted to IROS 2026") — and `<summary>`,
 the abstract.
 
-Never fabricate a citation or an arXiv ID; every link must come from an
+Never fabricate a citation or an arXiv ID. Every link must come from an
 actual API response. A call that fails after its retries is disclosed
 verbatim in the `Papers scanned:` line (`일부 쿼리 HTTP 429 최종 실패`) — never
 skipped silently, never filled in. An honestly partial report is far better

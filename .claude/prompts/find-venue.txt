@@ -5,7 +5,7 @@ each rewrite's front matter as `venue:` and `venue_source:`. It reads every
 followed venue's own list of accepted papers or program, the publisher's
 record of each unplaced paper, and every rewrite's arXiv record, writes what
 the venue rule admits, and leaves every other case to a person.
-The run lands as at most ONE commit, straight to `main`; a run that finds
+The run lands as at most ONE commit, straight to `main`, and a run that finds
 nothing to record commits nothing.
 
 This mode edits landed rewrites, and in each it touches TWO lines:
@@ -49,9 +49,9 @@ state one, each outranking the next:
 Nothing else is a source — not a project page, a citation index (Semantic
 Scholar, DBLP), a search result, a tweet or what you remember. An index that
 names a venue is a lead a person follows to one of the three sources. Where
-two sources name the same venue, `venue_source` is the stronger one's page;
-where they name different venues — an RA-L paper presented at ICRA is the
-common case — a person decides. A **workshop** paper has no `venue:`; the
+two sources name the same venue, `venue_source` is the stronger one's page.
+Where they name different venues — an RA-L paper presented at ICRA is the
+common case — a person decides. A **workshop** paper has no `venue:`. The
 key names a main conference track or a journal.
 
 The value's shape — `<VENUE> <YEAR>` and its tiers — is `tracks/analysis/AUTHORING.md`
@@ -72,8 +72,8 @@ THE RUN
      python3 -I -S site/builder/venues.py
    Read the output whole. `== lists` says which editions were read and which
    could not be: `blocked: <host>` is the session's network allowlist, which
-   the operator widens (`tracks/scouting/SETUP.md` §6-1); `no list` is an edition
-   not yet out or closed; `no list —` is a venue placed by its publisher
+   the operator widens (`tracks/scouting/SETUP.md` §6-1). `no list` is an edition
+   not yet out or closed. `no list —` is a venue placed by its publisher
    record or its arXiv record alone.
    `== rewrites` prints each rewrite with evidence, tagged:
    - `[add]` / `[correct]` — an entry of a venue's list links the rewrite's
@@ -81,7 +81,7 @@ THE RUN
      arXiv title`), or a `publisher` line found its published version. Its
      `→` line is the pair to write, exactly as printed. A `[correct]` with
      the venue unchanged moves an arXiv-sourced pair onto the stronger page.
-   - `[check]` — evidence a person or you must weigh; step 3 says which.
+   - `[check]` — evidence a person or you must weigh, and step 3 says which.
    - `[keep]` / `[none]` — nothing to do.
 
 3. DECIDE, per rewrite:
@@ -101,16 +101,16 @@ THE RUN
      the near line stops asking.
    - `[check]` with `list` or `publisher` lines naming different venues, or
      a `publisher ?` line whose container maps to no short name → write
-     nothing; report it. An RA-L paper presented at ICRA or IROS is the
+     nothing, and report it. An RA-L paper presented at ICRA or IROS is the
      usual case, and the person picks which the key names.
    - `arxiv [tag …]`, `[pending …]`, `[workshop …]` → nothing: no acceptance
      is stated.
    Never remove a `venue:`. A recorded venue the evidence no longer shows
-   stays; a list that disagrees with it is a `[correct]`, which is written.
+   stays. A list that disagrees with it is a `[correct]`, which is written.
 
 4. WRITE each pair with the tool, one Bash call per rewrite:
      python3 -I -S site/builder/venues.py --set <id> "<VENUE> <YEAR>[ (<tier>)]" <source>
-   It refuses a value out of shape; fix the value, never the tool.
+   It refuses a value out of shape. Fix the value, never the tool.
 
 5. CHECK, standard library only:
      python3 -I -S -c "import sys; sys.path.insert(0, 'site'); from builder import corpus; ps, pr = corpus.discover(partial=True); print(len(ps), 'rewrites'); [print(x) for x in pr]; sys.exit(1 if pr else 0)"
@@ -131,7 +131,7 @@ THE RUN
      ~ <id> (<alias>) <old> → <new>
      ? <id> (<alias>) <one line: the near title, the two venues, or the words you could not place>
 
-   The first line is always there; `확인 필요` counts the `?` lines. Every
+   The first line is always there. `확인 필요` counts the `?` lines. Every
    other line appears only when there is one: a host line per `blocked:`,
    then the added, corrected and to-check rewrites. `(<alias>)` is the
    rewrite's `alias:`, left out when it has none.
@@ -146,8 +146,8 @@ only the two keys changed:
 
 - Path: `tracks/analysis/`.
 - Subject: `venues: update <run date> (+<added> ~<corrected>)`, the counts
-  of the body's `+` and `~` lines; a zero keeps its sign: `(+0 ~1)`.
+  of the body's `+` and `~` lines. A zero keeps its sign: `(+0 ~1)`.
 - Body: every change, one per line, as `+ <id> <venue> <source>` or
   `~ <id> <old> → <new> <source>`, then each `?` line and each blocked host.
-- A rebase conflict means a rewrite was redone or proofread under you; the
+- A rebase conflict means a rewrite was redone or proofread under you, and the
   next run writes the pair again.

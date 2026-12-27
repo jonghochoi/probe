@@ -13,7 +13,7 @@ THE FORMAT CONTRACT LIVES IN `tracks/comparison/AUTHORING.md`
 ════════════════════════════════════════════════════════════════════════
 
 Every rule about what the file looks like lives there and nowhere in this
-prompt. `tracks/analysis/AUTHORING.md` governs the REWRITES you read as a map; their
+prompt. `tracks/analysis/AUTHORING.md` governs the REWRITES you read as a map. Their
 body rules do not carry over, its §3 literal-text traps do (§2-7). This prompt
 owns the PROCEDURE: which papers, where facts come from, how the axes get
 built, how to verify, how to commit.
@@ -31,17 +31,17 @@ will run in, so keep the order given.
   an id.
 
   EMPTY → name the candidates (below), then stop. Which papers are worth
-  holding together is the human's judgement; a list to choose from is not a
+  holding together is the human's judgement. A list to choose from is not a
   choice.
 
-  FOUR OR MORE → stop and say so; `compares` holds two or three (§2-1).
+  FOUR OR MORE → stop and say so. `compares` holds two or three (§2-1).
 
   ANY NAMED PAPER WITH NO `tracks/analysis/<id>.md` → **STOP BEFORE YOU WRITE
   ANYTHING.** Name the missing ids and tell the human to run `/analyze <id>`
   on each first — the build would refuse the finished document anyway.
 
 Optional flag — `--refresh`: `tracks/comparison/<slug>.md` already exists and you are
-redoing it. Same procedure; overwrite in place; commit with `update`.
+redoing it. Same procedure. Overwrite in place and commit with `update`.
 
 
 ────────────────────────────────────────────────────────────────────────
@@ -49,7 +49,7 @@ NAMING THE CANDIDATES — what an empty invocation answers with
 ────────────────────────────────────────────────────────────────────────
 
 THE UNIT IS A QUESTION, NOT A PAIR. Shared open-question codes make a
-candidate; a question the papers answer differently makes a comparison. A
+candidate. A question the papers answer differently makes a comparison. A
 pair you cannot phrase one for is dropped.
 
   1. RANK — the site's neighbour score, with every pair an existing comparison
@@ -97,13 +97,13 @@ characteristic failure, so they are stated separately.
 
        python3 site/builder/arxiv.py <id>
 
-   prints the section tree, the figures and the table count; `load(id)` returns
+   prints the section tree, the figures and the table count. `load(id)` returns
    the full `Paper`. The version it reports is what goes in `sources:` — that
    is the one fact a comparison cannot recover later.
 
 A comparison written only from rewrites inherits each one's choices about
 what to foreground — a digest of a digest at three times the scale. The
-rewrites tell you WHERE TO LOOK; the papers tell you WHAT IS TRUE.
+rewrites tell you WHERE TO LOOK, and the papers tell you WHAT IS TRUE.
 
 3. **`context/MASTER.md` + `context/P#.md` (read-only) — THE AXIS VIEW**,
    which is act 4 and nothing else. Never edit any `context/` file: propose in the
@@ -127,7 +127,7 @@ PROCEDURE
    of each paper.
 
 4. READ THE ORIGINALS (`builder.arxiv`), each one against that candidate list.
-   You are not re-reading these papers whole; you are confirming, correcting
+   You are not re-reading these papers whole. You are confirming, correcting
    and — this is the part that pays — finding the axes the rewrites missed
    because no single rewrite had anything to compare against.
 
@@ -142,7 +142,7 @@ PROCEDURE
    comparison happens: the wording that fits all three is usually a level
    above the wording that fitted two.
 
-   Then see whether each surviving axis can take a §3-1 `type`; an axis that
+   Then see whether each surviving axis can take a §3-1 `type`. An axis that
    stays only sentences is the one to check twice for being the easy one.
 
 6. FIND ACT 2 BEFORE YOU WRITE ACT 3. What do these papers SHARE — a
@@ -151,7 +151,7 @@ PROCEDURE
    pass, go back to the papers, not forward to act 3.
 
 7. PICK THE FIGURES (§3-2). Every compared paper's rewrite lists its figures
-   as `probe-figure` ids; those ids are what `fig` names. For the one question
+   as `probe-figure` ids. Those ids are what `fig` names. For the one question
    a reader most needs to SEE answered, open the candidates — download each
    URL into a scratch directory outside the repo and look at the image — and
    choose one figure per paper by §3-2's test. No such set, no `probe-figs`.
@@ -190,7 +190,7 @@ PROCEDURE
    on a build you did not run.
 
 11. SELF-CHECK — **before committing, not before writing.** The build has
-    checked the fences, widths and sources; these it cannot see:
+    checked the fences, widths and sources, but these it cannot see:
 
       - Every cell an actual answer, not a placeholder? (§3-1)
       - Are the axes the ones a reader would have asked about — or the ones
