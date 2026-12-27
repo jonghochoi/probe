@@ -65,6 +65,21 @@ if (box) {
     if (dd) dd.textContent = n <= 0 ? "진행 중" : `D-${n}`;
     ev.classList.toggle("is-near", n <= Number(box.dataset.near));
   });
+  // A dropped row leaves its place to the first one folded under the month, and
+  // a month with none left to the next month printed after it.
+  let pads = 0;
+  box.querySelectorAll(".hm-pad").forEach((pad) => {
+    const more = pad.querySelector(".hm-more");
+    const live = [...pad.querySelectorAll(".hm-ev:not([hidden])")];
+    if (more) {
+      live.slice(0, Number(box.dataset.rows)).forEach((ev) => pad.insertBefore(ev, more));
+      const rest = live.length - Number(box.dataset.rows);
+      if (rest > 0) more.querySelector("[data-more]").textContent = rest;
+      else more.remove();
+    }
+    pad.hidden = !live.length || pads >= Number(box.dataset.pads);
+    if (!pad.hidden) pads++;
+  });
   if (!left) box.hidden = true;
 }
 

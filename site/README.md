@@ -25,7 +25,7 @@ comment of the file that draws it.
 | `builder/primers.py` | The background cards a comparison opens on (`primer:`) — a drawing and one line each |
 | `builder/glance.py` | The 요약 tab and its checks (G1–G6) |
 | `builder/comparisons.py` | Comparison discovery and validation (`tracks/comparison/AUTHORING.md`) |
-| `builder/events.py` | `context/EVENTS.md` read row by row for the first screen's 일정, a malformed row reported as a problem |
+| `builder/events.py` | `context/EVENTS.md` read row by row for the first screen's 학회 일정, a malformed row reported as a problem |
 | `builder/arxivtitles.py` | An arXiv title's inline TeX as plain text, for the titles 탐색 prints |
 | `builder/scoutfigs.py` | Each written-up scouted paper's overview figure, picked from its arXiv HTML edition under `--scout-figures` and kept as `scout-figures.json` under `.site-cache/` |
 | `builder/scouting.py` | Scouting run discovery — each `tracks/scouting/P#/<date>.md` and its run file `tracks/scouting/runs/<date>.md` read against `tracks/scouting/AUTHORING.md` and merged by date into one row per arXiv id |
