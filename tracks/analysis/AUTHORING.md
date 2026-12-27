@@ -99,7 +99,8 @@ taken on a question, and the build draws the table act 4 opens on from them.
 - **`evidence`** is the number that settles it, with what each side scored; at
   most 90 characters. Required on `compares`, against the strongest
   alternative the paper reports, not the widest gap; a confound the paper or
-  its code shows goes in the cell too. `시뮬 —` or `이미지 생성 —`
+  its code shows goes in the cell too. Every number is one the body carries,
+  or the mean of a table the body carries. `시뮬 —` or `이미지 생성 —`
   opens it when the result is not from a real robot manipulating.
 - One line per choice, so one question may take two. A question the paper only
   brushes, or that only our own checks raise, gets a citation in act 4 and no
