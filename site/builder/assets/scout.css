@@ -100,7 +100,7 @@ html.js .sn-month[hidden] { display: none; }
   color: var(--text-muted); font-size: var(--fs-xl); line-height: 1.5; text-align: center; text-wrap: balance;
 }
 .fan-nav { display: none; }
-html.js .fan { --step: 110px; --fan-h: 28rem; isolation: isolate; }
+html.js .fan { --step: 110px; --fan-h: 29.75rem; isolation: isolate; }
 html.js .fan-sc {
   display: flex; height: calc(var(--fan-h) + 2.6rem); overflow: auto hidden; overscroll-behavior-x: contain;
 }
@@ -130,6 +130,10 @@ html.js .fan .card::after {
 }
 html.js[data-theme="dark"] .fan .card::after { background: var(--bg); opacity: min(.6, .2 * var(--a)); }
 html.js .fan .card-fig { flex: none; height: 15.5rem; }
+@media (max-width: 680px) {
+  html.js .fan { --fan-h: 30.75rem; }
+  html.js .fan .card-fig { height: 12rem; }
+}
 html.js .fan-nav { display: flex; justify-content: center; align-items: center; gap: .9rem; }
 .fan-nav :is(button, a) {
   display: grid; place-items: center; min-width: var(--ctl-lg); height: var(--ctl-lg);
@@ -143,9 +147,6 @@ html.js .fan-nav { display: flex; justify-content: center; align-items: center; 
 .fan-n { min-width: 3.6rem; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .sn .tframe { margin-top: .6rem; }
-
-.sc-sources { margin: 1rem 0 0; font-size: var(--fs-2xs); color: var(--text-muted); }
-.sn .sc-sources a { color: var(--accent-ink); }
 
 .sd-all { display: grid; gap: 1.2rem; margin-top: 1rem; }
 html.js .sd-all { display: none; }

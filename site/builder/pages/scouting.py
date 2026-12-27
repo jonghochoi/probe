@@ -9,7 +9,7 @@ from .. import components as c
 from ..components import esc
 from ..mdext import ghmath
 from ..render import _decorate_refs
-from .common import BLOB, WEEKDAYS, arxiv_href, even_columns, md_date, md_plain
+from .common import WEEKDAYS, arxiv_href, even_columns, md_date, md_plain
 
 _PICK_LABEL = {"🥇": "1위", "🥈": "2위", "🥉": "3위", "🌱": "인접", "📋": "추가"}
 _REAL_LABEL = {3: "실물 정량, 다수 과제", 2: "실물 정량 결과", 1: "실물 시연만", 0: "실물 결과 없음"}
@@ -126,6 +126,11 @@ def _subtitle(paper) -> str:
     return paper.title if paper.title != paper.alias else ""
 
 
+def _problem(paper, text: _Text) -> str:
+    line = dict(paper.lead.brief).get("문제", "").partition("\n")[0]
+    return f'<p class="card-ask"><b>문제</b>{text.inline(line)}</p>' if line else ""
+
+
 def _card(paper, i: int, text: _Text, fig: dict | None) -> str:
     pid = esc(paper.paper_id)
     chips = c.pillar_chips([p.pillar for p in by_rank(paper)])
@@ -139,6 +144,7 @@ def _card(paper, i: int, text: _Text, fig: dict | None) -> str:
             f'{esc(paper.alias)}</a></h3></div>'
             + (f'<p class="card-title">{esc(title)}</p>' if title and fig else "")
             + (f'<p class="card-gist">{_new_branch(paper)}{text.inline(paper.gist)}</p>' if paper.gist else "")
+            + _problem(paper, text)
             + f'<div class="card-foot">{_tags(paper)}'
             f'<a class="card-id" href="{arxiv_href(paper.paper_id)}" target="_blank" '
             f'rel="noopener" title="arXiv 초록">{pid}</a></div></div></article>')
@@ -320,11 +326,6 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
         _detail(p, text, figures.get(p.paper_id),
                 f"{up}p/{p.paper_id}/index.html" if p.paper_id in papers_by_id else "")
         for p in first + more)
-    reports = [(r.pillar, r.source) for r in run.reports]
-    if run.run_file:
-        reports.append(("회차", f"tracks/scouting/runs/{run.date}.md"))
-    sources = " · ".join(f'<a href="{BLOB}/{path}" target="_blank" rel="noopener">{name}</a>'
-                         for name, path in reports)
 
     body = f"""<main class="sn" data-scout>
   {c.page_name("탐색")}
@@ -332,7 +333,6 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
   {fan}
   {table}
   <section class="sd-all" aria-label="세부 내용">{details}</section>
-  <p class="sc-sources">원본 리포트 · {sources}</p>
 </main>
 """
     return c.page(
