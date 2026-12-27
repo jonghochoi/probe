@@ -1,0 +1,40 @@
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['tracks/scouting/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python3 .github/linters/check-scouting-format.py
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git log --no-merges --format=%s "$BASE..$HEAD" \
+            | python3 .github/linters/check-commit-style.py -
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: |
+          status=0
+          for lint in command-frontmatter context-consistency decision-refs doc-links; do
+            python3 ".github/linters/check-$lint.py" || status=1
+          done
+          exit $status
