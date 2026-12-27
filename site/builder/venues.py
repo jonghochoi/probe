@@ -62,7 +62,7 @@ MINICONF = {"NeurIPS", "ICLR", "ICML", "CVPR"}
 _ACCEPT = re.compile(r"\b(accepted|to appear|published (?:in|at|by)|camera[- ]ready)\b", re.I)
 _PENDING = re.compile(r"\b(submitted|under review|in submission|under submission)\b", re.I)
 _WORKSHOP = re.compile(r"\bworkshops?\b", re.I)
-# The shape `analysis/AUTHORING.md` §1 gives `venue:`; the build
+# The shape `tracks/analysis/AUTHORING.md` §1 gives `venue:`; the build
 # checks it with this too.
 VENUE_RE = re.compile(r"^[A-Za-z][A-Za-z0-9&/.+ -]*[A-Za-z0-9] \d{4}(?: \((?:Oral|Spotlight|Highlight)\))?$")
 
@@ -455,7 +455,7 @@ def rewrites(only: list[str] | None = None) -> list[Rewrite]:
     from . import frontmatter
 
     out = []
-    for path in sorted((REPO_ROOT / "analysis").glob("*.md")):
+    for path in sorted((REPO_ROOT / "tracks" / "analysis").glob("*.md")):
         if not re.match(r"^\d{4}\.\d{4,5}$", path.stem):
             continue
         if only and path.stem not in only:
@@ -483,7 +483,7 @@ def set_venue(stem: str, venue: str, source: str) -> Path:
         raise ValueError(f"venue {venue!r} is not `<VENUE> <YEAR>[ (Oral|Spotlight|Highlight)]`")
     if not re.match(r"^https://\S+$", source):
         raise ValueError(f"venue_source {source!r} is not an https URL")
-    path = REPO_ROOT / "analysis" / f"{stem}.md"
+    path = REPO_ROOT / "tracks" / "analysis" / f"{stem}.md"
     lines = path.read_text(encoding="utf-8").split("\n")
     if not lines or lines[0].strip() != "---":
         raise ValueError(f"{path.name}: no front matter")
@@ -509,7 +509,7 @@ def _main(argv: list[str]) -> int:
     ap.add_argument("--id", action="append", default=[],
                     help="only this rewrite (repeatable); default every rewrite")
     ap.add_argument("--set", nargs=3, metavar=("ID", "VENUE", "SOURCE"),
-                    help="write venue/venue_source into analysis/<ID>.md and exit")
+                    help="write venue/venue_source into tracks/analysis/<ID>.md and exit")
     a = ap.parse_args(argv)
     if a.set:
         try:

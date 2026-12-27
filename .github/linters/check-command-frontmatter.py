@@ -24,7 +24,7 @@ Quoting the whole value in `"…"` fixes every plain-scalar finding. Standard
 library only, so it runs where PyYAML is not installed.
 
 Usage (repo root):
-    python3 linters/check-command-frontmatter.py [PATH ...]
+    python3 .github/linters/check-command-frontmatter.py [PATH ...]
 
 No PATH -> scan `.claude/commands/*.md`.
 
@@ -37,7 +37,7 @@ import os
 import re
 import sys
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 _REQUIRED = ("description",)
 _LINE = re.compile(r"^(?P<key>[A-Za-z][A-Za-z0-9_-]*):(?: (?P<value>.*))?$")

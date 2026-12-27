@@ -3,7 +3,7 @@
 Every rewrite already says what it stands on, twice: its ```probe-lineage rail
 names the line of work in time order, and its prose links the papers it argues
 from. Nothing here is authored a second time — the graph is those two readings
-of `analysis/*.md`, and a paper nobody linked has no edge.
+of `tracks/analysis/*.md`, and a paper nobody linked has no edge.
 
 The graph is read one paper at a time, for that paper's 계보 tab: the paper
 with the older papers it is joined to on its left and the newer ones on its

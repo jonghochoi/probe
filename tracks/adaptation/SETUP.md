@@ -2,14 +2,14 @@
 
 Running `/adapt` — NotebookLM draws a slide deck, an infographic, an audio
 overview or a mind map from one rewrite, and the routine checks every drawn
-page against the original (`adaptation/AUTHORING.md`). It runs by hand, on
+page against the original (`tracks/adaptation/AUTHORING.md`). It runs by hand, on
 a machine with a browser, because NotebookLM is reached through a signed-in
 Google session and meters its generation.
 
 | | Adaptation routine |
 |---|---|
 | **Where** | Your own machine — the Google session lives in its browser profile |
-| **Reads** | The checkout: `analysis/<id>.md` through `site/query.py`, `context/MASTER.md` and the pillars' open questions |
+| **Reads** | The checkout: `tracks/analysis/<id>.md` through `site/query.py`, `context/MASTER.md` and the pillars' open questions |
 | **Sends** | The rewrite, the arXiv original's URL and `brief.md` — to NotebookLM, nothing else |
 | **Writes** | The folder `PROBE_ADAPT_DIR` names. No commit, no PR, no site |
 
@@ -27,7 +27,7 @@ Google session and meters its generation.
 ## 2. The folder
 
 One folder **outside the checkout** — `~/probe-adapt` in every example here —
-named by `PROBE_ADAPT_DIR`. Its layout is `adaptation/AUTHORING.md` §2. The
+named by `PROBE_ADAPT_DIR`. Its layout is `tracks/adaptation/AUTHORING.md` §2. The
 CLI keeps its own session and settings under your home directory, apart from
 it. Each run makes a fresh notebook in the account, named
 `PROBE <id> <alias> <date>`; the check note records its id, and deleting old
@@ -61,7 +61,7 @@ Check the first kit by hand:
 - [ ] The session stopped at step 1 when `notebooklm auth check --test`
       failed, and ran once you logged in.
 - [ ] `<id>--<alias>/check.md` lists exactly two sources under `1 소스`, and
-      `python3 linters/check-adaptation-format.py` exits 0.
+      `python3 .github/linters/check-adaptation-format.py` exits 0.
 - [ ] Every slide `3 대조` grades other than `맞음` is one you agree is wrong,
       and every one still wrong is under `4 남은 오류`.
 - [ ] The deck is Korean, follows the rewrite's acts, and states no number
@@ -69,7 +69,7 @@ Check the first kit by hand:
 - [ ] `git status` in the checkout is clean.
 
 If a check fails, fix `.claude/prompts/adapt.txt` or
-`adaptation/AUTHORING.md`, and run again.
+`tracks/adaptation/AUTHORING.md`, and run again.
 
 Share a kit the way you would share your own notes on a paper — it is drawn
 from someone else's work — and never through `notebooklm share`.

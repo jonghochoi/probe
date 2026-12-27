@@ -1,14 +1,14 @@
-"""Scouting run discovery — every `scouting/P#/YYYY-MM-DD.md`, merged by date.
+"""Scouting run discovery — every `tracks/scouting/P#/YYYY-MM-DD.md`, merged by date.
 
 A run writes one report per pillar, for the routine's sake — one context
-file, one window each — and a run file beside them (`scouting/runs/`). The
+file, one window each — and a run file beside them (`tracks/scouting/runs/`). The
 site's unit is the run instead: one page per date that puts every pillar's
 surfaced papers on one list, one row per arXiv id, so a paper four pillars
 flagged reads as one paper flagged four times rather than as four papers. The
 run file names each paper; a date with no run file publishes the pillars it
 has.
 
-The reports' form is `scouting/AUTHORING.md`; this module reads it and owns
+The reports' form is `tracks/scouting/AUTHORING.md`; this module reads it and owns
 none of it. A report carries its scores on a score line under each paper's
 header line (§5-1), and a paper section without one is a problem.
 
@@ -25,7 +25,7 @@ from pathlib import Path
 from .arxivtitles import plain_title
 from .corpus import PILLAR_NAMES, REPO_ROOT
 
-SCOUTING = REPO_ROOT / "scouting"
+SCOUTING = REPO_ROOT / "tracks" / "scouting"
 
 MEDALS = {"🥇": 1, "🥈": 2, "🥉": 3}
 PICK = "🌱"
@@ -158,7 +158,7 @@ class Paper:
 
 @dataclass
 class RunFile:
-    """`scouting/runs/<date>.md` — each paper's alias (AUTHORING §8)."""
+    """`tracks/scouting/runs/<date>.md` — each paper's alias (AUTHORING §8)."""
     aliases: dict[str, str]       # arXiv id -> the alias every report of the run uses
 
 
@@ -264,7 +264,7 @@ def parse(path: Path, pillar: str, problems: list[str]) -> Report:
                     pick.dims = {d: int(dm.group(d)) for d in DIMENSIONS}
             else:
                 problems.append(f"{report.source}: {header} has no score line under its "
-                                f"header line (scouting/AUTHORING.md §5-1)")
+                                f"header line (tracks/scouting/AUTHORING.md §5-1)")
             report.picks.append(pick)
         elif emoji == ROW:
             for cells in _rows(body):

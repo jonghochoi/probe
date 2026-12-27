@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check that scouting reports and run files follow scouting/AUTHORING.md.
+"""Check that scouting reports and run files follow tracks/scouting/AUTHORING.md.
 
-The scouting track has no PR — a run's `scouting/P#/YYYY-MM-DD.md` reports and
-its `scouting/runs/YYYY-MM-DD.md` run file are written by a scheduled routine
+The scouting track has no PR — a run's `tracks/scouting/P#/YYYY-MM-DD.md` reports and
+its `tracks/scouting/runs/YYYY-MM-DD.md` run file are written by a scheduled routine
 and pushed straight to `main` with nothing between the agent and the reader. The contract rules that drift under those conditions are the
 ones a reader cannot un-see: a `Papers scanned:` line that grows into a
 2,000-character query log, a Reproducibility score that contradicts its own
@@ -62,9 +62,9 @@ literal token the contract fixes, so a report that reads oddly but obeys the
 contract passes.
 
 Usage (repo root):
-    python3 linters/check-scouting-format.py [PATH ...]
+    python3 .github/linters/check-scouting-format.py [PATH ...]
 
-No PATH -> scan `scouting/P*/*.md` and `scouting/runs/*.md` (templates
+No PATH -> scan `tracks/scouting/P*/*.md` and `tracks/scouting/runs/*.md` (templates
 excluded — they are skeletons of placeholders, not reports).
 
 Exit codes: 0 = clean / 1 = violations found / 2 = nothing to scan.
@@ -78,7 +78,7 @@ import os
 import re
 import sys
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Sections outside the §2-1 set, each with where its content goes instead.
 _OUT_OF_SET = {
@@ -836,13 +836,13 @@ def _check_against_run(abs_path: str, date: str, sections, findings: list[tuple[
     root = os.path.dirname(os.path.dirname(abs_path))
     run = _run_file(root, date)
     if not os.path.exists(run):
-        findings.append((1, f"no run file `scouting/runs/{date}.md` beside this report (AUTHORING §8)"))
+        findings.append((1, f"no run file `tracks/scouting/runs/{date}.md` beside this report (AUTHORING §8)"))
         return
     with open(run, encoding="utf-8") as fh:
         judged = _judged(fh.readlines())
     for lineno, pid, dims in _scored(sections):
         if pid not in judged:
-            findings.append((lineno, f"{pid} has no 📐 row in `scouting/runs/{date}.md` (AUTHORING §8)"))
+            findings.append((lineno, f"{pid} has no 📐 row in `tracks/scouting/runs/{date}.md` (AUTHORING §8)"))
             continue
         jd = judged[pid][1]
         off = [f"{k} {dims[k]} vs {jd[k]}" for k in _PAPER_DIMENSIONS if k in dims and dims[k] != jd[k]]
@@ -880,10 +880,10 @@ def check_run_file(path: str) -> list[tuple[int, str]]:
     for p in pillars:
         report = os.path.join(root, p, f"{date}.md")
         if p not in failed and not os.path.exists(report):
-            findings.append((2, f"{p} is listed and not `Failed:`, but `scouting/{p}/{date}.md` "
+            findings.append((2, f"{p} is listed and not `Failed:`, but `tracks/scouting/{p}/{date}.md` "
                                 "does not exist (AUTHORING §8)"))
         if p in failed and os.path.exists(report):
-            findings.append((2, f"{p} is `Failed:` but `scouting/{p}/{date}.md` exists (AUTHORING §8)"))
+            findings.append((2, f"{p} is `Failed:` but `tracks/scouting/{p}/{date}.md` exists (AUTHORING §8)"))
     emojis = [e for e, _h, _s, _b in _split_sections(lines)]
     if tuple(emojis) != _RUN_SECTIONS:
         findings.append((1, f"the run file's sections are {' '.join(emojis) or 'none'}, and must be "
@@ -938,16 +938,16 @@ def _gather_default_reports() -> list[str]:
     return sorted(
         os.path.relpath(p, _REPO_ROOT)
         for pattern in ("P[0-9]", "runs")
-        for p in glob.glob(os.path.join(_REPO_ROOT, "scouting", pattern, "*.md"))
+        for p in glob.glob(os.path.join(_REPO_ROOT, "tracks", "scouting", pattern, "*.md"))
     )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Check scouting reports against the scouting/AUTHORING.md output contract."
+        description="Check scouting reports against the tracks/scouting/AUTHORING.md output contract."
     )
     parser.add_argument("paths", nargs="*",
-                        help="reports and run files to scan (default: scouting/P*/*.md, scouting/runs/*.md)")
+                        help="reports and run files to scan (default: tracks/scouting/P*/*.md, tracks/scouting/runs/*.md)")
     parser.add_argument("--badge", nargs="+", metavar="CODE",
                         help="print the legend cell for each P#/D# code, colored from site.css, and exit")
     args = parser.parse_args(argv)

@@ -5,14 +5,14 @@
                         link to the reading site
     own.svg             How it works: who writes what
 
-    python3 assets/build-art.py            # write every pair
-    python3 assets/build-art.py --check    # fail if any file is out of date
+    python3 .github/assets/build-art.py            # write every pair
+    python3 .github/assets/build-art.py --check    # fail if any file is out of date
 
 The track icons in this folder are hand-authored. These two carry timed cycles
 whose keyframes are computed from the geometry — a card is marked when it
 crosses a line, so moving the line moves the keyframe — which is why they are
 generated: edit this script, never the SVG. What the images have to keep
-saying is `assets/CLAUDE.md`.
+saying is `.github/assets/CLAUDE.md`.
 
 Durations are literal, never `var()`: a custom property declared on `:root`
 resolves only while the SVG is its own document, and an unresolved duration
@@ -425,7 +425,7 @@ def main() -> int:
             else:
                 path.write_text(text)
     if stale:
-        print(f"[build-art] out of date: {', '.join(stale)} — run python3 assets/build-art.py")
+        print(f"[build-art] out of date: {', '.join(stale)} — run python3 .github/assets/build-art.py")
         return 1
     print(f"[build-art] {'clean' if check else 'wrote'} — {len(IMAGES) * 2} file(s)")
     return 0

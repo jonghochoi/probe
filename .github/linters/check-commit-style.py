@@ -18,7 +18,8 @@ Accepted shapes:
   events: update YYYY-MM-DD (+a -d ~c)  /compare, the follow routine,
   venues: update YYYY-MM-DD (+a ~c)     the venue routine)
   run: record YYYY-MM-DD                the operator's commits of what
-  versus: add|update <id> × <scope> …    /distinguish wrote (distinction/SETUP.md §4)
+  versus: add|update <id> × <scope> …    /distinguish wrote
+                                         (tracks/distinction/SETUP.md §4)
 
 Checked for the human shapes: allowed type; a scope, when present, from the
 CLAUDE.md set; description starts lowercase; no trailing period; ≤72 chars
@@ -27,8 +28,8 @@ written, and the number is not known when it is); first word not an obvious non-
 and not the vague `update`.
 
 Usage:
-    python3 linters/check-commit-style.py "<subject>" [...]
-    git log --format=%s main..HEAD | python3 linters/check-commit-style.py -
+    python3 .github/linters/check-commit-style.py "<subject>" [...]
+    git log --format=%s main..HEAD | python3 .github/linters/check-commit-style.py -
 
 Exit codes: 0 = all subjects pass / 1 = violation(s) / 2 = nothing to check.
 """

@@ -1,13 +1,13 @@
 """Minimal `---`-fenced front-matter parser.
 
-`analysis/<id>.md` carries flat scalars plus one folded block (`summary: >`).
+`tracks/analysis/<id>.md` carries flat scalars plus one folded block (`summary: >`).
 Pulling in PyYAML for that would add a dependency whose feature surface
 (anchors, tags, implicit typing) is entirely unwanted here — a stray `yes`
 becoming `True` is a real YAML footgun. Flat keys only; genuine nesting is
 rejected rather than half-supported.
 
 The one structure that IS supported is the block scalar, because the contract
-in `analysis/AUTHORING.md` §1 requires it: `summary` is 2–3 sentences of Korean and
+in `tracks/analysis/AUTHORING.md` §1 requires it: `summary` is 2–3 sentences of Korean and
 folding it over several lines is the only way to keep the front matter
 readable.
 """

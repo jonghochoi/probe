@@ -6,13 +6,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PROBE is a research-scouting agent for dexterous manipulation. A human owns
 the research context in `context/`; agent tracks read it and write Korean
-output into `scouting/`, `analysis/` and `comparison/`, which the reading site
-publishes. Those three are the **published tracks**; the **private tracks** —
-`/ideate`, `/distinguish` (`distinction/`) and `/adapt` (`adaptation/`) —
-write nothing to the repo, and their folders here hold only the contract, the
-operator guide and the tools. `README.md` carries the motivation and which
-track does what; this file is the contributor reference for **commits,
-document style and the local checks**.
+output into `tracks/scouting/`, `tracks/analysis/` and `tracks/comparison/`,
+which the reading site publishes. Those three are the **published tracks**;
+the **private tracks** — `/ideate`, `/distinguish` (`tracks/distinction/`) and
+`/adapt` (`tracks/adaptation/`) — write nothing to the repo, and their folders
+here hold only the contract, the operator guide and the tools. `README.md`
+carries the motivation and which track does what; this file is the contributor
+reference for **commits, document style and the local checks**.
 
 ## Where the rules live
 
@@ -35,30 +35,30 @@ The canonical path index, one line per path.
 | `context/_TEMPLATE.md` | human | The skeleton a new pillar is copied from |
 | `context/CLAUDE.md` | human | Rules for `context/` — the read-only boundary and who owns what |
 | `context/SETUP.md` | human | Operator guide for writing a pillar file and adding a pillar |
-| `scouting/` | agent | One run per date — `P#/YYYY-MM-DD.md` per pillar and `runs/YYYY-MM-DD.md`, filling `scouting/templates/` |
-| `scouting/AUTHORING.md` | human | Format contract for scouting reports |
-| `scouting/SETUP.md` | human | Operator guide for the scheduled routines — scouting, follow (§5), venue (§6) |
-| `scouting/s2-get.sh` | human | The gate every Semantic Scholar call goes through |
-| `analysis/` | agent | One `<arxiv-id>.md` Korean rewrite per paper, from `/analyze` |
-| `analysis/AUTHORING.md` | human | Format contract for `analysis/<id>.md` |
-| `comparison/` | agent | One `<slug>.md` per comparison, from `/compare` |
-| `comparison/AUTHORING.md` | human | Format contract for `comparison/<slug>.md` |
-| `distinction/AUTHORING.md` | human | Format contract for what `/distinguish` writes into the operator's **private folder** |
-| `distinction/SETUP.md` | human | Operator guide for the private folder and the local routine |
-| `distinction/templates/` | human | `BASKET.md` and `MY-METHOD.md` skeletons |
-| `distinction/render-distinction.py` | human | Draws each private document as a standalone HTML page beside it |
-| `distinction/run-distinguish.sh` | human | What the local scheduler calls — pulls `main`, runs `/distinguish` headless |
-| `adaptation/AUTHORING.md` | human | Format contract for the kits `/adapt` writes **outside this repo** |
-| `adaptation/SETUP.md` | human | Operator guide for `/adapt` — the account, the CLI, the folder |
+| `tracks/scouting/` | agent | One run per date — `P#/YYYY-MM-DD.md` per pillar and `runs/YYYY-MM-DD.md`, filling `tracks/scouting/templates/` |
+| `tracks/scouting/AUTHORING.md` | human | Format contract for scouting reports |
+| `tracks/scouting/SETUP.md` | human | Operator guide for the scheduled routines — scouting, follow (§5), venue (§6) |
+| `tracks/scouting/s2-get.sh` | human | The gate every Semantic Scholar call goes through |
+| `tracks/analysis/` | agent | One `<arxiv-id>.md` Korean rewrite per paper, from `/analyze` |
+| `tracks/analysis/AUTHORING.md` | human | Format contract for `tracks/analysis/<id>.md` |
+| `tracks/comparison/` | agent | One `<slug>.md` per comparison, from `/compare` |
+| `tracks/comparison/AUTHORING.md` | human | Format contract for `tracks/comparison/<slug>.md` |
+| `tracks/distinction/AUTHORING.md` | human | Format contract for what `/distinguish` writes into the operator's **private folder** |
+| `tracks/distinction/SETUP.md` | human | Operator guide for the private folder and the local routine |
+| `tracks/distinction/templates/` | human | `BASKET.md` and `MY-METHOD.md` skeletons |
+| `tracks/distinction/render-distinction.py` | human | Draws each private document as a standalone HTML page beside it |
+| `tracks/distinction/run-distinguish.sh` | human | What the local scheduler calls — pulls `main`, runs `/distinguish` headless |
+| `tracks/adaptation/AUTHORING.md` | human | Format contract for the kits `/adapt` writes **outside this repo** |
+| `tracks/adaptation/SETUP.md` | human | Operator guide for `/adapt` — the account, the CLI, the folder |
 | `.claude/prompts/**` | human | The agent prompts — one per command, named for it (`scout.txt`). A file serving one command opens on that command's name (`scout-pillar.txt`, `distinguish-code.txt`, `ideate-page.html`); one that several share opens on the verb of what it does (`push-main.txt`) |
 | `.claude/commands/**` | human | Slash-command wrappers pointing each command at its prompt |
 | `.claude/settings.json` | human | The edit allowlist the agent tracks write under, and the hook run after each edit |
 | `.claude/hooks/lint-on-edit.py` | human | That hook — runs the lints the Local checks table names for the edited file and hands a failure back with the edit |
 | `.claude/prompts/ideate-page.html` | human | The page skeleton `/ideate` fills — its slots' comments are the page format |
 | `.claude/vendor/html-plan/` | human | The runtime that packs `/ideate`'s page. Folder map: `.claude/vendor/html-plan/README.md` |
-| `assets/` | human | The README images and `build-art.py`. Rules: `assets/CLAUDE.md` |
+| `.github/assets/` | human | The README images and `build-art.py`. Rules: `.github/assets/CLAUDE.md` |
 | `site/` | human | The reading site's generator and `site/query.py`. Folder map: `site/README.md`; rules: `site/CLAUDE.md` |
-| `linters/` | human | One gate per rule set — each script's docstring says what it checks |
+| `.github/linters/` | human | One gate per rule set — each script's docstring says what it checks |
 | `.github/workflows/` | human | Every lint on PRs, `check-scouting-format` also on `push` to `main`, and the site's build and deploy |
 
 ## Commit message style
@@ -78,7 +78,7 @@ The canonical path index, one line per path.
   with the prefix, and no `(#NN)` — PROBE rebase-merges, so every subject
   lands on `main` as written.
 - English, subject and body, even about Korean content.
-- `python3 linters/check-commit-style.py` checks the subject.
+- `python3 .github/linters/check-commit-style.py` checks the subject.
 
 ```
 feat(site): add callout, tagline and parts-state rules
@@ -107,19 +107,19 @@ stay yours to run.
 
 | Change touches | Command |
 |---|---|
-| any `CLAUDE.md`, `README.md`, `SETUP.md` or `context/` file | `python3 linters/check-doc-links.py` |
-| `analysis/`, `scouting/`, `comparison/`, `context/` | `python3 linters/check-decision-refs.py` |
+| any `CLAUDE.md`, `README.md`, `SETUP.md` or `context/` file | `python3 .github/linters/check-doc-links.py` |
+| `tracks/analysis/`, `tracks/scouting/`, `tracks/comparison/`, `context/` | `python3 .github/linters/check-decision-refs.py` |
 | a rewrite's numbers, `site/builder/numcheck.py` | `python3 -I -S site/builder/numcheck.py <id>` — every number the recorded arXiv version does not carry; it reads the original, from `.site-cache/arxiv/` or the network |
-| `context/`, any `CLAUDE.md`, `README.md` or `SETUP.md` | `python3 linters/check-context-consistency.py` |
-| `scouting/` | `python3 linters/check-scouting-format.py` |
-| `.claude/commands/` | `python3 linters/check-command-frontmatter.py` |
-| anything (every commit subject lands as written) | `git log --format=%s main..HEAD \| python3 linters/check-commit-style.py -` |
-| `analysis/`, `comparison/`, `scouting/` or `site/` | `python3 site/build-site.py --check --strict`, then `python3 site/build-site.py --strict --out /tmp/probe-check` — what each sees: `site/CLAUDE.md` |
-| the private folder `/distinguish` writes | `python3 linters/check-distinction-format.py` with `PROBE_PRIVATE_DIR` set |
-| the folder `/adapt` writes | `python3 linters/check-adaptation-format.py` with `PROBE_ADAPT_DIR` set |
-| `distinction/render-distinction.py`, `site/builder/charts.py`, `site/builder/decisions.py`, `site.css` tokens or `charts.css` | `python3 -I -S distinction/render-distinction.py <a versus note, report or code note> -o <scratch>.html` |
+| `context/`, any `CLAUDE.md`, `README.md` or `SETUP.md` | `python3 .github/linters/check-context-consistency.py` |
+| `tracks/scouting/` | `python3 .github/linters/check-scouting-format.py` |
+| `.claude/commands/` | `python3 .github/linters/check-command-frontmatter.py` |
+| anything (every commit subject lands as written) | `git log --format=%s main..HEAD \| python3 .github/linters/check-commit-style.py -` |
+| `tracks/analysis/`, `tracks/comparison/`, `tracks/scouting/` or `site/` | `python3 site/build-site.py --check --strict`, then `python3 site/build-site.py --strict --out /tmp/probe-check` — what each sees: `site/CLAUDE.md` |
+| the private folder `/distinguish` writes | `python3 .github/linters/check-distinction-format.py` with `PROBE_PRIVATE_DIR` set |
+| the folder `/adapt` writes | `python3 .github/linters/check-adaptation-format.py` with `PROBE_ADAPT_DIR` set |
+| `tracks/distinction/render-distinction.py`, `site/builder/charts.py`, `site/builder/decisions.py`, `site.css` tokens or `charts.css` | `python3 -I -S tracks/distinction/render-distinction.py <a versus note, report or code note> -o <scratch>.html` |
 | `site/query.py`, `site/builder/catalog.py` | `python3 -I -S site/query.py catalog >/dev/null` |
-| `assets/build-art.py` | `python3 assets/build-art.py --check` |
+| `.github/assets/build-art.py` | `python3 .github/assets/build-art.py --check` |
 
 `-I -S` proves the standard library suffices. The site build's dependencies
 are in `site/README.md`; it orders the corpus by git history, so on a shallow
@@ -142,13 +142,13 @@ folder name, `# site/`), numbered headers (`## N.`, `### N-M.`) allowed,
 backticks around paths and identifiers, and an em dash `—` (U+2014) — never
 ` - ` — joining a label to its explanation.
 
-**`README.md`** is the one narrative doc: the `assets/hero.svg` `<picture>`
+**`README.md`** is the one narrative doc: the `.github/assets/hero.svg` `<picture>`
 pair stands where an H1 would, and every section below it is a `<details>`
 whose `<summary>` is a bold name, an em dash and one line.
 
-**Language.** Agent outputs — `analysis/`, `comparison/`, `scouting/` and the
-templates those folders ship — are Korean. Contributor docs and `README.md`
-are English. No `_KO` / `_EN` suffix.
+**Language.** Agent outputs — `tracks/analysis/`, `tracks/comparison/`,
+`tracks/scouting/` and the templates those folders ship — are Korean.
+Contributor docs and `README.md` are English. No `_KO` / `_EN` suffix.
 
 ## No change history in code or guides
 
@@ -165,6 +165,6 @@ out.
 - [ ] **Place it** in one of the kinds "Where the rules live" names; a doc
       that fits none belongs in one of them, not in a new file.
 - [ ] **Add a row to the Repository map.**
-- [ ] **Run `python3 linters/check-doc-links.py`** — it resolves the paths in
+- [ ] **Run `python3 .github/linters/check-doc-links.py`** — it resolves the paths in
       every `CLAUDE.md`, `README.md`, `SETUP.md` and `context/` file; pass a
       prompt or an `AUTHORING.md` as an argument to scan it too.

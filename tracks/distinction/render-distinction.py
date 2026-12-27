@@ -6,7 +6,7 @@ next run builds on them. Each gets a page beside it for a person —
 `versus/<id>--<alias>.html`, `runs/<date>.html`, `versus/<id>--<alias>--<scope>.html` — one
 file opened from disk that never leaves the private folder. A page is
 redrawn from its Markdown and never edited by hand
-(`distinction/AUTHORING.md` §3-6).
+(`tracks/distinction/AUTHORING.md` §3-6).
 
 The pages borrow the reading site's look rather than its build: the design
 tokens are cut from `site/builder/assets/site.css`, the drawn charts come from
@@ -35,13 +35,13 @@ What a page adds to the Markdown is arrangement, never content:
               to the rewrite on the reading site
 
 Usage (repo root):
-    python3 distinction/render-distinction.py              # every page in $PROBE_PRIVATE_DIR
-    python3 distinction/render-distinction.py <md> [<md>…] # those pages
-    python3 distinction/render-distinction.py <md> -o OUT  # one page, elsewhere
+    python3 tracks/distinction/render-distinction.py              # every page in $PROBE_PRIVATE_DIR
+    python3 tracks/distinction/render-distinction.py <md> [<md>…] # those pages
+    python3 tracks/distinction/render-distinction.py <md> -o OUT  # one page, elsewhere
 
 A page is written next to its Markdown with `.html`. The code root is `code:`
 in the private folder's `MY-METHOD.md`, else its `code` symlink
-(`distinction/SETUP.md` §2-4).
+(`tracks/distinction/SETUP.md` §2-4).
 
 Exit codes: 0 = written / 1 = a chart fence cannot be drawn / 2 = no input.
 """
@@ -56,7 +56,7 @@ import re
 import sys
 import urllib.parse
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(_REPO_ROOT, "site"))
 
 from builder import charts  # noqa: E402  (standard library only)
@@ -649,7 +649,7 @@ _KINDS = {
     "runs": ("회차 보고", "지난 런 이후 바뀐 것 · 비공개", "여덟 절"),
 }
 # A versus note and a code note share `versus/`, told apart by the scope a
-# code note's name carries (`distinction/AUTHORING.md` §2).
+# code note's name carries (`tracks/distinction/AUTHORING.md` §2).
 _FOLDERS = ("versus", "runs")
 _VERSUS_NAME = re.compile(r"^\d{4}\.\d{5}--[^\s/-]+(?:-[^\s/-]+)*\.md$")
 _CODE_NAME = re.compile(r"^\d{4}\.\d{5}--[^\s/-]+(?:-[^\s/-]+)*--[a-z0-9_]+\.md$")
@@ -745,7 +745,7 @@ def render(path: str) -> tuple[str, list[str]]:
 {f'<p class="dx-thesis">{inline(thesis, ctx)}</p>' if thesis else ""}
 {f'<div class="dx-meta">{chips}</div>' if chips else ""}
 {"".join(body)}
-<footer>{esc(rel)} 에서 그린 보기입니다. 고칠 때는 Markdown 을 고치고 다시 그립니다 — <code>python3 distinction/render-distinction.py {esc(rel)}</code></footer>
+<footer>{esc(rel)} 에서 그린 보기입니다. 고칠 때는 Markdown 을 고치고 다시 그립니다 — <code>python3 tracks/distinction/render-distinction.py {esc(rel)}</code></footer>
 </main></div></body></html>
 """
     return page, problems

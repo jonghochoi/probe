@@ -1,6 +1,6 @@
 # Comparison authoring
 
-The format contract for `comparison/<slug>.md` — the comparison track. One file is
+The format contract for `tracks/comparison/<slug>.md` — the comparison track. One file is
 one comparison: two or three papers held under one question, with everything
 that is not the divergence left to the papers' own pages.
 
@@ -10,7 +10,7 @@ originals are read, how to verify and commit. Edit this first, then the code.
 
 ## 1. The one rule
 
-**Only papers that already have a rewrite in `analysis/` may be compared.**
+**Only papers that already have a rewrite in `tracks/analysis/` may be compared.**
 
 A paper's own detail belongs to its own page, and the comparison links out to
 it for everything but what separates the papers. A compared paper with no
@@ -23,7 +23,7 @@ therefore **refuses to publish** it rather than warning.
 ### 2-1. Front matter
 
 Flat keys, parsed by `site/builder/frontmatter.py` — the same minimal parser
-`analysis/` uses. `summary` is the only block scalar.
+`tracks/analysis/` uses. `summary` is the only block scalar.
 
 ```yaml
 compares: [<arxiv-id>, <arxiv-id>, <arxiv-id>]       # 2–3, the column order
@@ -42,11 +42,11 @@ summary: >
   2–3 sentences, read cold.
 ```
 
-`comparison/action-space-alignment.md` is one filled in.
+`tracks/comparison/action-space-alignment.md` is one filled in.
 
 | Key | Rule |
 |---|---|
-| `compares` | 2–3 arXiv ids, **each with a rewrite in `analysis/`**. Two is a contrast, three is a field; four is a survey and wants a different shape. No duplicates. This list fixes the column order of every `probe-matrix` and the order of the paper cards |
+| `compares` | 2–3 arXiv ids, **each with a rewrite in `tracks/analysis/`**. Two is a contrast, three is a field; four is a survey and wants a different shape. No duplicates. This list fixes the column order of every `probe-matrix` and the order of the paper cards |
 | `sources` | The arXiv edition actually read, `<id>v<n>`, **one per entry of `compares`, in the same order**. Which version was read is the one fact a comparison cannot recover later |
 | `title` | The comparison's **question**, not a list of the papers' names. The cards below the header already name them |
 | `tagline` | One line: what reading these together tells you |
@@ -62,14 +62,14 @@ summary: >
 
 **Two registers, one thought.** `tagline` is the claim as prose; `stances`
 and `common` are the same claim as structure — a fork, a branch per paper
-(labelled with its `alias:`, `analysis/AUTHORING.md` §1) and the trunk for
+(labelled with its `alias:`, `tracks/analysis/AUTHORING.md` §1) and the trunk for
 what they all accept.
 
 Writing `common` is the check, not the caption. The moment you cannot fill it
 in one line is the moment to ask whether these are the right two or three
 papers (§2-3).
 
-**File name.** `comparison/<slug>.md`, lowercase words joined by hyphens,
+**File name.** `tracks/comparison/<slug>.md`, lowercase words joined by hyphens,
 drawn from the question — never the ids joined together.
 
 ### 2-2. The prose never introduces a paper
@@ -115,7 +115,7 @@ found it yet.
 section (R11), the `| English Keyword` heading line (R2), and the
 planted-context component (R5). All three exist to make one paper learnable,
 and a comparison teaches no paper — do not carry them over from
-`analysis/AUTHORING.md`.
+`tracks/analysis/AUTHORING.md`.
 
 ### 2-4. Which fences are available
 
@@ -168,8 +168,8 @@ finding, and one only a comparison produces.
 
 ### 2-7. What publishes as literal text
 
-The renderer is the one `analysis/` uses, so the traps
-`analysis/AUTHORING.md` §3 names bind here as written: the three accepted math
+The renderer is the one `tracks/analysis/` uses, so the traps
+`tracks/analysis/AUTHORING.md` §3 names bind here as written: the three accepted math
 forms and nothing else (§3-1 — inline is `` $`x`$ ``), emphasis that never
 closes (§3-2), and a bare URL that is not a link (§3-3). Read that section
 before writing a cell or a note — a matrix cell is inline Markdown and falls
@@ -262,7 +262,7 @@ mismatched shapes pad out with blank space.
 
 ### 3-3. `probe-flow` as a map of where each paper acts
 
-The pipeline every compared paper shares, drawn as `analysis/AUTHORING.md` R6
+The pipeline every compared paper shares, drawn as `tracks/analysis/AUTHORING.md` R6
 draws a flow, with two keys a comparison adds to a step:
 
 ```probe-flow
@@ -313,7 +313,7 @@ the ruler is checkable against the paper by reading the fence.
 The full build under `--strict` fails on every fence, width, length and
 source rule above (which module checks which: `site/CLAUDE.md`);
 `--check` reads front matter only, so it is not the gate.
-`linters/check-decision-refs.py` checks every `D#` cited.
+`.github/linters/check-decision-refs.py` checks every `D#` cited.
 
 What the code cannot see is the rule that decides whether a comparison was
 worth writing: whether the axes are the ones a reader would have asked about,

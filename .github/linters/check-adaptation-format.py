@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check the adaptation track's folder against adaptation/AUTHORING.md.
+"""Check the adaptation track's folder against tracks/adaptation/AUTHORING.md.
 
 `/adapt` writes nothing into the repository: a kit is drawn by NotebookLM
 from someone else's paper, so it lives in the folder `PROBE_ADAPT_DIR` names
-(`adaptation/SETUP.md` §2). No build reads it and no workflow can, which
+(`tracks/adaptation/SETUP.md` §2). No build reads it and no workflow can, which
 makes this lint the track's only gate — the routine runs it before a brief
 is sent and before the check note is final.
 
@@ -29,9 +29,9 @@ a literal token the contract fixes. Whether a grade is right is the check
 pass's (AUTHORING §6).
 
 Usage (repo root):
-    python3 linters/check-adaptation-format.py [ADAPT_DIR]
+    python3 .github/linters/check-adaptation-format.py [ADAPT_DIR]
 
-No ADAPT_DIR -> `$PROBE_ADAPT_DIR`. The checkout's `analysis/` is resolved
+No ADAPT_DIR -> `$PROBE_ADAPT_DIR`. The checkout's `tracks/analysis/` is resolved
 next to this file.
 
 Exit codes: 0 = clean / 1 = violations found / 2 = no folder to scan.
@@ -44,7 +44,7 @@ import os
 import re
 import sys
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # AUTHORING §2: `<alias>` is the alias with whitespace runs turned into `-`,
 # so it holds no whitespace and no `--`, the separator.
@@ -63,17 +63,18 @@ _BRIEF_MAX = 2000
 
 _BRIEF_H1 = " 각색 지시문"
 _NOTE_H1 = " 각색 점검 — "
-_BRIEF_META = re.compile(r"^Paper: (\d{4}\.\d{5}) · Rewrite: analysis/(\d{4}\.\d{5})\.md · Run: \d{4}-\d{2}-\d{2}$")
+# A kit is outside the repo, so its `Rewrite:` path is either form a run wrote.
+_BRIEF_META = re.compile(r"^Paper: (\d{4}\.\d{5}) · Rewrite: (?:tracks/)?analysis/(\d{4}\.\d{5})\.md · Run: \d{4}-\d{2}-\d{2}$")
 _NOTE_META = re.compile(
-    r"^Paper: (\d{4}\.\d{5}) · Rewrite: analysis/(\d{4}\.\d{5})\.md · Notebook: \S+ · Run: \d{4}-\d{2}-\d{2}$"
+    r"^Paper: (\d{4}\.\d{5}) · Rewrite: (?:tracks/)?analysis/(\d{4}\.\d{5})\.md · Notebook: \S+ · Run: \d{4}-\d{2}-\d{2}$"
 )
 _COUNT = re.compile(r"^점검 \d+ · 맞음 \d+ · 틀림 \d+ · 과장 \d+ · 원문 없음 \d+$")
 _PLACE = re.compile(r"slide-deck p\.\d+|infographic|mind-map")
 _DRAWN = re.compile(r"^- `(slide-deck|infographic|audio|mind-map)` — .+ · (점검함|미점검)$")
-# A quote is the original's own words (`distinction/AUTHORING.md` §4): a
+# A quote is the original's own words (`tracks/distinction/AUTHORING.md` §4): a
 # section and at least a clause of English.
 _QUOTE = re.compile(r'원문 §[^\s"]+ "[^"]*[A-Za-z][^"]{11,}"')
-# The private side's anchors (`distinction/AUTHORING.md` §4) — none may
+# The private side's anchors (`tracks/distinction/AUTHORING.md` §4) — none may
 # leave the machine in a brief.
 _PRIVATE = (
     re.compile(r"`C\d+`"),
@@ -203,14 +204,14 @@ def check_note(name: str, lines: list[str], folder: str, pid: str, slug: str, fo
     sources, made, checked, standing = _SPINE
 
     public = re.compile(
-        rf"^- (`analysis/{re.escape(pid)}\.md`|<?https://arxiv\.org/(?:html|pdf|abs)/{re.escape(pid)}(?:v\d+)?>?)$"
+        rf"^- (`(?:tracks/)?analysis/{re.escape(pid)}\.md`|<?https://arxiv\.org/(?:html|pdf|abs)/{re.escape(pid)}(?:v\d+)?>?)$"
     )
     listed = _bullets(sections.get(sources, []))
     if not listed:
         findings.append((name, 0, "§3-2 소스 holds no bullet"))
     for ln, raw in listed:
         if not public.match(raw.strip()):
-            findings.append((name, ln, f"§1 source is neither `analysis/{pid}.md` nor an arXiv URL of {pid} — only public material goes to NotebookLM"))
+            findings.append((name, ln, f"§1 source is neither `tracks/analysis/{pid}.md` nor an arXiv URL of {pid} — only public material goes to NotebookLM"))
 
     kinds = _bullets(sections.get(made, []))
     if not kinds:
@@ -261,8 +262,8 @@ def check_kit(folder: str, forbidden: list[str]) -> list[Finding]:
         return [(kit, 0, "§2 folder name is not `<arxiv-id>--<alias>`")]
     pid, slug = m.groups()
     findings: list[Finding] = []
-    if not os.path.exists(os.path.join(_REPO_ROOT, "analysis", pid + ".md")):
-        findings.append((kit, 0, f"§1 analysis/{pid}.md does not exist — the paper has no rewrite"))
+    if not os.path.exists(os.path.join(_REPO_ROOT, "tracks", "analysis", pid + ".md")):
+        findings.append((kit, 0, f"§1 tracks/analysis/{pid}.md does not exist — the paper has no rewrite"))
     brief = _read(os.path.join(folder, "brief.md"))
     note = _read(os.path.join(folder, "check.md"))
     drawn = [f for files in _KINDS.values() for f in files if os.path.exists(os.path.join(folder, f))]
@@ -291,7 +292,7 @@ def check_folder(folder: str) -> list[Finding]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Check the adaptation track's folder against adaptation/AUTHORING.md."
+        description="Check the adaptation track's folder against tracks/adaptation/AUTHORING.md."
     )
     parser.add_argument("folder", nargs="?", default=os.environ.get("PROBE_ADAPT_DIR"),
                         help="the adaptation folder (default: $PROBE_ADAPT_DIR)")

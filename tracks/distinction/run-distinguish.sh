@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The scheduled /distinguish run — distinction/SETUP.md §4.
+# The scheduled /distinguish run — tracks/distinction/SETUP.md §4.
 #
 # The scheduler calls this file inside the checkout and sets PROBE_PRIVATE_DIR
 # to the private folder. Nothing machine-specific lives here: the checkout is
@@ -22,7 +22,7 @@ main() {
   exec >>"$PROBE_PRIVATE_DIR/runs/distinguish.log" 2>&1
   echo "── run-distinguish $(date -Iseconds) ──"
 
-  cd "$(dirname "$(readlink -f "$0")")/.."
+  cd "$(dirname "$(readlink -f "$0")")/../.."
   # The pull fast-forwards the current branch, so a feature branch would run
   # its own prompt instead of main's.
   if [ "$(git rev-parse --abbrev-ref HEAD)" != main ]; then

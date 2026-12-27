@@ -11,7 +11,7 @@ proposal the human acts on. The one exception is `EVENTS.md`, which the
 follow routine writes under `.claude/prompts/follow.txt`.
 
 The context holds questions, never answers: the operator's answers and bets
-live in the private method file (`distinction/templates/MY-METHOD.md`), so no
+live in the private method file (`tracks/distinction/templates/MY-METHOD.md`), so no
 run reads a paper as evidence for or against a position.
 
 The Scope, Anti-topics and Open Questions are **owned by the relevant

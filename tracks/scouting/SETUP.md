@@ -42,7 +42,7 @@ unchecking it breaks GitHub/registry access.
 
 ### 2-2. Semantic Scholar rate limits
 
-Every S2 call of a run goes through `scouting/s2-get.sh`, which queues the
+Every S2 call of a run goes through `tracks/scouting/s2-get.sh`, which queues the
 run's agents behind one lock, spaces calls ~3 s and backs off on HTTP 429.
 
 - **429s come at any spacing.** The calls are unauthenticated and share one
@@ -112,10 +112,10 @@ reaches the next run with nothing re-pasted.
 Use **Run now** on the routine detail page. A green status only means "exited
 without an infra error" — open the transcript. Report format and evidence
 rules belong to the prompt's SELF-CHECK and
-`linters/check-scouting-format.py`. What a first run checks is that those
+`.github/linters/check-scouting-format.py`. What a first run checks is that those
 gates fired, and that the environment is sound:
 
-- [ ] The transcript shows `linters/check-scouting-format.py` running on the
+- [ ] The transcript shows `.github/linters/check-scouting-format.py` running on the
       run file and every report and exiting 0 (PART I, CHECK). A run that skipped it, or
       committed while it still reported violations, is the failure to catch
       here — CI on `main` only reports after the fact.

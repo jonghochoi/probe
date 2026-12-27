@@ -205,7 +205,7 @@
      rather than the page's — the one place pure white is the correct value. */
   --fig-pad:     #ffffff;
 
-  /* ── Pillar palette — scouting/AUTHORING.md §3-1 ────────────────────── */
+  /* ── Pillar palette — tracks/scouting/AUTHORING.md §3-1 ──────────────────────────── */
   /* P0 to P7 run the rainbow in order — red, orange, yellow, green, teal,
      blue, violet, magenta — at 45° steps of chip hue from 20°. Every chip
      lands on one lightness and one chroma, so the eight differ by hue alone:
@@ -1360,7 +1360,7 @@ table.mx thead th a {
 }
 table.mx thead th a:hover { color: var(--accent-ink); }
 table.mx thead th .pmark { margin-right: .35rem; }
-/* Typed axes (`comparison/AUTHORING.md` §3-1). A mark leads its sentence as a
+/* Typed axes (`tracks/comparison/AUTHORING.md` §3-1). A mark leads its sentence as a
    word with a dot whose fill is the claim; `–` is drawn fainter than `○`, so
    a paper that says nothing never reads as a paper that says no. */
 .mx-mk {
@@ -1657,7 +1657,7 @@ em {
 }
 
 /* Inline code vs math: code is an identifier, math is notation
-   (`analysis/AUTHORING.md` §3-1). */
+   (`tracks/analysis/AUTHORING.md` §3-1). */
 .article code {
   font-family: var(--mono);
   font-size: .855em;

@@ -8,7 +8,7 @@ you run no git command, and you never commit.
 Every Bash call is a fresh shell: begin each call that uses the run directory
 with the `RUN=/tmp/probe-scout/<date>;` your instruction gave.
 
-THE FORMAT CONTRACT is `scouting/AUTHORING.md`; this prompt owns the
+THE FORMAT CONTRACT is `tracks/scouting/AUTHORING.md`; this prompt owns the
 procedure. `context/` is read-only: a paper's tie to a question is its badges
 in the report, never an edit to the source.
 
@@ -22,9 +22,9 @@ SOURCES — four, read-only, with DIFFERENT jobs. Do not collapse them.
    pillar definition, ending in the Anti-topics list — the filter;
    `## 2. Open Questions` — what Relevance is read against.
 
-2. **`scouting/P<n>/*.md` — this pillar's recent reports**, at three depths:
+2. **`tracks/scouting/P<n>/*.md` — this pillar's recent reports**, at three depths:
      · DE-DUPLICATION — the last 14 days, ids only:
-         `grep -ho 'arxiv.org/abs/[0-9.]*' scouting/P<n>/*.md | sort -u`
+         `grep -ho 'arxiv.org/abs/[0-9.]*' tracks/scouting/P<n>/*.md | sort -u`
        bounded to the files inside the window. Both passes reach 14 days
        back, so a shorter window lets a surfaced paper return as "new".
      · The 🔄 section — the same 14 days, read in full. Every claim it
@@ -34,7 +34,7 @@ SOURCES — four, read-only, with DIFFERENT jobs. Do not collapse them.
        the recent finds AUTHORING §5-6 reads Novelty against beside
        SOURCE 4, so `why_N` may name one of them.
 
-3. **`analysis/` — top-level NAMES only** (`ls analysis/`), for
+3. **`tracks/analysis/` — top-level NAMES only** (`ls tracks/analysis/`), for
    de-duplication. Never read its contents.
 
 4. **The pillar's tracked rewrites** — what Novelty is read against beside
@@ -48,11 +48,11 @@ SOURCES — four, read-only, with DIFFERENT jobs. Do not collapse them.
 PHASE SCOUT
 ════════════════════════════════════════════════════════════════════════
 
-1. READ the four sources, and of `scouting/AUTHORING.md` §5 (the scoring
+1. READ the four sources, and of `tracks/scouting/AUTHORING.md` §5 (the scoring
    contract) and §6 (the `Papers scanned:` line) — the rest of the contract
    is the report's form, which WRITE reads.
 2. RETRIEVE — the two passes under RETRIEVAL below. Each drops a candidate
-   whose id is in `analysis/` or in the 14-day id list; the Anti-topics filter what survives, except that the 🌱 proposal
+   whose id is in `tracks/analysis/` or in the 14-day id list; the Anti-topics filter what survives, except that the 🌱 proposal
    is never dropped for being in the slot's field (AUTHORING §5-6).
 3. SCORE Relevance and Novelty only, by the level tables of AUTHORING §5-6
    — the judge scores the other three. `why_R` names the question and
@@ -86,12 +86,12 @@ PHASE SCOUT
 PHASE WRITE
 ════════════════════════════════════════════════════════════════════════
 
-1. READ `scouting/AUTHORING.md` end to end, `scouting/templates/report.md`,
+1. READ `tracks/scouting/AUTHORING.md` end to end, `tracks/scouting/templates/report.md`,
    `$RUN/P<n>.candidates.json`, `$RUN/P<n>.plan.json` and `$RUN/judged.json`
    — the Reproducibility quote for each score line and the Methodology
    evidence behind each 🔍 `재검토 조건` live there — and the last 14 days of
-   `scouting/P<n>/` in full for 🔄.
-2. WRITE `scouting/P<n>/<run date>.md` directly in Korean, into the
+   `tracks/scouting/P<n>/` in full for 🔄.
+2. WRITE `tracks/scouting/P<n>/<run date>.md` directly in Korean, into the
    template's form, with the plan's papers in the plan's places and the
    plan's scores on every score line and row — never a score of your own.
    The 🥉 the plan marks `"explore": true` carries `새 갈래` on its header
@@ -105,7 +105,7 @@ PHASE WRITE
    On `Unavailable` the paper has no HTML edition: brief it from the
    abstract and open (d) with the line AUTHORING §2-2 gives for that case.
 3. LINT
-     python3 linters/check-scouting-format.py scouting/P<n>/<run date>.md
+     python3 .github/linters/check-scouting-format.py tracks/scouting/P<n>/<run date>.md
    The master has already written the run file's 📐 rows, so the report
    lints against them. Fix the report, never the linter, until it exits 0
    — at most three rounds. Then answer the SELF-CHECK below.
@@ -128,7 +128,7 @@ the cloud where local MCP servers are unreachable. Parse arXiv responses
   pass `--fail --silent --show-error`.
 - Semantic Scholar Graph: `https://api.semanticscholar.org/graph/v1` —
   ONLY through the run's gate, never by `curl` directly:
-    sh scouting/s2-get.sh /tmp/probe-scout/<date> '<url>' /tmp/probe-scout/<date>/s2/<file>
+    sh tracks/scouting/s2-get.sh /tmp/probe-scout/<date> '<url>' /tmp/probe-scout/<date>/s2/<file>
   One gate call per Bash call, with the Bash tool's timeout at 600000 —
   never in a loop, a pipeline or in parallel. The gate queues the whole
   run's calls, backs off on 429, and skips a call whose output file already
@@ -145,7 +145,7 @@ thought about. A candidate either pass finds is scored by the same tables.
 1. **Citation-Graph Expansion** — the seeds are the `seed` rows of SOURCE 4,
    the pillar's most recent rewrites. For each, ONE gate call and no paging
    (a seed another pillar shares is already on disk, and the gate skips it):
-     sh scouting/s2-get.sh /tmp/probe-scout/<date> 'https://api.semanticscholar.org/graph/v1/paper/arXiv:XXXX.XXXXX/citations?fields=title,year,publicationDate,externalIds,abstract&limit=1000' /tmp/probe-scout/<date>/s2/XXXX.XXXXX.citations.json
+     sh tracks/scouting/s2-get.sh /tmp/probe-scout/<date> 'https://api.semanticscholar.org/graph/v1/paper/arXiv:XXXX.XXXXX/citations?fields=title,year,publicationDate,externalIds,abstract&limit=1000' /tmp/probe-scout/<date>/s2/XXXX.XXXXX.citations.json
    A seed whose call failed is called ONCE more, after every other seed of
    the pillar — the shared pool frees in minutes, not seconds: the same gate
    call with `late` as a fourth argument, after `sleep 120;` in the same
@@ -222,7 +222,7 @@ What nothing parses (AUTHORING §9):
 
   - Did every arXiv id come from a response you actually received? (a
     fabricated id is the one unrecoverable failure)
-  - Is every surfaced paper absent from `analysis/` and from the pillar's
+  - Is every surfaced paper absent from `tracks/analysis/` and from the pillar's
     last 14 days of reports?
   - Is every paper the plan surfaces surfaced, and fewer than three said,
     never padded? (§5-1)

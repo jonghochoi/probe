@@ -64,7 +64,7 @@ THE RUN
      refusing the tunnel itself — curl exits 56 with `CONNECT tunnel
      failed, response 403`. Either is the allowlist, not the site: record
      `blocked: <host>` and go on. The operator adds the host
-     (`scouting/SETUP.md` §5-1).
+     (`tracks/scouting/SETUP.md` §5-1).
    - Once the tunnel is open, a failure is the site's own — a `403` with
      `cf-mitigated: challenge` (a bot check), a TLS name mismatch on an
      edition site not yet live, a 5xx. That is not a host to add.

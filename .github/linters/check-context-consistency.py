@@ -36,16 +36,15 @@ in `_SECTION_ALIASES`. PILLARSET only fires on a number word directly
 qualifying a pillar, so "six gates" and "five helpers" are left alone.
 
 Usage (repo root):
-    python3 linters/check-context-consistency.py [PATH ...]
+    python3 .github/linters/check-context-consistency.py [PATH ...]
 
-No PATH -> scan `context/` (MASTER, every pillar, the folder rule file) plus
-the index docs that carry pillar-set prose: `CLAUDE.md`, every
-`<dir>/CLAUDE.md`, `README.md` and the `SETUP.md` guides of `scouting/`,
-`distinction/`, `adaptation/` and `context/`. `context/_TEMPLATE.md` is the spine's
-source rather than a scan target. The anchors a check needs (the template,
-MASTER, the pillar files) are resolved next to the doc being
-scanned, so a copy of `context/` elsewhere can be scanned by passing its files
-as PATH args.
+No PATH -> scan `context/` (MASTER, every pillar, the folder rule file) plus the index
+docs that carry pillar-set prose: `CLAUDE.md`, every `<dir>/CLAUDE.md`, `README.md` and
+the `SETUP.md` guides of `tracks/scouting/`, `tracks/distinction/`, `tracks/adaptation/`
+and `context/`. `context/_TEMPLATE.md` is the spine's source rather than a scan target.
+The anchors a check needs (the template, MASTER, the pillar files) are resolved next to
+the doc being scanned, so a copy of `context/` elsewhere can be scanned by passing its
+files as PATH args.
 
 Exit codes: 0 = clean / 1 = inconsistencies found / 2 = nothing to scan.
 """
@@ -57,22 +56,22 @@ import os
 import re
 import sys
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Default scan set, gathered the way `linters/check-doc-links.py` gathers its
+# Default scan set, gathered the way `.github/linters/check-doc-links.py` gathers its
 # own: a short list of root docs plus globs, so a new pillar or a new folder
 # rule file needs no edit here.
 _DEFAULT_ROOT_DOCS = [
     "CLAUDE.md",
     "README.md",
-    "scouting/SETUP.md",
-    "distinction/SETUP.md",
-    "adaptation/SETUP.md",
+    "tracks/scouting/SETUP.md",
+    "tracks/distinction/SETUP.md",
+    "tracks/adaptation/SETUP.md",
     "context/SETUP.md",
     "context/MASTER.md",
 ]
 _CONTEXT_PILLAR_GLOB = "context/P[0-9].md"
-_FOLDER_RULE_GLOB = "*/CLAUDE.md"
+_FOLDER_RULE_GLOBS = ("*/CLAUDE.md", ".github/*/CLAUDE.md")
 
 _PILLAR_FILE = re.compile(r"^P(\d)\.md$")
 _TEMPLATE_NAME = "_TEMPLATE.md"
@@ -476,7 +475,7 @@ def check_file(path: str) -> tuple[list[tuple[int, str]], bool]:
 
 def _gather_default_docs() -> list[str]:
     docs = [d for d in _DEFAULT_ROOT_DOCS if os.path.exists(_abs(d))]
-    for pattern in (_CONTEXT_PILLAR_GLOB, _FOLDER_RULE_GLOB):
+    for pattern in (_CONTEXT_PILLAR_GLOB, *_FOLDER_RULE_GLOBS):
         docs += sorted(
             os.path.relpath(p, _REPO_ROOT)
             for p in glob.glob(os.path.join(_REPO_ROOT, pattern))

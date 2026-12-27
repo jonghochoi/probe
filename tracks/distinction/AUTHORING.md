@@ -8,7 +8,7 @@ beside the papers, which is why none of them is in this repository.
 
 `.claude/prompts/distinguish.txt` defers to this file for what the documents
 must look like, and owns the procedure — what is read, how the report is found,
-how the evidence is confirmed. `distinction/SETUP.md` owns the private folder
+how the evidence is confirmed. `tracks/distinction/SETUP.md` owns the private folder
 itself: where it lives, what the human writes into it, how the machine runs
 the routine. Edit this file first, then the prompt, then the lint.
 
@@ -19,20 +19,20 @@ the routine. Edit this file first, then the prompt, then the lint.
 Every row of a versus note sets a basket paper's mechanism next to this method's —
 a config key, a stated weakness, an unpublished number — and the repository is
 public. So the track has no output folder here, no site section, no CI gate
-and no commit step; the private folder (`distinction/SETUP.md` §2), outside
+and no commit step; the private folder (`tracks/distinction/SETUP.md` §2), outside
 the checkout, is where it reads and the only place it writes. Examples in this
 file, the prompt and the templates use placeholder ids, claims and keys —
 never a real one.
 
 The other rule the track inherits: **only a paper with a rewrite in
-`analysis/` gets a versus note** or a code note — both read it through
+`tracks/analysis/` gets a versus note** or a code note — both read it through
 `site/query.py`. A basket row without one is a next action in the report
 (§3-3), not a versus note.
 
 ## 2. What the routine reads and writes
 
 Reads the human-owned `BASKET.md`, `MY-METHOD.md`, `CODEMAP.md` and `code` under
-`$PROBE_PRIVATE_DIR` (schemas: `distinction/SETUP.md` §2), and from the
+`$PROBE_PRIVATE_DIR` (schemas: `tracks/distinction/SETUP.md` §2), and from the
 checkout `context/MASTER.md`, the pillar files the basket touches, and the
 corpus through `site/query.py`.
 
@@ -66,12 +66,12 @@ All four are Korean, in the register of §6 below. Section headers are fixed str
 
 ### 3-1. The versus note — `versus/<arxiv-id>--<alias>.md`
 
-`comparison/` holds papers against papers. The versus note holds **this method
+`tracks/comparison/` holds papers against papers. The versus note holds **this method
 against one paper**, and every section is one question asked in that order.
 
 ```
 # <alias> — <한 문장: 이 논문 앞에서 MY-METHOD.md 의 name 은 무엇인가>
-Role: baseline · Claims: C1, C3 · Rewrite: analysis/XXXX.XXXXX.md · Method: 0000000 · Run: YYYY-MM-DD
+Role: baseline · Claims: C1, C3 · Rewrite: tracks/analysis/XXXX.XXXXX.md · Method: 0000000 · Run: YYYY-MM-DD
 
 ## 1 공통
 ## 2 차이
@@ -200,7 +200,7 @@ The versus note is a position, kept short so the scheduled run can re-read it.
 The code note is the long reading a human asks for when one paper matters:
 that paper's rewrite against one **code scope** — a bare name
 (`[a-z0-9_]+`) that the operator's `codemap.sh` resolves to a part of the
-codebase (`distinction/SETUP.md` §2-3) — and the rewrite itself checked
+codebase (`tracks/distinction/SETUP.md` §2-3) — and the rewrite itself checked
 against the original first, because every later section stands on what the
 paper actually says. The paper needs a rewrite; it need not be in the
 basket. Nothing else in the folder reads a code note: no versus note, scoreboard or
@@ -208,7 +208,7 @@ report changes because one was written.
 
 ```
 # <alias> × <scope> — <한 문장: 둘이 같은 문제를 어떻게 다르게 풀었나>
-Paper: XXXX.XXXXX · Scope: <scope> · Rewrite: analysis/XXXX.XXXXX.md · Code: 0000000 · Method: 0000000 · Run: YYYY-MM-DD
+Paper: XXXX.XXXXX · Scope: <scope> · Rewrite: tracks/analysis/XXXX.XXXXX.md · Code: 0000000 · Method: 0000000 · Run: YYYY-MM-DD
 
 ## 1 재작성본 정오표
 ## 2 동기
@@ -281,7 +281,7 @@ table or the section. A fence anywhere but §6 is not drawn.
 
 Every versus note, report and code note gets a page beside it —
 `versus/<id>--<alias>.html`, `runs/<date>.html`, `versus/<id>--<alias>--<scope>.html` — drawn
-by `python3 distinction/render-distinction.py`: one file in the reading
+by `python3 tracks/distinction/render-distinction.py`: one file in the reading
 site's look, opened from disk. A page adds arrangement and no content — a
 versus note's §2 sides set side by side, a report's ids linked to their versus notes and
 its runs to each other, a code note's errata as a bar and its §6 fences
@@ -314,7 +314,7 @@ Which sections need which is §3-1's table. Four further rules:
   the rewrite's number and says so.
 - **A code anchor comes from `CODEMAP.md` or from a `grep` that found it.**
   Never from memory of what the code probably does — the digest is regenerated
-  at the start of every run (`distinction/SETUP.md` §2-3) so that the anchors
+  at the start of every run (`tracks/distinction/SETUP.md` §2-3) so that the anchors
   a versus note carries are the code as it is.
 - **What the authors did, found or meant is quoted, not paraphrased.** A
   sentence that states why the paper chose something, what it was for, or
@@ -355,11 +355,11 @@ paper's (§3-5).
 | Ideas per code note (§3-5 `8`) | 3 | `/ideate`'s ceiling |
 | Code note prose | 20,000 characters outside fences | room for every stage and the errata, short of retelling the paper |
 | Charts per code note (§3-5 `6`) | 3 | a chart is for the comparison the section turns on, not for every number it states |
-| Versus notes audited per delta run | half the active ones, rounded up | every versus note is re-read within two delta runs, however the schedule spaces them (`distinction/SETUP.md` §4), and no run carries the whole basket |
+| Versus notes audited per delta run | half the active ones, rounded up | every versus note is re-read within two delta runs, however the schedule spaces them (`tracks/distinction/SETUP.md` §4), and no run carries the whole basket |
 
 ## 6. Korean authoring
 
-`scouting/AUTHORING.md` §4-1 (what stays verbatim — every anchor, `C#`, `D#`,
+`tracks/scouting/AUTHORING.md` §4-1 (what stays verbatim — every anchor, `C#`, `D#`,
 id and config key included), §4-2 (the pipeline's terms), §4-4 (개조식) and
 §4-6 – §4-8 (the render traps) bind here as written.
 
@@ -382,7 +382,7 @@ lint fails. A versus note that needs to say the thing says it by its `C#` or
 
 ## 8. Enforcement
 
-`linters/check-distinction-format.py` reads the private folder
+`.github/linters/check-distinction-format.py` reads the private folder
 (`PROBE_PRIVATE_DIR`, or a path argument); its docstring lists what it
 checks, by section. It is the routine's own gate (prompt step 8), run by
 hand after editing a document, and in no workflow, because what it checks is

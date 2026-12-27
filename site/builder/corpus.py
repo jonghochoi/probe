@@ -5,7 +5,7 @@ needs — title, authors, pillars, links, the card preview — is declared in
 the rewrite's own front matter. There is no second source to reconcile
 against.
 
-One rewrite per file, `analysis/<arxiv-id>.md` — flat, no per-paper folder.
+One rewrite per file, `tracks/analysis/<arxiv-id>.md` — flat, no per-paper folder.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from . import frontmatter
 from . import glance as glance_mod
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-ANALYSIS_DIR = REPO_ROOT / "analysis"
+ANALYSIS_DIR = REPO_ROOT / "tracks" / "analysis"
 
 ID_RE = re.compile(r"^\d{4}\.\d{4,5}$")
 # `generated:` — the day a rewrite was written, and optionally the clock time
@@ -121,7 +121,7 @@ LINK_KINDS = {
 # written on Monday and merged on Friday shows up after everything merged
 # before it, and the analysis list has to agree with what the reader watched
 # happen. History here is rebase-merged, so it is linear: the commit that
-# lands `analysis/<id>.md` sits where the merge put it, and git's own walk
+# lands `tracks/analysis/<id>.md` sits where the merge put it, and git's own walk
 # order is the merge order.
 #
 # A rewrite redone lands again: `analysis: update <id> rewrite (<alias>)` is a
@@ -130,7 +130,7 @@ LINK_KINDS = {
 # refactor pass touches half the corpus in one commit and would shuffle the
 # whole list into that commit. Only two things land a rewrite: the commit that
 # adds the file, and a generated `analysis:` commit naming that paper's own id.
-_LANDED = re.compile(r"^analysis/(\d{4}\.\d{4,5})\.md$")
+_LANDED = re.compile(r"^(?:tracks/)?analysis/(\d{4}\.\d{4,5})\.md$")
 _RELANDS = re.compile(r"^analysis:\s+(?:add|update)\s+(\d{4}\.\d{4,5})\b")
 
 
@@ -145,10 +145,15 @@ class Landing:
 def landings() -> tuple[dict[str, Landing], str]:
     """`{arxiv id: Landing}` read from git, plus the reason it came back empty.
 
-    One `git log` over `analysis/`, newest commit first, keeping the first
+    One `git log` over `tracks/analysis/`, newest commit first, keeping the first
     landing each file meets — its most recent one. A rewrite that lands twice
     (re-added after a delete, or redone under `analysis: update`) is as recent
     as the second time it landed, which is what a reader sees on the site.
+
+    A file moved byte for byte is not a landing: `-M100%` reports it as a
+    rename, which matches neither status below, and the walk goes on to the
+    commit that added it. Hence the second path, `analysis/` at the root —
+    most of the corpus landed there, and its dates are read from it.
 
     A build with no history to read (no repo, or a shallow clone that carries
     only the tip) gets an empty map and a sentence saying so, rather than an
@@ -165,8 +170,8 @@ def landings() -> tuple[dict[str, Landing], str]:
         if shallow.stdout.strip() == "true":
             return {}, "the clone is shallow, so the merge order is not in it"
         walk = subprocess.run(
-            [*git, "log", "--no-renames", "--name-status",
-             "--format=%x00%cI %s", "--", "analysis"],
+            [*git, "log", "-M100%", "--name-status",
+             "--format=%x00%cI %s", "--", "tracks/analysis", "analysis"],
             capture_output=True, text=True, timeout=60,
         )
     except (OSError, subprocess.SubprocessError) as exc:
@@ -195,7 +200,7 @@ def landings() -> tuple[dict[str, Landing], str]:
     return (
         {stem: Landing(rank=total - i, date=day)
          for i, (stem, day) in enumerate(newest_first)},
-        "" if total else "no rewrite in `analysis/` has been committed yet",
+        "" if total else "no rewrite in `tracks/analysis/` has been committed yet",
     )
 
 
@@ -320,7 +325,7 @@ class Paper:
         A comparison's fork names each branch by this, beside the arXiv id.
         Optional, and empty is a real answer rather than a gap: a paper whose
         method the authors never name gets no alias and is shown by its id
-        alone, which is what `analysis/AUTHORING.md` §1 rung 4 refuses to let
+        alone, which is what `tracks/analysis/AUTHORING.md` §1 rung 4 refuses to let
         anyone invent their way out of.
         """
         return self.front.get("alias", "").strip()
@@ -582,7 +587,7 @@ def _haystack(fragments: list[str]) -> str:
 # ── Discovery ───────────────────────────────────────────────────────────────
 
 def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
-    """Every `analysis/<id>.md`, plus the problems found reading them.
+    """Every `tracks/analysis/<id>.md`, plus the problems found reading them.
 
     `partial` says the build is a subset (`--only`). Its analysis list lists
     only that subset and is never the one deployed, so a merge order it cannot
@@ -607,12 +612,12 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
             continue
         stem = path.stem
         if not ID_RE.match(stem):
-            problems.append(f"analysis/{path.name}: name is not an arXiv id — skipped")
+            problems.append(f"tracks/analysis/{path.name}: name is not an arXiv id — skipped")
             continue
         try:
             front, body = frontmatter.parse(path.read_text(encoding="utf-8"))
         except ValueError as exc:
-            problems.append(f"analysis/{path.name}: {exc}")
+            problems.append(f"tracks/analysis/{path.name}: {exc}")
             continue
 
         declared = front.get("analysis_of", "")
@@ -620,20 +625,20 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
             # A copy-paste that landed a rewrite under the wrong id would
             # otherwise publish one paper's text under another's title.
             problems.append(
-                f"analysis/{path.name}: analysis_of is '{declared}' "
+                f"tracks/analysis/{path.name}: analysis_of is '{declared}' "
                 f"but the file is '{stem}'"
             )
             continue
         for required in ("title", "summary", "tagline"):
             if not front.get(required):
-                problems.append(f"analysis/{path.name}: missing `{required}`")
+                problems.append(f"tracks/analysis/{path.name}: missing `{required}`")
         # `generated` dates the rewrite on every surface that has not landed
         # yet, and separates two that land in one commit, so a value the parser
         # cannot read is not a cosmetic slip — it prints an empty day and drops
         # the rewrite below its equals without saying so.
         if not _GENERATED.match(front.get("generated", "").strip()):
             problems.append(
-                f"analysis/{path.name}: `generated` is "
+                f"tracks/analysis/{path.name}: `generated` is "
                 f"{front.get('generated', '')!r} — write it as "
                 f"`YYYY-MM-DD HH:MM`, the clock as you write the rewrite"
             )
@@ -642,7 +647,7 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
         # `none`, or a rewrite nobody checked reads like one somebody did.
         if not _PROOFREAD.match(front.get("proofread", "").strip()):
             problems.append(
-                f"analysis/{path.name}: `proofread` is "
+                f"tracks/analysis/{path.name}: `proofread` is "
                 f"{front.get('proofread', '')!r} — write the number of "
                 f"`/proofread` rounds this version has been through, or `none`"
             )
@@ -654,21 +659,21 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
                       article=article, landing=landed.get(stem, pending))
         if "glance" not in surfaces:
             problems.append(
-                f"analysis/{path.name}: no `::: glance` section — a rewrite "
+                f"tracks/analysis/{path.name}: no `::: glance` section — a rewrite "
                 f"publishes two surfaces and this one would ship an empty tab"
             )
         else:
             paper.glance, found = glance_mod.parse(surfaces["glance"])
-            problems += [f"analysis/{path.name}: {line}" for line in found]
+            problems += [f"tracks/analysis/{path.name}: {line}" for line in found]
         problems += _tagline_echo(path.name, paper.title, paper.tagline)
         if len(paper.metric) > METRIC_MAX:
             problems.append(
-                f"analysis/{path.name}: `metric` is {len(paper.metric)} chars — "
+                f"tracks/analysis/{path.name}: `metric` is {len(paper.metric)} chars — "
                 f"keep it under {METRIC_MAX}, it prints on one 결과 line"
             )
         if len(paper.alias) >= ALIAS_MAX:
             problems.append(
-                f"analysis/{path.name}: `alias` is {len(paper.alias)} chars — "
+                f"tracks/analysis/{path.name}: `alias` is {len(paper.alias)} chars — "
                 f"keep it under {ALIAS_MAX}. A name that long is the title, and "
                 f"the surfaces that print an alias print it where a title does "
                 f"not fit"
@@ -676,7 +681,7 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
         papers.append(paper)
 
     if papers and no_history:
-        line = (f"analysis/: {no_history} — the analysis list orders by `generated:` "
+        line = (f"tracks/analysis/: {no_history} — the analysis list orders by `generated:` "
                 f"instead of by the order the rewrites landed")
         if partial:
             print(f"note: {line} (a partial build's analysis list is never published)",
@@ -705,7 +710,7 @@ def _tagline_echo(name: str, title: str, tagline: str) -> list[str]:
     line = tagline.strip()
     if echo.lower() in line.lower():
         return [
-            f"analysis/{name}: `tagline` repeats the title's own name "
+            f"tracks/analysis/{name}: `tagline` repeats the title's own name "
             f"({echo!r}) — the title prints directly above it, so the tagline "
             f"only has to say what the paper does"
         ]
@@ -738,15 +743,15 @@ def _venue_problems(name: str, front: dict[str, str]) -> list[str]:
     if not venue and not source:
         return []
     if not venue or not source:
-        return [f"analysis/{name}: `venue` and `venue_source` come as a pair — "
+        return [f"tracks/analysis/{name}: `venue` and `venue_source` come as a pair — "
                 f"write both or neither"]
     out = []
     if not VENUE_RE.match(venue):
-        out.append(f"analysis/{name}: `venue` is {venue!r} — write "
+        out.append(f"tracks/analysis/{name}: `venue` is {venue!r} — write "
                    f"`<VENUE> <YEAR>`, with ` (Oral)`, ` (Spotlight)` or "
                    f"` (Highlight)` when the source states the tier")
     if not re.match(r"^https://\S+$", source):
-        out.append(f"analysis/{name}: `venue_source` is {source!r} — the https "
+        out.append(f"tracks/analysis/{name}: `venue_source` is {source!r} — the https "
                    f"page that states the acceptance")
     return out
 
@@ -763,13 +768,13 @@ def _source_coverage(name: str, front: dict, body: str) -> list[str]:
     cited |= {m.group(1).strip() for m in _FIG_REF.finditer(body) if m.group(1).strip()}
     for fid in sorted(cited - declared):
         problems.append(
-            f"analysis/{name}: figure `{fid}` is cited but missing from "
+            f"tracks/analysis/{name}: figure `{fid}` is cited but missing from "
             f"`figures:` — the list is the rewrite's record of what it read, "
             f"across both surfaces"
         )
     for fid in sorted(declared - cited):
         problems.append(
-            f"analysis/{name}: `figures:` declares `{fid}` but no surface shows "
+            f"tracks/analysis/{name}: `figures:` declares `{fid}` but no surface shows "
             f"it — drop it, or cite it from the body or the glance"
         )
 
@@ -782,7 +787,7 @@ def _source_coverage(name: str, front: dict, body: str) -> list[str]:
     for fid in sorted({m.group(1).strip() for m in _FIG_REF.finditer(surfaces.get("glance", ""))}):
         if fid and fid not in known:
             problems.append(
-                f"analysis/{name}: the glance cites figure `{fid}` but no "
+                f"tracks/analysis/{name}: the glance cites figure `{fid}` but no "
                 f"`probe-figure` in the body declares its URL — the card would "
                 f"publish an empty frame. Cite it from the body too, or drop it"
             )
@@ -794,7 +799,7 @@ def _source_coverage(name: str, front: dict, body: str) -> list[str]:
     # answer for a paper that has none; silence is not.
     if "appendix" not in front:
         problems.append(
-            f"analysis/{name}: missing `appendix:` — list the appendix sections "
+            f"tracks/analysis/{name}: missing `appendix:` — list the appendix sections "
             f"this rewrite drew on (e.g. `[A, B, D.2, G]`), or `none` if the "
             f"paper has no appendix"
         )
@@ -945,7 +950,7 @@ _ARXIV_IN_BODY = re.compile(r"arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5})")
 
 
 # How many of a pillar's tracked rewrites seed a scouting run's citation pass
-# (`scouting/AUTHORING.md` §5-6). Each seed costs one Semantic Scholar call,
+# (`tracks/scouting/AUTHORING.md` §5-6). Each seed costs one Semantic Scholar call,
 # one at a time across the run, so the number bounds the run's slowest leg.
 SEEDS = 8
 

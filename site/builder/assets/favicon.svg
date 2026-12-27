@@ -7,7 +7,7 @@
        is scanned for is those three blocks, tweed, clay and the dark ring.
 
        The clay, the tweed and the light from the upper left are the README
-       icons' own (`assets/CLAUDE.md`). The tile brings its ground with it, so
+       icons' own (`.github/assets/CLAUDE.md`). The tile brings its ground with it, so
        one set of colours holds on a light strip and a dark one. A favicon is
        fetched outside the page and cannot read a custom property, so they are
        written out here.

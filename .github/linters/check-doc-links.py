@@ -17,7 +17,7 @@ Two kinds of reference are checked:
 
 Precision over recall (deliberate, mirroring the repo's other gates): tokens
 carrying placeholder or glob syntax are SKIPPED, not flagged, so the documented
-patterns `context/P{0..4}.md`, `scouting/<PILLAR>/YYYY-MM-DD.md`,
+patterns `context/P{0..4}.md`, `tracks/scouting/<PILLAR>/YYYY-MM-DD.md`,
 `.claude/prompts/**`, `…/x1.png`, `arxiv.org/abs/...`, `cat:cs.RO`, shell
 snippets, etc. do not produce false positives. Fenced code blocks (``` ... ```)
 are skipped entirely. A token with no known file extension (a bare directory
@@ -29,7 +29,7 @@ referencing doc's own directory (standard Markdown link semantics + the repo's
 habit of citing root-relative paths in prose).
 
 Usage (repo root):
-    python3 linters/check-doc-links.py [PATH ...]
+    python3 .github/linters/check-doc-links.py [PATH ...]
 
 No PATH -> scan the default doc set (`_DEFAULT_ROOT_DOCS` and the globs
 beside it). The five `AUTHORING.md` contracts and the prompts are out of it —
@@ -46,7 +46,7 @@ import os
 import re
 import sys
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Concrete file references we are confident enough about to flag when broken.
 _KNOWN_EXTENSIONS = (
@@ -60,7 +60,7 @@ _KNOWN_EXTENSIONS = (
 # en dash used in range placeholders (`context/P0–P4.md`).
 _SKIP_CHARS = set("*<>{}#|=+$%@:` …–")
 
-# Date/id placeholder segments (`scouting/P1/YYYY-MM-DD.md`, `arXiv:XXXX.XXXXX`)
+# Date/id placeholder segments (`tracks/scouting/P1/YYYY-MM-DD.md`, `arXiv:XXXX.XXXXX`)
 # mark a pattern, not a concrete file — skip tokens carrying them.
 _PLACEHOLDER_SEGMENTS = re.compile(r"YYYY|XXXX")
 
@@ -77,14 +77,14 @@ _BACKTICK = re.compile(r"`([^`]+)`")
 _DEFAULT_ROOT_DOCS = [
     "CLAUDE.md",
     "README.md",
-    "scouting/SETUP.md",
-    "distinction/SETUP.md",
-    "adaptation/SETUP.md",
+    "tracks/scouting/SETUP.md",
+    "tracks/distinction/SETUP.md",
+    "tracks/adaptation/SETUP.md",
     "context/MASTER.md",
     "context/EVENTS.md",
 ]
 _CONTEXT_PILLAR_GLOB = "context/P[0-9].md"
-_FOLDER_RULE_GLOB = "*/CLAUDE.md"
+_FOLDER_RULE_GLOBS = ("*/CLAUDE.md", ".github/*/CLAUDE.md")
 _FOLDER_MAP_GLOBS = ("*/README.md", "*/*/README.md", ".claude/vendor/*/README.md")
 
 
@@ -168,7 +168,7 @@ def check_file(path: str) -> list[tuple[int, str]]:
 
 def _gather_default_docs() -> list[str]:
     docs = [d for d in _DEFAULT_ROOT_DOCS if os.path.exists(os.path.join(_REPO_ROOT, d))]
-    for pattern in (_CONTEXT_PILLAR_GLOB, _FOLDER_RULE_GLOB, *_FOLDER_MAP_GLOBS):
+    for pattern in (_CONTEXT_PILLAR_GLOB, *_FOLDER_RULE_GLOBS, *_FOLDER_MAP_GLOBS):
         docs += sorted(
             os.path.relpath(p, _REPO_ROOT)
             for p in glob.glob(os.path.join(_REPO_ROOT, pattern))

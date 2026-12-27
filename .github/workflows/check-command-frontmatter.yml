@@ -2,7 +2,7 @@ name: Check command front matter
 
 # Verify that every slash-command wrapper's front matter parses as YAML
 # strings, on every PR that touches a wrapper or the linter itself. What it
-# checks is `linters/check-command-frontmatter.py`'s docstring.
+# checks is `.github/linters/check-command-frontmatter.py`'s docstring.
 #
 # Lint-only, no auto-fix: the fix is quoting the value, but whether the
 # value itself says what the command does is a human's call.
@@ -11,7 +11,7 @@ on:
   pull_request:
     paths:
       - '.claude/commands/**'
-      - 'linters/check-command-frontmatter.py'
+      - '.github/linters/check-command-frontmatter.py'
       - '.github/workflows/check-command-frontmatter.yml'
 
 permissions:
@@ -30,4 +30,4 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check command front matter parses as strings
-        run: python3 linters/check-command-frontmatter.py
+        run: python3 .github/linters/check-command-frontmatter.py

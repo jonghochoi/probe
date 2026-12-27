@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the PROBE reading site.
 
-Renders every published track — `analysis/<id>.md`, `comparison/<slug>.md`
+Renders every published track — `tracks/analysis/<id>.md`, `tracks/comparison/<slug>.md`
 and each scouting run — with the first screen, 서재 and the 404 page into a
 static page tree under `--out`, and beside the pages what an agent reads
 instead — `llms.txt`, the `corpus.json` index, and per paper a `card.json`
@@ -237,7 +237,7 @@ def build(args) -> int:
         renderer.render(paper.article or paper.body)
         secs = catalog.section_files(paper, renderer.toc)
         if not secs:
-            problems.append(f"analysis/{paper.stem}: its H3s and the page's "
+            problems.append(f"tracks/analysis/{paper.stem}: its H3s and the page's "
                             f"contents disagree, so no section files were written")
             continue
         base = out / "p" / paper.stem

@@ -11,15 +11,15 @@ nothing: the rewrite is the source, the original is the judge.
 The kit is made off the machine, so it is made from public material only:
 the rewrite, the arXiv original and a brief written from them. It is
 written into the folder `PROBE_ADAPT_DIR` names, outside the checkout, and
-never committed, pushed or published (`adaptation/AUTHORING.md` §1).
+never committed, pushed or published (`tracks/adaptation/AUTHORING.md` §1).
 
 
 ════════════════════════════════════════════════════════════════════════
-THE FORMAT CONTRACT LIVES IN `adaptation/AUTHORING.md`
+THE FORMAT CONTRACT LIVES IN `tracks/adaptation/AUTHORING.md`
 ════════════════════════════════════════════════════════════════════════
 
 Read it end to end before you write; the account, the CLI and the folder
-are `adaptation/SETUP.md`'s. This prompt owns the PROCEDURE.
+are `tracks/adaptation/SETUP.md`'s. This prompt owns the PROCEDURE.
 
 Anything the run needs on disk that is not the kit — a prompt file, a draft
 for the check agent — goes under `$PROBE_ADAPT_DIR/.scratch/`, never `/tmp`.
@@ -35,7 +35,7 @@ subcommands); this procedure leans on `show`, `outline`, `section` and
 `python3 site/builder/arxiv.py <id> --grep "<pattern>"`.
 
 NotebookLM is driven through the `notebooklm` CLI (`notebooklm-py`,
-`adaptation/SETUP.md` §1), on the operator's dedicated Google account. Pass
+`tracks/adaptation/SETUP.md` §1), on the operator's dedicated Google account. Pass
 `-n <notebook id>` on every call from step 3 on rather than `notebooklm
 use`, so the run never depends on, or changes, the CLI's active notebook.
 When a flag below is refused, read `notebooklm <command> --help` once and
@@ -55,7 +55,7 @@ to draw, comma-separated from `slide-deck`, `infographic`, `audio`,
 
   A KIND NOT IN THE FOUR → stop and name the four.
 
-  A PAPER WITH NO `analysis/<id>.md` → stop and name `/analyze <id>`.
+  A PAPER WITH NO `tracks/analysis/<id>.md` → stop and name `/analyze <id>`.
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -67,15 +67,15 @@ PROCEDURE
      printenv PROBE_ADAPT_DIR
 
    Empty output, or `test -d <path>` failing → STOP and point at
-   `adaptation/SETUP.md` §2. Write that absolute path into every later
+   `tracks/adaptation/SETUP.md` §2. Write that absolute path into every later
    command in place of the variable. Resolve the run date
    (`date +%Y-%m-%d`) once.
 
 1. RESOLVE. `python3 site/query.py show <paper>` gives the id and the alias.
-   The kit's folder is `$PROBE_ADAPT_DIR/<id>--<alias>/` (`adaptation/
+   The kit's folder is `$PROBE_ADAPT_DIR/<id>--<alias>/` (`tracks/adaptation/
    AUTHORING.md` §2). Read the version the rewrite read:
 
-     grep -m1 -E '^arxiv_(html|src):' analysis/<id>.md
+     grep -m1 -E '^arxiv_(html|src):' tracks/analysis/<id>.md
 
    Then check the account before writing a word:
 
@@ -91,12 +91,12 @@ PROCEDURE
    opens `PROBE_PRIVATE_DIR` or anything under it.
 
    Write `brief.md` in the kit's folder, one `##` per requested kind, each
-   body the instruction for that kind under `adaptation/AUTHORING.md` §3-1,
+   body the instruction for that kind under `tracks/adaptation/AUTHORING.md` §3-1,
    its per-kind shape included.
 
    Then the lint, before anything is sent:
 
-     python3 linters/check-adaptation-format.py
+     python3 .github/linters/check-adaptation-format.py
 
    A finding in this kit → fix `brief.md` and re-run until the kit is clean.
    Findings in other kits are not this run's; name them in the chat and go
@@ -109,7 +109,7 @@ PROCEDURE
    Read the notebook id from the JSON; hold it for every later call and for
    `check.md`. Add the two sources and nothing else:
 
-     notebooklm source add analysis/<id>.md -n <notebook>
+     notebooklm source add tracks/analysis/<id>.md -n <notebook>
      notebooklm source add "https://arxiv.org/html/<arxiv_html>" -n <notebook>
 
    When the arXiv HTML will not process — or the rewrite records `arxiv_src:`,
@@ -190,7 +190,7 @@ PROCEDURE
    on the infographic and the mind map, which are not revised — the
    operator reads them and decides.
 
-7. CHECK NOTE + LINT. Write `check.md` (`adaptation/AUTHORING.md` §3-2):
+7. CHECK NOTE + LINT. Write `check.md` (`tracks/adaptation/AUTHORING.md` §3-2):
    `1 소스` from `notebooklm source list`, `2 생성물` one bullet per kind,
    `3 대조` step 5's rows merged with step 6's, `4 남은 오류` what still
    stands. Run the lint and fix the note until the kit is clean. Then report
@@ -202,7 +202,7 @@ PROCEDURE
 WHAT THIS MODE NEVER DOES
 ════════════════════════════════════════════════════════════════════════
 
-- Sends NotebookLM anything but `analysis/<id>.md`, the arXiv original, a
+- Sends NotebookLM anything but `tracks/analysis/<id>.md`, the arXiv original, a
   `brief.md` the lint passed, and step 6's revision instructions — each
   stating only what the original says.
 - Reads `PROBE_PRIVATE_DIR` or anything under it.
@@ -210,7 +210,7 @@ WHAT THIS MODE NEVER DOES
   checkout, or outside `$PROBE_ADAPT_DIR`.
 - Runs `notebooklm share`, `notebooklm login` or `notebooklm language set`.
   The account is the operator's.
-- Edits a rewrite under `analysis/`, whatever the check found. A wrong
+- Edits a rewrite under `tracks/analysis/`, whatever the check found. A wrong
   statement that traces to the rewrite is named in the chat with
   `/proofread <id>` as the way to correct it.
 - Writes a check note the check pass (step 5) did not read.
