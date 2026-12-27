@@ -1,17 +1,3 @@
-"""Minimal `---`-fenced front-matter parser.
-
-`tracks/analysis/<id>.md` carries flat scalars plus one folded block (`summary: >`).
-Pulling in PyYAML for that would add a dependency whose feature surface
-(anchors, tags, implicit typing) is entirely unwanted here — a stray `yes`
-becoming `True` is a real YAML footgun. Flat keys only; genuine nesting is
-rejected rather than half-supported.
-
-The one structure that IS supported is the block scalar, because the contract
-in `tracks/analysis/AUTHORING.md` §1 requires it: `summary` is 2–3 sentences of Korean and
-folding it over several lines is the only way to keep the front matter
-readable.
-"""
-
 from __future__ import annotations
 
 FENCE = "---"
@@ -19,13 +5,12 @@ _BLOCK = {">": " ", "|": "\n"}
 
 
 def parse(text: str) -> tuple[dict[str, str], str]:
-    """Return (front_matter, body). No fence → ({}, text)."""
     lines = text.split("\n")
     if not lines or lines[0].strip() != FENCE:
         return {}, text
 
     front: dict[str, str] = {}
-    block_key = ""      # key currently collecting a `>` / `|` block
+    block_key = ""
     block_join = " "
     block_lines: list[str] = []
 
@@ -40,8 +25,7 @@ def parse(text: str) -> tuple[dict[str, str], str]:
             close_block()
             return front, "\n".join(lines[i + 1:]).lstrip("\n")
 
-        # Inside a block scalar, any indented line is content — including one
-        # containing a colon, which the flat-key branch below would misread.
+        # Must precede the flat-key branch: an indented block line may contain a colon.
         if block_key and (not line.strip() or line[:1] in " \t"):
             block_lines.append(line.strip())
             continue
@@ -65,8 +49,6 @@ def parse(text: str) -> tuple[dict[str, str], str]:
     raise ValueError("front-matter opened with `---` but never closed")
 
 
-
 def as_list(value: str) -> list[str]:
-    """`[a, b]` or `a, b` → `['a', 'b']`. Flow sequences only."""
     inner = (value or "").strip().lstrip("[").rstrip("]")
     return [item.strip().strip("'\"") for item in inner.split(",") if item.strip()]

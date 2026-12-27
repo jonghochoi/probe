@@ -1,72 +1,21 @@
-/* 첫 화면 — the schedule against the reader's own date, and what the mascot
- * wears.
- *
- * The build prints each date's countdown as of the day it ran, and a page
- * can sit deployed for days after that. This counts again from today, drops
- * what has ended since, and drops the whole group once nothing is left. With
- * no script the build's own count stands.
- *
- * The mascot reads the same day. One costume answers the first thing that
- * holds, in this order: a followed deadline three days out or nearer, a
- * scouting run this browser has not yet been shown, the reader's hour
- * between 23 and 6, a rewrite or comparison this browser has not yet
- * celebrated. When none holds it has nothing to report, and walks the six
- * tracks' costumes instead, one every few seconds, each with that track's
- * newest line — or, for a private track, the command that runs it, since
- * nothing it makes is published. A reader who asked for less motion gets the costume and no
- * walk. With no script it stays the plain mark saying where to start.
- *
- * Both news costumes are counted per browser, because the corpus grows
- * almost daily and runs land twice a week, so anything "from today or
- * yesterday" would be on most visits. What the costume was worn for is kept
- * once it has shown — the run's date (`data-run`) under `probe.home.run.v1`,
- * the newest piece's path (`data-new-key`) under `probe.home.seen.v1`. A
- * browser with nothing kept yet is shown only a run from today or yesterday
- * and a piece from today, and keeps the current value either way so the
- * next one counts from there. A costume that outranks a news costume leaves
- * its value unkept, so the news waits for a quieter visit rather than being
- * spent behind a deadline.
- *
- * The first visit in a session opens on the intro, a screen of its own over
- * this one: the mark is lent to it as the wordmark's O, scouts the drifting
- * index, reads, compares, ties the compared papers into an idea, squares it
- * up against one of them and turns a rewrite into slides in about
- * thirty-two seconds, then lands in its row and is dressed as above.
- *
- * The axis icons move one at a time, in a round that opens on P0 the first
- * time their list is in view, never under the intro. An icon under the
- * pointer plays its scene at once, and the round waits until the pointer
- * leaves. With no script, or for a reader who asked for less motion, they
- * stay still.
- *
- * The first screen settles in as it opens once a session; this marks the
- * session (`probe.home.entered`, sessionStorage) so the head's boot script
- * opens it still on the next visit.
- */
 (function () {
 "use strict";
 
-try { sessionStorage.setItem("probe.home.entered", "1"); } catch (e) { /* every visit animates */ }
+try { sessionStorage.setItem("probe.home.entered", "1"); } catch (e) { }
 
-const pad = (n) => String(n).padStart(2, "0");
 const now = new Date();
-const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-const day = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
-const until = (iso) => Math.round((day(iso) - day(today)) / 864e5);
+const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+const until = (iso) => Math.round((Date.parse(iso) - today) / 864e5);
+const still = Probe.calm.matches;
 
 const box = document.querySelector("[data-events]");
 if (box) {
-  let left = 0;
   box.querySelectorAll(".hm-ev").forEach((ev) => {
-    if (ev.dataset.end < today) { ev.hidden = true; return; }
-    left++;
+    ev.hidden = until(ev.dataset.end) < 0;
     const n = until(ev.dataset.start);
-    const dd = ev.querySelector("[data-dday]");
-    if (dd) dd.textContent = n <= 0 ? "진행 중" : `D-${n}`;
+    ev.querySelector("[data-dday]").textContent = n <= 0 ? "진행 중" : `D-${n}`;
     ev.classList.toggle("is-near", n <= Number(box.dataset.near));
   });
-  // A dropped row leaves its place to the first one folded under the month, and
-  // a month with none left to the next month printed after it.
   let pads = 0;
   box.querySelectorAll(".hm-pad").forEach((pad) => {
     const more = pad.querySelector(".hm-more");
@@ -80,20 +29,18 @@ if (box) {
     pad.hidden = !live.length || pads >= Number(box.dataset.pads);
     if (!pad.hidden) pads++;
   });
-  if (!left) box.hidden = true;
+  box.hidden = !pads;
 }
 
 function playAxes() {
   const list = document.querySelector(".hm-pl");
   if (!list || still) return;
-  const icons = [].slice.call(list.querySelectorAll(".hm-pchip .chip"));
-  const TAKE = 3200;  // the length of a scene in `pillar-p<n>.svg`
+  const icons = [...list.querySelectorAll(".hm-pchip .chip")];
+  const TAKE = 3200;  // the scene length in `pillar-p<n>.svg`
   const PACE = 3000, REST = 1000;
   let on = null, off = 0, turn = 0, inView = false, held = false, next = 0;
 
-  // The drawing behind each icon, fetched once. A browser keeps one document
-  // per image address and never rewinds it, so every take is given an address
-  // of its own; `#go` is what sets the file moving.
+  // A browser never rewinds an image it already holds: each take needs a new URL; `#go` starts it.
   const files = new Map();
   function file(icon) {
     if (!files.has(icon)) {
@@ -110,7 +57,7 @@ function playAxes() {
     on = null;
   }
   async function play(icon) {
-    if (on && on.icon === icon) return;
+    if (on?.icon === icon) return;
     stop();
     const take = on = { icon, url: "" };
     try {
@@ -123,29 +70,25 @@ function playAxes() {
       if (on !== take) return;
       icon.style.setProperty("--pic", `url("${take.url}#go")`);
       off = setTimeout(stop, TAKE);
-    } catch (e) { if (on === take) stop(); /* it stays still */ }
+    } catch (e) { if (on === take) stop(); }
   }
   function wait(ms) { clearTimeout(next); next = setTimeout(step, ms); }
   function step() {
     if (!inView || held) return;
-    // An open axis card plays its own icon, so the round waits under it.
     const card = document.querySelector(".axp:not([hidden])");
     if (!document.hidden && !card) { play(icons[turn]); turn = (turn + 1) % icons.length; }
     wait(PACE);
   }
 
-  // A tap also reports a pointer, and no leave after it: only a mouse holds.
+  // A tap reports a pointerenter with no leave after it.
+  const hover = (icon, on) => (e) => {
+    if (e.pointerType !== "mouse") return;
+    held = on;
+    if (on) play(icon); else wait(PACE);
+  };
   icons.forEach((icon) => {
-    icon.addEventListener("pointerenter", (e) => {
-      if (e.pointerType !== "mouse") return;
-      held = true;
-      play(icon);
-    });
-    icon.addEventListener("pointerleave", (e) => {
-      if (e.pointerType !== "mouse") return;
-      held = false;
-      wait(PACE);
-    });
+    icon.addEventListener("pointerenter", hover(icon, true));
+    icon.addEventListener("pointerleave", hover(icon, false));
   });
   new IntersectionObserver((entries) => {
     const was = inView;
@@ -160,7 +103,6 @@ if (!mark) return;
 const bubble = host.querySelector(".hm-bubble");
 const lines = {};
 host.querySelectorAll("[data-say]").forEach((s) => { lines[s.dataset.say] = s; });
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function wear(costume, line, swap) {
   const show = () => {
@@ -174,31 +116,27 @@ function wear(costume, line, swap) {
   setTimeout(show, 200);
 }
 
-// A costume goes on with a squash, so the change reads as the mark's own.
 function squash() {
   mark.classList.remove("w-on");
   void mark.getBoundingClientRect();
   mark.classList.add("w-on");
 }
 
-// What the mark wears for the reader's day — the first thing that holds.
 function dress() {
-  const recent = (iso) => iso && until(iso) >= -1 && until(iso) <= 0;
+  const within = (iso, from, to) => until(iso) >= from && until(iso) <= to;
   const hour = now.getHours();
-  const due = [].slice.call(document.querySelectorAll(".hm-ev.deadline:not([hidden])"))
-    .find((ev) => until(ev.dataset.start) >= 0 && until(ev.dataset.start) <= 3);
+  const due = [...document.querySelectorAll(".hm-ev.deadline:not([hidden])")]
+    .find((ev) => within(ev.dataset.start, 0, 3));
 
-  // News this browser has not been shown: `first` decides it while nothing
-  // is kept yet, and `keep()` marks it shown.
-  function news(store, value, first) {
-    if (!value) return { fresh: false, keep() {} };
+  function news(key, value, first) {
+    if (!value) return {};
     let kept = null;
-    try { kept = localStorage.getItem(store); } catch (e) { /* no storage: `first` decides */ }
-    const keep = () => { try { localStorage.setItem(store, value); } catch (e) { /* nothing kept */ } };
+    try { kept = localStorage.getItem(key); } catch (e) { }
+    const keep = () => Probe.store(key, value);
     if (kept === null) keep();
     return { fresh: kept === null ? first : kept !== value, keep };
   }
-  const run = news("probe.home.run.v1", host.dataset.run, recent(host.dataset.run));
+  const run = news("probe.home.run.v1", host.dataset.run, within(host.dataset.run, -1, 0));
   const piece = news("probe.home.seen.v1", host.dataset.newKey, until(host.dataset.new) === 0);
 
   if (due && lines.deadline) {
@@ -215,7 +153,6 @@ function dress() {
     wear("party", "new");
     piece.keep();
   } else if (!still) {
-    // Nothing to report: walk the tracks, the plain mark first.
     const walk = [["", "base"], ["scout", "scout"], ["analysis", "analysis"],
                   ["compare", "compare"], ["idea", "idea"],
                   ["distinguish", "distinguish"], ["adapt", "adapt"]].filter(([, l]) => lines[l]);
@@ -228,10 +165,6 @@ function dress() {
   }
 }
 
-// The intro (`home.css`, `pages._intro`): the mark is lent to the screen
-// and lands in its row before `dress()` picks the day's costume. Only on
-// the first visit in a session, in a tab the reader is looking at; the skip
-// button, a click on the screen, Escape or leaving the tab ends it at once.
 const stage = document.querySelector("[data-intro]");
 const first = !document.documentElement.classList.contains("hm-entered");
 if (stage && first && !still && !document.hidden) intro();
@@ -241,13 +174,11 @@ function intro() {
   const home = mark.parentNode;
   const skip = stage.querySelector(".hm-in-skip");
   const lanes = stage.querySelectorAll(".hm-in-lane");
-  const hits = [].slice.call(stage.querySelectorAll(".hm-in-hit"));
+  const hits = [...stage.querySelectorAll(".hm-in-hit")];
   const timers = [];
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
   let over = false;
 
-  // An id rides its lane at the lane's own pace — half its width (the row
-  // is drawn twice) per period — for as long as the intro can last.
   const RIDE = 33;
   const pick = (s) => `left ${s}s cubic-bezier(.65,0,.35,1), top ${s}s cubic-bezier(.65,0,.35,1), opacity .6s ease`;
   const lane = (h) => lanes[+h.dataset.lane];
@@ -263,16 +194,14 @@ function intro() {
   hits.forEach((h) => put(h, `calc(${h.dataset.x}% - ${(pace(h) * RIDE).toFixed(1)}px)`, "",
                           `left ${RIDE}s linear, opacity .8s ease`, ".7"));
 
-  // Where the read and compared ids are set down, by phase and hit.
+  // The lane's content is drawn twice, so one animation period covers half its width.
   const narrow = innerWidth < 680;
   const spots = {
+    distinguish: {}, adapt: {}, fade: {},
     analysis: { 1: [50, 64] },
     compare: narrow ? { 1: [27, 62], 2: [73, 62], 3: [50, 80] } : { 1: [22, 64], 2: [50, 64], 3: [78, 64] },
     idea: narrow ? { 1: [27, 80], 2: [73, 80], 3: [50, 87] } : { 1: [20, 66], 2: [50, 84], 3: [80, 66] },
   };
-  spots.distinguish = {};
-  spots.adapt = {};
-  spots.fade = {};
 
   function phase(p) {
     stage.dataset.p = p;
@@ -286,7 +215,6 @@ function intro() {
       h.classList.toggle("cmp", p === "compare");
       if (!spot) { h.style.opacity = "0"; return; }
       h.classList.add("pick");
-      // Under the idea they are in place before the bulb's first flicker.
       put(h, `${spot[0]}%`, `${spot[1]}%`, pick(p === "idea" ? .9 : 1.3), "1");
     });
     if (p === "idea") wire();
@@ -297,15 +225,12 @@ function intro() {
   const idea = stage.querySelector(".hm-in-idea");
   const wires = stage.querySelector(".hm-in-wires");
   const run = (el, frames, ms = 5000) => el.animate(frames, { duration: ms, fill: "both" });
-  // Where a hit's row stands under the idea: its left edge, width and line.
   function stand(i) {
     const row = hits[i].querySelector(".hm-in-row");
     const [x, y] = spots.idea[i];
     return { x: x / 100 * innerWidth - hits[i].offsetWidth / 2, w: row.offsetWidth, y: y / 100 * innerHeight };
   }
 
-  // The lines from the three papers to the idea. A dashed one is uncovered
-  // by its mask, since its own dashes are taken; `home.css` draws the solid.
   function wire() {
     const cx = innerWidth / 2, cy = idea.offsetTop;
     const cw = idea.offsetWidth / 2, ch = idea.offsetHeight / 2;
@@ -323,7 +248,7 @@ function intro() {
         + `<path class="rub" pathLength="100" d="${d}"/></mask><g mask="url(#in-rub${i})"><path class="try" d="${d}"/></g>`
         + `<path class="tie" pathLength="100" d="${d}"/>`;
     }).join("");
-    // The pairs 1+2, 2+3 and 1+3, on the bulb's flickers (`in-glow`).
+    // 4600 ms and these offsets follow the `in-glow` animation in home.css.
     const rubs = wires.querySelectorAll(".rub"), tries = wires.querySelectorAll(".try");
     [[.22, .52], [.22, .38], [.38, .52]].forEach((starts, k) => {
       const steps = [[0, 101, 0]];
@@ -334,8 +259,6 @@ function intro() {
     });
   }
 
-  // One bout: the idea and the paper on its right walk up, stare, feint
-  // twice, and the blow lands with the mark's own uppercut, 69 % in.
   function fight() {
     const foe = stage.querySelector(".hm-in-foe"), vs = stage.querySelector(".hm-in-vs"), pow = stage.querySelector(".hm-in-pow");
     const i = narrow ? 2 : 3, from = stand(i);
@@ -367,7 +290,6 @@ function intro() {
     ]);
     run(vs, [{ offset: 0, opacity: 0 }, { offset: .15, opacity: 0, scale: .5 }, { offset: .19, opacity: 1, scale: 1 },
              { offset: .26, opacity: 1 }, { offset: .28, opacity: 0 }, { offset: 1, opacity: 0 }]);
-    // Each contact, by when it lands, the burst's size and place, and the shake.
     const blows = [[.29, .45, 0, 2], [.44, .55, 0, 3], [HIT, 1.3, X * .15, 9]];
     run(pow, [{ offset: 0, opacity: 0 }, ...blows.flatMap(([t, big, x]) => [
       { offset: t - .001, opacity: 0, scale: .2, rotate: "0deg", translate: to(x) }, { offset: t, opacity: 1, scale: .5 * big, translate: to(x) },
@@ -377,7 +299,6 @@ function intro() {
       { offset: t, translate: "0 0" }, { offset: t + .01, translate: to(n, -n / 2) }, { offset: t + .025, translate: to(-n, n / 2) },
       { offset: t + .04, translate: to(n / 2) }, { offset: t + .055, translate: "0 0" }]), { offset: 1, translate: "0 0" }]);
   }
-  // A scouted id lights where it is, and the eyes go to it.
   function light(h) {
     h.classList.add("seen");
     h.style.opacity = "1";
@@ -395,16 +316,10 @@ function intro() {
   skip.focus({ preventScroll: true });
   at(1000, () => phase("scout"));
   [1700, 2500, 3300, 4100, 4600].forEach((ms, i) => at(ms, () => light(hits[i])));
-  at(6000, () => phase("analysis"));
-  at(11000, () => phase("compare"));
-  at(16000, () => phase("idea"));
-  at(21000, () => phase("distinguish"));
-  at(26000, () => phase("adapt"));
-  at(31000, () => phase("fade"));
+  ["analysis", "compare", "idea", "distinguish", "adapt", "fade"].forEach((p, i) =>
+    at(6000 + 5000 * i, () => phase(p)));
   at(32000, done);
 
-  // The screen fades first and the mark moves home once it is out of sight,
-  // so the wordmark never shows without its O.
   function done() {
     if (over) return;
     over = true;

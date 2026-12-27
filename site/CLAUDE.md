@@ -107,6 +107,14 @@ itself rather than sitting inert, the analysis list falls back to a table with
 each paper's tagline and links, and 비교's card drawer falls back to a grid of
 the same cards.
 
+**The analysis list carries no search text.** Everything a query can match is
+`assets/haystack.js`, several times the page's weight, so `filter.js` loads it
+only when the address carries a query (`#q=`).
+
+**A webfont carries only what it paints.** `--ko` falls from Gowun Dodum to
+Pretendard one cluster at a time, so `builder/fonts.py` cuts Pretendard to the
+characters Gowun lacks; a rule naming Pretendard first would find it empty.
+
 **One query is read by one rule.** `assets/match.js` is what both the analysis
 list (a `#q=` address) and the ⌘K palette ask their question with; two
 surfaces answering the same query differently is a bug, not two behaviours.

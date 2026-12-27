@@ -1,50 +1,5 @@
 #!/usr/bin/env python3
-"""Render the distinction track's documents as standalone HTML pages for reading.
-
-A versus note, a report and a code note are records: the lint reads them and the
-next run builds on them. Each gets a page beside it for a person —
-`versus/<id>--<alias>.html`, `runs/<date>.html`, `versus/<id>--<alias>--<scope>.html` — one
-file opened from disk that never leaves the private folder. A page is
-redrawn from its Markdown and never edited by hand
-(`tracks/distinction/AUTHORING.md` §3-6).
-
-The pages borrow the reading site's look rather than its build: the design
-tokens are cut from `site/builder/assets/site.css`, the drawn charts come from
-`site/builder/charts.py` and their rules from `site/builder/assets/charts.css`,
-inlined whole. Nothing here reaches the site — `site/CLAUDE.md`'s publish list does not change — and
-the script runs on the standard library alone, like the lint, because the
-machine that runs `/distinguish` need not hold the site's dependencies.
-
-What a page adds to the Markdown is arrangement, never content:
-
-    versus note    §2 their choice and this method's side by side; §4 the fill
-              verdict as a badge; §5 one card per idea
-    report     a basket id links to its versus note's page; §8 one row per audited
-              versus note; the closing state block as a table of when each
-              versus note was last verified, the raw block folded; the runs
-              before and after it one click away
-    code note  §1 the count line as one bar split by verdict, 틀림 and 과장
-              open, 원문 없음 and 맞음 folded; §4 one card per stage, the two
-              sides side by side; §5 the table, the scope's column in the
-              accent; §6 a ```probe-chart fence drawn; §7 the fill verdict
-              as a badge; §8 one card per idea
-    everywhere  the anchors a bullet ends on set apart as its evidence;
-              `원문 §… "…"` set as a quotation; `path:line` linked into the
-              editor through the code root; `cfg:`, `C#` and `METHOD §n` as
-              chips, `C#` and `D#` titled on hover; the paper anchor linked
-              to the rewrite on the reading site
-
-Usage (repo root):
-    python3 tracks/distinction/render-distinction.py              # every page in $PROBE_PRIVATE_DIR
-    python3 tracks/distinction/render-distinction.py <md> [<md>…] # those pages
-    python3 tracks/distinction/render-distinction.py <md> -o OUT  # one page, elsewhere
-
-A page is written next to its Markdown with `.html`. The code root is `code:`
-in the private folder's `MY-METHOD.md`, else its `code` symlink
-(`tracks/distinction/SETUP.md` §2-4).
-
-Exit codes: 0 = written / 1 = a chart fence cannot be drawn / 2 = no input.
-"""
+"""Render the distinction track's documents as standalone HTML pages for reading."""
 from __future__ import annotations
 
 import argparse
@@ -67,7 +22,6 @@ _ASSETS = os.path.join(_REPO_ROOT, "site", "builder", "assets")
 
 _ERRATA = ("틀림", "과장", "원문 없음", "맞음")
 _FILLS = ("메운다", "부분", "못 메운다")
-# Folded by default: the rows a reader checks only when doubting the bar.
 _ERRATA_FOLDED = ("원문 없음", "맞음")
 
 _H2 = re.compile(r"^## (\d) (.+)$")
@@ -83,10 +37,9 @@ _QUOTE = re.compile(r'원문 §([^\s"]+) "([^"]+)"')
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
 _DECISION = re.compile(r"\b(D\d[A-Z]{2})\b")
-# A bare arXiv id in running text — not one inside a URL or a path.
 _ID = re.compile(r"(?<![\w/.=])(\d{4}\.\d{5})(?![\w/])")
 _CLAIM = re.compile(r"^C\d+$")
-_METHOD = re.compile(r"^METHOD §(\d)$")
+_METHOD = re.compile(r"^METHOD §\d$")
 _CFG = re.compile(r"^cfg:\S+")
 _PATH_LINE = re.compile(r"^([^\s:]+):(\d+)$")
 _PAPER = re.compile(r"^(\S.*?) §([1-4]) (.+)$")
@@ -96,49 +49,35 @@ def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-# ── Context: what an anchor resolves against ──────────────────────────
-
-
 class Context:
     def __init__(self, private: str, paper_id: str, kind: str, scope: str = ""):
-        self.private = private
         self.paper_id = paper_id
         self.kind = kind
-        # `{id: alias}` per versus note, read off each H1, so a basket id written
-        # anywhere can link to the page that holds the position on it; the
-        # page's file stem beside it, since the name carries the alias too.
         self.ledgers: dict[str, str] = {}
         self.ledger_stems: dict[str, str] = {}
         for lp in sorted(glob.glob(os.path.join(private, "versus", "*.md"))):
+            stem = os.path.basename(lp)[:-3]
+            if _kind(lp) != "versus":
+                continue
             try:
                 with open(lp, encoding="utf-8") as fh:
                     first = fh.readline()
             except OSError:
                 continue
-            if not _VERSUS_NAME.match(os.path.basename(lp)):
-                continue
-            stem = os.path.basename(lp)[:-3]
             lid = stem.partition("--")[0]
             self.ledger_stems[lid] = stem
             self.ledgers[lid] = first[2:].partition(" — ")[0].strip() if first.startswith("# ") else lid
         self.decisions = {k: t for k, (_, t) in harvest_decisions().items()}
         self.claims: dict[str, str] = {}
-        # What our side is called beside the paper's alias (AUTHORING §6):
-        # the scope a code note names, else `MY-METHOD.md`'s `name:`.
         self.ours = scope
         code = os.path.join(private, "code")
         try:
             with open(os.path.join(private, "MY-METHOD.md"), encoding="utf-8") as fh:
-                for raw in fh:
-                    m = re.match(r"^#### \[(C\d+)\] (.+)$", raw)
-                    if m:
-                        self.claims[m.group(1)] = m.group(2).strip()
-                    m = re.match(r"^code: (/\S+)", raw)
-                    if m:
-                        code = m.group(1)
-                    m = re.match(r"^name: (\S+)", raw)
-                    if m and not self.ours:
-                        self.ours = m.group(1)
+                method = fh.read()
+            self.claims = {k: title.strip() for k, title in
+                           re.findall(r"^#### \[(C\d+)\] (.+)$", method, re.M)}
+            code = (re.findall(r"^code: (/\S+)", method, re.M) or [code])[-1]
+            self.ours = scope or (re.findall(r"^name: (\S+)", method, re.M) or [""])[0]
         except OSError:
             pass
         self.code_root = os.path.realpath(code) if os.path.exists(code) else None
@@ -147,23 +86,13 @@ class Context:
         page = self.ledger_stems.get(pid, pid) + ".html"
         return page if self.kind in ("versus", "code") else f"../versus/{page}"
 
-    def code_href(self, path: str, line: str) -> str | None:
-        if not self.code_root:
-            return None
-        full = os.path.join(self.code_root, path)
-        return "vscode://file" + urllib.parse.quote(full) + f":{line}"
 
-
-# ── Inline: one line of the Markdown, anchors made legible ────────────
-
-
-def _anchor(code: str, ctx: Context) -> str:
+def _anchor(code: str, ctx: Context) -> str | None:
     if _CLAIM.match(code):
         title = ctx.claims.get(code, "")
         return f'<span class="ax ax-claim" title="{esc(title)}">{esc(code)}</span>'
-    m = _METHOD.match(code)
-    if m:
-        return (f'<a class="ax ax-method" href="../MY-METHOD.md">{esc(code)}</a>')
+    if _METHOD.match(code):
+        return f'<a class="ax ax-method" href="../MY-METHOD.md">{esc(code)}</a>'
     if _CFG.match(code):
         key, eq, val = code[4:].partition("=")
         return (f'<code class="ax ax-cfg"><span>cfg</span>{esc(key.strip())}'
@@ -171,19 +100,23 @@ def _anchor(code: str, ctx: Context) -> str:
     m = _PATH_LINE.match(code)
     if m and "/" in m.group(1):
         path, line = m.groups()
-        base = path.rsplit("/", 1)[-1]
-        href = ctx.code_href(path, line)
-        inner = f'{esc(base)}<b>:{line}</b>'
-        if href:
-            return f'<a class="ax ax-code" href="{esc(href)}" title="{esc(path)}:{line}">{inner}</a>'
-        return f'<code class="ax ax-code" title="{esc(path)}:{line}">{inner}</code>'
+        tag, href = "code", ""
+        if ctx.code_root:
+            url = "vscode://file" + urllib.parse.quote(os.path.join(ctx.code_root, path)) + f":{line}"
+            tag, href = "a", f' href="{esc(url)}"'
+        return (f'<{tag} class="ax ax-code"{href} title="{esc(path)}:{line}">'
+                f'{esc(path.rsplit("/", 1)[-1])}<b>:{line}</b></{tag}>')
     m = _PAPER.match(code)
     if m:
         alias, act, term = m.groups()
         href = f"{_SITE}p/{ctx.paper_id}/index.html"
         return (f'<a class="ax ax-paper" href="{esc(href)}" title="재작성본 {act}막 · {esc(term)}">'
                 f'<span>{esc(alias)} §{act}</span>{esc(term)}</a>')
-    return f"<code>{esc(code)}</code>"
+    return None
+
+
+def _code_span(code: str, ctx: Context) -> str:
+    return _anchor(code, ctx) or f"<code>{esc(code)}</code>"
 
 
 def _prose(text: str, ctx: Context) -> str:
@@ -194,54 +127,34 @@ def _prose(text: str, ctx: Context) -> str:
     out = _BOLD.sub(r"<strong>\1</strong>", out)
     out = _LINK.sub(r'<a href="\2">\1</a>', out)
     out = _DECISION.sub(lambda m: (
-        f'<abbr class="ax-dec" title="{esc(ctx.decisions[m.group(1)])}">{m.group(1)}</abbr>'
-        if m.group(1) in ctx.decisions else m.group(1)), out)
+        f'<abbr class="ax-dec" title="{esc(ctx.decisions[m[1]])}">{m[1]}</abbr>'
+        if m[1] in ctx.decisions else m[1]), out)
+    own_page = ctx.paper_id if ctx.kind == "versus" else ""
     out = _ID.sub(lambda m: (
-        f'<a class="ax-led" href="{ctx.ledger_href(m.group(1))}" title="맞대기 · {esc(ctx.ledgers[m.group(1)])}">'
-        f'{m.group(1)}</a>' if m.group(1) in ctx.ledgers and m.group(1) != (ctx.paper_id if ctx.kind == "versus" else "")
-        else m.group(1)), out)
+        f'<a class="ax-led" href="{ctx.ledger_href(m[1])}" title="맞대기 · {esc(ctx.ledgers[m[1]])}">{m[1]}</a>'
+        if m[1] in ctx.ledgers and m[1] != own_page else m[1]), out)
     return out.replace("원문 미확인", '<span class="dx-unq">원문 미확인</span>')
 
 
 def inline(text: str, ctx: Context) -> str:
-    # Code spans are cut first so a quote or `**` inside one stays literal.
-    out, at = [], 0
-    for m in _CODE_SPAN.finditer(text):
-        out.append(_prose(text[at:m.start()], ctx))
-        out.append(_anchor(m.group(1), ctx))
-        at = m.end()
-    out.append(_prose(text[at:], ctx))
-    return "".join(out)
+    parts = _CODE_SPAN.split(text)
+    return "".join(_code_span(part, ctx) if i % 2 else _prose(part, ctx)
+                   for i, part in enumerate(parts))
 
 
-# One piece of evidence at the very end of a bullet, with the separator before it.
 _TAIL = re.compile(r'(?:\s*[,·]\s*|\s+)?(`[^`\n]+`|원문 §[^\s"]+ "[^"]+"|원문 미확인)\s*$')
 
 
-def _evidence(text: str) -> tuple[str, list[str]]:
-    """Peel the anchors and quotes a bullet ends on into a list of their own.
-
-    A bullet states its point and then its evidence; set apart, the point
-    reads as a sentence and the evidence as a row of sources. Anchors inside
-    the sentence stay where they are — they are part of what it says."""
+def _evidence(text: str, ctx: Context) -> tuple[str, list[str]]:
     tail: list[str] = []
-    while True:
-        m = _TAIL.search(text)
-        if not m or not text[:m.start()].strip() or not _is_anchor(m.group(1)):
+    while m := _TAIL.search(text):
+        token = m.group(1)
+        if not text[:m.start()].strip() or (
+                token[0] == "`" and not _anchor(token.strip("`"), ctx)):
             break
-        tail.insert(0, m.group(1))
+        tail.insert(0, token)
         text = text[:m.start()].rstrip()
     return text.rstrip(" ,·"), tail
-
-
-def _is_anchor(token: str) -> bool:
-    """A quote or one of the anchor kinds — not a value in code type."""
-    if not token.startswith("`"):
-        return True
-    code = token.strip("`")
-    m = _PATH_LINE.match(code)
-    return bool(_CLAIM.match(code) or _METHOD.match(code) or _CFG.match(code)
-                or (m and "/" in m.group(1)) or _PAPER.match(code))
 
 
 def _ev(tail: list[str], ctx: Context) -> str:
@@ -251,8 +164,6 @@ def _ev(tail: list[str], ctx: Context) -> str:
             + "</div>")
 
 
-# `<alias> 은 …, <ours> 는 …` — a bullet that sets the two sides in one
-# sentence, cut where our side's half begins.
 def _sides(text: str, ours: str) -> re.Match | None:
     if not ours:
         return None
@@ -260,7 +171,6 @@ def _sides(text: str, ours: str) -> re.Match | None:
 
 
 def _labelled(text: str) -> tuple[str, str]:
-    """`**label** — rest` -> (label, rest); no label -> ("", text)."""
     m = re.match(r"^\*\*(.+?)\*\*\s*(?:—\s*)?(.*)$", text)
     return (m.group(1), m.group(2)) if m else ("", text)
 
@@ -274,9 +184,6 @@ def _verdict(text: str, verdicts: tuple[str, ...]) -> tuple[str, str]:
     return "", text
 
 
-# ── Blocks: a section's lines as bullets, tables, fences, paragraphs ──
-
-
 def blocks(lines: list[str]) -> list[tuple[str, object]]:
     out: list[tuple[str, object]] = []
     fence: tuple[str, list[str]] | None = None
@@ -288,19 +195,18 @@ def blocks(lines: list[str]) -> list[tuple[str, object]]:
             else:
                 fence[1].append(raw)
             continue
-        m = _FENCE.match(raw)
-        if m:
+        if m := _FENCE.match(raw):
             fence = (m.group(1), [])
-        elif _H3.match(raw):
-            out.append(("h3", _H3.match(raw).group(1).strip()))
+        elif m := _H3.match(raw):
+            out.append(("h3", m.group(1).strip()))
         elif raw.startswith("- "):
             out.append(("bullet", raw[2:].strip()))
         elif raw.startswith("  ") and raw.strip() and out and out[-1][0] == "bullet":
             out[-1] = ("bullet", f"{out[-1][1]} {raw.strip()}")
-        elif _ROW.match(raw):
-            if _RULE.match(raw):
-                continue
-            cells = [c.strip() for c in _ROW.match(raw).group(1).split("|")]
+        elif _RULE.match(raw):
+            continue
+        elif m := _ROW.match(raw):
+            cells = [c.strip() for c in m.group(1).split("|")]
             if out and out[-1][0] == "table":
                 out[-1][1].append(cells)
             else:
@@ -313,10 +219,9 @@ def blocks(lines: list[str]) -> list[tuple[str, object]]:
 def _row(text: str, ctx: Context, badge: str = "", cls: str = "",
          alias: str = "") -> str:
     label, rest = _labelled(text)
-    rest, tail = _evidence(rest)
+    rest, tail = _evidence(rest, ctx)
     head = f'<span class="dx-badge" data-v="{esc(badge)}">{esc(badge)}</span>' if badge else ""
     if label in ctx.ledgers:
-        # A row about one versus note — a report's audit — names the paper, not the id.
         lab = (f'<a class="dx-label" href="{ctx.ledger_href(label)}">{esc(ctx.ledgers[label])}'
                f' <small class="ax-led">{label}</small></a>')
     else:
@@ -346,19 +251,15 @@ def _chart(info: str, body: list[str], where: str) -> tuple[str, list[str]]:
            f'<p>{esc(spec["why"])}</p>'
            + (f'<p class="dx-om">뺀 것 — {esc(" · ".join(spec["omitted"]))}</p>' if spec.get("omitted") else "")
            + "</details>")
-    # The page column hands the chart the shape its rows need, so a tall
-    # `dots` keeps its type size instead of widening.
     ratio = 1000 / (136 + 72 * len(spec.get("rows", []))) if spec["kind"] == "dots" else 1000 / 560
     return f'<div class="pc-frame dx-chart">{charts.chart(spec, ratio)}{why}</div>', []
 
 
-# Per kind: the section drawn as errata, as stage cards, as idea cards, the
-# one whose bullets open on a fill verdict, the one whose bullets set the two
-# sides side by side, and the one a ```probe-chart is drawn in.
-_LAYOUT = {
-    "code": {"errata": "1", "stages": "4", "ideas": "8", "fills": "7", "sides": "", "charts": "6"},
-    "versus": {"errata": "", "stages": "", "ideas": "5", "fills": "4", "sides": "2", "charts": ""},
-    "runs": {"errata": "", "stages": "", "ideas": "5", "fills": "", "sides": "", "charts": ""},
+_NONE = '<li class="dx-none">없음</li>'
+_ROLES = {
+    "code": {"1": "errata", "4": "stages", "6": "charts", "7": "fills", "8": "ideas"},
+    "versus": {"2": "sides", "4": "fills", "5": "ideas"},
+    "runs": {"5": "ideas"},
 }
 
 
@@ -366,12 +267,12 @@ def section(num: str, lines: list[str], ctx: Context, problems: list[str],
             alias: str) -> str:
     bl = blocks(lines)
     out: list[str] = []
-    lay = _LAYOUT[ctx.kind]
-    if num == lay["errata"]:
+    role = _ROLES[ctx.kind].get(num)
+    if role == "errata":
         return _errata(bl, ctx)
-    if num == lay["stages"]:
+    if role == "stages":
         return _stages(bl, ctx, alias)
-    if num == lay["ideas"]:
+    if role == "ideas":
         return _ideas(bl, ctx)
     items: list[str] = []
 
@@ -383,17 +284,17 @@ def section(num: str, lines: list[str], ctx: Context, problems: list[str],
     for kind, val in bl:
         if kind == "bullet":
             if val == "없음":
-                items.append('<li class="dx-none">없음</li>')
-            elif num == lay["fills"]:
+                items.append(_NONE)
+            elif role == "fills":
                 v, rest = _verdict(val, _FILLS)
                 items.append(_row(rest, ctx, badge=v))
             else:
-                items.append(_row(val, ctx, alias=alias if num == lay["sides"] else ""))
+                items.append(_row(val, ctx, alias=alias if role == "sides" else ""))
             continue
         flush()
         if kind == "table":
             out.append(_table(val, ctx))
-        elif kind == "fence" and num == lay["charts"]:
+        elif kind == "fence" and role == "charts":
             drawn, probs = _chart(val[0], val[1], f"§{num}")
             problems.extend(probs)
             out.append(drawn)
@@ -406,8 +307,6 @@ def section(num: str, lines: list[str], ctx: Context, problems: list[str],
 
 
 def _state(body: list[str], ctx: Context) -> str:
-    """The report's closing block: when each versus note was last verified, then
-    the block itself, folded — it is the next run's memory, not reading."""
     raw = "\n".join(body)
     try:
         state = json.loads(raw)
@@ -427,32 +326,31 @@ def _state(body: list[str], ctx: Context) -> str:
 def _table(rows: list[list[str]], ctx: Context) -> str:
     head, body = rows[0], rows[1:]
     th = "".join(f"<th>{inline(c, ctx)}</th>" for c in head)
-    tr = "".join("<tr>" + "".join(
-        f'<{"th scope=row" if i == 0 else "td"}>{inline(c, ctx)}</{"th" if i == 0 else "td"}>'
-        for i, c in enumerate(r)) + "</tr>" for r in body)
+    tr = "".join(f"<tr><th scope=row>{inline(r[0], ctx)}</th>"
+                 + "".join(f"<td>{inline(c, ctx)}</td>" for c in r[1:]) + "</tr>" for r in body)
     return f'<div class="dx-table dx-scope"><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>'
 
 
 def _errata(bl: list, ctx: Context) -> str:
     count = next((v for k, v in bl if k == "para" and _COUNT.search(v)), "")
-    n = {k: int(v) for k, v in _COUNT.findall(count)}
+    n = dict.fromkeys(_ERRATA, 0) | {k: int(v) for k, v in _COUNT.findall(count)}
     groups: dict[str, list[str]] = {v: [] for v in _ERRATA}
     for kind, val in bl:
         if kind == "bullet" and val != "없음":
             v, rest = _verdict(val, _ERRATA)
-            groups.setdefault(v or "맞음", []).append(_row(rest, ctx))
-    total = sum(n.get(v, 0) for v in _ERRATA) or 1
+            groups[v or "맞음"].append(_row(rest, ctx))
+    total = sum(n[v] for v in _ERRATA) or 1
     bar = "".join(
-        f'<span class="dx-seg" data-v="{v}" style="flex:{n.get(v, 0)}" '
-        f'title="{v} {n.get(v, 0)}"></span>' for v in _ERRATA if n.get(v))
+        f'<span class="dx-seg" data-v="{v}" style="flex:{n[v]}" title="{v} {n[v]}"></span>'
+        for v in _ERRATA if n[v])
     legend = "".join(
-        f'<a class="dx-key" href="#errata-{i}" data-v="{v}"><i></i>{v} <b>{n.get(v, 0)}</b>'
-        f'<small>{100 * n.get(v, 0) / total:.0f}%</small></a>' for i, v in enumerate(_ERRATA))
+        f'<a class="dx-key" href="#errata-{i}" data-v="{v}"><i></i>{v} <b>{n[v]}</b>'
+        f'<small>{100 * n[v] / total:.0f}%</small></a>' for i, v in enumerate(_ERRATA))
     note = ("<p class=\"dx-note\">아래 줄은 대표 사례입니다. 막대는 정오표 에이전트가 점검한 "
             f"{n.get('점검', total)} 개 진술 전체의 집계입니다.</p>")
     parts = [f'<div class="dx-bar">{bar}</div><div class="dx-keys">{legend}</div>{note}']
     for i, v in enumerate(_ERRATA):
-        rows = groups.get(v) or []
+        rows = groups[v]
         if not rows:
             continue
         open_ = "" if v in _ERRATA_FOLDED else " open"
@@ -472,9 +370,9 @@ def _stages(bl: list, ctx: Context, alias: str) -> str:
         elif kind == "bullet":
             if not cards:
                 cards.append(("", []))
-            cards[-1][1].append(_row(val, ctx, alias=alias) if val != "없음" else '<li class="dx-none">없음</li>')
+            cards[-1][1].append(_NONE if val == "없음" else _row(val, ctx, alias=alias))
     return "".join(
-        f'<article class="dx-card">'
+        '<article class="dx-card">'
         + (f'<h3 id="stage-{i}">{inline(t, ctx)}</h3>' if t else "")
         + f'<ul class="dx-rows dx-tight">{"".join(rows)}</ul></article>'
         for i, (t, rows) in enumerate(cards))
@@ -487,33 +385,26 @@ def _ideas(bl: list, ctx: Context) -> str:
             cards.append((val, []))
         elif kind == "bullet" and val != "없음" and cards:
             label, rest = _labelled(val)
-            rest, tail = _evidence(rest)
+            rest, tail = _evidence(rest, ctx)
             cards[-1][1].append(f"<dt>{esc(label)}</dt><dd>{inline(rest, ctx)}{_ev(tail, ctx)}</dd>")
     if not cards:
-        return '<ul class="dx-rows"><li class="dx-none">없음</li></ul>'
+        return f'<ul class="dx-rows">{_NONE}</ul>'
     return "".join(
         f'<article class="dx-card dx-idea"><div class="dx-ino">{i + 1}</div>'
         f'<h3 id="idea-{i}">{inline(t, ctx)}</h3><dl>{"".join(rows)}</dl></article>'
         for i, (t, rows) in enumerate(cards))
 
 
-# ── Page ──────────────────────────────────────────────────────────────
-
-
-def _cut(path: str, start: str, end: str) -> str:
-    with open(path, encoding="utf-8") as fh:
-        text = fh.read()
-    a = text.index(start)
-    return text[a:text.index(end, a + len(start))]
-
-
 def _tokens() -> str:
-    site = os.path.join(_ASSETS, "site.css")
-    light = _cut(site, ":root {", "\n}\n") + "\n}\n"
-    dark = _cut(site, ':root[data-theme="dark"] {', "\n}\n") + "\n}\n"
+    with open(os.path.join(_ASSETS, "site.css"), encoding="utf-8") as fh:
+        site = fh.read()
     with open(os.path.join(_ASSETS, "charts.css"), encoding="utf-8") as fh:
         figs = fh.read()
-    return light + dark + figs
+    roots = []
+    for selector in (":root {", ':root[data-theme="dark"] {'):
+        start = site.index(selector)
+        roots.append(site[start:site.index("\n}\n", start) + 3])
+    return "".join(roots) + figs
 
 
 _CSS = """
@@ -648,20 +539,17 @@ _KINDS = {
     "versus": ("맞대기", "방법 × 논문 하나 · 비공개", "일곱 절"),
     "runs": ("회차 보고", "지난 런 이후 바뀐 것 · 비공개", "여덟 절"),
 }
-# A versus note and a code note share `versus/`, told apart by the scope a
-# code note's name carries (`tracks/distinction/AUTHORING.md` §2).
 _FOLDERS = ("versus", "runs")
-_VERSUS_NAME = re.compile(r"^\d{4}\.\d{5}--[^\s/-]+(?:-[^\s/-]+)*\.md$")
-_CODE_NAME = re.compile(r"^\d{4}\.\d{5}--[^\s/-]+(?:-[^\s/-]+)*--[a-z0-9_]+\.md$")
-_RUN_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}\.md$")
+_NAMES = {
+    "code": re.compile(r"^\d{4}\.\d{5}--[^\s/-]+(?:-[^\s/-]+)*--[a-z0-9_]+\.md$"),
+    "versus": re.compile(r"^\d{4}\.\d{5}--[^\s/-]+(?:-[^\s/-]+)*\.md$"),
+    "runs": re.compile(r"^\d{4}-\d{2}-\d{2}\.md$"),
+}
 
 
 def _kind(path: str) -> str | None:
     name = os.path.basename(path)
-    for kind, pattern in (("code", _CODE_NAME), ("versus", _VERSUS_NAME), ("runs", _RUN_NAME)):
-        if pattern.match(name):
-            return kind
-    return None
+    return next((kind for kind, pattern in _NAMES.items() if pattern.match(name)), None)
 
 
 def _runs_nav(path: str) -> str:
@@ -681,7 +569,6 @@ def render(path: str) -> tuple[str, list[str]]:
     name = os.path.basename(path)
     kind = _kind(path) or "code"
     noun, eyebrow, spine = _KINDS[kind]
-    # `<id>--<alias>.md` for a versus note, `<id>--<alias>--<scope>.md` for a code note.
     parts = name[:-3].split("--") if re.match(r"^\d{4}\.\d{5}--", name) else []
     ctx = Context(os.path.dirname(os.path.dirname(os.path.abspath(path))), parts[0] if parts else "", kind,
                   parts[2] if kind == "code" and len(parts) == 3 else "")
@@ -710,22 +597,20 @@ def render(path: str) -> tuple[str, list[str]]:
         elif secs:
             secs[-1][2].append(raw)
 
-    lay = _LAYOUT[kind]
     problems: list[str] = []
     body, toc = [], []
     for num, title, sec in secs:
         bl = blocks(sec)
-        n = sum(1 for b in bl if b[0] in ("bullet", "h3") and b[1] != "없음")
-        if num in (lay["stages"], lay["ideas"]):
-            n = sum(1 for b in bl if b[0] == "h3")
+        n = sum(1 for b in bl if b[0] == "h3")
+        if _ROLES[kind].get(num) not in ("stages", "ideas"):
+            n = sum(1 for b in bl if b[0] in ("bullet", "h3") and b[1] != "없음")
         toc.append(f'<a href="#s{num}"><span>{num}</span>{esc(title)}<small>{n or ""}</small></a>')
         body.append(f'<section id="s{num}"><h2><span>{num}</span>{esc(title)}</h2>'
                     f'{section(num, sec, ctx, problems, alias)}</section>')
 
     def chip(k: str, v: str) -> str:
-        if k == "Claims":
-            return f"<span>{esc(k)}<b>" + " ".join(_anchor(c.strip(), ctx) for c in v.split(",")) + "</b></span>"
-        return f"<span>{esc(k)}<b>{esc(v)}</b></span>"
+        shown = " ".join(_code_span(c.strip(), ctx) for c in v.split(",")) if k == "Claims" else esc(v)
+        return f"<span>{esc(k)}<b>{shown}</b></span>"
 
     chips = "".join(chip(k, v) for k, v in meta)
     title = h1 if kind == "runs" else (f"{alias} — {noun}")
@@ -766,23 +651,23 @@ def main(argv: list[str] | None = None) -> int:
     if args.out and len(docs) != 1:
         print("render-distinction: -o takes one document", file=sys.stderr)
         return 2
-    failed = False
+    status = 0
     for doc in docs:
         if not os.path.isfile(doc) or _kind(doc) is None and not args.out:
             print(f"render-distinction: {doc} is not a versus note, a code note or a report", file=sys.stderr)
-            failed = True
+            status = 1
             continue
         page, problems = render(doc)
         if problems:
             for p in problems:
                 print(f"render-distinction: {doc}: {p}", file=sys.stderr)
-            failed = True
+            status = 1
             continue
         out = args.out or os.path.splitext(doc)[0] + ".html"
         with open(out, "w", encoding="utf-8") as fh:
             fh.write(page)
         print(out)
-    return 1 if failed else 0
+    return status
 
 
 if __name__ == "__main__":

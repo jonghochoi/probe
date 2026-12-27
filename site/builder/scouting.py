@@ -1,20 +1,3 @@
-"""Scouting run discovery — every `tracks/scouting/P#/YYYY-MM-DD.md`, merged by date.
-
-A run writes one report per pillar, for the routine's sake — one context
-file, one window each — and a run file beside them (`tracks/scouting/runs/`). The
-site's unit is the run instead: one page per date that puts every pillar's
-surfaced papers on one list, one row per arXiv id, so a paper four pillars
-flagged reads as one paper flagged four times rather than as four papers. The
-run file names each paper; a date with no run file publishes the pillars it
-has.
-
-The reports' form is `tracks/scouting/AUTHORING.md`; this module reads it and owns
-none of it. A report carries its scores on a score line under each paper's
-header line (§5-1), and a paper section without one is a problem.
-
-Standard library only, like every module the agent's `query.py` could reach.
-"""
-
 from __future__ import annotations
 
 import re
@@ -31,8 +14,6 @@ MEDALS = {"🥇": 1, "🥈": 2, "🥉": 3}
 PICK = "🌱"
 ROW = "📋"
 
-# How a merged paper ranks on its date's page, in order: flagged by more than
-# one pillar, written up in full by one, or one 📋 row only.
 GROUPS = ("shared", "top", "rest")
 
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -40,33 +21,24 @@ _ID = re.compile(r"arxiv\.org/abs/(\d{4}\.\d{4,5})")
 _LINK_LINE = re.compile(r"^\[(?:arXiv:[^\]]+|DOI)\]\(https?://[^)]+\)\s*·")
 _TITLE = re.compile(r"^\*\*(.+?)\*\*\s*$")
 _COMMENT = re.compile(r"<!--.*?-->", re.S)
-# A report's linked badge, `[![D8XB](https://img.shields.io/…)](#ref-D8XB)`, or
-# a bare one. The page prints the code as text and gives it the tooltip every
-# `D#` gets: the badge image is a third-party request the site never makes,
-# and its `#ref-` anchor points into a legend the page does not print.
 _BADGE_MD = re.compile(r"\[?!\[([A-Z0-9]+)\]\([^)]*\)\]?(?:\(#ref-[A-Za-z0-9]+\))?")
 _SCORE_LINE = re.compile(r"^\*\*점수 (?P<total>\d{1,2})/15\*\* · ")
 _SCORE_DIMS = re.compile(r"· R(?P<R>\d) · N(?P<N>\d) · M(?P<M>\d) · Real(?P<Real>\d) · "
                          r"Repro(?P<Repro>\d)\b")
 _ROW_SCORES = re.compile(r"\d·\d·\d·\d")
-# The rubric's five, in the order every score line prints them (AUTHORING §5).
 DIMENSIONS = ("R", "N", "M", "Real", "Repro")
-_CODE_LABELS = ("코드 공개 예정", "코드 공개")  # longest first
-# The header-line field of a 🥉 the exploration slot placed (AUTHORING §5-3).
+_CODE_LABELS = ("코드 공개 예정", "코드 공개")
 EXPLORE = "새 갈래"
 _ALIAS_ID = re.compile(r"\s*\(\d{4}\.\d{4,5}\)$")
-# The paper brief's labels, in order (AUTHORING §2-2), and one labelled
-# top-level bullet with whatever nests under it.
 BRIEF_LABELS = ("문제", "기존 한계", "핵심 방법", "차별점", "핵심 기여", "가치")
 _BRIEF_ITEM = re.compile(r"^- \*\*(?P<label>[^*]+)\*\* — (?P<text>.*)$")
 
 
 @dataclass
 class Pick:
-    """One paper as one pillar's report wrote it up — a section or a 📋 row."""
     pillar: str
-    kind: str                     # 🥇 🥈 🥉 🌱 or 📋
-    rank: int                     # 1–3 medals, 4 the pick, 5+ the 📋 rows in order
+    kind: str
+    rank: int
     paper_id: str
     alias: str
     title: str = ""
@@ -76,9 +48,9 @@ class Pick:
     contrib: str = ""
     implic: str = ""
     check: str = ""
-    gist: str = ""                # a 📋 row's 한 줄 근거
-    dims: dict[str, int] = field(default_factory=dict)   # R N M Real Repro, when all five are written
-    explore: bool = False         # a 🥉 the exploration slot placed
+    gist: str = ""
+    dims: dict[str, int] = field(default_factory=dict)
+    explore: bool = False
 
     @property
     def full(self) -> bool:
@@ -86,9 +58,6 @@ class Pick:
 
     @property
     def brief(self) -> list[tuple[str, str]]:
-        """(b)'s labelled fields, `(label, Markdown)` in report order, or
-        nothing for a report written before the brief (AUTHORING §2-2). A
-        field's nested bullets stay in its Markdown."""
         return brief(self.contrib)
 
 
@@ -106,14 +75,11 @@ class Report:
 
 @dataclass
 class Paper:
-    """One arXiv id across every pillar that surfaced it on one date."""
     paper_id: str
     picks: list[Pick]
 
     @property
     def lead(self) -> Pick:
-        """The write-up the row speaks from: a full section before a row, then
-        the higher rank, then the higher total."""
         return min(self.picks, key=lambda p: (not p.full, p.rank, -(p.total or 0)))
 
     @property
@@ -146,7 +112,6 @@ class Paper:
 
     @property
     def gist(self) -> str:
-        """One line on what the paper is, for the collapsed row."""
         lead = self.lead
         if lead.contrib:
             first = next((l[2:].strip() for l in lead.contrib.splitlines()
@@ -157,17 +122,11 @@ class Paper:
 
 
 @dataclass
-class RunFile:
-    """`tracks/scouting/runs/<date>.md` — each paper's alias (AUTHORING §8)."""
-    aliases: dict[str, str]       # arXiv id -> the alias every report of the run uses
-
-
-@dataclass
 class Run:
     date: str
     reports: list[Report]
     papers: list[Paper]
-    run_file: RunFile | None = None
+    run_file: Path | None
 
 
 def brief(contrib: str) -> list[tuple[str, str]]:
@@ -182,30 +141,22 @@ def brief(contrib: str) -> list[tuple[str, str]]:
             fields[-1][1].append(line)
     if [label for label, _ in fields] != list(BRIEF_LABELS):
         return []
-    # A field's nested bullets keep their indent in the report; dedented
-    # under its first line they render as the field's own list.
     return [(label, "\n".join([body[0], textwrap.dedent("\n".join(body[1:]))]).strip())
             for label, body in fields]
 
 
-def _sections(text: str) -> list[tuple[str, str]]:
+def _sections(text: str, mark: str = "## ") -> list[tuple[str, str]]:
     out = []
-    for chunk in re.split(r"\n(?=## )", text):
-        if chunk.startswith("## "):
+    for chunk in re.split(rf"\n(?={mark})", text):
+        if chunk.startswith(mark):
             head, _, body = chunk.partition("\n")
-            out.append((head[3:].strip(), body))
+            out.append((head[len(mark):].strip(), body))
     return out
 
 
 def _subsections(body: str) -> dict[str, str]:
-    subs: dict[str, str] = {}
-    for chunk in re.split(r"\n(?=### )", body):
-        if chunk.startswith("### "):
-            head, _, rest = chunk.partition("\n")
-            # The `---` rule that closes a paper section lands in its last
-            # subsection; it is the report's layout, not the paper's content.
-            subs[head[4:].strip()[:3]] = re.sub(r"(\n\s*-{3,}\s*)+$", "", rest.strip())
-    return subs
+    return {head[:3]: re.sub(r"(\n\s*-{3,}\s*)+$", "", rest.strip())
+            for head, rest in _sections(body, "### ")}
 
 
 def _rows(body: str):
@@ -213,13 +164,13 @@ def _rows(body: str):
         s = line.strip()
         if s.startswith("|") and not re.match(r"^\|\s*:?-", s):
             cells = [c.strip() for c in s.strip("|").split("|")]
-            if cells and cells[0] != "Paper":
+            if cells[0] != "Paper":
                 yield cells
 
 
-def _alias_from_title(title: str) -> str:
-    head = title.split(":")[0].strip()
-    return head if ":" in title and len(head) <= 32 else title
+def _first_id(cells: list[str]) -> str:
+    m = _ID.search("|".join(cells))
+    return m.group(1) if m else ""
 
 
 def _plain(text: str) -> str:
@@ -245,12 +196,14 @@ def parse(path: Path, pillar: str, problems: list[str]) -> Report:
                 continue
             title = plain_title(next((t.group(1) for l in lines[:at]
                                       if (t := _TITLE.match(l.strip()))), ""))
+            head, colon, _ = title.partition(":")
+            short = colon and len(head.strip()) <= 32
             link = lines[at].strip()
             fields = [s.strip() for s in link.split("·")[1:]]
             subs = _subsections(body)
             pick = Pick(
                 pillar=pillar, kind=emoji, rank=MEDALS.get(emoji, 4),
-                paper_id=ident.group(1), alias=_alias_from_title(title), title=title,
+                paper_id=ident.group(1), alias=head.strip() if short else title, title=title,
                 code=_code(link), meta=[s for s in fields if not _code(s) and s != EXPLORE],
                 explore=EXPLORE in fields,
                 contrib=_plain(subs.get("(b)", "")), implic=_plain(subs.get("(c)", "")),
@@ -268,46 +221,37 @@ def parse(path: Path, pillar: str, problems: list[str]) -> Report:
             report.picks.append(pick)
         elif emoji == ROW:
             for cells in _rows(body):
-                ident = next((i for c in cells if (i := _ID.search(c))), None)
-                if ident is None or not any(_ROW_SCORES.fullmatch(c) for c in cells):
+                paper_id = _first_id(cells)
+                at = next((i for i, c in enumerate(cells) if _ROW_SCORES.fullmatch(c)), None)
+                if not paper_id or at is None:
                     continue
                 rows += 1
                 total = next((int(c.split("/")[0]) for c in cells
                               if re.fullmatch(r"\d{1,2}/15", c)), None)
-                # `R·N·M·Real`, then Repro in the next cell (AUTHORING §5-1).
-                at = next(i for i, c in enumerate(cells) if _ROW_SCORES.fullmatch(c))
-                four = [int(x) for x in cells[at].split("·")]
-                repro = cells[at + 1] if at + 1 < len(cells) else ""
-                dims = (dict(zip(DIMENSIONS, four + [int(repro)]))
-                        if re.fullmatch(r"\d", repro) else {})
+                scores = cells[at].split("·") + cells[at + 1:at + 2]
+                dims = (dict(zip(DIMENSIONS, map(int, scores)))
+                        if re.fullmatch(r"\d", scores[-1]) and len(scores) == 5 else {})
                 report.picks.append(Pick(
-                    pillar=pillar, kind=ROW, rank=4 + rows, paper_id=ident.group(1),
+                    pillar=pillar, kind=ROW, rank=4 + rows, paper_id=paper_id,
                     alias=_ALIAS_ID.sub("", cells[0]), code=_code(" ".join(cells)),
                     total=total, gist=_plain(cells[-1]), dims=dims))
     return report
 
 
-def parse_run_file(path: Path) -> RunFile:
+def _run_aliases(path: Path) -> dict[str, str]:
     text = _COMMENT.sub("", path.read_text(encoding="utf-8"))
-    aliases: dict[str, str] = {}
-    for header, body in _sections(text):
-        if header.startswith("📐"):
-            for cells in _rows(body):
-                ident = next((i for c in cells if (i := _ID.search(c))), None)
-                if ident:
-                    aliases[ident.group(1)] = _ALIAS_ID.sub("", cells[0])
-    return RunFile(aliases=aliases)
+    return {paper_id: _ALIAS_ID.sub("", cells[0])
+            for header, body in _sections(text) if header.startswith("📐")
+            for cells in _rows(body) if (paper_id := _first_id(cells))}
 
 
 def discover() -> tuple[list[Run], list[str]]:
-    """Every run date, newest first, and the problems found reading them."""
     problems: list[str] = []
     by_date: dict[str, list[Report]] = {}
     for pillar in PILLAR_NAMES:
         for path in sorted((SCOUTING / pillar).glob("*.md")):
-            if not _DATE.match(path.stem):
-                continue
-            by_date.setdefault(path.stem, []).append(parse(path, pillar, problems))
+            if _DATE.match(path.stem):
+                by_date.setdefault(path.stem, []).append(parse(path, pillar, problems))
     runs = []
     for date in sorted(by_date, reverse=True):
         reports = by_date[date]
@@ -316,19 +260,13 @@ def discover() -> tuple[list[Run], list[str]]:
             for pick in r.picks:
                 merged.setdefault(pick.paper_id, []).append(pick)
         papers = [Paper(pid, picks) for pid, picks in merged.items()]
-        # Within a group: more pillars first, then a medal before the pick,
-        # then the total. 📋 ranks are row positions in one pillar's table and
-        # mean nothing across pillars, so a row-only paper sorts on its total.
-        order = {k: i for i, k in enumerate(GROUPS)}
-        papers.sort(key=lambda p: (order[p.group], -len(p.pillars),
+        papers.sort(key=lambda p: (GROUPS.index(p.group), -len(p.pillars),
                                    min((x.rank for x in p.picks if x.full), default=9),
                                    -p.best))
         run_path = SCOUTING / "runs" / f"{date}.md"
-        run_file = parse_run_file(run_path) if run_path.exists() else None
-        # A paper section names the paper by its title; the run file's 📐 row
-        # is where the run gives it the alias its rows and prose use.
+        aliases = _run_aliases(run_path) if run_path.exists() else {}
         for pick in (p for r in reports for p in r.picks):
-            if run_file and pick.paper_id in run_file.aliases:
-                pick.alias = run_file.aliases[pick.paper_id]
-        runs.append(Run(date=date, reports=reports, papers=papers, run_file=run_file))
+            pick.alias = aliases.get(pick.paper_id, pick.alias)
+        runs.append(Run(date=date, reports=reports, papers=papers,
+                        run_file=run_path if run_path.exists() else None))
     return runs, problems

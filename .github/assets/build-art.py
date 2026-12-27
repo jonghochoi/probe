@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""Bake the generated README images — each a light/dark pair.
-
-    hero.svg            the front door: the flood, then the reader, and the
-                        link to the reading site
-    own.svg             How it works: who writes what
-
-    python3 .github/assets/build-art.py            # write every pair
-    python3 .github/assets/build-art.py --check    # fail if any file is out of date
-
-The track icons in this folder are hand-authored. These two carry timed cycles
-whose keyframes are computed from the geometry — a card is marked when it
-crosses a line, so moving the line moves the keyframe — which is why they are
-generated: edit this script, never the SVG. What the images have to keep
-saying is `.github/assets/CLAUDE.md`.
-
-Durations are literal, never `var()`: a custom property declared on `:root`
-resolves only while the SVG is its own document, and an unresolved duration
-drops the whole animation.
-"""
+"""Durations stay literal: a `var()` from `:root` is unresolved outside the SVG's own document and drops the animation."""
 
 from __future__ import annotations
 
@@ -46,14 +28,12 @@ DARK = dict(
     IRIS="#FFF6F1", GHOST="#2E2622",
 )
 
-# System stacks, not webfonts: a README image is rendered wherever GitHub is
-# read, and every run is anchored with room to spare for a wider face.
+# GitHub shows these as images, so webfonts do not load: system stacks only.
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
 SANS = "system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"
 
-# The character's parts and motions, redrawn from `site/builder/components.py`'s
-# `mark()`. Animated classes sit on groups with no transform attribute, since a
-# CSS transform replaces one.
+# Mirrors `mark()` in `site/builder/components.py`. Animated classes sit on groups with no
+# transform attribute, since a CSS transform replaces one.
 CHARACTER_CSS = """
     .hull   { fill: url(#k-hull); }
     .glow   { fill: url(#k-glow); }
@@ -105,11 +85,6 @@ CHARACTER_CSS = """
     @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
 """
 
-# The clay itself: every part is lit from the upper left, so each fill runs
-# light to deep along one diagonal. The body's gradients are in the
-# character's own 96-unit box, which every group that draws it scales. The
-# pupil's catchlight is a hard stop inside its gradient, so it travels and
-# scales with the pupil.
 CLAY = """<defs>
     <linearGradient id="k-hull" gradientUnits="userSpaceOnUse" x1="28" y1="26" x2="66" y2="84"><stop offset="0" stop-color="${HULL1}"/><stop offset=".42" stop-color="${HULL2}"/><stop offset="1" stop-color="${HULL3}"/></linearGradient>
     <linearGradient id="k-dim" gradientUnits="userSpaceOnUse" x1="28" y1="26" x2="66" y2="84"><stop offset="0" stop-color="${DIM1}"/><stop offset=".42" stop-color="${DIM2}"/><stop offset="1" stop-color="${DIM3}"/></linearGradient>
@@ -148,8 +123,6 @@ MUG = """<g><ellipse class="shadow" cx="91.5" cy="89.6" rx="12" ry="3.2"/>
 
 
 def probe(x: float, y: float, s: float, page: bool = False, mug: bool = False) -> str:
-    """The character in its 96-unit box, top-left at (x, y), pupils down on
-    the page and following its lines."""
     eyes = []
     for cx in (36, 60):
         pupil = f'<g class="readp"><circle class="pupil" cx="{cx}" cy="55.8" r="6.4"/></g>'
@@ -166,10 +139,6 @@ def probe(x: float, y: float, s: float, page: bool = False, mug: bool = False) -
 
 
 def lost_probe(x: float, y: float, s: float) -> tuple[str, str]:
-    """The out-of-it probe — dimmed hull, crossed eyes, and a wilted sprout:
-    the stem no longer than the upright one but bowed over, both leaves
-    hanging limp from its tip and a third already fallen by the shadow. The two crosses pulse half a
-    beat apart. Returns (svg, css)."""
     eyes, css = [], []
     for k, cx in enumerate((36, 60)):
         eyes.append(f'<circle class="cast" cx="{cx}" cy="53.2" r="11.2"/><circle class="iris" cx="{cx}" cy="52" r="11.2"/>'
@@ -192,9 +161,6 @@ def lost_probe(x: float, y: float, s: float) -> tuple[str, str]:
 
 
 def human(x: float, y: float, s: float) -> str:
-    """You: the probe's clay and shadow, a head over a half-round torso, no
-    face and no sprout — eyes are the character's alone. It breathes on a
-    cycle of its own."""
     return f"""<g transform="translate({x} {y}) scale({s})">
     <ellipse class="shadow" cx="48" cy="89.6" rx="24" ry="5"/>
     <g class="breathe"><path class="hull" d="M21 73 a27 26 0 0 1 54 0 a4 4 0 0 1 -4 4 h-46 a4 4 0 0 1 -4 -4 Z"/>
@@ -203,8 +169,8 @@ def human(x: float, y: float, s: float) -> str:
     <path class="sheen" d="M36.6 31 C37.4 26.4, 40.6 23, 45 21.8"/></g></g>"""
 
 
-def svg(w: int, h: int, label: str, css: str, body: str, vb: str | None = None) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{vb or f'0 0 {w} {h}'}" role="img" aria-label="{label}">
+def svg(w: int, h: int, label: str, css: str, body: str) -> str:
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{label}">
   <style>{CHARACTER_CSS}{css}{REDUCED}  </style>
   {CLAY}
 {body}
@@ -212,23 +178,14 @@ def svg(w: int, h: int, label: str, css: str, body: str, vb: str | None = None) 
 """
 
 
-# ── hero ──────────────────────────────────────────────────────────────
-# One 25 s cycle in two scenes. 0–34 %: the probe out of it while loose
-# papers fall where the feed will stand, labelled as arXiv's daily count.
-# 40–96 %: the reader with its coffee, and the feed, where PROBE marks a few
-# papers as they cross a reading line, labelled as its weekly count.
-
 H = 330
 FEED_X, FEED_TOP, ROW = 690, 46, 34
 FEED_BOT = H - 40
-LINE_Y = (FEED_TOP + FEED_BOT) // 2          # where a card is marked
-N, DUR = 18, 25                               # rows per loop, s per cycle
-LOOP = N * ROW                                # px scrolled per cycle, ~24.5 px/s
-# Rows (per copy of eighteen) that get marked: 10.9, 13.7, 16.5 and 19.3 s,
-# all inside the reader's scene. Each starts below the reading line, so the
-# feed fades in unmarked; the copy scrolling in behind never reaches the line
-# within a cycle, so the loop joins without a card changing state; and the
-# last marked card has left the window before the flood comes back.
+LINE_Y = (FEED_TOP + FEED_BOT) // 2
+N, DUR = 18, 25
+LOOP = N * ROW
+# PICKED rows must start below the reading line and leave the window before the
+# flood returns, or the loop join flips a card.
 PICKED = (11, 13, 15, 17)
 LOST, READ = "0%, 34% { opacity: 1; } 40%, 96% { opacity: 0; } 100% { opacity: 1; }", \
              "0%, 34% { opacity: 0; } 40%, 96% { opacity: 1; } 100% { opacity: 0; }"
@@ -273,7 +230,6 @@ HERO_CSS = f"""
 
 
 def sheet(x: float, y: float, rot: float, cls: str) -> str:
-    """One loose paper, the unread kind — no accent, no mark."""
     return (f'<g class="{cls}" transform="rotate({rot} {x+15} {y+19})">'
             f'<rect class="sheet" x="{x}" y="{y}" width="30" height="38" rx="3"/>'
             f'<rect class="sl" x="{x+6}" y="{y+8}" width="18" height="2.4" rx="1.2"/>'
@@ -282,7 +238,6 @@ def sheet(x: float, y: float, rot: float, cls: str) -> str:
 
 
 def feed() -> tuple[str, str]:
-    """Two copies of the feed, and the keyframes that mark and ring the picks."""
     rows, css = [], []
     for copy in (0, 1):
         for i in range(N):
@@ -293,7 +248,7 @@ def feed() -> tuple[str, str]:
                         f'<rect x="{FEED_X+12}" y="{y+14}" width="{w2}" height="3.4" rx="1.7" class="missl"/>')
             if i not in PICKED or copy:
                 continue
-            a = round((y + 12 - LINE_Y) / LOOP * 100, 2)      # crosses the line
+            a = round((y + 12 - LINE_Y) / LOOP * 100, 2)
             b, c = round(a + 1.2, 2), round(a + 5, 2)
             css.append(f"    .m{i} {{ animation: m{i} {DUR}s linear infinite; }}\n"
                        f"    @keyframes m{i} {{ 0%, {a}% {{ opacity: 0; }} {b}%, 100% {{ opacity: 1; }} }}\n"
@@ -348,12 +303,6 @@ def hero() -> str:
 """)
 
 
-# ── own ───────────────────────────────────────────────────────────────
-# You, the context/ frame, the probe, and the frame of folders it writes, on
-# one row. Both frames share a top and a height with their labels above them,
-# both bodies centre on the frames, and the probe stands as far from its
-# folders as you do from context/.
-
 OWN_CSS = f"""
     .mine  {{ fill: ${{CARD}}; stroke: ${{ACCENT}}; stroke-width: 1.2; }}
     .matte {{ fill: none; stroke: ${{SOFT}}; stroke-width: 1; }}
@@ -374,15 +323,15 @@ FOLDERS = [("scouting/", "scheduled"), ("analysis/", "on demand"),
 def own() -> str:
     W, H, TOP, FH, PS = 880, 204, 52, 112, .9
     mid = TOP + FH / 2
-    base = mid + 34                       # where both shadows sit
-    hx = 20                               # you
-    cx, cw = hx + 96, 196                 # the context/ frame
-    px = cx + cw + 100                    # the probe's box
-    gap = cx - (hx + 75 * .8)             # you → frame, reused probe → frame
-    ox, ow = px + 79 * PS + gap, 262      # the folders' frame
-    shift = (W - (ox + ow) - hx) / 2      # centre the row
-    wx = cx + cw + 20                     # the arrow clears the frame
-    tip = px + 17 * PS - 18               # and stops short of the hull
+    base = mid + 34
+    hx = 20
+    cx, cw = hx + 96, 196
+    px = cx + cw + 100
+    gap = cx - (hx + 75 * .8)
+    ox, ow = px + 79 * PS + gap, 262
+    shift = (W - (ox + ow) - hx) / 2
+    wx = cx + cw + 20
+    tip = px + 17 * PS - 18
     b = [f'<text class="eb" x="{cx}" y="{TOP-10}">YOU WRITE</text>',
          human(hx, base - 90 * .8, .8),
          f'<rect class="mine" x="{cx}" y="{TOP}" width="{cw}" height="{FH}" rx="10"/>',
@@ -395,7 +344,7 @@ def own() -> str:
          probe(px, base - 90 * PS, PS, page=True),
          f'<text class="eb" x="{ox}" y="{TOP-10}">PROBE WRITES</text>',
          f'<rect class="mine" x="{ox}" y="{TOP}" width="{ow}" height="{FH}" rx="10"/>']
-    first = TOP + (FH - (len(FOLDERS) * 25 - 4)) / 2   # the rows, centred in the frame
+    first = TOP + (FH - (len(FOLDERS) * 25 - 4)) / 2
     for k, (path, when) in enumerate(FOLDERS):
         y = first + k * 25
         b += [f'<rect class="row" x="{ox+9}" y="{y}" width="{ow-18}" height="21" rx="5"/>',

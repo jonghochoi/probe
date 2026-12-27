@@ -1,28 +1,21 @@
-/* 첫 화면 — the intro, once a session, then the mascot's line, 최근 and
-   연구 축 side by side, then 학회 일정.
-   The page opens on the line, with no masthead. Every heading is a short noun. */
-
 .hm { max-width: 1240px; margin: 0 auto; padding: 2.4rem 1.25rem 5rem; display: grid; gap: 2.2rem; }
 .hm a { color: inherit; text-decoration: none; }
 .hm-blk { display: grid; gap: .8rem; align-content: start; min-width: 0; }
-.hm-h { margin: 0; font-size: var(--fs-lg); font-weight: 700; line-height: 1.4; }
-/* 최근 and 연구 축: a frame whose head is the band every list page's cards
-   open on (`.card-h`, `index.css`), its rows ruled inside. A row's rule is
-   its shadow, so the last one falls outside the frame and is clipped. */
+.hm-h { font-size: var(--fs-lg); font-weight: 700; line-height: 1.4; }
 .hm-panel {
   gap: 0; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--card-bg, var(--surface)); box-shadow: var(--shadow);
+  background: var(--surface); box-shadow: var(--shadow);
 }
 .hm-panel .hm-h { padding: .55rem 1rem; background: var(--accent-soft); border-bottom: 1px solid var(--border-soft); }
 
-/* The mascot and its line: where to start this week, or what it is dressed
-   for today (`home.js`). */
+/* Mascot */
 .hm-mascot { display: flex; align-items: center; gap: .8rem; }
 .hm-mk { flex: none; display: grid; place-items: center; width: 72px; height: 72px; }
 .hm-mk .probe-mark { width: 64px; height: 64px; }
 .hm-bubble {
-  position: relative; margin: 0; padding: .6rem .9rem; border-radius: 14px; font-size: var(--fs-sm);
-  background: var(--card-bg, var(--surface)); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  position: relative; padding: .6rem .9rem; border-radius: 14px; font-size: var(--fs-sm);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  transition: opacity var(--dur-mid) ease;
 }
 .hm-bubble::before {
   content: ""; position: absolute; left: -7px; top: 50%; width: 12px; height: 12px; background: inherit;
@@ -32,16 +25,8 @@
 .hm-bubble b { color: var(--accent-ink); }
 .hm-bubble a:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .hm-bubble.is-swap { opacity: 0; }
-.hm-bubble { transition: opacity var(--dur-mid, .2s) ease; }
 
-/* The mark's wardrobe — `components.mark(wardrobe=True)` draws it and
-   `home.js` names one costume in `data-w`. A costume is the props it shows
-   and where it points the eyes; with no `data-w` the mark is the plain one.
-   A prop is placed or worn, never held (`.github/assets/CLAUDE.md`), and its hues
-   are the README icons' own, so they hold one value in both themes, like
-   the eyes they sit beside. Each hue is one token, and the `w-c-<hue>`
-   gradient `components.py` draws for it runs that token light to deep: the
-   props are the mark's own clay, lit from the same corner. */
+/* Wardrobe */
 .hm-mk {
   --w-paper: var(--mark-iris); --w-ink: #B06749; --w-tweed: #8B6B4E; --w-tweed-d: #5E4430;
   --w-scouter: #9141AC; --w-lens: #4FD08A; --w-signal: #2EA865; --w-bulb: #F5B700;
@@ -52,8 +37,6 @@
 .probe-mark .w-c stop:nth-child(1) { stop-color: color-mix(in oklab, var(--c), #FFFFFF 42%); }
 .probe-mark .w-c stop:nth-child(2) { stop-color: var(--c); }
 .probe-mark .w-c stop:nth-child(3) { stop-color: color-mix(in oklab, var(--c), #2B0D05 38%); }
-/* Paper and the unlit bulb are near white, so their deep end is a tint of
-   the ink rather than a shade. */
 .probe-mark #w-c-paper stop:nth-child(1) { stop-color: #FFFFFF; }
 .probe-mark #w-c-paper stop:nth-child(3) { stop-color: color-mix(in oklab, var(--w-paper), var(--w-ink) 22%); }
 .probe-mark .w-c-glass stop:nth-child(1) { stop-color: var(--w-paper); }
@@ -71,10 +54,8 @@
 .probe-mark[data-w="deadline"] :is(.w-sweat, .w-cal),
 .probe-mark[data-w="sleep"] :is(.w-sleep, .w-zz) { opacity: 1; scale: 1; }
 
-/* A costume holds the eyes still: the mood swap and the pointer would pull
-   them off what it is looking at. Where a costume aims them, its rule leads
-   with `.hm-mk` to outrank this one. */
-.probe-mark[data-w]:not([data-w=""]) .pupil { animation: none; opacity: 1; translate: none !important;
+/* A costume rule that aims the eyes must lead with `.hm-mk` to outrank this one. */
+.probe-mark[data-w]:not([data-w=""]) .pupil { animation: none; translate: none !important;
   transition: transform .45s cubic-bezier(.34, 1.4, .64, 1); }
 .probe-mark[data-w]:not([data-w=""]) .joy { animation: none; opacity: 0; }
 .hm-mk .probe-mark[data-w="analysis"] .pupil { transform-box: fill-box; transform-origin: center; transform: translate(0, 4px); }
@@ -83,91 +64,81 @@
 .hm-mk .probe-mark[data-w="distinguish"] .pupil { transform: translate(3.6px, -3.2px); }
 .hm-mk .probe-mark[data-w="adapt"] .pupil { transform: translate(0, 3.6px); }
 .hm-mk .probe-mark[data-w="compare"] .pupil  { animation: w-dart 2.6s ease-in-out infinite; }
-/* The party keeps the eyes open and lit — wide pupils — so it
-   never reads as the plain mark's own smile, which the mood swap shows
-   every few seconds. */
 .hm-mk .probe-mark[data-w="party"] .pupil    { transform-box: fill-box; transform-origin: center; transform: scale(1.2); }
 .probe-mark[data-w="sleep"] .lid      { opacity: 0; }
 .probe-mark[data-w="sleep"] .rig      { animation-duration: 5.2s; }
 .probe-mark[data-w="party"] .rig      { animation: w-hop 1.1s cubic-bezier(.3, 1.5, .6, 1) infinite; }
 .probe-mark[data-w="deadline"] .rig   { animation: w-jitter .35s linear infinite; }
-/* A costume goes on with a squash, so the change reads as the mark's own. */
 .probe-mark.w-on { transform-origin: 50% 92%; animation: w-squash .55s cubic-bezier(.3, 1.6, .5, 1); }
 
-/* What every prop shares: the light along a lit edge, the shade it lays on
-   the hull, and the thickness of a slab under its frame. */
-.probe-mark .w-sheen { fill: none; stroke: #FFFFFF; stroke-width: 1.3; stroke-linecap: round; opacity: .55; }
+.probe-mark :is(.w-page, .w-cuff, .w-pom, .w-sg) { fill: url(#w-c-paper) var(--w-paper); }
+.probe-mark :is(.w-caltop, .w-cone, .w-sr, .w-cf0) { fill: url(#w-c-alert) var(--w-alert); }
+.probe-mark :is(.w-band, .w-brim, .w-sy, .w-cf2) { fill: url(#w-c-bulb) var(--w-bulb); }
+.probe-mark :is(.w-ball, .w-sn, .w-cf3) { fill: url(#w-c-signal) var(--w-signal); }
+.probe-mark :is(.w-stone, .w-cf1, .w-pdrop) { fill: url(#w-c-stone) var(--w-stone); }
+.probe-mark :is(.w-hb, .w-gl) { fill: url(#w-c-glove) var(--w-glove); }
+.probe-mark :is(.w-sheen, .w-shine, .w-castl, .w-seam, .w-ridge, .w-ring, .w-wave, .w-fil,
+  .w-closed, .w-gls, .w-pbrow, .w-arm, .w-sglint, .w-leg) { fill: none; stroke-linecap: round; }
+.probe-mark .w-sheen { stroke: #FFFFFF; stroke-width: 1.3; opacity: .55; }
 .probe-mark .w-thin  { stroke-width: .9; }
 .probe-mark .w-wide  { stroke-width: 2.4; opacity: .4; }
-.probe-mark .w-shine { fill: none; stroke: #FFFFFF; stroke-width: 1.6; stroke-linecap: round; opacity: .8; }
+.probe-mark .w-shine { stroke: #FFFFFF; stroke-width: 1.6; opacity: .8; }
 .probe-mark .w-spec  { fill: #FFFFFF; opacity: .8; }
-.probe-mark .w-castl { fill: none; stroke: #3A1408; stroke-linecap: round; opacity: .2; }
+.probe-mark .w-castl { stroke: #3A1408; opacity: .2; }
 .probe-mark .w-slab  { fill: color-mix(in oklab, var(--w-ink), #2B0D05 42%); }
 .probe-mark .w-rimf  { fill: url(#w-c-ink) var(--w-ink); }
 
 .probe-mark .w-cap   { fill: url(#w-c-tweed) var(--w-tweed); }
 .probe-mark .w-tweed { fill: url(#w-tw); }
-.probe-mark .w-weave { stroke: var(--w-tweed-d); stroke-width: 1; opacity: .38; }
+.probe-mark .w-weave { stroke: var(--w-tweed-d); opacity: .38; }
 .probe-mark .w-visor { fill: url(#w-c-tweed-d) var(--w-tweed-d); }
-.probe-mark .w-page  { fill: url(#w-c-paper) var(--w-paper); }
 .probe-mark .w-line  { fill: var(--w-ink); opacity: .4; }
 .probe-mark .w-bar   { fill: url(#w-c-clay) var(--w-clay); }
-.probe-mark .w-seam  { fill: none; stroke: var(--w-tweed-d); stroke-width: 1.7; stroke-linecap: round; opacity: .55; }
+.probe-mark .w-seam  { stroke: var(--w-tweed-d); stroke-width: 1.7; opacity: .55; }
 .probe-mark .w-grip  { stroke: url(#w-c-tweed-d) var(--w-tweed-d); stroke-width: 4; stroke-linecap: round; }
 .probe-mark .w-disc  { fill: var(--w-paper); }
-.probe-mark .w-ridge { fill: none; stroke: var(--w-alert); stroke-width: 1; stroke-linecap: round; }
+.probe-mark .w-ridge { stroke: var(--w-alert); }
 .probe-mark .w-loupe { transform: translate(38px, 73px); }
 .probe-mark .w-print { opacity: 0; }
-.probe-mark .w-lift  { transform-box: view-box; transform-origin: 48px 36px; }
-.probe-mark .w-stone { fill: url(#w-c-stone) var(--w-stone); fill-opacity: .2; }
+.probe-mark .w-lift  { transform-origin: 48px 36px; }
+.probe-mark .w-stone { fill-opacity: .2; }
 .probe-mark .w-hoop  { fill: none; stroke: url(#w-c-ink) var(--w-ink); stroke-width: 2.8; }
-.probe-mark .w-ring  { fill: none; stroke: url(#w-c-alert) var(--w-alert); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100;
+.probe-mark .w-ring  { stroke: url(#w-c-alert) var(--w-alert); stroke-width: 3; stroke-dasharray: 100;
   stroke-dashoffset: 100; animation: w-draw 2.6s ease-out infinite; }
 .probe-mark .w-scout .w-rimf { fill: url(#w-c-scouter) var(--w-scouter); }
 .probe-mark .w-mring { fill: none; stroke: url(#w-c-scouter) var(--w-scouter); stroke-width: 4; }
 .probe-mark .w-glass { fill: url(#w-c-lens) var(--w-lens); fill-opacity: .42; animation: w-alarm 3s linear infinite; }
 .probe-mark .w-scout .w-shine { stroke-width: 2.4; }
-.probe-mark .w-ball  { fill: url(#w-c-signal) var(--w-signal); }
-.probe-mark .w-wave  { fill: none; stroke: var(--w-signal); stroke-width: 2.2; stroke-linecap: round;
+.probe-mark .w-wave  { stroke: var(--w-signal); stroke-width: 2.2;
   animation: w-sig 1.4s linear infinite; }
 .probe-mark .w-w2    { animation-delay: .25s; }
 .probe-mark .w-ray   { stroke: var(--w-bulb); stroke-width: 2.6; stroke-linecap: round; animation: w-rays 3.6s linear infinite; }
 .probe-mark .w-bulbglass { fill: url(#w-c-glass) var(--w-paper); }
 .probe-mark .w-lit   { fill: url(#w-c-lit) var(--w-bulb); opacity: 0; animation: w-glow 3.6s linear infinite; }
-.probe-mark .w-fil   { fill: none; stroke: var(--w-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.probe-mark .w-fil   { stroke: var(--w-ink); stroke-width: 1.6; stroke-linejoin: round; }
 .probe-mark .w-screw { fill: url(#w-c-screw) var(--w-screw); }
-.probe-mark .w-closed { fill: none; stroke: var(--mark-pupil); stroke-width: 3.4; stroke-linecap: round; }
+.probe-mark .w-closed { stroke: var(--mark-pupil); stroke-width: 3.4; }
 .probe-mark .w-z     { fill: var(--text-muted); font: 700 11px var(--mono); animation: w-z 2.8s ease-out infinite; }
 .probe-mark .w-z:nth-child(2) { font-size: 13px; animation-delay: .9s; }
 .probe-mark .w-z:nth-child(3) { font-size: 15px; animation-delay: 1.8s; }
 .probe-mark .w-drop  { fill: var(--w-drop); }
 .probe-mark .w-sweat > * { transform-box: fill-box; animation: w-drip 1.8s ease-in infinite; }
-.probe-mark .w-caltop { fill: url(#w-c-alert) var(--w-alert); }
 .probe-mark .w-calx  { stroke: var(--w-alert); stroke-width: 2.8; stroke-linecap: round; }
-.probe-mark .w-cone { fill: url(#w-c-alert) var(--w-alert); }
-.probe-mark .w-band { fill: url(#w-c-bulb) var(--w-bulb); }
-.probe-mark .w-brim { fill: url(#w-c-bulb) var(--w-bulb); }
-.probe-mark .w-pom { fill: url(#w-c-paper) var(--w-paper); }
-/* Each piece drifts a short way down past the spot it is drawn at, so with
-   motion off the pieces rest scattered down both sides. */
 .probe-mark .w-cf    { animation: w-fall 2.4s linear infinite; }
-.probe-mark .w-cf0 { fill: url(#w-c-alert) var(--w-alert); }
-.probe-mark .w-cf1 { fill: url(#w-c-stone) var(--w-stone); animation-delay: -.6s; }
-.probe-mark .w-cf2 { fill: url(#w-c-bulb) var(--w-bulb); animation-delay: -1.2s; }
-.probe-mark .w-cf3 { fill: url(#w-c-signal) var(--w-signal); animation-delay: -1.8s; }
+.probe-mark .w-cf1 { animation-delay: -.6s; }
+.probe-mark .w-cf2 { animation-delay: -1.2s; }
+.probe-mark .w-cf3 { animation-delay: -1.8s; }
 
-/* 분석 — the analysis icon's cycle: the loupe scans, a print turns up in it,
-   and the eyes go wide as the hat lifts. The hat covers the sprout, so the
-   mark's own is hidden under it. The walk loops the cycle; the intro runs it
-   once (`--wd`, `--wi`). */
+/* 분석 costume */
 .probe-mark[data-w="analysis"] { --wd: 4.8s; --wi: infinite; }
 .probe-mark[data-w="analysis"] .sprout { opacity: 0; }
 .probe-mark[data-w="analysis"] .lid      { animation: none; }
 .probe-mark[data-w="analysis"] .w-loupe  { animation: w-loupe var(--wd) ease-in-out var(--wi) both; }
 .probe-mark[data-w="analysis"] .w-print  { animation: w-print var(--wd) linear var(--wi) both; }
 .probe-mark[data-w="analysis"] .w-lift   { animation: w-lift var(--wd) ease-out var(--wi) both; }
-.probe-mark[data-w="analysis"] .eL       { animation: w-wideL var(--wd) ease-out var(--wi) both; }
-.probe-mark[data-w="analysis"] .eR       { animation: w-wideR var(--wd) ease-out var(--wi) both; }
+.probe-mark[data-w="analysis"] :is(.eL, .eR) { animation: w-wide var(--wd) ease-out var(--wi) both; }
+.probe-mark .eL { --out: -1; }
+.probe-mark .eR { --out: 1; }
 .hm-mk .probe-mark[data-w="analysis"] .pupil { animation: w-look var(--wd) ease-in-out var(--wi) both; }
 @keyframes w-loupe { 0%, 8% { transform: translate(38px, 73px); } 54% { transform: translate(58px, 73px); }
     60% { transform: translate(59px, 75.5px) scale(2); } 64%, 90% { transform: translate(59px, 75.5px) scale(1.8); }
@@ -176,41 +147,34 @@
 @keyframes w-lift { 0%, 63% { transform: none; } 68% { transform: translateY(-10px) rotate(-4deg); }
     72% { transform: translateY(-6px) rotate(2deg); } 76%, 90% { transform: translateY(-7px); }
     95%, 100% { transform: none; } }
-@keyframes w-wideL { 0%, 63% { transform: none; } 68% { transform: translate(-2px, -2px) scale(1.37); }
-    72%, 90% { transform: translate(-2px, -2px) scale(1.27); } 95%, 100% { transform: none; } }
-@keyframes w-wideR { 0%, 63% { transform: none; } 68% { transform: translate(2px, -2px) scale(1.37); }
-    72%, 90% { transform: translate(2px, -2px) scale(1.27); } 95%, 100% { transform: none; } }
+@keyframes w-wide {
+  0%, 63% { transform: none; }
+  68% { transform: translate(calc(var(--out) * 2px), -2px) scale(1.37); }
+  72%, 90% { transform: translate(calc(var(--out) * 2px), -2px) scale(1.27); }
+  95%, 100% { transform: none; }
+}
 @keyframes w-look { 0%, 8% { transform: translate(-2.6px, 4px); } 54%, 63% { transform: translate(2.6px, 4px); }
     68%, 90% { transform: translate(2px, 2.3px) scale(1.28); } 100% { transform: translate(-2.6px, 4px); } }
 
-/* 맞대기 and 각색, the private tracks' costumes — the distinction and
-   adaptation icons' props and their cycles, keyframes and all. The walk runs
-   each cycle on a loop; the intro runs it once (`--wd`, `--wi`). */
+/* 맞대기 and 각색 costumes */
 .probe-mark[data-w="distinguish"], .probe-mark[data-w="adapt"] { --wd: 7s; --wi: infinite; }
-.probe-mark .w-hb  { fill: url(#w-c-glove) var(--w-glove); }
-.probe-mark .w-gl  { fill: url(#w-c-glove) var(--w-glove); }
-.probe-mark .w-gls   { stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; fill: none; opacity: .6; }
-.probe-mark .w-cuff { fill: url(#w-c-paper) var(--w-paper); }
-.probe-mark .w-peye  { fill: url(#probe-iris) var(--w-paper); stroke: var(--w-ink); stroke-width: 1; }
+.probe-mark .w-gls   { stroke: #FFFFFF; stroke-width: 1.8; opacity: .6; }
+.probe-mark .w-peye  { fill: url(#probe-iris) var(--w-paper); stroke: var(--w-ink); }
 .probe-mark .w-ppup  { fill: url(#probe-pupil) var(--mark-pupil); transform-box: fill-box; transform-origin: center; }
-.probe-mark .w-pbrow { stroke: var(--w-ink); stroke-width: 1.7; stroke-linecap: round; fill: none; opacity: 0; }
-.probe-mark .w-pdrop { fill: url(#w-c-stone) var(--w-stone); opacity: 0; }
+.probe-mark .w-pbrow { stroke: var(--w-ink); stroke-width: 1.7; opacity: 0; }
+.probe-mark .w-pdrop { opacity: 0; }
 .probe-mark .w-pow   { fill: url(#w-c-bulb) var(--w-bulb); stroke: var(--w-alert); stroke-width: 1.6; stroke-linejoin: round; opacity: 0;
   transform-box: fill-box; transform-origin: center; }
 .probe-mark .w-star  { fill: url(#w-c-bulb) var(--w-bulb); stroke: var(--w-bulb); stroke-width: .8; stroke-linejoin: round; opacity: 0; }
 .probe-mark :is(.w-reel, .w-spin) { transform-box: fill-box; transform-origin: center; }
 .probe-mark .w-tails { transform-origin: 19.6px 35.4px; }
-.probe-mark .w-arm   { stroke: url(#w-c-frame) var(--w-frame); stroke-width: 3.4; stroke-linecap: round; fill: none; }
+.probe-mark .w-arm   { stroke: url(#w-c-frame) var(--w-frame); stroke-width: 3.4; }
 .probe-mark .w-acet  { fill: #FFFFFF; fill-opacity: .1; stroke: url(#w-c-frame) var(--w-frame); stroke-width: 3.4; }
-.probe-mark .w-sglint { stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; fill: none; opacity: 0; }
-.probe-mark .w-leg   { stroke: url(#w-c-ink) var(--w-ink); stroke-width: 3.6; stroke-linecap: round; fill: none; }
+.probe-mark .w-sglint { stroke: #FFFFFF; stroke-width: 1.8; opacity: 0; }
+.probe-mark .w-leg   { stroke: url(#w-c-ink) var(--w-ink); stroke-width: 3.6; }
 .probe-mark .w-scrf  { fill: none; stroke: url(#w-c-ink) var(--w-ink); stroke-width: 3.2; }
-.probe-mark .w-sg  { fill: url(#w-c-paper) var(--w-paper); }
 .probe-mark .w-sb  { fill: url(#w-c-slide) var(--w-slide); }
-.probe-mark .w-sy  { fill: url(#w-c-bulb) var(--w-bulb); }
-.probe-mark .w-sn  { fill: url(#w-c-signal) var(--w-signal); }
 .probe-mark .w-sp  { fill: url(#w-c-scouter) var(--w-scouter); }
-.probe-mark .w-sr  { fill: url(#w-c-alert) var(--w-alert); }
 .probe-mark .w-sd    { fill: var(--w-ink); opacity: .45; }
 .probe-mark .w-sw    { fill: #FFFFFF; }
 .probe-mark .w-se    { stroke: var(--w-ink); stroke-width: 1.3; opacity: .5; fill: none; }
@@ -237,10 +201,35 @@
 .probe-mark[data-w="adapt"] .w-s5   { animation: w-as5 var(--wd) ease-out var(--wi) both; }
 .probe-mark[data-w="adapt"] :is(.w-tick, .w-tickbg) { animation: w-atick var(--wd) ease-out var(--wi) both; }
 .probe-mark[data-w="adapt"] .w-sglint { animation: w-aglint var(--wd) ease-out var(--wi) both; }
-@keyframes w-fgL { 0% { transform: translate(0, 0); } 10% { transform: translate(0, 0px); } 13% { transform: translate(0, -1.4px); } 16% { transform: translate(0, 0px); } 19% { transform: translate(0, -1.4px); } 22% { transform: translate(0, 0px); } 23.2% { transform: translate(5px, -8px) scale(1.08); } 25% { transform: translate(0, -1.4px); } 28% { transform: translate(0, 0px); } 31% { transform: translate(0, -1.4px); } 34% { transform: translate(0, 0px); } 37% { transform: translate(0, -1.4px); } 40% { transform: translate(0, 0px); } 41.2% { transform: translate(5px, -8px) scale(1.08); } 43% { transform: translate(0, -1.4px); } 46% { transform: translate(0, 0px); } 49% { transform: translate(0, -1.4px); } 51% { transform: translate(0, 0); } 60% { transform: translate(0, 0); } 64% { transform: translate(-3px, -5px); } 86% { transform: translate(-3px, -5px); } 92% { transform: translate(0, 0); } 100% { transform: translate(0, 0); } }
-@keyframes w-fgR { 0% { transform: translate(0, 0); } 10% { transform: translate(0, -1.4px); } 13% { transform: translate(0, 0px); } 16% { transform: translate(0, -1.4px); } 19% { transform: translate(0, 0px); } 22% { transform: translate(0, -1.4px); } 25% { transform: translate(0, 0px); } 28% { transform: translate(0, -1.4px); } 31% { transform: translate(0, 0px); } 32.2% { transform: translate(-5px, -8px) scale(1.08); } 34% { transform: translate(0, -1.4px); } 37% { transform: translate(0, 0px); } 40% { transform: translate(0, -1.4px); } 43% { transform: translate(0, 0px); } 44.2% { transform: translate(-5px, -8px) scale(1.08); } 46% { transform: translate(0, -1.4px); } 49% { transform: translate(0, 0px); } 51% { transform: translate(0, 0); } 53% { transform: translate(-2px, 3px); } 55.5% { transform: translate(11px, -17px) scale(1.15); } 59% { transform: translate(8px, -11px); } 64% { transform: translate(3px, -5px); } 86% { transform: translate(3px, -5px); } 92% { transform: translate(0, 0); } 100% { transform: translate(0, 0); } }
-@keyframes w-ftails { 0%, 9% { transform: rotate(0); } 10% { transform: rotate(-6deg); } 13% { transform: rotate(8deg); } 16% { transform: rotate(-6deg); } 19% { transform: rotate(8deg); } 22% { transform: rotate(-6deg); } 25% { transform: rotate(8deg); } 28% { transform: rotate(-6deg); } 31% { transform: rotate(8deg); } 34% { transform: rotate(-6deg); } 37% { transform: rotate(8deg); } 40% { transform: rotate(-6deg); } 43% { transform: rotate(8deg); } 46% { transform: rotate(-6deg); } 49% { transform: rotate(8deg); } 54% { transform: rotate(0); } 57% { transform: rotate(14deg); } 61% { transform: rotate(-8deg); } 65% { transform: rotate(4deg); } 69%, 100% { transform: rotate(0); } }
-@keyframes w-fhop { 0%, 9% { translate: 0 0; } 10% { translate: 0 0; } 13% { translate: 0 -1.6px; } 16% { translate: 0 0; } 19% { translate: 0 -1.6px; } 22% { translate: 0 0; } 25% { translate: 0 -1.6px; } 28% { translate: 0 0; } 31% { translate: 0 -1.6px; } 34% { translate: 0 0; } 37% { translate: 0 -1.6px; } 40% { translate: 0 0; } 43% { translate: 0 -1.6px; } 46% { translate: 0 0; } 49% { translate: 0 -1.6px; } 53% { translate: 0 0; } 57% { translate: 0 -3.4px; } 60% { translate: 0 0; } 62% { translate: 0 -1.2px; } 64%, 100% { translate: 0 0; } }
+@keyframes w-fgL {
+  0%, 10%, 16%, 22%, 28%, 34%, 40%, 46%, 51%, 60%, 92%, 100% { transform: translate(0, 0); }
+  13%, 19%, 25%, 31%, 37%, 43%, 49% { transform: translate(0, -1.4px); }
+  23.2%, 41.2% { transform: translate(5px, -8px) scale(1.08); }
+  64%, 86% { transform: translate(-3px, -5px); }
+}
+@keyframes w-fgR {
+  0%, 13%, 19%, 25%, 31%, 37%, 43%, 49%, 51%, 92%, 100% { transform: translate(0, 0); }
+  10%, 16%, 22%, 28%, 34%, 40%, 46% { transform: translate(0, -1.4px); }
+  32.2%, 44.2% { transform: translate(-5px, -8px) scale(1.08); }
+  53% { transform: translate(-2px, 3px); }
+  55.5% { transform: translate(11px, -17px) scale(1.15); }
+  59% { transform: translate(8px, -11px); }
+  64%, 86% { transform: translate(3px, -5px); }
+}
+@keyframes w-ftails {
+  0%, 9%, 54%, 69%, 100% { transform: rotate(0); }
+  10%, 16%, 22%, 28%, 34%, 40%, 46% { transform: rotate(-6deg); }
+  13%, 19%, 25%, 31%, 37%, 43%, 49% { transform: rotate(8deg); }
+  57% { transform: rotate(14deg); }
+  61% { transform: rotate(-8deg); }
+  65% { transform: rotate(4deg); }
+}
+@keyframes w-fhop {
+  0%, 9%, 10%, 16%, 22%, 28%, 34%, 40%, 46%, 53%, 60%, 64%, 100% { translate: 0 0; }
+  13%, 19%, 25%, 31%, 37%, 43%, 49% { translate: 0 -1.6px; }
+  57% { translate: 0 -3.4px; }
+  62% { translate: 0 -1.2px; }
+}
 @keyframes w-fcard { 0%, 2% { transform: translateX(30px); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 10% { transform: translateX(-2px); animation-timing-function: ease-out; } 12%, 55% { transform: translateX(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 63% { transform: translate(-1px, -1.5px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 74%, 88% { transform: translate(0, 0); animation-timing-function: cubic-bezier(.5, 0, .8, .5); } 96%, 100% { transform: translateX(30px); } }
 @keyframes w-freel { 0%, 55% { transform: scale(1); animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 62% { transform: scale(.72); animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 76%, 100% { transform: scale(1); } }
 @keyframes w-fspin { 0%, 55% { transform: rotate(0); animation-timing-function: cubic-bezier(.12, .7, .25, 1); } 76%, 100% { transform: rotate(360deg); } }
@@ -281,9 +270,9 @@
 .hm-two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.2rem; }
 
 /* 최근 */
-.hm-feed, .hm-pl { list-style: none; margin: 0; padding: 0; }
+.hm-feed, .hm-pl { list-style: none; }
 .hm-feed li, .hm-pl li { box-shadow: 0 1px 0 var(--border-soft); }
-.hm-feed a { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; gap: .1rem .8rem; padding: .8rem 1rem; }
+.hm-feed a { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) auto; gap: .1rem .8rem; padding: .8rem 1rem; transition: background var(--quick); }
 .hm-ax { display: inline-flex; align-self: start; gap: .25rem; }
 .hm-feed a:hover b { color: var(--accent-ink); }
 .hm-k { grid-row: span 2; font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted); padding-top: .15rem; }
@@ -292,34 +281,23 @@
 .hm-s .hm-a { font-weight: 700; color: var(--text); }
 .hm-feed .hm-x { display: none; }
 
-.hm-feed a { transition: background var(--dur-short) var(--ease-out); }
-.hm-feed a:hover { background: var(--surface-2); }
 
-/* 연구 축. The chip opens the axis's popup. The counts take the same
-   two columns on every row, so an axis with nothing new leaves its slot empty
-   and the figures still line up. A row hangs on one baseline — the code, the
-   name's first line, the counts — so a name that wraps on a phone runs on
-   below without moving the rest. Under the name a bar in the axis's color
-   draws the count, the fullest axis at full length. */
+/* 연구 축 */
 .hm-pl li {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3rem;
   gap: 0 .7rem; align-items: baseline; padding: .5rem 1rem;
 }
 .hm-pl b { font-size: var(--fs-sm); }
-/* This list introduces the axes, so here alone the chip is the axis's clay
-   icon with its code beside it. `vertical-align` lifts the icon until its
-   middle meets the middle of the capitals, whatever its size, and the code
-   keeps one width, so the names start on one line. */
 .hm-pchip { line-height: 1; }
 .hm-pchip .chip.pillar {
   --pz: 36px;
-  display: inline-block; min-width: calc(var(--pz) + 1.9rem); padding: 0; line-height: 1;
+  display: inline-block; min-width: calc(var(--pz) + 1.9rem); padding: 0;
   border: 0; border-radius: var(--radius-sm); background: none; box-shadow: none;
 }
 .hm-pchip .chip.pillar::before {
   content: ""; display: inline-block; width: var(--pz); height: var(--pz); margin-right: .5rem;
   vertical-align: calc(.36em - var(--pz) / 2); background: var(--pic) center / contain no-repeat;
-  transition: scale var(--dur-short) var(--ease-out);
+  transition: scale var(--quick);
 }
 html.axp-on .hm-pchip .chip.pillar[role="button"]:hover { box-shadow: none; }
 html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
@@ -342,9 +320,6 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
 .hm-pnew { grid-column: 3; font-size: var(--fs-2xs); white-space: nowrap; color: var(--accent-ink); }
 
 /* 학회 일정 */
-/* A wire-bound sheet per month, two more sheets showing under it. A row is the
-   day, what falls on it and the days left; the ruling goes on down the rest
-   of a month that holds less. A phone binds the months into one sheet. */
 .hm-cal { --row: 3.7rem; gap: 1.6rem; }
 .hm-cal > .hm-h { padding-left: .3rem; }
 .hm-pads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
@@ -365,18 +340,15 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
 .hm-pad h3 span { font-weight: 400; color: var(--text-muted); }
 .hm-ev {
   display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: .6rem; align-items: center; height: var(--row); padding: 0 .1rem 0 .3rem;
-  border-top: 1px solid var(--border-soft); transition: background var(--dur-short) var(--ease-out);
+  border-top: 1px solid var(--border-soft); transition: background var(--quick);
 }
-.hm-ev:hover { background: var(--surface-2); }
+.hm-feed a:hover, .hm-ev:hover { background: var(--surface-2); }
 .hm-day { text-align: center; font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .hm-ev.deadline .hm-day { color: var(--p0-ink); }
 .hm-ev small { display: block; font-size: var(--fs-2xs); font-weight: 400; line-height: 1.3; color: var(--text-muted); }
 .hm-en { min-width: 0; }
 .hm-en b { display: block; font-size: var(--fs-base); line-height: 1.35; }
 .hm-en small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The days left are plain figures until the event is near (`home.js`), and
-   only then a badge, red for a deadline; the badge's padding is there all
-   along, so it moves nothing. */
 .hm-dd {
   padding: .1rem .6rem; font-size: var(--fs-md); font-weight: 700; color: var(--text-muted);
   font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -385,15 +357,12 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
   border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-ink);
 }
 .hm-ev.deadline.is-near .hm-dd { background: color-mix(in oklab, var(--p0) 60%, var(--surface)); color: var(--p0-ink); }
-/* What a full month holds past its rows, folded into its last line. */
 .hm-more { border-top: 1px solid var(--border-soft); }
 .hm-more summary { padding: .5rem .5rem .3rem; font-size: var(--fs-xs); color: var(--text-muted); cursor: pointer; }
 .hm-more summary:hover { color: var(--accent-ink); }
 
-/* A desktop fills with more of each; a phone keeps the first few. */
 @media (min-width: 900px) {
-  .hm-feed .hm-x { display: list-item; list-style: none; }
-  /* The two panels end together: the axes share out the feed's height. */
+  .hm-feed .hm-x { display: list-item; }
   .hm-panel { grid-template-rows: auto 1fr; align-content: stretch; }
   .hm-pl { display: grid; }
   .hm-pl li { align-content: center; }
@@ -413,10 +382,6 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
 }
 @media (max-width: 680px) {
   .hm { padding: 1.6rem .9rem 4rem; gap: 1.6rem; }
-  /* The name has its line to itself, so it fits on one from 360px up; the
-     week's gain and the count close the bar's line. Their columns are fixed,
-     so every bar has the same full length. The icon and its code stand
-     beside both lines, at the row's middle. */
   .hm-pl li { grid-template-columns: auto minmax(0, 1fr) 3.6rem 2rem; column-gap: .55rem; }
   .hm-pl b { grid-column: 2 / -1; }
   .hm-pchip { grid-row: 1 / span 2; align-self: center; }
@@ -428,11 +393,6 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
   .hm-mk .probe-mark { width: 52px; height: 52px; }
 }
 
-/* The first time in a session the groups settle in one after another, then
-   their rows, each from a short blur — the whole screen in about 0.6s. The
-   head's boot script marks a later visit in the same session
-   (`html.hm-entered`), and that one opens still: this is the page a reader
-   comes back to most, and an entrance seen twice is a wait. */
 @keyframes hm-up { from { opacity: 0; transform: translateY(6px); filter: blur(6px); } }
 html:not(.hm-entered) .hm > :not(.hm-in),
 html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-pad) {
@@ -450,23 +410,7 @@ html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-pad) {
 :is(.hm-feed li, .hm-pl li, .hm-pad):nth-child(n+6) { --hm-i: 5; }
 @media (prefers-reduced-motion: reduce) { .hm *, .hm > * { animation: none !important; } }
 
-/* The intro — a screen of its own over the first screen, once a session
-   (`pages._intro`, timed by `home.js`). The wordmark stands on the dusk
-   ground with the mark as its O, while the corpus's arXiv ids drift right to
-   left behind it. The mark wears each track's costume for one slot, and
-   each slot builds to its track icon's beat at 70 % (`.github/assets/CLAUDE.md`):
-   탐색 lights five ids as they pass, 분석 lifts one from below and reads
-   it, 비교 sets two more beside it and rings a bar in each, the idea is
-   a dashed card the papers are tied to in pairs, then all three, its
-   ????.????? giving way to a bar as the bulb lights and the mark beams,
-   맞대기 squares that idea up against one paper and the uppercut sends it
-   off the screen, and 각색 clears the stage for the screen of
-   slides the mark stands behind until the tick. The ground and its inks are the intro's own, the same in
-   both themes, since it is the site's poster rather than a page of it.
-   The screen shows only to a scripted first visit in the session that has
-   not asked for less motion. It covers the page from the first paint,
-   before the deferred script lends it the mark; if the script never takes
-   it over (`is-live`), it gets out of the way by itself. */
+/* Intro */
 .hm-in { display: none; }
 html.js:not(.hm-entered) .hm-in {
   --in-ground: #1B1120; --in-ink: #FFEDE4; --in-ghost: #5A4361; --in-ghost-b: #33243A;
@@ -479,13 +423,9 @@ html.js:not(.hm-entered) .hm-in {
 html.js:not(.hm-entered) .hm-in.is-live { animation: none; }
 html.js .hm-in.is-done { opacity: 0; pointer-events: none; }
 html.js .hm-in[hidden] { display: none; }
-/* The page under it holds still, and gives up its scrollbar's gutter while
-   it does, so the screen reaches the viewport's edge. */
 html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-art { position: absolute; inset: 0; }
 
-/* The index: eleven lanes, each its row of ids twice over so the loop never
-   shows a seam, thinned around the wordmark and the reading spot below it. */
 .hm-in-lanes {
   position: absolute; inset: 0; font: 400 13px var(--mono);
   --in-fade: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent),
@@ -502,9 +442,6 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-it { display: flex; align-items: center; gap: 12px; margin-right: 64px; color: var(--in-ghost); }
 .hm-in-b { flex: none; height: 5px; border-radius: 3px; background: var(--in-ghost-b); }
 
-/* The five ids the mark picks out. Each rides its lane on a ground of its
-   own (`home.js` moves it), lit when scouted, and opens into reading lines
-   or a bar chart once it is lifted to the reading spot. */
 .hm-in-hit { position: absolute; left: 0; top: 0; width: 300px; transform: translate(-50%, -10px); opacity: 0; font: 400 13px var(--mono); }
 .hm-in-row {
   display: flex; align-items: center; gap: 12px; width: max-content;
@@ -535,13 +472,11 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in-chart rect:nth-of-type(3) { fill: var(--in-soft); }
 .hm-in-ring { fill: none; stroke: var(--w-alert, #E5484D); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
 .hm-in[data-p="compare"] .hm-in-ring { animation: in-draw 5s ease-out both; }
-/* The three charts ring one after another, left to right, as the icon does. */
 .hm-in[data-p="compare"] .hm-in-hit:nth-child(4) .hm-in-ring { animation-delay: .1s; }
 .hm-in[data-p="compare"] .hm-in-hit:nth-child(5) .hm-in-ring { animation-delay: .2s; }
 .hm-in[data-p="idea"] .hm-in-ring { stroke-dashoffset: 0; opacity: 1; }
 .hm-in:is([data-p="idea"], [data-p="distinguish"]) .hm-in-rule { transform: scaleX(0); }
 
-/* The idea: the id nobody has written yet, until the bulb lights. */
 .hm-in-idea {
   position: absolute; z-index: 1; left: 50%; top: 64%; transform: translate(-50%, -50%); opacity: 0;
   padding: 14px 18px; border: 1px dashed var(--in-gold); border-radius: 4px;
@@ -554,9 +489,6 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in[data-p="idea"] .hm-in-idea { animation: in-born 4.6s ease-out both, in-lit 4.6s linear both; }
 .hm-in[data-p="idea"] .hm-in-bar { animation: in-bar 4.6s cubic-bezier(.16, 1, .3, 1) both; }
 .hm-in[data-p="idea"] .hm-in-q { animation: in-q 4.6s ease-in both; }
-/* The bulb's first three flickers each try a pair: a dashed line runs from
-   both papers to the card and lets go, the third paper dimmed (`home.js`
-   draws the lines, `wire()`). The last ties all three, solid. */
 .hm-in-wires { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hm-in-wires path { fill: none; stroke: var(--in-gold); stroke-width: 2.5; }
 .hm-in-wires .try { stroke-dasharray: 5 7; opacity: 0; }
@@ -566,10 +498,6 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in[data-p="idea"] .hm-in-hit:nth-child(3) .hm-in-row { animation-name: in-dim1; }
 .hm-in[data-p="idea"] .hm-in-hit:nth-child(4) .hm-in-row { animation-name: in-dim2; }
 .hm-in[data-p="idea"] .hm-in-hit:nth-child(5) .hm-in-row { animation-name: in-dim3; }
-/* 맞대기: the idea is the reader's own method, and it meets one paper, as a
-   versus note does: a stare, two feints, then the uppercut (`home.js` moves
-   them, `fight()`). 각색 clears the stage for the screen the mark stands
-   behind. */
 .hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-idea {
   opacity: 1; border-style: solid; box-shadow: 0 0 26px 2px rgba(245, 183, 0, .28);
 }
@@ -587,13 +515,8 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-bar { transform: scaleX(1); }
 .hm-in:is([data-p="distinguish"], [data-p="adapt"]) .hm-in-q { opacity: 0; }
 
-/* The wordmark, the mark standing in for its O. Its letters are drawn, not
-   set (`pages._LETTERS`): round ends and one soft light from above sit beside
-   the clay, and no edge, gloss or shadow of theirs competes with it. The mark
-   keeps its own 96-unit box; the slot is sized to the hull and sprout, so
-   the box hangs past it on every side. */
 .hm-in-word {
-  position: absolute; left: 0; right: 0; top: 38%; transform: translateY(-50%); margin: 0;
+  position: absolute; left: 0; right: 0; top: 38%; transform: translateY(-50%);
   display: flex; justify-content: center; align-items: flex-end; gap: .1em; font-size: clamp(88px, 14vw, 216px); line-height: 1;
 }
 .hm-in-ltr { flex: none; height: .731em; margin-bottom: .03em; }
@@ -607,18 +530,13 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 
 .hm-in-skip {
   position: absolute; right: max(40px, env(safe-area-inset-right)); bottom: max(36px, env(safe-area-inset-bottom));
-  display: grid; place-items: center; width: 48px; height: 48px; padding: 0; cursor: pointer;
+  display: grid; place-items: center; width: 48px; height: 48px; cursor: pointer;
   color: var(--in-soft); background: var(--in-ground); box-shadow: 0 0 16px 10px var(--in-ground);
   border: 1px solid var(--in-edge); border-radius: var(--radius-pill, 999px); transition: color .2s, border-color .2s;
 }
 .hm-in-skip path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .hm-in-skip:hover, .hm-in-skip:focus-visible { color: var(--in-ink); border-color: #8A5C78; outline: none; }
 
-/* The costumes' beats, each over its whole five-second slot — the idea's
-   over 4.6 s, 분석's, 맞대기's and 각색's over their icons' own cycles stretched so
-   the beat lands at 70 % of the slot. A rule matches only while its costume is on, so its
-   keyframes start with it. Under 탐색 the eyes follow the id just lit
-   (`--in-px`, `--in-py`). */
 .hm-in .hm-mk .probe-mark:is([data-w="scout"], [data-w="compare"], [data-w="idea"]) :is(.pupil, .joy) {
   transform-box: fill-box; transform-origin: center;
 }
@@ -630,7 +548,6 @@ html.in-lock { overflow: hidden; scrollbar-gutter: auto; }
 .hm-in .hm-mk .probe-mark[data-w="analysis"] { --wd: 5.55s; --wi: 1; }
 .hm-in .hm-mk .probe-mark[data-w="compare"] .pupil { animation: in-dart 5s ease-in-out both; }
 .hm-in .hm-mk .probe-mark[data-w="compare"] .w-ring { animation: in-draw 5s ease-out both; }
-/* The three rings draw one after another, left to right, as in the icon. */
 .hm-mk .probe-mark .w-pages > :nth-child(2) .w-ring { animation-delay: .1s; }
 .hm-mk .probe-mark .w-pages > :nth-child(3) .w-ring { animation-delay: .2s; }
 .hm-in .hm-mk .probe-mark[data-w="compare"] .rig { animation: in-hop 5s cubic-bezier(.3, 1.5, .6, 1) both; }

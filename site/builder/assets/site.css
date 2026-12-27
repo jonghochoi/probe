@@ -1,142 +1,36 @@
-/* PROBE site — the design tokens.
-   Every value the rest of the sheet paints, sizes, rounds, times or stacks
-   with is named here, and nothing outside this block invents one: a literal
-   colour or a bare `z-index: 110` further down is a value with no name, which
-   is a value dark mode and the next component cannot find.
-
-   A palette's grounds, inks and accent are written as the hex values they
-   were solved to: each was walked along OKLCH lightness, hue and chroma
-   held, until it cleared the targets in "Reader colour" below. In light
-   the grounds sit near white: each keeps its palette's hue at a low chroma,
-   the page at about 98% OKLCH lightness, so a palette tints the page rather
-   than dyeing it, and the accent, the sweep and the poster carry the rest
-   of its colour. The colours
-   every palette shares — the semantic five, the acts, the pillar chips — are
-   written in OKLCH, so they can still be moved on one axis without dragging
-   the other two. Dark mode is one [data-theme] override block per
-   palette.
-
-   Contrast: every pair that carries text clears WCAG 4.5:1 against every
-   ground it can land on, `--surface-3` — the hover ground — included, since
-   that is the darkest of them and so sets the floor. The accent is two tokens
-   for this reason: `--accent` is the brand value, which fills, strokes and
-   marks, and nothing is read off it; `--accent-ink` is the accent wherever it does carry
-   something to read, deep enough to clear the floor. No neutral is pure
-   grey — a zero-chroma neutral reads flat next to warm paper — and no ground
-   is pure white.
-
-   Separation: in light the page sits only a hair under the card, so the
-   edge and `--shadow` (Shape, below), not the ground, are what make a card
-   read as a card on a desktop panel. In dark the ground carries it as well:
-   a card stands 1.26:1 over the page, and its frame 2.9:1 over the page and
-   2.3:1 over the card. `--border` is the rule that frames and
-   `--border-soft` the one that divides rows inside a frame; both are
-   measured too, and clear 1.35:1 against the card in light and 1.65:1 in
-   dark, which is what keeps a hairline visible at viewing distance. A control that is nothing but its glyph — a
-   list row's star — takes `--control-quiet`, the faintest ink that still
-   clears the 3:1 a control needs against the page. */
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* ── Reader colour ──────────────────────────────────────────────────── */
-  /* Four palettes, each a light and a dark, each built on a gradient of
-     three stops and a poster of four colours: 상아 (ivory, sand, taupe,
-     charcoal) is this block and the dark one under it; 빙하 (ice, cyan,
-     blue, lilac), 숲빛 (forest, moss, amber, cream) and 노을 (peach,
-     coral, terracotta, plum) are the `[data-accent]` blocks at the foot of
-     this sheet. Each palette names every ground, ink and accent outright rather
-     than deriving them from one hue, because the grounds differ in
-     temperature and not in hue alone — a warm paper needs a deeper ink than
-     a cool one to read as dark. `--hue` is what is left of the derivation: the cast the shadows,
-     the scrim and the figure pad take, set per palette.
-     The page is a hair under a card and near white in light, and a step
-     lifted off black in dark, so a thin Gowun stroke does not bloom on a
-     black ground. Every palette clears the same reading targets against
-     `--bg`: body 17.7:1 and muted 8.2:1 in light, 15.5:1 and 8.2:1 in
-     dark; links 9.5:1 and 10:1. */
+  /* Reader colour */
+  /* render-distinction.py cuts this block and the dark one by selector text, up to the first column-0 brace. */
   --hue:         70;
   color-scheme: light;
 
-  /* ── Ground and ink ─────────────────────────────────────────────────── */
-  --bg:          #FAF8F4;   /* paper */
-  --surface:     #FFFEFE;   /* card ground, not #fff */
-  --surface-2:   #F4F1EC;   /* tinted panel */
-  --surface-3:   #EBE8E2;   /* hover / pressed ground */
+  /* Ground and ink */
+  --bg:          #FAF8F4;
+  --surface:     #FFFEFE;
+  --surface-2:   #F4F1EC;
+  --surface-3:   #EBE8E2;
   --border:      #CBC5BB;
   --border-soft: #DAD3CB;
   --text:        #13110E;
   --text-muted:  #4D473F;
   --control-quiet: #8B8378;
 
-  /* ── Accent ─────────────────────────────────────────────────────────── */
-  /* One accent, in two roles. `--accent` is the brand value: it draws the
-     marks, edges and outlines that stay one colour, while the rules and
-     fills take the palette's sweep (Gradient, below). A fill — a badge, a
-     count, a primary button — carries `--on-accent`, the ink that clears it:
-     white on the deep light-theme fills, dark on the bright dark-theme ones. `--accent-ink` is the same
-     accent where it has to be *read* — every link, label and accented
-     numeral — because a fill only has to be seen and text has to clear 4.5:1
-     against paper. In dark both are light, the ink a step lighter still, so
-     a link clears 10:1 on the ground. The pressed step
-     of a filled button shades its fill with the ink rather than naming a
-     colour of its own, so the sweep survives the press and a palette has one
-     value fewer to move when it moves. */
+  /* Accent */
   --accent:      #6E5E4E;
   --accent-ink:  #4A3F33;
   --on-accent:   #FFFFFF;
-  /* A card is opaque, so the ground its text sits on is the one it was
-     measured on. */
-  --card-bg:     var(--surface);
-  /* The accent's pale ground: a pressed or hovered control, and the band
-     every head on a list page stands on — a card's, a table's column names,
-     a first-screen panel's — so the pages carry one colour, the palette's,
-     and an axis's hue stays on its chip. */
   --accent-soft: #F4EEE6;
-  /* The accent as a line — a focused field's edge, a connector, a hit's rim
-     — mixed toward the border so it sits a step under the brand value and
-     never competes with the 2px focus ring, while still clearing 3:1 on the
-     card and on the tinted panel. */
   --accent-line: color-mix(in oklab, var(--accent) 65%, var(--border));
   --focus:       var(--accent-ink);
 
-  /* ── Gradient ───────────────────────────────────────────────────────── */
-  /* Each palette is a sweep of three stops, and the sweep goes only where
-     the accent draws: a 2px rule under a marked label and a fill that
-     carries a count or a primary action. Nothing
-     read sits on it but a fill's own label, and no text is painted with it:
-     a gradient under a thin Gowun stroke reads as a stain, so links, labels
-     and numerals keep `--accent-ink`.
-     A sweep is two sets of stops, because a stroke and a fill have different
-     floors. `--g1`–`--g3` stroke — a rule, a connector — and each clears
-     3:1 against the page and the card. `--f1`–`--f3` fill, and
-     `--on-accent` clears 4.5:1 on every one of them, so a label holds
-     wherever along the fill it lands. In light both sit on the deep half of
-     the palette's sweep, in dark on the bright half: the pale end of a sweep
-     vanishes on paper and its deep end on the night ground. */
+  /* Gradient */
   --g1: #998470; --g2: #76665A; --g3: #3A3732;
   --f1: #6E5E4E; --f2: #564A3E; --f3: #3A3732;
   --grad:      linear-gradient(90deg, var(--g1), var(--g2), var(--g3));
-  /* A fill pools its third stop in the far corner rather than ending on it,
-     so a small pill reads as a piece of the poster and not as a band. */
   --grad-fill: radial-gradient(120% 160% at 100% 0%, var(--f3), transparent 62%),
                linear-gradient(120deg, var(--f1), var(--f2));
-  /* The poster. Where the sweep marks, the poster is a picture: the
-     palette's reference poster, laid on a few places and never on the
-     page ground, which stays one flat colour. `--r1`–`--r4` are its four
-     colours as printed, the same in either theme (each palette's own
-     block at the foot of this sheet): `--strip` runs them along a line —
-     the rule under the nav, a selected tab or destination, a schedule
-     card's top edge — and `--hull1`–`--hull3` paint the mark. `--pp-*` is
-     the panel a title stands on — a paper's or a comparison's header
-     card — drawn per theme with its own ink, and `--poster` composes it:
-     a mass in the lower right, a glow from the upper left, a softer mass
-     along the top and a lit ribbon curving round the lower-right mass, so
-     the text sits on the calm side. Every line on a panel clears 4.5:1
-     against the panel as drawn. `--m1`–`--m4` are the poster's masses at
-     a glow's strength, for the glow a 요약 or 비교 card and the nearest
-     schedule card rise from: `--m1` from the upper left, `--m2` from the
-     right corner, `--m4` the ribbon. */
   --r1: #FAF6EC; --r2: #E6D8C8; --r3: #A89A8C; --r4: #3A3732;
   --strip: linear-gradient(90deg, var(--r2), var(--r3) 50%, var(--r4));
   --hull1: var(--r2); --hull2: var(--r3); --hull3: var(--r4);
@@ -150,83 +44,36 @@
     radial-gradient(ellipse 55% 130% at -5% -10%, var(--pp-a), transparent 70%),
     var(--pp-base);
   --m1: #E6D8C8; --m2: #C6B7A9; --m4: #FFFFFF;
-  /* The mark's eye. Both sit on the accent hull, which is bright in either
-     theme, so they hold their one value across the pair. */
   --mark-iris:   oklch(98.8% 0.007 53);
   --mark-pupil:  oklch(23.6% 0.030 47);
 
-  /* ── Semantic five ──────────────────────────────────────────────────── */
-  /* Read as small bold text on their own wash — a callout label is the
-     smallest thing that ever takes one, so it sets the floor. Redefined for
-     dark below, which is what lets every use site write `var(--green)` and be
-     right in both themes. */
+  /* Semantic five */
   --blue:        oklch(49.5% 0.183 258);
   --green:       oklch(47.0% 0.128 156);
   --amber:       oklch(49.5% 0.118 70);
   --red:         oklch(51.0% 0.182 24);
-  --violet:      oklch(50.5% 0.183 291);   /* co-ctx only — 논문 밖 맥락 */
+  --violet:      oklch(50.5% 0.183 291);
   --wash-key:    oklch(98.1% 0.008 254);
   --wash-win:    oklch(98.1% 0.010 165);
   --wash-warn:   oklch(98.6% 0.011 85);
   --wash-ten:    oklch(98.2% 0.007 17);
   --wash-ctx:    oklch(97.7% 0.009 299);
 
-  /* ── Act colours ────────────────────────────────────────────────────── */
-  /* The first three acts on 상세 and the three coloured moves on 요약, cool
-     to warm in the order they run, so they read as a sequence rather than
-     three categories; the fourth (한계) is grey. Deliberately not the callout
-     roles' colours: a reader who learned red = 질문을 흔든다 on 상세 should not
-     meet a red stage that means 문제. */
+  /* Act colours */
   --act1:        oklch(49.0% 0.059 247);
   --act2:        oklch(48.0% 0.080 180);
   --act3:        oklch(49.5% 0.113 73);
 
-  /* ── Syntax roles ───────────────────────────────────────────────────── */
-  /* The code block is the page's one cool surface, so its colours are
-     measured against `--code-bg` rather than against paper. Each role says
-     what a run of text *is* — what it names, what it says, what it holds —
-     and they resolve through the semantic five, so the scheme flips with the
-     theme without a second definition. */
-  --syn-comment: var(--code-ink);
-  --syn-keyword: var(--violet);
-  --syn-name:    var(--blue);
-  --syn-string:  var(--green);
-  --syn-literal: var(--amber);
-  --syn-punct:   var(--text-muted);
-  --syn-error:   var(--red);
-
-  /* ── Grounds that are not the page ──────────────────────────────────── */
+  /* Grounds that are not the page */
   --code-bg:     #F3F1EC;
   --code-bar:    #EBE8E4;
-  --code-rule:   #CBC5BB;
-  --code-ink:    #4A443C;   /* muted ink, measured on the bar */
+  --code-rule:   var(--border);
+  --code-ink:    #4A443C;
   --scrim:       oklch(21.0% 0.018 var(--hue) / .34);
-  /* arXiv figures are white PNGs, so the pad matches the file's own ground
-     rather than the page's — the one place pure white is the correct value. */
   --fig-pad:     #ffffff;
 
-  /* ── Pillar palette — tracks/scouting/AUTHORING.md §3-1 ──────────────────────────── */
-  /* P0 to P7 run the rainbow in order — red, orange, yellow, green, teal,
-     blue, violet, magenta — at 45° steps of chip hue from 20°. Every chip
-     lands on one lightness and one chroma, so the eight differ by hue alone:
-     each tint is solved back from its chip, oklch(95.2% 0.0225 <hue>) at 50%
-     over a near-white card. The four palettes' cards differ from that by a
-     faint cast of their own — cool, rose, warm or sea-green — which the
-     chips take on without changing step. 0.0225 sits just under what the red and blue tints hold inside
-     sRGB at that lightness.
-     P2 is the one exception. Yellow at that chroma reads as khaki, so its
-     chip holds 2.4× the chroma at 100° rather than 110°, 35° from orange and
-     55° from green; and since no yellow reaches 5.2:1 on a light chip, its
-     ink sits at 90°, an ochre kept 25° clear of orange's brown.
-     P8 stands beside the flow the rainbow follows, so it takes no place on
-     the wheel and is told apart by material instead of hue: a champagne
-     metal face lit from the upper left, a bronze rim and a soft gold halo,
-     its label a dark bronze. Gold sits between P1 and P2 on the wheel, so the
-     label keeps to chroma 0.035 at 36% — 0.14 from either ink — and is
-     solved for 5.2:1 on the face's darkest band. A face, a rim and a glow
-     are not one colour, so P8 carries `--p8-face`, `--p8-rim`, `--p8-glow`
-     and `--p8-halo` beside its tint and ink; its tint is the face's middle
-     band, the one the scouting badge prints. */
+  /* Pillar palette */
+  /* check-scouting-format.py parses the --pN oklch() literals; the light set must come first in the file. */
   --p0: oklch(90.6% 0.046 22);  --p1: oklch(90.6% 0.047 66);
   --p2: oklch(90.6% 0.110 100); --p3: oklch(90.6% 0.046 153);
   --p4: oklch(90.6% 0.044 198); --p5: oklch(90.6% 0.043 244);
@@ -238,79 +85,36 @@
   --p8-glow: inset 0 1px 0 #fff, 0 0 0 1px oklch(91.7% 0.053 87),
              0 0 7px 1px oklch(77.6% 0.101 82 / .55);
   --p8-halo: oklch(77.6% 0.101 82 / .8);
-  /* Each pillar's ink: its tint's hue at text strength, for the chip's frame
-     and label. Its lightness is solved for 5.2:1 on its chip over every
-     palette's card, so every label reads alike; an ink takes chroma 0.140 where sRGB holds it at
-     that lightness, and the most it holds where it does not. */
   --p0-ink: oklch(51.2% 0.140 20);  --p1-ink: oklch(50.4% 0.112 65);
   --p2-ink: oklch(49.9% 0.101 90);  --p3-ink: oklch(48.3% 0.119 155);
   --p4-ink: oklch(48.8% 0.082 200); --p5-ink: oklch(49.4% 0.124 245);
   --p6-ink: oklch(50.8% 0.140 290); --p7-ink: oklch(51.2% 0.140 335);
   --p8-ink: oklch(36.0% 0.035 80);
-  /* Each pillar's dot: its chip's hue as a fill — the filter band's swatch
-     and a 계보 node. An ink is solved for text, so at a dot's size its low
-     lightness and capped chroma turn the rainbow to browns; a dot carries
-     no text and takes each hue near the most chroma sRGB holds, its
-     lightness following where that hue peaks — yellow highest, violet
-     lowest — so the eight read as the rainbow the chips name. The dot is
-     framed in its ink, as a chip is, which holds the yellow against a
-     light card. */
   --p0-dot: oklch(64.0% 0.200 22);  --p1-dot: oklch(74.0% 0.155 66);
   --p2-dot: oklch(85.0% 0.165 100); --p3-dot: oklch(68.0% 0.165 153);
   --p4-dot: oklch(70.0% 0.115 198); --p5-dot: oklch(63.0% 0.150 244);
   --p6-dot: oklch(60.0% 0.180 291); --p7-dot: oklch(64.0% 0.200 337);
   --pna:  oklch(91.0% 0.009 56);
-  --dref: oklch(49.5% 0.131 58);   /* D# amber */
-  --branch: oklch(48.5% 0.085 182);   /* 새 갈래 teal (`scout.css`) */
+  --dref: oklch(49.5% 0.131 58);
+  --branch: oklch(48.5% 0.085 182);
 
-  /* ── Type ───────────────────────────────────────────────────────────── */
-  /* Gowun Dodum sets the reading and the titles alike; Pretendard stays
-     behind it for any glyph the Gowun subset lacks, so a rare symbol falls to
-     a matching sans rather than to the system. Gowun ships one weight
-     (400): a 500 draws as the 400 cut, and every weight from 600 up as one
-     bold the browser synthesizes from it, so the steps these sheets name
-     reach the screen as two. The names keep the intended hierarchy for a
-     face that holds the weights. */
+  /* Type */
   --ko: 'Gowun Dodum', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
         'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', Roboto, sans-serif;
-  --t-display: var(--ko);
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
-  /* Figures read in the body face, so a number sits in its sentence rather
-     than in a second voice. */
   --num: var(--ko);
-  /* The size steps. Every rem size in the sheets is one of these; what is
-     not a step is relative on purpose — an `em` that follows its component,
-     a `clamp()` heading, the body's own base, or a px size inside an SVG,
-     which is a drawing unit scaled with the viewBox. `--fs-2xs` is the floor
-     for anything that can hold Hangul: a syllable block packs a whole word's
-     strokes into one square and closes up below 12px, where Latin letters
-     still read. `--fs-3xs` is for ids, counts and Latin tags only. */
-  --fs-3xs:     .6875rem;  /* 11px */
-  --fs-2xs:     .75rem;    /* 12px */
-  --fs-xs:      .8125rem;  /* 13px */
-  --fs-sm:      .875rem;   /* 14px */
-  --fs-base:    .9375rem;  /* 15px */
-  --fs-md:      1rem;      /* 16px */
-  --fs-lg:      1.125rem;  /* 18px */
-  --fs-xl:      1.25rem;   /* 20px */
-  --fs-2xl:     1.375rem;  /* 22px */
-  --fs-display: 3rem;      /* the 404 numeral */
+  --fs-3xs:     .6875rem;
+  --fs-2xs:     .75rem;
+  --fs-xs:      .8125rem;
+  --fs-sm:      .875rem;
+  --fs-base:    .9375rem;
+  --fs-md:      1rem;
+  --fs-lg:      1.125rem;
+  --fs-xl:      1.25rem;
+  --fs-2xl:     1.375rem;
+  --fs-display: 3rem;
 
-  /* ── Shape ──────────────────────────────────────────────────────────── */
-  /* Cards round at 12px and chips are pills. A card sits on the page by
-     its hairline and `--shadow`: in light, a shade two layers deep — a
-     tight one under the edge, a wide one a few pixels down — that lifts
-     the card off a page only a hair darker than it; in dark, none, since
-     the ground steps there already. A component inside the article flow —
-     a table, a figure, a fold, an aside — takes no `--shadow`: it is part
-     of the page, not set on it. A poster card — a paper's or a
-     comparison's header — has no border of its own, and its palest corner is the page's
-     own colour, so in light it takes `--poster-ring` inside its edge: the ink
-     at 20%, laid over the poster so it reads as a hairline of a card's
-     weight on a pale poster and sinks into a deep one. In dark the poster
-     already stands off the night ground and the ring is clear.
-     `--shadow-lg` is for what really is above the page — an overlay or a
-     drawer — and nothing else. */
+  /* Shape */
   --radius-xs:   4px;
   --radius-sm:   8px;
   --radius:      12px;
@@ -318,96 +122,55 @@
   --shadow:      0 1px 2px oklch(21% 0.018 var(--hue) / .06), 0 4px 14px oklch(21% 0.018 var(--hue) / .05);
   --shadow-sm:   0 1px 0 oklch(21% 0.018 var(--hue) / .06);
   --poster-ring: inset 0 0 0 1px color-mix(in srgb, var(--text) 20%, transparent);
-  /* A calendar's wire binding (`.wire`): a round steel wire, lit
-     along its left. One metal under every palette. */
   --wire: linear-gradient(90deg, #8F8A83, #F7F5F2 38%, #B7B1A8 62%, #6F6A63);
   --shadow-lg:   0 14px 40px oklch(21% 0.018 var(--hue) / .18), 0 0 0 1px oklch(21% 0.018 var(--hue) / .04);
 
-  /* ── Overlays ───────────────────────────────────────────────────────── */
-  /* Everything that floats above the page — a popover, a menu, a drawer, a
-     sheet, the palette — is drawn one way: no border of its own but a ring
-     mixed from the ink, so it weighs the same on either ground, over
-     `--shadow-lg`. A popover or menu rounds at `--radius`; a sheet from the
-     bottom of a phone rounds its top at `--radius-sheet`. */
+  /* Overlays */
   --overlay-ring:   color-mix(in oklab, var(--text) 12%, transparent);
   --shadow-overlay: 0 0 0 1px var(--overlay-ring), var(--shadow-lg);
   --radius-sheet:   16px;
 
-  /* ── Control sizes ──────────────────────────────────────────────────── */
-  /* Every control is one of three boxes: a link circle inside a list row,
-     the ordinary control, and the one a thumb aims at. A close button, a
-     link pill and a pager step are all `--ctl-md`, so the same kind of
-     control is the same size wherever it stands. */
+  /* Control sizes */
   --ctl-sm:      24px;
   --ctl-md:      32px;
   --ctl-lg:      44px;
 
-  /* ── Motion ─────────────────────────────────────────────────────────── */
-  /* One easing for entrances, one for state changes, one that overshoots
-     for a press or a pick, and the durations below; a timing outside them belongs only to the mascot's acting and to
-     a loop that waits, which keep their own clocks.
-     A transition names the properties it moves: `all` also animates whatever
-     the next rule adds, which is how a hover ends up fading its own border
-     colour a frame after the background. */
+  /* Motion */
   --ease-out:    cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
-  --ease-track:  cubic-bezier(.3, 0, .2, 1);   /* the pupil after the pointer */
-  --ease-pop:    cubic-bezier(.34, 1.56, .64, 1); /* a press, a pick: overshoots a hair and settles */
+  --ease-track:  cubic-bezier(.3, 0, .2, 1);
+  --ease-pop:    cubic-bezier(.34, 1.56, .64, 1);
   --dur-micro:   120ms;
   --dur-short:   150ms;
   --dur-mid:     200ms;
   --dur-long:    280ms;
-  /* A press dips at once; what it set springs into place over longer. */
   --dur-press:   70ms;
   --dur-spring:  360ms;
-  /* A popover or menu opens a beat slower than it closes: arriving, the eye
-     has to find it; leaving, it only has to get out of the way. */
   --dur-pop-in:  150ms;
   --dur-pop-out: 100ms;
-  /* How long a first screen takes to settle as it opens. */
   --dur-enter:   400ms;
+  --quick:       var(--dur-short) var(--ease-out);
 
-  /* ── Layers ─────────────────────────────────────────────────────────── */
-  /* The nav out-paints in-page sticky elements, so a docked filter bar or a
-     pinned table of contents slides under it instead of over it. */
+  /* Layers */
   --z-raised: 90;
   --z-nav:    100;
   --z-scrim:  110;
   --z-panel:  120;
-  /* The palette opens from any page, over whatever that page already has
-     open — the memo panel included, which is the only thing at `--z-panel`. */
   --z-cmdk:   130;
 
-  /* ── Metrics ────────────────────────────────────────────────────────── */
+  /* Metrics */
   --nav-h:       56px;
-  /* The empty room under a page's top — its poster card, a paper's or a
-     comparison's header, or the nav where a list has none — before the first
-     thing drawn, the same on every page. It is one
-     step wider than the gaps inside a list, so the card reads as the head of
-     what follows rather than as one more item in it. Each page sets its
-     first element's offset from this, less whatever room that element keeps
-     above its own ink; a phone narrows it with the card's padding. */
   --head-gap:    1.5rem;
-  /* The viewport, as much of it as is actually free. A phone's virtual keyboard
-     covers part of `100vh` and never shrinks it, so a panel measured against
-     `vh` runs its own footer under the keyboard the moment its input takes
-     focus. `dvh` is the number that moves; the declaration here is the fallback
-     for a browser without it. */
   --vh-live:     100vh;
-  /* No `--content-max`: the column falls out of the shell's own arithmetic —
-     1180 less padding, rail and gutter, about 88ch of Korean. Capping the
-     article on top of that leaves a wide empty gutter to its right AND wraps
-     every component's text one or two lines early, which reads as slack inside
-     the components rather than as a comfortable measure. */
-  --toc-w:       15.5rem;   /* wide enough that a section title wraps at most once */
+  --toc-w:       15.5rem;
 }
 
 @supports (height: 100dvh) { :root { --vh-live: 100dvh; } }
 
 :root[data-theme="dark"] {
-  color-scheme: dark;   /* scrollbars and form controls follow the ground */
+  color-scheme: dark;
   --wire: linear-gradient(90deg, #BDB6AB, #FFFFFF 38%, #DDD7CD 62%, #9A9388);
-  --bg:          #1B1916;   /* night */
+  --bg:          #1B1916;
   --surface:     #2F2C28;
   --surface-2:   #38342F;
   --surface-3:   #403D37;
@@ -448,16 +211,8 @@
   --code-rule:   #4E4A41;
   --code-ink:    #C3B9AA;
   --scrim:       oklch(10.0% 0.010 var(--hue) / .52);
-  --fig-pad:     oklch(94.9% 0.008 var(--hue));   /* pad the white PNG, don't invert it */
+  --fig-pad:     oklch(94.9% 0.008 var(--hue));
 
-  /* The same solve as the light pillars: every chip lands near
-     oklch(30.2% 0.030 <hue>), the darker surface's stronger cast pulling the
-     tints' hues further, and every ink holds 6.4:1 on its chip over every
-     palette's card. P2's
-     chip takes the most chroma sRGB holds at its lightness, its ink the
-     same 90°. P8 turns from the metal face to a black glass one, its rim
-     and label champagne and its halo a gold glow, the label at 10:1 on the
-     glass. */
   --p0: oklch(39.9% 0.065 30);  --p1: oklch(39.9% 0.071 69);
   --p2: oklch(39.9% 0.081 98);  --p3: oklch(39.9% 0.066 145);
   --p4: oklch(39.9% 0.057 189); --p5: oklch(39.9% 0.049 240);
@@ -474,8 +229,6 @@
   --p4-ink: oklch(81.1% 0.110 200); --p5-ink: oklch(82.0% 0.110 245);
   --p6-ink: oklch(82.5% 0.110 290); --p7-ink: oklch(82.7% 0.110 335);
   --p8-ink: oklch(87.4% 0.056 84);
-  /* On the dark card an ink is already a light, saturated hue, so a dot is
-     its ink. */
   --p0-dot: var(--p0-ink); --p1-dot: var(--p1-ink); --p2-dot: var(--p2-ink);
   --p3-dot: var(--p3-ink); --p4-dot: var(--p4-ink); --p5-dot: var(--p5-ink);
   --p6-dot: var(--p6-ink); --p7-dot: var(--p7-ink);
@@ -491,28 +244,11 @@
 
 html {
   scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 1rem);
-  /* `clip`, not `hidden`: `hidden` on the root turns every descendant
-     `position: sticky` into a no-op, which is the nav, the filter bar and the
-     table of contents. A wide table or a long arXiv id can still push the
-     page past the viewport on a phone, and the horizontal scrollbar that
-     follows reads as a broken page rather than as a wide element. */
+  /* `clip`, not `hidden`: `hidden` here breaks every `position: sticky` descendant. */
   overflow-x: clip;
-  /* The gutter is reserved whether or not the page currently overflows, so a
-     view that changes height does not change width. Without it, switching the
-     list's page or a paper's tab can cross the one-viewport line, and the
-     scrollbar arriving or leaving narrows the viewport under every centered
-     `max-width` container — the whole frame jumps sideways to make room for a
-     bar the reader did not ask for. Where scrollbars are overlays the gutter
-     is zero-width, so this costs nothing there. */
   scrollbar-gutter: stable;
 }
 
-/* A box that scrolls down inside the page draws no bar and keeps no gutter for
-   one, so its rows and bands run to its edge. A list fades at whichever end
-   has more past it; a sheet's cut last line says as much. What scrolls
-   sideways — a wide table, code, a formula — keeps a slim bar under it with
-   no track and no arrows, since a mouse has no other way along. The page's own
-   bar stays the browser's. */
 body *:not(.table-wrap, .mx-wrap, .tl-scroll, .near-frame, .lt-frame, .math-display, .code pre) { scrollbar-width: none; }
 @media (hover: hover) and (pointer: fine) {
   body *::-webkit-scrollbar { height: 12px; background: transparent; }
@@ -523,6 +259,8 @@ body *:not(.table-wrap, .mx-wrap, .tl-scroll, .near-frame, .lt-frame, .math-disp
   }
   body *::-webkit-scrollbar-thumb:is(:hover, :active) { background-color: color-mix(in srgb, var(--text) 40%, transparent); }
 }
+:is(.src-group, .as-links, .resume-chips, .crate-sc, .pline-items, .fan-sc, .lt)::-webkit-scrollbar { display: none; }
+:is(.q-sum, .fold > summary, .sn-lab)::-webkit-details-marker { display: none; }
 @property --fade-t { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes fade-t { from { --fade-t: 0px; } to { --fade-t: 2rem; } }
@@ -537,12 +275,7 @@ body *:not(.table-wrap, .mx-wrap, .tl-scroll, .near-frame, .lt-frame, .math-disp
   }
 }
 
-/* Korean breaks between words, never inside one: the engine's default breaks
-   Hangul at any syllable, which splits a title as "정답지를 사 / 람". `keep-all`
-   leaves the spaces as the only break points, and `break-word` is the escape
-   for a run with none — a long Latin compound or an arXiv id — without
-   letting that run shrink a table column to one character, as `anywhere`
-   would. */
+/* `break-word`, not `anywhere`: `anywhere` can shrink a table column to one character. */
 body {
   font-family: var(--ko);
   background: var(--bg);
@@ -557,19 +290,11 @@ body {
 
 a { color: var(--accent-ink); }
 
-/* One focus ring for the whole site, on `:focus-visible` so it answers the
-   keyboard and not the mouse. It appears instantly — a ring that fades in is
-   a ring that is not there yet for the person who needs it — and it is the
-   only thing painted outside an element's box, so nothing has to reserve
-   room for it. */
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-/* The first stop for a keyboard: off-screen until it takes focus, then the
-   one thing above the nav, so the eight links in it are a choice rather than
-   a toll on every page. */
 .skip {
   position: absolute; left: 1rem; top: -3rem; z-index: var(--z-cmdk);
   padding: .5rem .9rem; background: var(--surface); color: var(--accent-ink);
@@ -578,34 +303,52 @@ a { color: var(--accent-ink); }
 }
 .skip:focus { top: .6rem; }
 
-/* Pressed: every control sinks a pixel while it is held, which is the only
-   answer a touch screen gets — it has no hover. `translate` rather than
-   `transform`, so it composes with any transform the control already has
-   instead of replacing it. */
+/* `translate`, not `transform`, so it composes with a control's own transform. */
 button:active:not(:disabled), .chip:active, [role="tab"]:active,
 .src-group a:active { translate: 0 1px; }
 
-/* Long titles are the one string on the page with no break opportunity of its
-   own — a hyphenated English paper title at 320px overflows unless the engine
-   is allowed to break inside the word. */
 h1, h2, .paper-title, .row-title, .rel-title {
   overflow-wrap: anywhere; min-width: 0;
 }
 
-/* ── Nav ──────────────────────────────────────────────────────────────── */
+/* Shared shapes: they come first, so a component's own rule below overrides them. */
+.fork-s, .cmdk-title, .cmdk-line, .cmdk-id, .axp-seed, .quiz .qq,
+.rail-item b, .rail-item .rl, .resume-chip span, .sheet-who, .sheet dt, .cmp-st b,
+.card-n h3, .lt-n > span:last-child {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.figs-tabs button, .tab, .toc-mark, .memo-hl-go, .memo-hl-x, .rail-item, .sh-tabs > button,
+.sh-menu button, .sh-menu-i, .dx-tabbar button {
+  border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer;
+}
+.isl-ic, .memo-x, .toc-sheet-x, .axp-x, .sd-x, .sh-more-b, .figbox-x, .rowstar {
+  display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md);
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted); cursor: pointer;
+}
+:is(.memo-x, .toc-sheet-x, .axp-x, .sd-x, .sh-more-b, .rowstar, .icon-btn, .act-btn, .cmdk-esc):hover,
+.nav-links a:hover, .src-group a:hover, .sh-more-b[aria-expanded="true"], .rowstar[aria-pressed="true"] {
+  color: var(--accent-ink); background: var(--accent-soft);
+}
+.rel-item, .incmp-item, .cmp-card, .quiz, .tdef, .table-wrap, details.fold, .g-hub, .g-narr, .sp-card {
+  background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.rel-item, .incmp-item, .cmp-card {
+  color: inherit; text-decoration: none;
+  transition: border-color var(--quick), background-color var(--quick);
+}
+:is(.rel-item, .incmp-item, .cmp-card):hover {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); background-color: var(--surface-2);
+}
+
+/* Nav */
 .site-nav {
   position: sticky; top: 0; z-index: var(--z-nav);
-  /* The bar is the page's own ground, frosted, so the chrome stays quieter
-     than the title under it and reads the same in either theme; the hairline
-     is what separates it once the page scrolls beneath. */
   background: color-mix(in oklab, var(--bg) 82%, transparent);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   height: var(--nav-h);
   display: flex; align-items: center;
 }
-/* The poster's strip runs under the bar on every page, over the hairline:
-   the one place the palette shows before anything is read. */
 .site-nav::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; background: var(--strip);
 }
@@ -613,38 +356,20 @@ h1, h2, .paper-title, .row-title, .rel-title {
   max-width: 1240px; margin: 0 auto; padding: 0 1.25rem;
   width: 100%; display: flex; align-items: center; gap: 1rem;
 }
-/* The wordmark is plain ink: an accent there would compete with the
-   current-tab mark, the one accent the bar carries. The robot mark stays off
-   the bar — the first screen's greeting is where it stands. */
 .nav-logo {
-  font-family: var(--t-display);
   font-weight: 800; font-size: var(--fs-md); letter-spacing: -.01em;
   color: var(--text); white-space: nowrap; text-decoration: none;
   display: inline-flex; align-items: center; gap: .45rem;
 }
 
-/* The destination a page stands under, beside the wordmark where the row's
-   links are folded into the pill's card (the phone block below). */
 .nav-here { display: none; margin-left: .15rem; font-size: var(--fs-sm); color: var(--text-muted); white-space: nowrap; }
-/* A title a screen reader needs and the nav already shows. */
-.sr-only {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+.sr-only, .flow .sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
+.sr-only { margin: -1px; }
 
-/* ── The mark ─────────────────────────────────────────────────────────── */
-/* A probe that looks back, on the first screen's greeting. It lives here
-   rather than in `home.css` so `components.mark()` draws it the same on any
-   page that carries it. Geometry is in `components.mark()`;
-   `brand.js` steers the pupil after the pointer.
-   Every part paints from a token, so the mark follows the theme with the rest
-   of the page; the favicon is a separate, static portrait. */
+/* The mark */
 .probe-mark { display: block; flex: none; overflow: visible; }
-/* The hull, sprout and shadow take the palette's poster colours through the
-   mark's own gradients, whose stops read `--hull1`–`--hull3`; the colour
-   after the `url()` is what paints if the gradient cannot. The clay is laid
-   over it in white and shade alone — the glow, the lit lip, the shade a part
-   casts — so it holds on every palette's hull. */
 .probe-mark .hull   { fill: url(#probe-sweep) var(--accent); }
 .probe-mark .sw1    { stop-color: var(--hull1); }
 .probe-mark .sw2    { stop-color: var(--hull2); }
@@ -663,22 +388,11 @@ h1, h2, .paper-title, .row-title, .rel-title {
 .probe-mark .shadow { fill: url(#probe-ground); }
 
 .probe-mark .rig    { animation: mark-bob 3.4s ease-in-out infinite; }
-/* The sprout sways about the point where its stem meets the hull, so the
-   leaves move and the root holds still: a stem that slides along the head
-   reads as a drawing error at logo size. Its cycle is not the bob's, so the
-   two never lock into one stiff motion. */
-.probe-mark .sprout { transform-box: view-box; transform-origin: 48px 27px;
+.probe-mark .sprout { transform-origin: 48px 27px;
                       animation: mark-sway 3.2s ease-in-out infinite; }
-/* The lid wraps both halves of an eye, so it never lands on a pupil that is
-   still open. Every scale is about its own eye, not the viewBox centre. */
-.probe-mark .eye, .probe-mark .lid { transform-box: view-box; }
 .probe-mark .eL, .probe-mark .eL .lid { transform-origin: 36px 52px; }
 .probe-mark .eR, .probe-mark .eR .lid { transform-origin: 60px 52px; }
 .probe-mark .lid   { animation: mark-blink 5.4s ease-in-out infinite; }
-/* Two expressions and no more, since a third face on a 30 px logo reads as
-   fidgeting: the blink keeps the mark alive, and the two moods split the
-   cycle down the middle — a smile held for a beat and taken away reads as a
-   tic rather than as an expression. */
 .probe-mark .pupil { animation: mark-mood-open 14s ease-in-out infinite; }
 .probe-mark .joy   { animation: mark-mood-joy 14s ease-in-out infinite; }
 @keyframes mark-bob  { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
@@ -691,37 +405,24 @@ h1, h2, .paper-title, .row-title, .rel-title {
 @keyframes mark-mood-open { 0%, 46%, 100% { opacity: 1; } 50%, 96% { opacity: 0; } }
 @keyframes mark-mood-joy  { 0%, 46%, 100% { opacity: 0; } 50%, 96% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .probe-mark * { animation: none; transition: none; }
   .probe-mark .joy { opacity: 0; }
 }
 
 .nav-spacer { flex: 1; }
 .nav-links { display: flex; gap: .15rem; list-style: none; }
-/* The destinations stand at the controls' own height, so the row is one line
-   of 32px boxes with three labels sitting in it rather than two rows of
-   different things that happen to be vertically centred together. */
 .nav-links a {
   text-decoration: none; color: var(--text-muted);
   font-size: var(--fs-xs); font-weight: 500;
   display: flex; align-items: center; height: 32px;
   padding: 0 .6rem; border-radius: var(--radius-sm); white-space: nowrap;
-  transition: color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out);
+  transition: color var(--quick), background var(--quick);
 }
-.nav-links a:hover { color: var(--accent-ink); background: var(--accent-soft); }
-/* Where the reader is, marked the way the pagination strip marks it: a rule
-   under the label, not a filled pill. The nav has no card to fill, and the
-   underline is the one mark that sits on the ground the rest of the row sits
-   on. It is drawn inside the box, so nothing in the row shifts when the mark
-   moves from one destination to the next, and the hover ground is dropped
-   under it — a label that is already the answer does not also offer itself.
-   The rule is a background stripe rather than an inset shadow: some engines
-   leave a shadow's edge as a hairline down the box's side. */
+/* A background stripe, not an inset shadow: some engines leave a shadow hairline down the box's sides. */
 .nav-links a[aria-current="page"] {
   color: var(--text); font-weight: 600; border-radius: 0;
   background: var(--strip) center bottom / 100% 3px no-repeat;
 }
 .nav-links a[aria-current="page"]:hover { background: none; }
-/* 서재's star count: a small filled pill after the word, in the accent. */
 .nav-badge {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 1.15rem; height: 1.15rem; margin-left: .3rem; padding: 0 .3rem;
@@ -730,22 +431,10 @@ h1, h2, .paper-title, .row-title, .rel-title {
 }
 .nav-badge[hidden] { display: none; }
 
-/* One hairline between the two clusters. They are different kinds — three
-   places to go, then three things to do to the page in front of you — and
-   without a boundary the seam between an unboxed label and a bordered 32px
-   button reads as a control that lost its border rather than as the end of
-   one kind and the start of another. It goes wherever the destinations go. */
 .nav-rule { width: 1px; height: 18px; background: var(--border); flex: none; }
 
-/* ── The icon set ─────────────────────────────────────────────────────── */
-/* Every control's glyph is one of `components.icon()`'s paths: no fill, 1.6px
-   strokes, and `currentColor`, so a control's own colour rule is the only
-   thing that says what shade its icon is — hover, pressed and dark mode all
-   come along for free. Sizes are on the element, since one path serves the
-   nav's button and a list row alike. */
+/* The icon set */
 .ico { display: block; flex: none; }
-/* The one path that carries a state: 즐겨찾기 is the same star hollow or
-   filled, so nothing has to swap markup to answer a click. */
 [aria-pressed="true"] .ico-star { fill: currentColor; }
 
 .icon-btn {
@@ -753,56 +442,39 @@ h1, h2, .paper-title, .row-title, .rel-title {
   color: var(--text-muted); border-radius: 50%;
   width: var(--ctl-md); height: var(--ctl-md); flex: none; display: grid; place-items: center;
   cursor: pointer;
-  transition: color var(--dur-short) var(--ease-out),
-              background-color var(--dur-short) var(--ease-out);
+  transition: color var(--quick),
+              background-color var(--quick);
 }
-.icon-btn:hover { color: var(--accent-ink); background: var(--accent-soft); }
 
-/* The way out to the repository on an unscripted page, where there is no
-   pill and no card to carry it. A scripted page has it in the card's top
-   line, so the glyph leaves the row. */
 .nav-repo { text-decoration: none; }
 html.js .nav-repo { display: none; }
 
-/* ── The nav's pill and its card ──────────────────────────────────────── */
-/* `components.nav_island()` prints both and `nav.js` opens one from the
-   other. The pill stays in the row; the card drops from under it, pinned
-   to the pill's right edge and opened from that corner, so it reads as
-   coming out of the button that was pressed and leaves the row's links in
-   view. Without a script there is no pill: the row keeps its links and
-   `.nav-repo`. */
+/* The nav's pill and its card */
 .isl { position: relative; flex: none; display: none; }
 html.js .isl { display: block; }
 .isl.is-open { z-index: var(--z-panel); }
 .isl-pill {
-  display: flex; align-items: center; height: 36px; padding: 0 2px; color: var(--text);
+  display: flex; align-items: center; height: 36px; padding: 0 2px;
   border-radius: var(--radius-pill); background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: inset 0 0 0 1px var(--border); transition: box-shadow var(--quick);
 }
 .isl-q, .isl-b {
-  width: var(--ctl-md); height: var(--ctl-md); padding: 0; border: 0;
+  width: var(--ctl-md); height: var(--ctl-md); border: 0;
   background: none; color: inherit; cursor: pointer;
   border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center;
-  transition: color var(--dur-short) var(--ease-out);
+  transition: color var(--quick);
 }
-/* No ground behind a glyph: a disc inside the pill sits off its ring and
-   beside the hairline, so it reads as a second shape. The glyph takes the
-   accent, the open pill takes it on its ring, and a press shrinks the glyph. */
 .isl-q:hover, .isl-b:hover, .isl.is-open .isl-b { color: var(--accent-ink); }
 .isl-q .ico, .isl-b .ico { transition: transform var(--dur-press) var(--ease-out); }
 .isl-q:active .ico, .isl-b:active .ico { transform: scale(.86); }
-.isl-pill { transition: box-shadow var(--dur-short) var(--ease-out); }
 .isl.is-open .isl-pill { box-shadow: inset 0 0 0 1px var(--accent); }
 .isl-sep { width: 1px; height: 16px; background: var(--border); margin: 0 3px; flex: none; }
 .isl-b .ico-menu { display: none; }
 
-/* The card pops from the pill's corner on a curve that overshoots a hair,
-   so it lands, and closes faster than it opened: arriving, the eye has to
-   find it; leaving, it only has to get out of the way. */
 .isl-card {
   position: absolute; top: calc(100% + 8px); right: 0; width: 18.75rem;
-  padding: .6rem .75rem .85rem; display: grid; gap: .6rem; box-sizing: border-box;
-  border-radius: calc(var(--radius) + 6px); background: var(--surface); color: var(--text);
+  padding: .6rem .75rem .85rem; display: grid; gap: .6rem;
+  border-radius: calc(var(--radius) + 6px); background: var(--surface);
   box-shadow: var(--shadow-overlay); outline: none;
   transform-origin: top right; opacity: 0; visibility: hidden;
   transform: translateY(-6px) scale(.92); filter: blur(3px);
@@ -815,28 +487,18 @@ html.js .isl { display: block; }
 }
 .isl-top { display: flex; align-items: center; gap: .15rem; height: 2.25rem; }
 .isl-top > span { margin-right: auto; padding-left: .3rem; font-size: var(--fs-sm); font-weight: 700; }
-.isl-ic {
-  width: var(--ctl-md); height: var(--ctl-md); border: 0; background: none; cursor: pointer;
-  border-radius: var(--radius-pill); color: var(--text-muted); display: grid; place-items: center;
-}
-/* A finger leaves a hover behind after the tap, so only a pointer gets one. */
 @media (hover: hover) { .isl-ic:hover { background: var(--accent-soft); color: var(--accent-ink); } }
-/* 화면 is one button that shows the theme it is in: the sun turns away and
-   the moon turns in. */
 .isl-tt { position: relative; }
 .isl-tt .ico { grid-area: 1 / 1; transition: transform var(--dur-spring) var(--ease-pop), opacity var(--dur-mid) ease; }
 .isl-tt .ico-moon, :root[data-theme="dark"] .isl-tt .ico-sun { opacity: 0; transform: rotate(90deg) scale(.4); }
 :root[data-theme="dark"] .isl-tt .ico-moon { opacity: 1; transform: none; }
 
-/* Every control in the card dips under the press and springs back. */
 .isl-ic, .isl-chip, .isl-pal {
-  transition: transform var(--dur-long) var(--ease-pop), background-color var(--dur-short) var(--ease-out),
-              color var(--dur-short) var(--ease-out), box-shadow var(--dur-long) var(--ease-out);
+  transition: transform var(--dur-long) var(--ease-pop), background-color var(--quick),
+              color var(--quick), box-shadow var(--dur-long) var(--ease-out);
 }
 .isl-ic:active, .isl-chip:active, .isl-pal:active { transform: scale(.93); transition-duration: var(--dur-press); }
 
-/* On a phone the card carries the destinations: a pill each, and the page
-   the reader is on fills with the accent from its middle. */
 .isl-go { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .375rem; }
 .isl-chip {
   position: relative; overflow: hidden; height: 36px; isolation: isolate;
@@ -853,13 +515,9 @@ html.js .isl { display: block; }
 .isl-chip .nav-badge { margin-left: .25rem; }
 .isl-chip[aria-current="page"] .nav-badge { background: var(--on-accent); color: var(--accent); }
 
-/* A colour is picked from a card of its own gradient, its name written on
-   the card in the site's type with no ground under it: each swatch sets
-   `--sw-ink`, the ink that reads on its own lower-left corner. The picked
-   card takes a ring and a check that pops in. */
 .isl-pals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
 .isl-pal {
-  position: relative; height: 60px; border: 0; padding: 0; cursor: pointer;
+  position: relative; height: 60px; border: 0; cursor: pointer;
   border-radius: var(--radius); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08);
   font: inherit; font-size: var(--fs-xs); line-height: 1.3; text-align: left;
 }
@@ -872,25 +530,17 @@ html.js .isl { display: block; }
 }
 .isl-pal[aria-checked="true"] .isl-pal-chk { opacity: 1; transform: none; }
 
-/* 데스크톱 버전 보기 is offered where the layout is narrower than the desktop
-   one it switches to, and stays while that is on, showing the way back. It asks
-   for a coarse pointer and not for `hover: none`, since some phones report a
-   hover they do not have. */
+/* `pointer: coarse`, not `hover: none`: some phones report a hover they do not have. */
 .isl-view { display: none; }
 :root:not([data-desktop]) .isl-view .ico-phone, :root[data-desktop] .isl-view .ico-monitor { display: none; }
 :root[data-desktop] .isl-view { display: grid; }
 @media (pointer: coarse) and (max-width: 979px) { .isl-view { display: grid; } }
-/* The desktop layout on an upright phone is drawn at under half size, so the
-   pill and its card are enlarged: the way back stays wide enough to tap. The
-   bar grows with the pill, which would otherwise stand on the strip. */
 @media (orientation: portrait) and (max-device-width: 640px) {
   :root[data-desktop] { --nav-h: 72px; }
   :root[data-desktop] .isl-pill { zoom: 1.4; }
   :root[data-desktop] .isl-card { zoom: 2; }
 }
 
-/* A phone has no room for the row's destinations, so the pill's second button
-   opens a card that carries them too — ☰ says so where the sliders would not. */
 @media (max-width: 640px) {
   .isl-b .ico-sliders { display: none; }
   .isl-b .ico-menu { display: block; }
@@ -905,58 +555,61 @@ html.js .isl { display: block; }
   .isl-ic:active, .isl-chip:active, .isl-pal:active, .isl-q:active .ico, .isl-b:active .ico { transform: none; }
 }
 
-/* ── Paper header ─────────────────────────────────────────────────────── */
-/* The header is one poster card on the flat ground, its edges on the
-   column's: the title, tagline and authors take the panel's own ink. */
+/* Paper header */
 .paper-head { position: relative; isolation: isolate; padding-inline: 1.25rem; }
 .paper-head-inner {
   max-width: calc(1240px - 2.5rem); margin: 1.4rem auto 0; padding: 1.6rem 1.8rem 1.5rem;
   border-radius: 18px; background: var(--poster); color: var(--pp-ink);
   box-shadow: var(--poster-ring), var(--shadow);
 }
-/* A paper's first line: its axis chips, its arXiv id, and the rewrite's date
-   at the far end. It wraps rather than scrolls, so nothing on it is cut. */
 .ph-line {
   display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .45rem;
   margin-bottom: .7rem;
 }
 .ph-id {
-  font-family: var(--num); font-size: var(--fs-2xs); color: var(--pp-ink);
+  font-size: var(--fs-2xs); color: var(--pp-ink);
   text-decoration: none; margin-left: .15rem; font-variant-numeric: tabular-nums;
 }
 .ph-id:hover { text-decoration: underline; }
-/* Where the paper was accepted — a quiet framed tag beside the id, linked to
-   the page that says so. */
 .ph-venue {
-  font-family: var(--num); font-size: var(--fs-2xs); font-weight: 600;
+  font-size: var(--fs-2xs); font-weight: 600;
   color: var(--pp-muted); text-decoration: none; white-space: nowrap;
   padding: .1rem .45rem; border-radius: var(--radius-pill);
   border: 1px solid color-mix(in srgb, var(--pp-muted) 45%, transparent);
 }
 .ph-venue:hover { color: var(--pp-ink); border-color: currentColor; }
 .ph-date {
-  margin-left: auto; font-family: var(--num); font-size: var(--fs-2xs);
+  margin-left: auto; font-size: var(--fs-2xs);
   color: var(--pp-muted); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .paper-tagline {
   font-size: var(--fs-sm); color: var(--pp-muted); line-height: 1.6;
   max-width: 80ch; margin-bottom: .7rem; text-wrap: balance;
 }
-/* A comparison's count of papers, in the same line's quiet register. */
 .ph-count { font-size: var(--fs-2xs); color: var(--pp-muted); margin-left: .15rem; }
 
 .paper-title {
   font-size: clamp(1.35rem, 3.2vw, 1.95rem);
-  font-weight: 800; line-height: 1.3; letter-spacing: -.015em;
+  line-height: 1.3;
   margin-bottom: .55rem;
 }
 .paper-authors {
-  font-size: var(--fs-xs); color: var(--pp-muted); padding-bottom: 1.25rem; margin-bottom: 0;
+  font-size: var(--fs-xs); color: var(--pp-muted); padding-bottom: 1.25rem;
   max-width: 90ch;
 }
-/* Names, then affiliations on their own line and a step quieter. */
 .paper-authors .au-n, .paper-authors .au-a { display: block; }
 .paper-authors .au-a { font-size: var(--fs-2xs); opacity: .85; margin-top: .1rem; }
+
+/* One line per pillar: every chip, dot and lineage node takes its colour from here. */
+[data-p="P0"], [data-lane="P0"] { --lane: var(--p0-ink); --lane-dot: var(--p0-dot); --lane-bg: var(--p0); }
+[data-p="P1"], [data-lane="P1"] { --lane: var(--p1-ink); --lane-dot: var(--p1-dot); --lane-bg: var(--p1); }
+[data-p="P2"], [data-lane="P2"] { --lane: var(--p2-ink); --lane-dot: var(--p2-dot); --lane-bg: var(--p2); }
+[data-p="P3"], [data-lane="P3"] { --lane: var(--p3-ink); --lane-dot: var(--p3-dot); --lane-bg: var(--p3); }
+[data-p="P4"], [data-lane="P4"] { --lane: var(--p4-ink); --lane-dot: var(--p4-dot); --lane-bg: var(--p4); }
+[data-p="P5"], [data-lane="P5"] { --lane: var(--p5-ink); --lane-dot: var(--p5-dot); --lane-bg: var(--p5); }
+[data-p="P6"], [data-lane="P6"] { --lane: var(--p6-ink); --lane-dot: var(--p6-dot); --lane-bg: var(--p6); }
+[data-p="P7"], [data-lane="P7"] { --lane: var(--p7-ink); --lane-dot: var(--p7-dot); --lane-bg: var(--p7); }
+[data-p="P8"], [data-lane="P8"] { --lane: var(--p8-ink); --lane-dot: var(--p8-ink); }
 
 .chip {
   display: inline-flex; align-items: center; gap: .3rem;
@@ -965,42 +618,21 @@ html.js .isl { display: block; }
   background: var(--surface-2); border: 1px solid var(--border);
   color: var(--text-muted); text-decoration: none; white-space: nowrap;
 }
-/* An axis is a labelled window: the frame and label in the pillar's ink over
-   its tint, so five axes stay apart by hue at the chip's size in either
-   theme. */
 .chip.pillar {
   --pi: var(--text-muted);
-  font-family: var(--num); font-weight: 700;
-  color: var(--pi); border: 1px solid color-mix(in oklab, var(--pi) 55%, transparent);
+  font-weight: 700;
+  color: var(--pi); border-color: color-mix(in oklab, var(--pi) 55%, transparent);
 }
-.chip.pillar[data-p="P0"] { --pi: var(--p0-ink); background: color-mix(in oklab, var(--p0) 50%, var(--surface)); }
-.chip.pillar[data-p="P1"] { --pi: var(--p1-ink); background: color-mix(in oklab, var(--p1) 50%, var(--surface)); }
-.chip.pillar[data-p="P2"] { --pi: var(--p2-ink); background: color-mix(in oklab, var(--p2) 50%, var(--surface)); }
-.chip.pillar[data-p="P3"] { --pi: var(--p3-ink); background: color-mix(in oklab, var(--p3) 50%, var(--surface)); }
-.chip.pillar[data-p="P4"] { --pi: var(--p4-ink); background: color-mix(in oklab, var(--p4) 50%, var(--surface)); }
-.chip.pillar[data-p="P5"] { --pi: var(--p5-ink); background: color-mix(in oklab, var(--p5) 50%, var(--surface)); }
-.chip.pillar[data-p="P6"] { --pi: var(--p6-ink); background: color-mix(in oklab, var(--p6) 50%, var(--surface)); }
-.chip.pillar[data-p="P7"] { --pi: var(--p7-ink); background: color-mix(in oklab, var(--p7) 50%, var(--surface)); }
-.chip.pillar[data-p="P8"] { --pi: var(--p8-ink); background: var(--p8-face); border-color: var(--p8-rim); box-shadow: var(--p8-glow); }
+.chip.pillar[data-p] { --pi: var(--lane); background: color-mix(in oklab, var(--lane-bg) 50%, var(--surface)); }
+.chip.pillar[data-p="P8"] { background: var(--p8-face); border-color: var(--p8-rim); box-shadow: var(--p8-glow); }
 .chip.na { background: color-mix(in srgb, var(--red) 12%, transparent); border-color: transparent; }
 
-/* ── Links out and the 서재 pair ───────────────────────────────────────── */
-/* At the right end of the tab strip: the links out, a hairline, then the 서재
-   pair. Each control is a pill on a tinted ground with no border — the shape
-   the chips, the nav's pill and the floating buttons already have, so every
-   control on the site answers to one silhouette. A link is a pill with its
-   mark and word; a 서재 control is the same pill closed to a circle. Hover and
-   pressed share one answer, the accent's soft ground. On a phone the links
-   drop their words and close to circles too, so the strip stays one line; a
-   paper with more links than fit scrolls its link group inside itself rather
-   than wrapping the strip. */
+/* Links out and the 서재 pair */
 .src-group, .paper-acts { display: flex; align-items: center; gap: 4px; }
-.src-group { min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.src-group::-webkit-scrollbar { display: none; }
-/* The two clusters are different kinds — where the paper lives, and what this
-   reader has done with it — so a hairline stands between them. */
-.src-group + .paper-acts::before {
-  content: ""; width: 1px; height: 18px; margin: 0 .3rem 0 .25rem;
+.src-group { min-width: 0; overflow-x: auto; }
+.src-group + .paper-acts::before { content: ""; }
+.src-group + .paper-acts::before, .acts-rule {
+  width: 1px; height: 18px; margin: 0 .3rem 0 .25rem;
   background: var(--border); flex: none;
 }
 .src-group a, .act-btn {
@@ -1009,44 +641,29 @@ html.js .isl { display: block; }
   font: inherit; font-size: var(--fs-xs); font-weight: 600; color: var(--text);
   text-decoration: none; cursor: pointer;
   background: var(--surface-2); border: 1px solid transparent; border-radius: var(--radius-pill);
-  transition: color var(--dur-short) var(--ease-out),
-              background var(--dur-short) var(--ease-out),
-              border-color var(--dur-short) var(--ease-out);
+  transition: color var(--quick),
+              background var(--quick),
+              border-color var(--quick);
 }
 .src-group .src-mark { color: var(--text-muted); font-size: 1.1em; }
-.src-group a:hover, .act-btn:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .src-group a:hover .src-mark { color: inherit; }
-/* The link group scrolls, so it clips: the shared focus ring — painted outside
-   an element — would be cut off on its pills. Here alone the ring turns
-   inward. */
+/* The scrolling group clips an outer focus ring, so it turns inward. */
 .src-group a:focus-visible { outline-offset: -2px; }
 
-/* The mark set — `components.SRC_MARKS`. Sized in `em` so it tracks whatever
-   text it sits beside, and painted with `currentColor` so it never needs a
-   dark-mode value of its own. */
 .src-mark {
   width: 1em; height: 1em; flex: none;
   fill: none; stroke: currentColor; stroke-width: 1.7;
   stroke-linecap: round; stroke-linejoin: round;
 }
 
-/* ── The reader's controls ────────────────────────────────────────────── */
-/* What this reader has done with the paper, in one group at the strip's right
-   end: 즐겨찾기 and 읽음, a hairline, then 책갈피 and 메모. All four write to
-   this browser's localStorage and nowhere else, so without a script they are
-   inert and the group removes itself. One place for the four means nothing
-   floats over the article, and a reader learns one spot. */
+/* The reader's controls */
 .paper-acts { display: none; }
 html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 .act-btn { position: relative; width: var(--ctl-md); padding: 0; color: var(--text-muted); }
 .act-btn .ico { width: 16px; height: 16px; }
-.acts-rule { width: 1px; height: 18px; margin: 0 .3rem 0 .25rem; background: var(--border); flex: none; }
-/* 책갈피 is a place in 상세; on 요약 it keeps its slot and goes unseen, so the
-   links beside it never shift when the reader changes tab. */
 .act-btn[data-mark-fab][hidden] { display: inline-flex; visibility: hidden; }
 .act-btn[data-mark-fab] svg { fill: none; stroke: currentColor; stroke-width: 1.4; }
 .act-btn[data-mark-fab][aria-pressed="true"] svg { fill: currentColor; }
-/* A memo in progress lights the pencil and puts its count in the corner. */
 .act-btn[data-has-memo="1"] { color: var(--accent-ink); }
 .act-btn .count {
   display: none; position: absolute; top: -4px; right: -4px;
@@ -1055,9 +672,6 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
   font-size: var(--fs-3xs); font-weight: 800; line-height: 16px; text-align: center;
 }
 .act-btn[data-has-memo="1"] .count { display: inline-block; }
-/* A phone's strip has no room for eight controls and a thumb lives at the
-   bottom of the screen, so there the group leaves the strip for a dock at the
-   bottom centre — the same four, in the same order. */
 @media (max-width: 720px) {
   html.js .paper-acts {
     position: fixed; left: 50%; translate: -50% 0; z-index: var(--z-raised);
@@ -1066,21 +680,17 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
     background: var(--surface); box-shadow: 0 0 0 1px var(--border-soft), var(--shadow-lg);
   }
   html.js .paper-acts .act-btn { width: var(--ctl-lg); height: var(--ctl-lg); background: none; }
-  /* The dock has no tab beside it to keep aligned, so an unused slot closes. */
   html.js .paper-acts .act-btn[data-mark-fab][hidden] { display: none; }
   html.js .paper-acts .act-btn[aria-pressed="true"] { background: var(--accent-soft); }
   .src-group + .paper-acts::before { display: none; }
   html.js body:has(.paper-acts) { padding-bottom: 4.5rem; }
 }
-/* On is the hover ground held, plus a rim in the accent: a pressed control
-   reads as pressed with the pointer elsewhere. */
 .act-btn[aria-pressed="true"] {
   color: var(--accent-ink); background: var(--accent-soft);
   border-color: color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
-
-/* ── Related, under the article ───────────────────────────────────────── */
+/* Related */
 .related { margin-top: 3.5rem; border-top: 1px solid var(--border); padding-top: 1.2rem; }
 .related-h {
   font-size: var(--fs-2xs); font-weight: 700;
@@ -1088,22 +698,14 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 }
 .rel-list { display: grid; gap: .5rem; }
 .rel-item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  gap: .1rem .8rem; align-items: baseline;
-  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
-  border-radius: var(--radius); padding: .7rem .9rem;
-  text-decoration: none; color: inherit;
-  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .8rem; align-items: baseline;
+  box-shadow: var(--shadow); padding: .7rem .9rem;
 }
-/* A card that opens answers the pointer the way a list row does — a deeper
-   ground, a warmer edge and its title in the accent — rather than rising:
-   `--shadow-lg` belongs to what really is above the page. */
-.rel-item:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); background-color: var(--surface-2); }
 .rel-p {
   grid-column: 1 / -1; font-size: var(--fs-2xs); font-weight: 700;
   color: var(--text-muted);
 }
-.rel-title { font-size: var(--fs-sm); font-weight: 700; letter-spacing: -.01em; line-height: 1.45; }
+.rel-title { font-size: var(--fs-sm); line-height: 1.45; }
 .rel-item:hover .rel-title { color: var(--accent-ink); }
 .rel-size {
   font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap;
@@ -1113,30 +715,15 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
   grid-column: 1; font-size: var(--fs-2xs); line-height: 1.55; color: var(--text-muted);
 }
 
-/* ── 계보 탭의 그림 ────────────────────────────────────────────────────── */
-/* One paper between what it stands on and what stands on it
-   (`builder/lineage.py` `near_svg`), which a paper's 계보 tab holds until
-   `lineage.js` swaps in the walk. The drawing is a fixed 640 wide, so on a
-   phone its frame scrolls and the page does not. A node takes its axis's ink
-   and dot from `data-lane`, which the 계보 page's own nodes carry too: the
-   dot fills the circle, the ink writes the axis label. */
-[data-lane="P0"] { --lane: var(--p0-ink); --lane-dot: var(--p0-dot); }
-[data-lane="P1"] { --lane: var(--p1-ink); --lane-dot: var(--p1-dot); }
-[data-lane="P2"] { --lane: var(--p2-ink); --lane-dot: var(--p2-dot); }
-[data-lane="P3"] { --lane: var(--p3-ink); --lane-dot: var(--p3-dot); }
-[data-lane="P4"] { --lane: var(--p4-ink); --lane-dot: var(--p4-dot); }
-[data-lane="P5"] { --lane: var(--p5-ink); --lane-dot: var(--p5-dot); }
-[data-lane="P6"] { --lane: var(--p6-ink); --lane-dot: var(--p6-dot); }
-[data-lane="P7"] { --lane: var(--p7-ink); --lane-dot: var(--p7-dot); }
-[data-lane="P8"] { --lane: var(--p8-ink); --lane-dot: var(--p8-ink); }
+/* 계보 탭의 그림 */
 .near-frame {
   overflow-x: auto; background: var(--surface);
   border: 1px solid var(--border-soft); border-radius: var(--radius);
 }
 .near-svg { display: block; margin: 0 auto; }
-.near-svg text { font-family: var(--ko); font-size: 12px; fill: var(--text); }
+.near-svg text { font-size: 12px; fill: var(--text); }
 .near-svg .near-head { font-size: 11px; font-weight: 700; fill: var(--text-muted); }
-.near-edge { fill: none; stroke: var(--text-muted); stroke-width: 1; opacity: .55; }
+.near-edge { fill: none; stroke: var(--text-muted); opacity: .55; }
 .near-edge.is-text { stroke-dasharray: 2 3; }
 .near-node circle { fill: var(--lane-dot, var(--text-muted)); stroke: var(--surface); stroke-width: 1.5; }
 .near-node.is-out circle { fill: var(--surface); stroke: var(--text-muted); }
@@ -1144,46 +731,29 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 .near-node:hover text, .near-node:focus-visible text { fill: var(--accent-ink); }
 .near-me circle { fill: var(--lane-dot, var(--text)); stroke: var(--text); stroke-width: 2; }
 
-/* ── Comparisons ──────────────────────────────────────────────────────── */
-/* A compared paper's mark, by its place in `compares:` — a shape first and a
-   hue second (`components.paper_mark`). The three hues are the site's act
-   colours, which already read apart in both themes. */
+/* Comparisons */
 .pmark { flex: 0 0 auto; display: inline-block; vertical-align: -.05em; }
 .pm-1 { color: var(--act1); }
 .pm-2 { color: var(--act2); }
 .pm-3 { color: var(--act3); }
 
-/* The tagline answers the question printed above it, so it sits in the header
-   with it rather than under the thesis further down — on the poster, so it
-   takes the poster's ink, never the page's: a palette may print a dark
-   poster on a light page. */
 .cmp-tagline {
   max-width: 46rem; margin: .9rem 0 0; padding-bottom: 1.4rem;
   font-size: var(--fs-md); line-height: 1.65; color: var(--pp-ink);
 }
 
-/* The fork at full size: `common:` as the trunk, the paper cards as its
-   branches. The cards are also the introduction — the argument is forbidden
-   from introducing anybody — so each leads with the name the fork, the matrix
-   and the prose all use, and its stance, and keeps the full title as
-   reference. */
 .cmp-cards { max-width: 1180px; margin: 0 auto; padding: var(--head-gap) 1.5rem 0; }
-/* The trunk is unframed text, so it starts the room above its glyphs early. */
 .cmp-cards.has-trunk { padding-top: calc(var(--head-gap) - .25rem); }
 .cmp-trunk {
   display: flex; justify-content: center; align-items: baseline; gap: .55rem;
-  font-size: var(--fs-sm); line-height: 1.5; color: var(--text); text-align: center;
+  font-size: var(--fs-sm); line-height: 1.5; text-align: center;
   text-wrap: balance;
 }
-.cmp-trunk .fork-l { font-size: var(--fs-2xs); }
 .cmp-card-row {
   --gap: .7rem;
   display: grid; gap: var(--gap); position: relative;
   grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
 }
-/* The bracket, in borders: a stub down from the trunk, a rail across the card
-   centres, a tick down into each card. Drawn only where the cards stand in a
-   row; stacked, the trunk line above them says it alone. */
 .has-trunk .cmp-card-row { padding-top: 1.5rem; margin-top: .55rem; }
 .has-trunk .cmp-card-row::before, .has-trunk .cmp-card-row::after {
   content: ""; position: absolute; border-color: var(--accent-line); border-style: solid;
@@ -1194,28 +764,22 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
   top: .75rem; left: var(--c); right: var(--c); border-width: 1.5px 0 0;
 }
 .cmp-card {
-  position: relative;
-  display: flex; flex-direction: column; gap: .3rem;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: .85rem .95rem .8rem; box-shadow: var(--shadow);
-  text-decoration: none; color: inherit;
-  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out),
-              opacity var(--dur-short) var(--ease-out);
+  position: relative; display: flex; flex-direction: column; gap: .3rem; padding: .85rem .95rem .8rem;
+  box-shadow: var(--shadow);
+  transition: border-color var(--quick), background-color var(--quick), opacity var(--quick);
 }
 .has-trunk .cmp-card::before {
   content: ""; position: absolute; left: 50%; top: -.75rem; height: .75rem;
   border-left: 1.5px solid var(--accent-line);
 }
-.cmp-card:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); background-color: var(--surface-2); --rise: var(--surface-2); }
+.cmp-card:hover { --rise: var(--surface-2); }
 .cmp-card-h { display: flex; align-items: center; gap: .45rem; }
-/* Named like the 요약 cards: the alias underlined in the sweep, and the
-   sweep rising from the card's top edge (the 요약 rule below draws it). */
 .cmp-card-n {
   font-size: var(--fs-md); font-weight: 800; letter-spacing: -.01em; line-height: 1.3;
   color: var(--accent-ink); padding-bottom: .2rem;
   background: var(--grad) left bottom / 100% 2px no-repeat;
 }
-.cmp-card-s { font-size: var(--fs-base); font-weight: 600; line-height: 1.5; color: var(--text); }
+.cmp-card-s { font-size: var(--fs-base); font-weight: 600; line-height: 1.5; }
 .cmp-card-t {
   font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-muted);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
@@ -1236,28 +800,16 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
   .has-trunk .cmp-card-row::before, .has-trunk .cmp-card-row::after, .has-trunk .cmp-card::before { display: none; }
 }
 
-/* `problem:` under the question, labelled so it reads as the question's
-   ground rather than its answer. */
 .cmp-problem-l {
   display: block; font-size: var(--fs-2xs); font-weight: 700;
   color: var(--pp-muted); margin-bottom: .2rem;
 }
-/* The stance in everyday words — a second register under the stance, never
-   louder than it. */
 .cmp-card-plain { font-size: var(--fs-xs); line-height: 1.55; color: var(--text-muted); }
 
-/* ── 배경 — act 0 ────────────────────────────────────────────────────── */
-/* The background cards (`builder/primers.py`): a drawing and one line each,
-   all one size and one hand, so a row of them reads as one set rather than
-   pictures competing. Three to a row, wrapping past that; two share the
-   column rather than leave a third of it empty, and one keeps a card's
-   width. */
+/* 배경 */
 .primer-row { display: grid; gap: .7rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1.6rem 0 0; }
 .primer-row[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .primer-row[data-n="1"] { grid-template-columns: minmax(0, 1fr); max-width: 22rem; }
-.primer { scroll-margin-top: calc(var(--nav-h) + 1rem); }
-/* On a phone the cards stay one row the reader swipes through, rather than
-   screens of pictures before the argument starts. */
 @media (max-width: 720px) {
   .primer-row, .primer-row[data-n] {
     max-width: none;
@@ -1267,14 +819,14 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
   .primer { scroll-snap-align: start; }
 }
 .primer {
-  margin: 0; display: grid; gap: .45rem; align-content: start;
+  scroll-margin-top: calc(var(--nav-h) + 1rem); display: grid; gap: .45rem; align-content: start;
   background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius);
   padding: .8rem .9rem .85rem;
 }
-.primer svg { width: 100%; height: auto; display: block; }
+.primer svg { width: 100%; }
 .primer figcaption { display: grid; gap: .1rem; font-size: var(--fs-xs); line-height: 1.5; color: var(--text-muted); }
 .primer figcaption b { color: var(--text); font-size: var(--fs-sm); }
-.primer svg text { fill: var(--text); font-family: var(--ko); }
+.primer svg text { fill: var(--text); }
 .primer svg .pr-m { fill: var(--text-muted); }
 .primer svg .pr-k { fill: var(--accent-ink); }
 .primer svg .pr-mono { font-family: var(--mono); }
@@ -1294,83 +846,63 @@ html.js .paper-acts { display: flex; flex: none; margin-left: auto; }
 .pr-curve-on { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .pr-trail { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
 
-/* ── ```probe-timeline ──────────────────────────────────────────────── */
-/* The compared papers on one ruler. A row's colour is its paper's mark hue;
-   shared cuts run through the bars and never through the words. */
-.timeline {
-  margin: 1.4rem 0; padding: .9rem 1.05rem;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2);
-}
+/* probe-timeline */
 .tl-scroll { overflow-x: auto; }
-.tl-scroll svg { display: block; width: 100%; min-width: 36rem; height: auto; }
-.timeline svg text { font-family: var(--ko); fill: var(--text); }
+.tl-scroll svg { display: block; width: 100%; min-width: 36rem; }
+.timeline svg text { fill: var(--text); }
 .timeline .tl-tick { font-family: var(--mono); font-size: 11px; fill: var(--text-muted); }
 .timeline .tl-unit { font-size: 11px; fill: var(--text-muted); }
-.tl-axis { stroke: var(--text-muted); stroke-width: 1; }
+.tl-axis { stroke: var(--text-muted); }
 .tl-label { font-size: 13.5px; font-weight: 700; }
 .timeline .tl-verb { font-size: 12px; font-weight: 700; fill: currentColor; }
 .timeline .tl-note { font-size: 11.5px; fill: var(--text-muted); }
-.tl-row { transition: opacity var(--dur-short) var(--ease-out); }
-.tl-solid { fill: currentColor; }
-.tl-part { stroke: currentColor; stroke-width: 1; }
+.tl-row { transition: opacity var(--quick); }
 .tl-hatch { stroke: currentColor; stroke-width: 2.2; opacity: .6; }
+.tl-solid, .tl-over { fill: currentColor; }
+.tl-part { stroke: currentColor; }
 .tl-faint { fill: var(--border); }
-.tl-over { fill: currentColor; }
 .tl-every { stroke: currentColor; stroke-width: 2; }
 .tl-cut { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 4; }
 .timeline .tl-cutl { font-size: 11.5px; font-weight: 700; fill: var(--accent-ink); }
 
-/* ── ```probe-figs ───────────────────────────────────────────────────── */
-/* One frame, one paper's own figure at the column's full width; the tabs
-   switch papers in place. Figures are drawn on white by their authors, so the
-   frame is white in both themes. Without the script every figure stands in
-   order with its caption. */
+/* probe-figs */
 .figs { margin: 1.8rem 0; display: grid; gap: .7rem; }
-.figs-q { margin: 0; font-size: var(--fs-base); font-weight: 700; }
+.figs-q { font-size: var(--fs-base); font-weight: 700; }
 .figs-tabs { display: flex; flex-wrap: wrap; gap: .2rem; border-bottom: 1px solid var(--border); }
 .figs-tabs button {
-  font: inherit; font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted);
-  background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
-  padding: .45rem .75rem .5rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem;
+  font-size: var(--fs-sm); font-weight: 700; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  padding: .45rem .75rem .5rem; display: inline-flex; align-items: center; gap: .4rem;
 }
 .figs-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
-.figs-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.figs-tabs button:focus-visible { outline: 2px solid var(--accent); }
 .figs-panels { display: grid; gap: 1.4rem; }
 .figs.is-live .figs-panels { gap: 0; }
-.figs-panel { margin: 0; display: grid; gap: .6rem; }
-/* The declared `display` wins over the UA's `[hidden]` rule, so the frame
-   says it again for the panels `compare.js` hides. */
+.figs-panel { display: grid; gap: .6rem; }
+/* The declared `display` beats the UA's `[hidden]`, so hidden panels need it said again. */
 .figs-panel[hidden] { display: none; }
 .figs-frame {
   background: var(--fig-pad); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 1rem; display: grid; place-items: center;
 }
-.figs-frame img { max-width: 100%; max-height: 26rem; height: auto; display: block; }
+.figs-frame img { max-width: 100%; max-height: 26rem; height: auto; }
 .figs-panel figcaption {
   display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .5rem;
   align-items: baseline; font-size: var(--fs-sm); line-height: 1.6;
 }
 .figs-panel figcaption .pmark { align-self: center; }
 .figs-look { font-weight: 600; }
-.figs-src { grid-column: 2; font-family: var(--num); font-size: var(--fs-2xs); color: var(--text-muted); }
+.figs-src { grid-column: 2; font-size: var(--fs-2xs); color: var(--text-muted); }
 
-/* `compare.js` sets the other papers back while the reader points at one. */
 .is-dim { opacity: .3; }
-table.mx td, table.mx thead th { transition: opacity var(--dur-short) var(--ease-out); }
+table.mx td, table.mx thead th { transition: opacity var(--quick); }
 @media (prefers-reduced-motion: reduce) {
   .cmp-card, table.mx td, table.mx thead th { transition: none; }
 }
 
-/* ── ```probe-matrix ──────────────────────────────────────────────────── */
-/* One question per row, one paper per column. Three columns of Korean
-   sentences overflow a phone, so the table scrolls inside its own wrapper and
-   the page never does. */
+/* probe-matrix */
 .matrix { margin: 1.6rem 0; }
 .mx-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
 .matrix .box-head + .mx-wrap { border-top-left-radius: 0; border-top-right-radius: 0; }
-/* Fixed layout, not auto: left to itself the browser sizes columns by content,
-   and the question column — short phrases, no wrapping pressure — takes half
-   the table while the answers it is asking about get a third of that each. */
 table.mx {
   border-collapse: collapse; table-layout: fixed;
   width: 100%; min-width: 42rem; background: var(--surface);
@@ -1382,11 +914,8 @@ table.mx th, table.mx td {
 table.mx tbody tr:last-child th, table.mx tbody tr:last-child td { border-bottom: 0; }
 table.mx thead th {
   border-bottom: 1px solid var(--border); background: var(--surface-2);
-  font-size: var(--fs-xs); font-weight: 700; line-height: 1.4;
+  font-size: var(--fs-xs); line-height: 1.4;
 }
-/* A title with no codename before a colon arrives here in full, and a column
-   is about nine characters wide. Clamping keeps the head a head; the id under
-   it is the identifier that never truncates. */
 table.mx thead th a {
   color: inherit; text-decoration: none;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
@@ -1394,37 +923,25 @@ table.mx thead th a {
 }
 table.mx thead th a:hover { color: var(--accent-ink); }
 table.mx thead th .pmark { margin-right: .35rem; }
-/* Typed axes (`tracks/comparison/AUTHORING.md` §3-1). A mark leads its sentence as a
-   word with a dot whose fill is the claim; `–` is drawn fainter than `○`, so
-   a paper that says nothing never reads as a paper that says no. */
 .mx-mk {
   display: inline-flex; align-items: center; gap: .35rem; margin-bottom: .2rem;
   font-size: var(--fs-2xs); font-weight: 700; color: var(--text);
 }
 .mx-mk::before {
   content: ""; width: .7rem; height: .7rem; border-radius: 50%;
-  border: 1.5px solid currentColor; box-sizing: border-box;
+  border: 1.5px solid currentColor;
 }
 .mx-mk-full::before { background: currentColor; }
 .mx-mk-half::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .mx-mk-na { color: var(--text-muted); font-weight: 600; }
 .mx-mk-na::before { border-style: dashed; }
-/* A measurement's yardstick, named on the cell; one off the majority's is
-   flagged, because its number does not line up with the others'. */
-.mx-metric {
-  display: inline-block; margin-bottom: .25rem; padding: .02rem .45rem;
-  font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted);
+.mx-metric, .mx-flag {
+  display: inline-block; padding: .02rem .45rem; font-size: var(--fs-2xs);
   border: 1px solid var(--border); border-radius: var(--radius-pill);
 }
-/* The 한계 callout's amber: a yardstick that differs is a limit on reading
-   the numbers together, not a conflict with this project. */
+.mx-metric { margin-bottom: .25rem; font-weight: 700; color: var(--text-muted); }
+.mx-flag { margin-top: .35rem; }
 .mx-metric.is-off, .mx-flag { color: var(--amber); border-color: currentColor; background: var(--wash-warn); }
-.mx-flag {
-  display: inline-block; margin-top: .35rem; padding: .02rem .45rem;
-  font-size: var(--fs-2xs); border: 1px solid; border-radius: var(--radius-pill);
-}
-/* A `stops` axis spans the paper columns: equal-width places — order, never
-   distance — with each paper's mark on the one it holds. */
 .mx-row-stops td { padding-top: .9rem; }
 .mx-stops {
   display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr));
@@ -1436,17 +953,15 @@ table.mx thead th .pmark { margin-right: .35rem; }
   background: var(--border); transform: translateX(-50%);
 }
 .mx-pins { display: flex; gap: .3rem; min-height: 1.1rem; margin-top: -2.1rem; }
-.mx-pin { display: inline-flex; transition: opacity var(--dur-short) var(--ease-out); }
+.mx-pin { display: inline-flex; transition: opacity var(--quick); }
 .mx-pin .pmark { width: 15px; height: 15px; }
 .mx-pin.is-probe .pmark { fill: none; stroke: currentColor; stroke-width: 1.6; }
 .mx-stop-l { margin-top: .9rem; font-size: var(--fs-2xs); line-height: 1.4; color: var(--text-muted); text-align: center; }
 .mx-why { margin-top: .7rem; font-size: var(--fs-xs); }
 .mx-why > summary { cursor: pointer; color: var(--text-muted); }
-.mx-why ul { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.mx-why ul { list-style: none; margin: .5rem 0 0; display: grid; gap: .45rem; }
 .mx-why li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem; align-items: baseline; }
 .mx-probe-l { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted); }
-/* The two widths that drive `table-layout: fixed` — the header row decides,
-   so they are declared on it and every body row follows. */
 .mx-corner {
   width: 22%; border-bottom: 1px solid var(--border); background: var(--surface-2);
 }
@@ -1456,8 +971,6 @@ table.mx thead th[scope="col"] { width: 26%; }
   font-size: var(--fs-3xs); font-weight: 400; color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-/* The question column is the one a reader scans down, so it is the quiet one:
-   tinting it as well as the head would make the grid read as a border. */
 .mx-k {
   font-size: var(--fs-xs); font-weight: 700;
   color: var(--text-muted); line-height: 1.5;
@@ -1468,18 +981,14 @@ table.mx thead th[scope="col"] { width: 26%; }
   color: var(--text-muted);
 }
 
-/* ── Layout ───────────────────────────────────────────────────────────── */
+/* Layout */
 .shell {
   max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 6rem;
   display: grid; grid-template-columns: var(--toc-w) minmax(0, 1fr); gap: 2.6rem;
   align-items: start;
 }
 
-/* ── The contents: milestones on one line ─────────────────────────────── */
-/* Each act is a node on a thin vertical line, its sections the stops under it,
-   numbered across the whole document so "section 6 of 15" reads at a glance.
-   Only the section being read is marked, and nothing else changes as the page
-   scrolls — a column that recolours on every line pulls the eye off the text. */
+/* Contents */
 .toc {
   position: sticky; top: calc(var(--nav-h) + var(--tabs-h, 0px) + 1.25rem);
   max-height: calc(100vh - var(--nav-h) - var(--tabs-h, 0px) - 3rem);
@@ -1502,14 +1011,14 @@ table.mx thead th[scope="col"] { width: 26%; }
 .ms-node {
   position: relative; z-index: 1; flex: none; width: 1.25rem; height: 1.25rem;
   display: grid; place-items: center; border-radius: 50%;
-  font-family: var(--num); font-size: var(--fs-3xs); font-weight: 800;
+  font-size: var(--fs-3xs); font-weight: 800;
   background: var(--surface); color: var(--text-muted); border: 1.5px solid var(--border);
 }
 .ms-g.on .ms-node { border-color: var(--accent); color: var(--accent-ink); }
 .ms-at { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .4rem; }
 .ms-at b { font-size: var(--fs-sm); font-weight: 700; }
 .ms-act:hover .ms-at b { color: var(--accent-ink); }
-.ms-cnt { font-family: var(--num); font-size: var(--fs-3xs); color: var(--text-muted); }
+.ms-cnt { font-size: var(--fs-3xs); color: var(--text-muted); }
 .ms-rows { display: grid; padding: .05rem 0 .2rem; }
 .ms-sec {
   position: relative; display: flex; align-items: baseline; gap: .45rem;
@@ -1524,14 +1033,9 @@ table.mx thead th[scope="col"] { width: 26%; }
 }
 .ms-sec[aria-current="true"] { color: var(--accent-ink); font-weight: 600; }
 .ms-sec[aria-current="true"]::before { background: var(--grad-fill); border-color: var(--accent); }
-.ms-num { flex: none; min-width: 1.1em; font-family: var(--num); font-size: var(--fs-3xs); opacity: .75; }
-/* Titles print whole: the rail holds only the acts and a section or two, and
-   the whole list is opened to be read. */
+.ms-num { flex: none; min-width: 1.1em; font-size: var(--fs-3xs); opacity: .75; }
 .ms-t { min-width: 0; }
 
-/* With a script and a pointer, on a wide screen, the rail is the four acts and
-   only the section being read and the 책갈피 one; the whole list opens over the
-   article when the reader reaches for it (`paper.js` sets `.is-open`). */
 @media (min-width: 1025px) and (hover: hover) {
   html.js .shell > .toc { overflow: visible; max-height: none; z-index: 30; }
   html.js .shell > .toc:not(.is-open) .toc-row:not(:has(.ms-sec[aria-current="true"], .toc-mark[aria-pressed="true"])) { display: none; }
@@ -1544,38 +1048,19 @@ table.mx thead th[scope="col"] { width: 26%; }
   }
 }
 
-/* 책갈피 sits in the contents, not on the headings: the reading column keeps
-   its rule that nothing appears under the cursor beside a heading, and the
-   contents are sticky, so the mark is reachable from anywhere in the article.
-   Invisible until the row is reached — except the one that IS the mark, which
-   is always lit, and on a touch screen, where there is no reaching.
-
-   The flag has a column of its own rather than floating over the link's right
-   padding. Overlaid, the two controls share their edges: the link's box runs
-   on under the flag, so a tap a few pixels off the glyph is a tap on the link
-   and the page jumps to the section the reader was trying to bookmark. A grid
-   column cannot be shared — every point in it belongs to the button. */
 .toc-row {
   display: grid; grid-template-columns: minmax(0, 1fr) 1.9rem;
   align-items: stretch;
 }
 .toc-mark {
-  display: grid; place-items: center; min-height: 1.9rem;
-  font: inherit; line-height: 1; padding: 0;
-  background: none; border: none; cursor: pointer; touch-action: manipulation;
-  color: var(--text-muted); opacity: 0;
-  transition: opacity var(--dur-short) var(--ease-out),
-              color var(--dur-short) var(--ease-out);
+  display: grid; place-items: center; min-height: 1.9rem; line-height: 1; padding: 0; border: none;
+  touch-action: manipulation; opacity: 0; transition: opacity var(--quick), color var(--quick);
 }
 .toc-mark svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.4; }
 .toc-row:hover .toc-mark, .toc-mark:focus-visible { opacity: 1; }
 .toc-mark:hover { color: var(--accent-ink); }
 .toc-mark[aria-pressed="true"] { opacity: 1; color: var(--accent-ink); }
 .toc-mark[aria-pressed="true"] svg { fill: currentColor; }
-/* A finger is not a cursor. There is nothing to reach with, so the flag is lit
-   from the start rather than faint, and its column widens to the 44px a thumb
-   is measured against — at 16px it is a target most taps miss, and every miss
-   lands on the link. */
 @media (hover: none) {
   .toc-row { grid-template-columns: minmax(0, 1fr) 2.75rem; }
   .toc-mark { opacity: 1; min-height: 2.75rem; }
@@ -1583,10 +1068,8 @@ table.mx thead th[scope="col"] { width: 26%; }
 
 .article { min-width: 0; }
 
-/* ── Prose ────────────────────────────────────────────────────────────── */
+/* Prose */
 
-/* An act divider, not a heading: it names which of the four questions the
-   sections below answer and has no content of its own. */
 .pdiv {
   display: flex; align-items: center; gap: .6rem;
   margin: 3.9rem 0 -1rem; padding-bottom: .5rem;
@@ -1602,69 +1085,39 @@ table.mx thead th[scope="col"] { width: 26%; }
   font-size: var(--fs-xs); font-weight: 800; letter-spacing: .02em;
   color: var(--accent-ink);
 }
-/* An act: its short noun in the display face and a hairline rather than the
-   coloured bar — the noun carries the weight the bar did. */
 .pdiv-named { align-items: baseline; scroll-margin-top: calc(var(--nav-h) + var(--tabs-h, 0px) + 1rem); }
 .pdiv-named .pn { align-self: center; }
 .pdiv-named .pt {
-  font-family: var(--t-display); font-size: var(--fs-lg); font-weight: 700;
+  font-size: var(--fs-lg); font-weight: 700;
   letter-spacing: -.01em; color: var(--text);
 }
 .pdiv-named::after { align-self: center; height: 1px; background: var(--border); opacity: 1; }
 .view > .pdiv:first-child { margin-top: .25rem; }
-/* A comparison's drawn pieces are its contents' stops: their titles are what
-   the rail links to. */
 .view :is(.figs-q, .flow-title, .box-head)[id] { scroll-margin-top: calc(var(--nav-h) + 1rem); }
 @media (max-width: 1024px), (hover: none) {
   .view :is(.figs-q, .flow-title, .box-head)[id], .primer { scroll-margin-top: calc(var(--nav-h) + 3.4rem); }
 }
 
-/* A hairline over every section. Nine sections down a long page, the gap
-   alone does not read as a boundary — the eye needs the line to know a new
-   question started. The act divider already draws one, so a section opening an
-   act does not draw a second. */
 .article h2.h-sec {
-  font-size: var(--fs-2xl); font-weight: 700; letter-spacing: -.015em;
+  font-size: var(--fs-2xl);
   line-height: 1.35; margin: 3.2rem 0 .3rem; padding-top: 1.6rem;
   border-top: 1px solid var(--border);
   scroll-margin-top: calc(var(--nav-h) + var(--tabs-h, 0px) + 1rem);
 }
 .article h2.h-sec:first-child { margin-top: .25rem; }
 .pdiv + h2.h-sec { border-top: none; padding-top: .6rem; }
-/* Whatever opens an act starts the step below its divider that a section
-   heading arrives at — 3.2rem less the divider's 1rem pull, plus the
-   heading's .6rem padding: 2.8rem. A comparison's act can open on a
-   paragraph, a matrix or a figure, whose own margins would leave it
-   nearly touching the divider. */
 .view > .pdiv + :not(h2) { margin-top: 3.8rem; }
-/* The English keyword line belongs to the title, so it sits inside the <h2>
-   and is excluded from its weight and size rather than being a paragraph the
-   section happens to open with. */
 .article h2.h-sec .en {
   display: block; font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .01em;
   color: var(--text-muted); margin-top: .3rem;
 }
-/* Sub-headings take the accent, not grey. Muted, a `####` inside a section
-   sat *below* body text in weight and read as a caption for the paragraph
-   above it rather than as the opening of the one below. */
 .article h3, .article h4.h-sub {
-  font-size: var(--fs-md); font-weight: 700; margin: 2rem 0 .5rem;
+  font-size: var(--fs-md); margin: 2rem 0 .5rem;
   color: var(--accent-ink);
 }
 
-/* Prose margins belong to PROSE, and the selectors say where prose is: the
-   article's own flow and the two
-   containers that hold markdown bodies.
-   `.article p` / `.article li` are (0,1,1) and beat every component's own
-   (0,1,0) spacing rule, so each one silently inherited body-paragraph margins
-   on top of the spacing it had asked for — a 계보 list carried a stray 25px
-   band and a 1.2rem indent it never set, every split card's heading and note
-   were pushed apart by 12.8px twice over, and the equation reading line sat a
-   full paragraph gap above its formula. Every component in this file owns its
-   internal spacing; nothing may reach in from out here. */
+/* Scope prose margins to these containers: `.article p` (0,1,1) would override component spacing. */
 .view > p, .c-body > p, .fold-body > p { margin: .8rem 0; }
-/* A paragraph's last line keeps at least two words: one word alone under a
-   full line reads as a stray line rather than the end of the thought. */
 .view > p, .c-body > p, .fold-body > p,
 .g-narr-body p { text-wrap: pretty; }
 .view > ul, .view > ol,
@@ -1679,19 +1132,11 @@ table.mx thead th[scope="col"] { width: 26%; }
   border: none; border-top: 1px solid var(--border-soft); margin: 2.25rem 0;
 }
 .article strong { font-weight: 700; }
-/* Emphasis as 드러냄표, the dots Korean type sets over a stressed word.
-   Pretendard has no italic, so `font-style: italic` is the browser shearing
-   upright Hangul — a slant that reads as a rendering fault, not as stress.
-   Weight is already `**강조**`'s, so the dots keep `*…*` a second, quieter
-   level instead of folding the two into one bold. */
 em {
   font-style: normal;
   text-emphasis: filled dot var(--accent);
-  text-emphasis-position: over right;
 }
 
-/* Inline code vs math: code is an identifier, math is notation
-   (`tracks/analysis/AUTHORING.md` §3-1). */
 .article code {
   font-family: var(--mono);
   font-size: .855em;
@@ -1701,13 +1146,6 @@ em {
 }
 .article pre { margin: 1.1rem 0; }
 .article pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
-/* R8 — a code block is a framed card with a header: the language on the left,
-   the caption on the right. A bare highlighted block made the reader decode
-   the code to find out why it was on the page. */
-/* The card's ground is the highlighter's own — `friendly` in light and
-   `nord-darker` in dark, per `render.py`'s LIGHT_STYLE / DARK_STYLE — so the
-   header band can be a translucent overlay of it rather than a second,
-   slightly-wrong warm grey sitting on top of a cool one. */
 .code {
   margin: 1.3rem 0; border: 1px solid var(--border);
   border-radius: var(--radius); overflow: hidden;
@@ -1723,94 +1161,63 @@ em {
   letter-spacing: .09em; text-transform: uppercase; color: var(--code-ink);
 }
 .code-cap { font-size: var(--fs-2xs); color: var(--code-ink); margin-left: auto; }
-/* Pygments wraps its `<pre>` in a `<div class="hl">`, so the padding goes on
-   the `<pre>` ALONE. A `pre.hl, div.hl pre, .hl` list padded the wrapper and
-   the pre both, and every code block on the site carried a doubled 30px band
-   above its first line and below its last.
-
-   Ligatures stay on: JetBrains Mono's `->` / `!=` / `=>` are the reason to
-   pick it over a system mono. */
-.hl { margin: 0; padding: 0; background: none; border-radius: 0; }
+/* Pad the `<pre>` alone: Pygments wraps it in `div.hl`, and padding both doubles the band. */
 .code pre {
-  margin: 0; padding: .9rem 1.05rem; border-radius: 0;
+  margin: 0; padding: .9rem 1.05rem;
   overflow-x: auto; font-size: var(--fs-xs); line-height: 1.62;
   font-family: var(--mono);
-  font-variant-ligatures: normal;
 }
 
-/* ── Highlighting ─────────────────────────────────────────────────────── */
-/* Pygments lexes and emits the token classes; the colours are here, because a
-   generated stylesheet arrives with its own ground and its own palette and
-   neither can be reached from the theme. The map is by role, not by language,
-   and every unlisted class falls through to the block's own ink — which is the
-   right answer for the plain names that make up most of any listing. */
-.hl .c, .hl .ch, .hl .cm, .hl .cp, .hl .cpf, .hl .c1, .hl .cs { color: var(--syn-comment); }
-.hl .k, .hl .kd, .hl .kn, .hl .kp, .hl .kr, .hl .kt, .hl .ow { color: var(--syn-keyword); font-weight: 500; }
-.hl .nf, .hl .fm, .hl .nc, .hl .nd, .hl .ne, .hl .nt { color: var(--syn-name); font-weight: 500; }
-.hl .nb, .hl .bp, .hl .nn, .hl .na, .hl .nl { color: var(--syn-name); }
+/* Highlighting */
+.hl .c, .hl .ch, .hl .cm, .hl .cp, .hl .cpf, .hl .c1, .hl .cs { color: var(--code-ink); }
+.hl .k, .hl .kd, .hl .kn, .hl .kp, .hl .kr, .hl .kt, .hl .ow { color: var(--violet); font-weight: 500; }
+.hl .nf, .hl .fm, .hl .nc, .hl .nd, .hl .ne, .hl .nt { color: var(--blue); font-weight: 500; }
+.hl .nb, .hl .bp, .hl .nn, .hl .na, .hl .nl { color: var(--blue); }
 .hl .s, .hl .s1, .hl .s2, .hl .sa, .hl .sb, .hl .sc, .hl .sd, .hl .se,
-.hl .sh, .hl .si, .hl .sr, .hl .ss, .hl .sx { color: var(--syn-string); }
+.hl .sh, .hl .si, .hl .sr, .hl .ss, .hl .sx { color: var(--green); }
 .hl .m, .hl .mb, .hl .mf, .hl .mh, .hl .mi, .hl .mo,
-.hl .kc, .hl .no, .hl .il { color: var(--syn-literal); }
-.hl .o, .hl .p { color: var(--syn-punct); }
-.hl .err, .hl .gr, .hl .gt { color: var(--syn-error); }
-/* A diff is read line by line, so the marker rows carry the wash the callouts
-   use rather than colour alone. */
-.hl .gi { color: var(--syn-string); background: var(--wash-win); }
-.hl .gd { color: var(--syn-error);  background: var(--wash-ten); }
-.hl .gh, .hl .gu { color: var(--syn-comment); font-weight: 600; }
-.hl .gp { color: var(--syn-punct); }
+.hl .kc, .hl .no, .hl .il { color: var(--amber); }
+.hl .o, .hl .p { color: var(--text-muted); }
+.hl .err, .hl .gr, .hl .gt { color: var(--red); }
+.hl .gi { color: var(--green); background: var(--wash-win); }
+.hl .gd { color: var(--red);  background: var(--wash-ten); }
+.hl .gh, .hl .gu { color: var(--code-ink); font-weight: 600; }
+.hl .gp { color: var(--text-muted); }
 .hl .ge { font-style: italic; }
 .hl .gs { font-weight: 600; }
 
-/* ── Figures ──────────────────────────────────────────────────────────── */
+/* Figures */
 figure.fig { margin: 1.5rem 0; }
 figure.fig img {
   display: block; width: 100%; height: auto;
-  /* arXiv figures are white-background PNGs; in dark mode they would float on
-     the page, so they get a light pad and read as a deliberate card. A CSS
-     filter inversion is NOT used — it would wreck the color encoding of every
-     plot. */
   background: var(--fig-pad);
   padding: .6rem; border-radius: var(--radius);
   border: 1px solid var(--border);
-  /* Reserve space so a slow or blocked hotlink does not collapse the figure to
-     a sliver and shift the whole page when it finally arrives. The build never
-     fetches a figure, so it cannot print a size: `auto` takes the image's own
-     ratio once it is known, and until then the box holds a typical figure's. */
   min-height: 120px; aspect-ratio: auto 2 / 1;
 }
 figure.fig figcaption {
   margin-top: .5rem; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.55;
 }
 .fig-num { font-weight: 800; color: var(--accent-ink); }
-.fig-src { font-style: normal; text-emphasis: none; color: var(--text-muted); }
+.fig-src { text-emphasis: none; color: var(--text-muted); }
 
-/* ── Tables ───────────────────────────────────────────────────────────── */
-.table-wrap {
-  overflow-x: auto; margin: 1.1rem 0;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface);
-}
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 1.1rem 0; }
 .table-wrap table { border-collapse: collapse; width: 100%; font-size: var(--fs-xs); }
 .table-wrap th, .table-wrap td {
   padding: .5rem .75rem; text-align: left;
   border-bottom: 1px solid var(--border-soft); vertical-align: top;
 }
 .table-wrap th {
-  background: var(--surface-2); font-weight: 700; font-size: var(--fs-2xs);
+  background: var(--surface-2); font-size: var(--fs-2xs);
   color: var(--text-muted); white-space: nowrap;
 }
 .table-wrap tr:last-child td { border-bottom: none; }
-/* An identifier in a cell stays whole. `.article code` may break anywhere so a
-   long token cannot push prose past the column, but a table already scrolls
-   inside `.table-wrap` — breaking there only splits `align_corners=False`
-   across lines at a phone's width. */
 .table-wrap td code, .table-wrap th code {
   word-break: normal; overflow-wrap: normal; white-space: nowrap;
 }
 
-/* ── Math ─────────────────────────────────────────────────────────────── */
+/* Math */
 .math-display {
   margin: 1.15rem 0; padding: .3rem 0;
   overflow-x: auto; overflow-y: hidden; text-align: center;
@@ -1818,104 +1225,72 @@ figure.fig figcaption {
 .katex { font-size: 1.04em; }
 .math-error { color: var(--red); }
 
-/* ── D# citations ─────────────────────────────────────────────────────── */
-/* Amber and dotted, a citation of an open question. Without a script it keeps
-   its `title`; with one, `pillar.js` opens a card on it instead. */
+/* D# citations */
 abbr.dref {
   text-decoration: none; cursor: help;
   font-weight: 700; color: var(--dref);
   border-bottom: 1px dotted var(--dref);
 }
 
-/* ── Sibling rewrites ─────────────────────────────────────────────────── */
-/* The chip that follows a citation of a paper this corpus has rewritten. Both
-   accent tokens are redefined per theme, so the chip keeps its contrast in
-   either one; it is a plain anchor, so a browser with no script still lands on
-   the sibling's page. */
+/* Sibling rewrites */
 .sib {
   margin-left: .25em; padding: .04em .38em;
-  font-family: var(--num); font-size: max(.8em, var(--fs-2xs)); vertical-align: .08em;
+  font-size: max(.8em, var(--fs-2xs)); vertical-align: .08em;
   white-space: nowrap; text-decoration: none;
   color: var(--accent-ink); background: var(--accent-soft);
   border: 1px solid var(--accent); border-radius: var(--radius-pill);
-  transition: color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out);
+  transition: color var(--quick), background var(--quick);
 }
 .sib:hover, .sib:focus-visible { color: var(--bg); background: var(--accent-ink); }
 
-/* ── Readable layer: inline term anchors (R4) ─────────────────────────── */
-/* Dotted, 1.5px, at full accent strength: a lighter or thinner dash is the
-   weight of an underline artefact and under 15px Korean reads as nothing, and
-   a term whose marker is invisible is a term nobody opens. */
+/* Inline term anchors */
 .tref {
-  font: inherit; background: none; border: none; padding: 0; cursor: pointer;
+  font: inherit; background: none; border: none; cursor: pointer;
   color: inherit; border-bottom: 1.5px dotted var(--accent);
-  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out);
+  transition: color var(--quick), border-color var(--quick), background var(--quick);
 }
 .tref:hover, .tref[aria-expanded="true"] {
   color: var(--accent-ink); border-bottom-color: var(--accent-ink);
   background: var(--accent-soft);
 }
 .tref .ti { font-size: .72em; vertical-align: .3em; margin-left: .1em; color: var(--accent-ink); }
-
-/* The panel opens where the word is, inside the paragraph, so `.tbox` is an
-   inline wrapper and only the card inside it becomes a block. */
-.tbox[hidden] { display: none; }
 .tdef {
-  display: block; margin: .7rem 0;
-  padding: .75rem .95rem; font-size: var(--fs-sm); line-height: 1.68;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius);
+  display: block; margin: .7rem 0; padding: .75rem .95rem; font-size: var(--fs-sm); line-height: 1.68;
   animation: tdef-in var(--dur-mid) var(--ease-out);
 }
 @keyframes tdef-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
-/* The title needs its own class (site/CLAUDE.md). `display:block` on a bare `b` would
-   also catch every `<b>` in the definition body and break the line at each
-   emphasis. */
 .tdef .th {
   display: block; font-weight: 800; font-size: var(--fs-xs);
   color: var(--accent-ink); margin-bottom: .15rem;
 }
-.tdef .tbody b, .tdef .tbody strong { display: inline; font-weight: 700; color: var(--text); }
+.tdef .tbody b, .tdef .tbody strong { color: var(--text); }
 
-/* ── Readable layer: quizzes (R11) ────────────────────────────────────── */
-.quiz {
-  margin: 1.6rem 0; padding: .55rem .95rem;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
+/* Quizzes */
+.quiz { margin: 1.6rem 0; padding: .55rem .95rem; }
 .quiz[open] { padding-bottom: .95rem; }
-/* Folded, the check is one line: its label and its question cut to the width.
-   Open, the question wraps in full above the options. */
 .q-sum {
   display: flex; align-items: baseline; gap: .6rem; cursor: pointer;
   list-style: none; font-size: var(--fs-xs); color: var(--text-muted);
 }
-.q-sum::-webkit-details-marker { display: none; }
 .q-sum::after {
   content: "›"; flex: none; margin-left: auto; font-size: var(--fs-sm);
-  transition: transform var(--dur-short) var(--ease-out);
+  transition: transform var(--quick);
 }
 .quiz[open] > .q-sum { margin-bottom: .6rem; }
 .quiz[open] > .q-sum::after { transform: rotate(90deg); }
 .q-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Labelled, because an unlabelled bold question mid-article reads as the
-   author asking rhetorically rather than as a section boundary to answer at. */
 .q-label { flex: none; font-size: var(--fs-2xs); font-weight: 800; color: var(--accent-ink); }
-.quiz .qq { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiz .qq { flex: 1; min-width: 0; }
 .quiz[open] .qq { white-space: normal; font-weight: 700; font-size: var(--fs-sm); color: var(--text); }
 .qopts { display: flex; flex-direction: column; gap: .33rem; }
-/* A full-width button, not a radio: the radio dot read as a form to fill in
-   and invited a second pick, where the check has one shot at it. */
 .qopt {
-  display: block; width: 100%; text-align: left;
+  width: 100%; text-align: left;
   padding: .48rem .75rem; border-radius: var(--radius-sm); cursor: pointer;
   border: 1px solid var(--border); background: var(--bg);
   font: inherit; font-size: var(--fs-sm); color: var(--text);
-  transition: background var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+  transition: background var(--quick), border-color var(--quick);
 }
 .qopt:hover { border-color: var(--accent); }
-/* Answered state is driven by an attribute on the section, so both the chosen
-   wrong option and the right one can be marked at once. */
 .quiz[data-answered] .qopt { cursor: default; }
 .quiz[data-answered] .qopt[data-correct="1"] {
   background: color-mix(in srgb, var(--green) 12%, transparent);
@@ -1930,47 +1305,35 @@ abbr.dref {
 .qwhy {
   margin-top: .6rem; font-size: var(--fs-sm); line-height: 1.65; color: var(--text-muted);
 }
-.qwhy[hidden] { display: none; }
 
-/* ── Readable layer: collapsible detail (R3) ──────────────────────────── */
+/* Collapsible detail */
 details.fold {
   margin: 1.25rem 0; border: 1px solid var(--border);
   border-radius: var(--radius); background: var(--surface); overflow: hidden;
 }
-/* Open state takes the accent border — with the fold shut and open looking
-   alike, a reader scrolling back could not tell which ones they had already
-   pulled. */
 details.fold[open] { border-color: var(--accent); }
 details.fold > summary {
   padding: .65rem .95rem; cursor: pointer; font-size: var(--fs-sm); font-weight: 700;
   color: var(--accent-ink); list-style: none; user-select: none;
 }
 details.fold > summary:hover { background: var(--accent-soft); }
-details.fold > summary::-webkit-details-marker { display: none; }
-/* The disclosure triangle is drawn rather than inherited so it can rotate
-   with the open state and match the flow connector's chevron. */
 details.fold > summary::before {
   content: ""; display: inline-block; width: 6px; height: 6px;
   margin-right: .5rem; vertical-align: .12em;
   border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
-  transform: rotate(-45deg); transition: transform var(--dur-short) var(--ease-out);
+  transform: rotate(-45deg); transition: transform var(--quick);
 }
 details.fold[open] > summary::before { transform: rotate(45deg); }
 .fold-body { padding: .2rem .95rem .8rem; border-top: 1px solid var(--border); }
 .fold-body > :first-child { margin-top: 0; }
 .fold-body .table-wrap { margin-top: 0; }
 
-/* ── Readable layer: equation + symbol table (R7) ─────────────────────── */
+/* Equation and symbol table */
 .eqblock { margin: 1.3rem 0; }
-/* The reading line is plain text, not a boxed callout: it belongs to the
-   equation under it, and a frame would compete with the formula for the eye. */
 .eqread { font-size: var(--fs-sm); color: var(--text-muted); margin: 0 0 .2rem; }
 .eqread em { color: var(--text); font-weight: 600; text-emphasis: none; }
 .eqblock .math-display { margin: .5rem 0; }
 
-/* A three-track grid, not a table. The 기호/이름/설명 header restated what a
-   glance already tells you and cost a band of chrome directly under the
-   formula, which is the one place the eye should run straight down. */
 .symtab { margin-top: .5rem; border-top: 1px solid var(--border); }
 .sym-row {
   display: grid; grid-template-columns: 7rem 10rem minmax(0, 1fr);
@@ -1983,64 +1346,39 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .sym-n { font-weight: 700; font-size: var(--fs-xs); }
 .sym-d { color: var(--text-muted); font-size: var(--fs-xs); }
 
-/* ── Readable layer: five callout roles (R9) ──────────────────────────── */
-/* Backgrounds stay pale on purpose — the signal is the label's color and a
-   tint of it in the wash and the frame, so five roles can sit on one page
-   without shouting. The frame is even on all four sides: no edge is a band.
-
-   EVERY selector here is qualified with `.callout`, and that is load-bearing
-   rather than tidiness. The generic `.callout` rule further down sets a flat
-   `background` and a `border` shorthand; at equal specificity it came later
-   and won, so all five roles rendered on the same neutral ground with a grey
-   frame and the whole system silently collapsed into one look. `.callout
-   .co-*` is (0,2,0) and wins regardless of source order. */
-.callout.co-key, .callout.co-win, .callout.co-warn,
-.callout.co-ten, .callout.co-ctx {
-  display: block; border-radius: var(--radius);
-  border: 1px solid color-mix(in oklab, var(--co) 26%, var(--border-soft));
+/* Callout roles */
+.callout {
+  border: 1px solid color-mix(in oklab, var(--co) 26%, var(--border-soft)); border-radius: var(--radius);
   padding: .85rem 1.05rem; margin: 1.25rem 0;
-  /* Body size, not shrunk: a callout carries the mechanism, not a footnote.
-     `inherit`, not `1rem` — the root is 16px and the body is 15px, so `1rem`
-     would make a callout the largest text on the page. */
-  font-size: inherit;
 }
+.callout code { font-size: .82em; }
 .c-label {
+  color: var(--co);
   display: block; font-size: var(--fs-2xs); font-weight: 800;
   margin-bottom: .3rem;
 }
 .c-body > :first-child { margin-top: 0; }
 .c-body > :last-child { margin-bottom: 0; }
 
-.callout.co-key  { --co: var(--blue);   background: var(--wash-key); }
-.callout.co-win  { --co: var(--green);  background: var(--wash-win); }
-.callout.co-warn { --co: var(--amber);  background: var(--wash-warn); }
-.callout.co-ten  { --co: var(--red);    background: var(--wash-ten); }
-.callout.co-ctx  { --co: var(--violet); background: var(--wash-ctx); }
-.callout[class*="co-"] .c-label { color: var(--co); }
+.co-key  { --co: var(--blue);   background: var(--wash-key); }
+.co-win  { --co: var(--green);  background: var(--wash-win); }
+.co-warn { --co: var(--amber);  background: var(--wash-warn); }
+.co-ten  { --co: var(--red);    background: var(--wash-ten); }
+.co-ctx  { --co: var(--violet); background: var(--wash-ctx); }
 
-
-/* ── Readable layer: hand-drawn step flow (R6 fallback) ───────────────── */
-/* One grid row per step down a spine; lanes fork from it and merge back,
-   and a loop takes a gutter column sized to its label, so the label sits
-   beside the line, never on it. Every wire is a border: orthogonal, each
-   bend one quarter arc of --fl-r, in --text-muted so it clears 3:1 against
-   the panel in both themes. The accent is the `hot` box's alone. */
-.flow {
+/* Step flow */
+.flow, .timeline {
   margin: 1.4rem 0; padding: .9rem 1.05rem;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2);
+}
+.flow {
   --fl-line: var(--text-muted); --fl-w: 1.5px; --fl-r: 6px;
   --fl-gap: 1.25rem; --fl-fk: 1rem; --fl-gut: 0px;
 }
 .flow-title { font-weight: 700; font-size: var(--fs-sm); margin-bottom: .6rem; }
-/* Two classes deep, so the article's nested-list indent (`.view li > ul`)
-   cannot shift a lanes row off its fork. */
-.flow .fgrid, .flow .fl-par { list-style: none; margin: 0; padding: 0; }
+/* Two classes deep, so `.view li > ul` cannot indent it. */
+.flow .fgrid, .flow .fl-par { list-style: none; margin: 0; }
 .flow .fgrid li { margin: 0; }
-.flow .sr {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip-path: inset(50%); white-space: nowrap;
-}
 .fgrid { display: grid; grid-template-columns: var(--fl-gut) minmax(0, 1fr); row-gap: var(--fl-gap); }
 .fgrid.has-loop { --fl-gut: calc(var(--fl-lw) + 1.25rem + 8px); }
 .fg-step {
@@ -2048,21 +1386,16 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--radius-sm); font-size: var(--fs-sm);
 }
-.fg-step.hot { border-color: var(--accent-ink); background: var(--accent-soft); }
 .fs-label { display: block; font-weight: 700; }
 .fs-note { display: block; color: var(--text-muted); font-size: var(--fs-xs); margin-top: .12rem; }
-/* In a comparison a step can carry the papers that act on it: each paper's
-   mark and what it does there, one line each, in column order. A step two
-   papers hold is the slot they compete for, so it takes the accent's ground;
-   a step every paper leaves (`blind`) is ruled dashed in the 한계 amber. */
 .fs-marks { display: grid; gap: .2rem; margin-top: .4rem; }
 .fs-mark {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem;
   align-items: baseline; font-size: var(--fs-xs); line-height: 1.45;
-  transition: opacity var(--dur-short) var(--ease-out);
+  transition: opacity var(--quick);
 }
 .fs-mark .pmark { align-self: center; }
-.fg-step.is-contested { border-color: var(--accent-ink); background: var(--accent-soft); }
+.fg-step.hot, .fg-step.is-contested { border-color: var(--accent-ink); background: var(--accent-soft); }
 .fg-step.is-blind { border: 1.5px dashed var(--amber); background: var(--wash-warn); }
 .fs-blind { display: block; margin-top: .3rem; font-size: var(--fs-xs); font-weight: 700; color: var(--amber); }
 .flow-verdict { margin: -.2rem 0 .7rem; font-size: var(--fs-xs); }
@@ -2071,7 +1404,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   font-size: var(--fs-2xs); font-weight: 800; color: var(--on-accent);
   background: var(--accent-ink); border-radius: var(--radius-xs);
 }
-/* The wire into a row: down the gap to the box, with its head on the box. */
 .fg-in::before, .fg-lanes.fg-split::before {
   content: ""; position: absolute; left: 50%; margin-left: calc(var(--fl-w) / -2);
   top: calc(-1 * var(--fl-gap) - 1px); height: var(--fl-gap);
@@ -2090,8 +1422,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   column-gap: var(--fl-cg, .75rem);
 }
 .fl-par .fg-step { grid-column: auto; }
-/* Fork and merge bars run lane centre to lane centre; a third lane sits on
-   the spine, so its stub is the spine itself. */
 .fl-fork, .fl-merge {
   position: absolute; height: var(--fl-fk); border: var(--fl-w) solid var(--fl-line);
   --fl-c: calc((100% - (var(--n) - 1) * var(--fl-cg, .75rem)) / (2 * var(--n)));
@@ -2103,10 +1433,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
   margin-left: calc(var(--fl-w) / -2); border-left: var(--fl-w) solid var(--fl-line);
 }
-/* The loop leaves the left side of its last step and enters the left side of
-   its first, head on the box. The margin holds both ends on the straight of
-   the side, clear of the box's rounded corners; two classes deep, or
-   `.flow .fgrid li` zeroes it. */
+/* Two classes deep, or `.flow .fgrid li` zeroes the margin. */
 .flow .fgrid .fl-loop {
   grid-column: 1; justify-self: end; position: relative; width: 1.25rem;
   margin-block: 1.1rem; border: var(--fl-w) solid var(--fl-line); border-right: 0;
@@ -2120,11 +1447,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   grid-column: 1; align-self: center; padding-right: calc(1.25rem + 8px);
   text-align: right; font-size: var(--fs-2xs); line-height: 1.4; color: var(--text-muted);
 }
-/* Says this box is ours and what the paper had instead (R6). Set like a figure
-   origin, because that is the line it stands in for. */
 .flow-why { margin: .6rem 0 0; font-size: var(--fs-2xs); line-height: 1.5; }
-/* A lane can be a third of a phone's width; a long Latin name breaks rather
-   than running out of its box. */
 .fl-par .fg-step { overflow-wrap: anywhere; }
 @media (max-width: 560px) {
   .fgrid.has-loop { --fl-gut: calc(min(var(--fl-lw), 3.75rem) + 1.25rem + 8px); }
@@ -2132,14 +1455,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .fl-par .fg-step { padding: .45rem .5rem; }
 }
 
-/* ── Readable layer: planted context (R5) ─────────────────────────────── */
-/* Four components for the three kinds of context that have nowhere else to go
-   but prose: 계보, 숫자의 지형, and 대조 in its two shapes. They share a
-   tinted ground so the reader learns them as one family — "this is background
-   the paper assumes, not the paper's own argument". */
+/* Planted context */
 .lineage, .scale, .split, .parts { margin: 1.5rem 0; }
-/* One framed shape for all three — a titled bar over a body — so the reader
-   learns them as one family rather than three differently-dressed boxes. */
 .lineage, .scale, .parts {
   border: 1px solid var(--border); border-radius: var(--radius);
   overflow: hidden;
@@ -2152,42 +1469,34 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 .box-body { padding: .9rem 1.1rem; }
 
-/* 계보 — a dated rail. */
-.ln-list { list-style: none; margin: 0; display: grid; gap: .7rem; }
+.ln-list { list-style: none; display: grid; gap: .7rem; }
 .ln-item {
   display: grid; grid-template-columns: 4.4rem minmax(0, 1fr);
-  column-gap: 1rem; margin: 0; align-items: baseline;
+  column-gap: 1rem; align-items: baseline;
 }
 .ln-when {
   font-family: var(--mono); font-size: var(--fs-2xs); font-weight: 800;
   color: var(--accent-ink); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.ln-text { display: block; font-size: var(--fs-sm); line-height: 1.62; }
+.ln-text { font-size: var(--fs-sm); line-height: 1.62; }
 .ln-what { display: block; font-weight: 700; font-size: var(--fs-sm); margin-bottom: .12rem; }
 .ln-note { display: block; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.6; }
-/* The paper being read, tinted so the reader can see where they are standing
-   in the line they have just been walked down. The tint wraps the text cell
-   only: the date column is the rail the eye runs down, and tinting it breaks
-   the rail exactly where the reader is meant to be looking. */
 .ln-item.cur .ln-text {
   background: var(--accent-soft); border-radius: var(--radius-xs);
   padding: .35rem .4rem; margin: 0 -.4rem;
 }
 .ln-item.cur .ln-what { color: var(--accent-ink); }
 
-/* 숫자의 지형 — one number against the others of its kind. */
 .sc-row {
   display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 4.5rem;
   align-items: center; gap: .7rem; padding: .28rem 0; font-size: var(--fs-sm);
 }
 .sc-bar {
-  display: block; height: .6rem; border-radius: var(--radius-xs);
+  height: .6rem; border-radius: var(--radius-xs);
   background: var(--border-soft); overflow: hidden;
 }
 .sc-bar i {
   display: block; height: 100%; background: var(--text-muted); opacity: .5;
-  /* A hairline so a row that rounds to well under 1% is still visible as a
-     row rather than reading as a missing bar. */
   min-width: 3px; border-radius: var(--radius-xs);
 }
 .sc-v {
@@ -2197,16 +1506,9 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .sc-row.us .sc-label, .sc-row.us .sc-v { font-weight: 700; color: var(--text); }
 .sc-row.us .sc-bar i { background: var(--grad-fill); opacity: 1; }
 
-/* 대조 — held apart in the layout, not in consecutive paragraphs. */
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
 .split:has(.sp-card:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sp-card {
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--surface); padding: .85rem .95rem; font-size: var(--fs-sm);
-}
-/* The tag runs on after the title's last word as one unbroken pill and moves
-   down whole when the line is full. As a flex item beside the title the two
-   squeezed each other, and both folded. */
+.sp-card { padding: .85rem .95rem; font-size: var(--fs-sm); }
 .sp-head { font-weight: 800; margin: 0 0 .45rem; }
 .sp-tag {
   display: inline-block; vertical-align: .08em;
@@ -2215,31 +1517,13 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 .sp-body p { margin: 0 0 .4rem; }
 .sp-body p:last-child { margin-bottom: 0; }
-/* No rule above the note. The card is already bounded and its body already
-   ends; a dashed line inside it cut a small card into two smaller ones. */
 .sp-note {
   margin: .55rem 0 0; font-size: var(--fs-xs);
   color: var(--text-muted);
 }
-/* No wash on these: a tinted ground is a callout's, and wearing it makes each
-   half of a two-up comparison read as its own interruption of the flow, which
-   is the opposite of holding two things side by side. A card inside a
-   multi-card grid is keyed by its heading. */
-/* One card at most wears a color, and it is the site's own accent — the same
-   accent that marks this paper's row in 숫자의 지형 and the reader's place in
-   계보, so one page says "여기가 이 논문의 자리" with one color everywhere. The
-   other cards stay plain: they are peers, and a second color on a peer says
-   there are two positions. Keeping it to one slot is also what lets a
-   contrast grow a card without the palette repeating itself. */
 .sp-us { border-color: var(--accent-line); }
 .sp-us .sp-head { color: var(--accent-ink); }
 
-/* One object decomposed into named regions. */
-/* Rows run edge to edge and divide themselves: the regions are one object cut
-   into parts, and floating them as separate rounded chips said the opposite. */
-/* The name column is as wide as the block's longest name, shared by every row
-   through the subgrid, up to a cap: a fixed narrow one stacked a name over
-   three lines beside a one-line body. */
 .parts { display: grid; grid-template-columns: fit-content(36%) minmax(0, 1fr); }
 .parts > .box-head { grid-column: 1 / -1; }
 .pt-row {
@@ -2248,34 +1532,20 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   border-bottom: 1px solid var(--border); align-items: baseline;
 }
 .pt-row:last-child { border-bottom: none; }
-.pt-label { font-family: var(--num); font-size: var(--fs-xs); font-weight: 800; }
-/* The label is Korean far more often than an identifier, and the mono face has
-   no Hangul: left to `.article code`, it falls to the system's monospace. */
+.pt-label { font-size: var(--fs-xs); font-weight: 800; }
 .pt-label code { margin-right: .35rem; font-family: inherit; background: none; padding: 0; color: inherit; font-size: 1em; }
-/* Inline-block, so a range that does not fit moves down whole rather than
-   breaking inside its formula. */
 .pt-range { display: inline-block; font-weight: 400; color: var(--text-muted); }
-/* The state, printed under the region's name. The color groups the rows and
-   this says what the group is — without it two rows sharing a wash read as a
-   palette that ran out rather than as two regions in the same condition. */
 .pt-state {
-  display: block; margin-top: .2rem; font-family: var(--ko);
+  display: block; margin-top: .2rem;
   font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .01em;
 }
-/* Four slots, handed out in the order the states first appear. They carry no
-   meaning of their own — the word beside them does — so they only have to stay
-   apart from each other and readable as small bold text on their own wash. */
-.pt-s1 { background: color-mix(in srgb, var(--green) 9%, transparent); }
-.pt-s2 { background: color-mix(in srgb, var(--amber) 11%, transparent); }
-.pt-s3 { background: color-mix(in srgb, var(--blue) 8%, transparent); }
-.pt-s4 { background: color-mix(in srgb, var(--violet) 9%, transparent); }
-.pt-s0 { background: var(--surface-2); }
-.pt-s1 .pt-label, .pt-s1 .pt-state { color: var(--green); }
-.pt-s2 .pt-label, .pt-s2 .pt-state { color: var(--amber); }
-.pt-s3 .pt-label, .pt-s3 .pt-state { color: var(--blue); }
-.pt-s4 .pt-label, .pt-s4 .pt-state { color: var(--violet); }
-.pt-s0 .pt-label { color: var(--text-muted); }
-.pt-s0 .pt-state { color: var(--text-muted); }
+.pt-s1 { --state: var(--green); --tint: 9%; }
+.pt-s2 { --state: var(--amber); --tint: 11%; }
+.pt-s3 { --state: var(--blue); --tint: 8%; }
+.pt-s4 { --state: var(--violet); --tint: 9%; }
+:is(.pt-s1, .pt-s2, .pt-s3, .pt-s4) { background: color-mix(in srgb, var(--state) var(--tint), transparent); }
+.pt-s0 { --state: var(--text-muted); background: var(--surface-2); }
+:is(.pt-label, .pt-state) { color: var(--state, inherit); }
 
 .fence-error {
   margin: 1rem 0; padding: .7rem .9rem; font-size: var(--fs-sm);
@@ -2284,18 +1554,7 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   border-radius: var(--radius);
 }
 
-
-/* ── Callouts ─────────────────────────────────────────────────────────── */
-.callout {
-  display: flex; gap: .7rem; align-items: flex-start;
-  margin: 1.2rem 0; padding: .85rem 1rem;
-  border-radius: var(--radius); font-size: var(--fs-sm);
-  background: var(--surface-2); border: 1px solid var(--border);
-}
-.callout code { font-size: .82em; }
-
-/* ── Memo: the slide panel ────────────────────────────────────────────── */
-
+/* Memo panel */
 .memo {
   position: fixed; top: 0; right: 0; z-index: var(--z-panel);
   width: min(420px, 100vw); height: 100dvh;
@@ -2308,16 +1567,11 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   display: flex; align-items: center; gap: .6rem;
   padding: 1rem 1.15rem; border-bottom: 1px solid var(--border);
 }
-.memo-head h3 { font-size: var(--fs-base); font-weight: 700; }
+.memo-head h3 { font-size: var(--fs-base); }
 .memo-status { font-size: var(--fs-2xs); color: var(--text-muted); margin-left: auto; }
-/* Every panel that covers the page closes from its own corner, not only from
-   Escape or a tap on the scrim — a touch screen has no Escape. */
 .memo-x {
-  flex: none; display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); padding: 0;
-  margin-right: -.4rem; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted); cursor: pointer;
-  transition: color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  flex: none; margin-right: -.4rem; transition: color var(--quick), background-color var(--quick);
 }
-.memo-x:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .memo-anchor {
   font-size: var(--fs-2xs); color: var(--text-muted);
   padding: .5rem 1.15rem 0;
@@ -2338,41 +1592,33 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   display: flex; flex-wrap: wrap; gap: .4rem;
   padding: .75rem 1.15rem 1.15rem; border-top: 1px solid var(--border);
 }
-/* The header's pill (`.src-group a`), at the panel's text size: a tinted
-   ground, no border, the accent's soft ground under the pointer. The one
-   primary action is the same pill filled with the accent. */
 .memo-actions button, .memo-actions a {
   display: inline-flex; align-items: center; height: var(--ctl-md); padding: 0 .95rem;
   font: inherit; font-size: var(--fs-2xs); font-weight: 600;
   border-radius: var(--radius-pill); cursor: pointer;
   border: 1px solid transparent; background: var(--surface-2);
   color: var(--text); text-decoration: none;
-  transition: color var(--dur-short) var(--ease-out),
-              background var(--dur-short) var(--ease-out);
+  transition: color var(--quick),
+              background var(--quick);
 }
 .memo-actions button:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .memo-actions .primary { background: var(--grad-fill); color: var(--on-accent); }
 .memo-actions .primary:hover {
   box-shadow: inset 0 0 0 99px color-mix(in oklab, var(--text) 12%, transparent); color: var(--on-accent);
 }
-/* 삭제 is red at rest, not only under a pointer a touch screen does not have,
-   and it stands apart at the far end; its undo window is the safety net. */
 .memo-actions .danger { background: none; color: var(--red); }
 .memo-actions .danger:hover { background: var(--wash-ten); color: var(--red); }
 .memo-actions .spacer { flex: 1; }
 
-/* 형광펜 in the panel: every mark on the page, in reading order, each a way
-   back to its passage. A quote runs two lines at most; the section it sits
-   in is the line under it. */
 .memo-hl { padding: .75rem 1.15rem 0; }
-.memo-hl h4 { font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted); margin: 0 0 .4rem; }
-.memo-hl-n { font-family: var(--num); color: var(--accent-ink); }
-.memo-hl ol { list-style: none; margin: 0; padding: 0; max-height: 34dvh; overflow-y: auto; }
+.memo-hl h4 { font-size: var(--fs-2xs); color: var(--text-muted); margin: 0 0 .4rem; }
+.memo-hl-n { color: var(--accent-ink); }
+.memo-hl ol { list-style: none; max-height: 34dvh; overflow-y: auto; }
 .memo-hl li { display: flex; align-items: flex-start; gap: .4rem; border-top: 1px solid var(--border-soft); }
 .memo-hl li:first-child { border-top: 0; }
 .memo-hl-go {
   flex: 1; min-width: 0; display: grid; gap: .15rem; padding: .5rem 0; text-align: left;
-  font: inherit; color: var(--text); background: none; border: 0; cursor: pointer;
+  color: var(--text);
 }
 .memo-hl-go:disabled { cursor: default; opacity: .6; }
 .memo-hl-q {
@@ -2382,8 +1628,8 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .memo-hl-go:not(:disabled):hover .memo-hl-q { color: var(--accent-ink); }
 .memo-hl-w { font-size: var(--fs-3xs); color: var(--text-muted); }
 .memo-hl-x {
-  flex: none; margin-top: .45rem; padding: .15rem .5rem; border: 0; border-radius: var(--radius-pill);
-  font: inherit; font-size: var(--fs-3xs); color: var(--text-muted); background: none; cursor: pointer;
+  flex: none; margin-top: .45rem; padding: .15rem .5rem; border-radius: var(--radius-pill);
+  font-size: var(--fs-3xs);
 }
 .memo-hl-x:hover { color: var(--red); background: var(--wash-ten); }
 
@@ -2394,22 +1640,17 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 }
 .scrim[data-open="1"] { opacity: 1; pointer-events: auto; }
 
-/* ── Responsive ───────────────────────────────────────────────────────── */
+/* Responsive */
 @media (max-width: 1024px) {
   .shell { grid-template-columns: 1fr; gap: 1.25rem; }
   .toc {
-    position: static; max-height: none; border-left: none; padding-left: 0;
+    position: static; max-height: none;
     border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--surface); padding: .85rem 1rem;
   }
 }
 
-/* ── The act strip, where the contents rail has no room ──────────────── */
-/* A tablet's width and below, and a wide screen with no pointer to reach the
-   rail with: the four acts as milestones on one line under the tab strip, and
-   the 목차 button that opens the whole contents from below (`paper.js`). With
-   a script the contents box goes, since the sheet carries it; without one the
-   box stays and the strip's links still jump. */
+/* Act strip */
 .actstrip { display: none; }
 @media (max-width: 1024px), (hover: none) {
   .actstrip {
@@ -2426,13 +1667,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   max-width: 1180px; margin: 0 auto; padding: 0 .35rem 0 .9rem;
   display: flex; align-items: stretch;
 }
-/* The milestones scroll; the 목차 button beside them does not. */
 .as-links {
   position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: stretch; gap: .1rem;
-  overflow-x: auto; scrollbar-width: none;
+  overflow-x: auto;
 }
-.as-links::-webkit-scrollbar { display: none; }
-/* The milestones joined by a line; the act being read has its dot filled. */
 .as-link {
   display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap;
   padding: .6rem .1rem; font-size: var(--fs-xs); font-weight: 500;
@@ -2456,7 +1694,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
 .as-toc[hidden] { display: none; }
 .as-toc:hover { color: var(--accent-ink); }
 
-/* The contents, from below. */
 .toc-sheet {
   position: fixed; inset: 0; z-index: var(--z-panel);
   background: var(--scrim); display: flex; align-items: flex-end;
@@ -2468,54 +1705,30 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   padding: 0 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 .toc-sheet-h {
-  /* Above the list's nodes and dots, which stack over their own line. */
   position: sticky; top: 0; z-index: 3; background: var(--surface);
   display: flex; align-items: center; justify-content: space-between;
   padding: .8rem 0 .6rem; font-weight: 700; font-size: var(--fs-sm);
 }
-.toc-sheet-x {
-  width: var(--ctl-md); height: var(--ctl-md); display: grid; place-items: center;
-  border: 0; background: none; color: var(--text-muted); cursor: pointer; border-radius: var(--radius-pill);
-}
-.toc-sheet-x:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .toc-sheet .toc {
   position: static; max-height: none; overflow: visible;
   border: 0; padding: 0; background: none;
 }
 .toc-sheet .toc-title { display: none; }
 
-/* Three cards need more width than two, and a triple that reflows to 2 + 1
-   breaks the parallel the component exists to show — so it goes straight from
-   three tracks to one. */
 @media (max-width: 900px) {
   .split:has(.sp-card:nth-child(3)) { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   :root { --head-gap: 1.125rem; }
-  body { font-size: 14.5px; }
   .shell { padding: 1.25rem .9rem 5rem; }
   .paper-head { padding-inline: .9rem; }
   .paper-head-inner { padding: 1.2rem 1.1rem; }
   .ph-line { margin-bottom: .5rem; }
-  /* A phone is not wide enough for the name, four destinations and the
-     pill on one line. What goes is the four destinations: they move into the
-     card the pill's ☰ opens, and the name stays on the row — the mark beside
-     it is a picture of the site, not its name, and nothing else on a phone
-     screen says which site this is.
-
-     None of that exists without a script, so an unscripted phone keeps the row
-     of links it always had and gives up the name instead — the only part of
-     the row it can lose and still be navigable. */
   .nav-inner { gap: .5rem; padding: 0 .9rem; }
   html:not(.js) .nav-word { display: none; }
   html.js .nav-links, html.js .nav-rule { display: none; }
   .nav-links a { padding: 0 .35rem; }
 
-  /* The R5 components are all two- or three-track grids sized for a reading
-     column. A phone is one column wide, so at this width each of them stacks
-     rather than wrapping Korean text every second word — a 마이크로 컬럼 that
-     breaks a heading one syllable per line is not a comparison the reader can
-     hold side by side. */
   .split, .split:has(.sp-card:nth-child(3)) { grid-template-columns: 1fr; }
   .pt-row { grid-template-columns: 1fr; gap: .25rem; }
   .sc-row { grid-template-columns: 1fr 3.6rem; row-gap: .2rem; }
@@ -2525,11 +1738,6 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .sym-row { grid-template-columns: 1fr; gap: .1rem; }
 }
 
-/* Under 360px an unscripted row is down to its labels and its glyphs, and
-   there is nothing left in it to drop that is not one of the three places this
-   site goes or one of the things it can do — so the last of the width comes
-   out of the spaces between them. A scripted row is four items wide at any of
-   these widths and needs none of it. */
 @media (max-width: 360px) {
   .nav-inner { padding: 0 .7rem; }
   html:not(.js) .nav-inner { gap: .3rem; }
@@ -2543,22 +1751,10 @@ details.fold[open] > summary::before { transform: rotate(45deg); }
   .shell { grid-template-columns: 1fr; }
 }
 
-/* ── Two surfaces: the tab strip ─────────────────────────────────────── */
-/* The strip sits inside the paper header's own width so the tabs line up with
-   the title above them, but the panels below use their own — the article keeps
-   its reading column while the glance runs wide. */
-/* The strip stays under the nav as the page scrolls: the surface switch and
-   the paper's controls are one reach away from anywhere in a 40-screen body.
-   It is one fixed height, `--tabs-h`, which everything that sticks or scrolls
-   to a heading below it adds to the nav's.
-   The strip stands on the page's own ground and its rule runs the column's
-   width, so the header card above and the cards below frame it rather than
-   a band of its own. */
+/* Tab strip */
 html:has(.tabs-wrap) { --tabs-h: 3.3rem; }
 .tabs-wrap {
   position: sticky; top: var(--nav-h); z-index: calc(var(--z-raised) + 1);
-  /* The strip has no frame, so its first ink is a label — a tab's top
-     padding below the strip's edge — and the strip starts that much early. */
   --ink-top: .7rem;
   margin-top: calc(var(--head-gap) - var(--ink-top)); background: var(--bg);
 }
@@ -2567,20 +1763,13 @@ html:has(.tabs-wrap) { --tabs-h: 3.3rem; }
   display: flex; align-items: center; gap: .6rem;
   background: linear-gradient(var(--border), var(--border)) bottom / 100% 1px no-repeat content-box;
 }
-.tab-list { display: flex; gap: .1rem; align-self: stretch; }
+.tab-list { position: relative; display: flex; gap: .1rem; align-self: stretch; }
 .tab-tools { margin-left: auto; display: flex; align-items: center; gap: .45rem; min-width: 0; }
 .tab {
-  appearance: none; border: 0; background: none; font: inherit; cursor: pointer;
-  padding: .65rem .95rem .7rem; color: var(--text-muted); font-weight: 500;
-  border-bottom: 2px solid transparent;
-  display: flex; align-items: baseline; gap: .45rem;
-  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+  appearance: none; white-space: nowrap; padding: .65rem .95rem .7rem; font-weight: 500;
+  border-bottom: 2px solid transparent; display: flex; align-items: baseline; gap: .45rem;
+  transition: color var(--quick), border-color var(--quick);
 }
-/* A tab label never breaks across two lines: a two-line target reads as two
-   controls and halves the tap area of each. With three tabs and the tools the
-   strip is what gives instead — the links' words leave first, since each keeps
-   its mark. */
-.tab { white-space: nowrap; }
 @media (max-width: 560px) {
   html:has(.tabs-wrap) { --tabs-h: 3.1rem; }
   .tabs-wrap { --ink-top: .75rem; }
@@ -2589,33 +1778,17 @@ html:has(.tabs-wrap) { --tabs-h: 3.3rem; }
   .tab-tools { gap: .3rem; }
   .tab-tools .src-group span { display: none; }
   .tab-tools .src-group, .tab-tools .paper-acts { gap: 3px; }
-  .tab-tools .src-group a { width: var(--ctl-md); height: var(--ctl-md); padding: 0; }
+  .tab-tools .src-group a { width: var(--ctl-md); padding: 0; }
   .src-group + .paper-acts::before { margin: 0 .2rem 0 .15rem; }
 }
 .tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { color: var(--accent-ink); border-bottom-color: var(--accent-ink); }
-/* With a script the strip has one mark that slides from the tab left to the
-   tab chosen (`paper.js` sets its transform), so a switch says which way the
-   reader turned; the selected tab's own border is the mark without one. A 1px
-   bar scaled to the tab's width, so the slide moves only a transform. */
-.tab-list { position: relative; }
 .tab-list.has-ink .tab[aria-selected="true"] { border-bottom-color: transparent; }
 .tab-ink {
   position: absolute; left: 0; bottom: 0; width: 1px; height: 3px;
   background: var(--strip); transform-origin: 0 0; pointer-events: none;
   transition: transform var(--dur-mid) var(--ease-out);
 }
-/* The panels change under a nav and strip that stay where they are: while a
-   switch runs (`html.is-turning`, set by `paper.js`) each is a layer of its
-   own in the browser's view transition, shown live, so the mark slides inside
-   the strip rather than fading between two places. The header is such a layer
-   when both sides show it in one place. A strip that docks or undocks because
-   the new side sits at another scroll goes straight to its new place: gliding
-   there would draw it across the header it is leaving.
-   The old side leaves at once and the new one rises from the page's own
-   ground. A cross-fade lays two columns of text over each other, and with
-   the old side leaving faster than the new one arrives the page dims between
-   them; one fade from the ground does neither. */
 html.is-turning .site-nav { view-transition-name: probe-nav; }
 html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
 ::view-transition { background: var(--bg); }
@@ -2625,37 +1798,25 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
 ::view-transition-old(*) { display: none; }
 ::view-transition-new(probe-nav), ::view-transition-new(probe-tabs),
 ::view-transition-new(probe-head) { animation: none; }
-::view-transition-new(root) { animation: vt-in var(--dur-short) var(--ease-out) both; }
+::view-transition-new(root) { animation: vt-in var(--quick) both; }
 @keyframes vt-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
-/* 비교 and 계보 carry their count in the tab, because the number is the whole
-   reason to look. Small grey figures after the word, as 서재's tabs print
-   theirs: a count is always there, so it is no badge. */
 .tab .cnt { font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .tab[aria-selected="true"] .cnt { color: var(--accent-ink); }
 .panel.wide { max-width: 1240px; margin: 0 auto; padding: 1.75rem 1.25rem 5rem; }
 
-/* ── 비교 — the comparisons holding this paper ─────────────────────────── */
-/* Narrower than the panel it sits in: 요약 fills the width because its act
-   cards are a grid, and a column of one-line questions read at 1240px is a
-   line the eye loses the start of on its way back. */
+/* 비교 */
 .incmp { max-width: 900px; }
 .incmp-lead {
   font-size: var(--fs-sm); line-height: 1.75; color: var(--text-muted);
   padding-bottom: 1rem; margin-bottom: 1.2rem;
   border-bottom: 1px solid var(--border);
 }
-.incmp-lead strong { color: var(--text); font-weight: 700; }
+.incmp-lead strong { color: var(--text); }
 .incmp-list { display: grid; gap: .7rem; }
-.incmp-item {
-  display: grid; gap: .3rem; padding: 1rem 1.1rem;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); text-decoration: none; color: inherit;
-  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
-}
-.incmp-item:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--border)); background-color: var(--surface-2); }
+.incmp-item { display: grid; gap: .3rem; padding: 1rem 1.1rem; }
 .incmp-when {
   font-family: var(--mono); font-size: var(--fs-3xs); color: var(--text-muted);
   letter-spacing: .04em;
@@ -2665,25 +1826,13 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
   text-wrap: balance;
 }
 .incmp-item:hover .incmp-t { color: var(--accent-ink); }
-/* A comparison with no `stances:` to draw prints its ids instead — the ids
-   rather than the titles, since three titles do not fit on a line and three
-   ids always do. */
 .cmp-item-ids { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .2rem; }
 .cmp-item-id {
   font-family: var(--mono); font-size: var(--fs-3xs); color: var(--text-muted);
   background: var(--surface-2); border-radius: var(--radius-xs);
   padding: .1rem .35rem; font-variant-numeric: tabular-nums;
 }
-/* ── The fork ──────────────────────────────────────────────────────────────
-   A comparison as the paper page's 비교 panel lists it.
-   `stances:` are the branches, `common:` the trunk, in `compares:` order,
-   which is the order the comparison's own matrix columns run in.
-
-   Every branch is drawn identically. Colouring one per pillar separates cards
-   that already sit apart and says nothing inside the card, where the reader is
-   choosing between two or three answers to one question — so the only mark
-   that varies is `.is-self`, which answers a different question: which of
-   these is the paper I am on. */
+/* The fork */
 .fork {
   display: flex; align-items: center; gap: .55rem;
   margin-top: .45rem; padding-top: .55rem; border-top: 1px dashed var(--border);
@@ -2692,54 +1841,26 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
   flex: 0 0 auto; width: 17rem; text-align: right;
   display: flex; align-items: center; justify-content: flex-end; gap: .5rem;
   font-size: var(--fs-2xs); line-height: 1.35; color: var(--text-muted);
-  /* `balance` evens the two lines a `common:` at the contract's ceiling
-     still needs, rather than leaving one word under a full line. The width
-     is what most of them fit on one line in, which `balance` cannot produce
-     on its own. */
   text-wrap: balance;
 }
-/* The one word that names what the trunk is. It takes the accent rather than a
-   step of the neutral ramp because it is a marker, not content: on the ink
-   scale it would either read as the sentence's first word (at `--text-muted`,
-   the trunk's own colour) or outrank the stances it introduces (at `--text`).
-   Off that scale, it reads as a label and the eye skips it once learned.
-   It does not collide with `.is-self`, the other accented thing here: that
-   marks a branch and moves from card to card, while this sits in the trunk on
-   every card as the same fixed word.
-   No `--mono` and no `text-transform`: neither reaches Hangul, and a
-   declaration that does nothing is one a reader has to disprove. */
 .fork-l {
   flex: 0 0 auto; font-size: var(--fs-2xs); font-weight: 700;
   color: var(--accent-ink); white-space: nowrap;
 }
-/* `currentColor` on the path, so the bracket is one declaration here rather
-   than a stroke repeated in every generated <svg>. */
-.fork-br { flex: 0 0 auto; color: var(--accent-line); display: block; }
-/* One grid for every branch, not a row each: the alias column is as wide as
-   the widest name, so the ids and the stances line up down the card. */
+.fork-br { flex: 0 0 auto; color: var(--accent-line); }
 .fork-branches {
   flex: 1 1 auto; min-width: 0;
   display: grid; grid-template-columns: max-content max-content minmax(0, 1fr);
   grid-auto-rows: 22px; align-items: center; column-gap: .55rem;
 }
-.fork-n { font-size: var(--fs-2xs); font-weight: 700; color: var(--text); }
+.fork-n { font-size: var(--fs-2xs); font-weight: 700; }
 .fork-n.is-self { color: var(--accent-ink); }
 .fork-id {
   font-family: var(--mono); font-size: var(--fs-3xs); color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
-/* The stance is what the fork exists to show, so it takes the body ink and
-   separates from the alias beside it by weight rather than colour. Left muted,
-   it reads at the same level as the arXiv id next to it — reference weight for
-   the payload — and `--text-muted` ends up carrying four roles on one card. */
-.fork-s {
-  font-size: var(--fs-2xs); color: var(--text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
+.fork-s { font-size: var(--fs-2xs); }
 @media (max-width: 720px) {
-  /* The bracket is the one part that cannot fold: it is drawn to a row height
-     the stacked layout no longer has. An indent under the trunk says the
-     same thing. */
   .fork { flex-direction: column; align-items: stretch; gap: .4rem; }
   .fork-trunk { width: auto; text-align: left; justify-content: flex-start; }
   .fork-br { display: none; }
@@ -2747,22 +1868,13 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
     grid-template-columns: max-content minmax(0, 1fr); grid-auto-rows: auto;
     row-gap: .15rem; padding-left: .8rem;
   }
-  /* Room is the scarce thing here, not lines: a stance wraps rather than being
-     clipped, and the id steps aside for it. */
   .fork-s { white-space: normal; overflow: visible; }
   .fork-id { display: none; }
 }
 
-/* ── 요약 ─────────────────────────────────────────────────────────────── */
-/* Each card is named by its head — a short noun underlined in the sweep — and
-   the poster rises from the card's top edge as a glow: its two side masses and
-   its ribbon across the top, faded into the card by the time the first line is
-   read. */
-.g-hub, .g-narr { --g-ink: var(--accent-ink); }
-/* `--rise` is the ground the glow fades into, so a card that changes
-   ground on hover moves it with the rest. */
+/* 요약 */
 .g-hub, .g-narr, .cmp-card {
-  --rise: var(--card-bg);
+  --rise: var(--surface);
   background-image:
     linear-gradient(180deg, transparent 0, var(--rise) 7.5rem),
     radial-gradient(ellipse 55% 160% at 0% 0%, color-mix(in oklab, var(--m1) 34%, transparent), transparent 70%),
@@ -2771,56 +1883,39 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
 }
 .g-head { display: flex; }
 .g-head b {
-  font-size: var(--fs-sm); font-weight: 700; color: var(--g-ink); padding-bottom: .2rem;
+  font-size: var(--fs-sm); color: var(--accent-ink); padding-bottom: .2rem;
   background: var(--grad) left bottom / 100% 2px no-repeat;
 }
 .g-hub > .g-head { grid-column: 1 / -1; margin-bottom: -.6rem; }
 
-.g-hub {
-  background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 1.15rem 1.35rem; margin-bottom: 1.2rem;
-  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
-  gap: 1.4rem; align-items: start;
+.g-hub, .g-narr {
+  display: grid; align-items: start; padding: 1.15rem 1.35rem; margin-bottom: 1.2rem; box-shadow: var(--shadow);
 }
-/* The claim is the card's subject and the figure its witness: the claim takes
-   the wider track and stands right under its head, and the figure sits beside
-   it at a size that cannot push the claim down. A figure too fine to read at
-   that size opens whole from itself (`glance._figure`). */
+.g-hub {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
+  gap: 1.4rem;
+}
 .gh-text, .gh-fig { min-width: 0; }
 .gh-fig a { display: block; cursor: zoom-in; color: inherit; text-decoration: none; }
 .gh-fig a:hover .fig img { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 @media (max-width: 820px) { .g-hub { grid-template-columns: 1fr; } }
-/* A hub with no figure is one column: an empty figure track wraps the line at
-   half the card. The line then takes the tagline's measure and the facts
-   spread into one row, so the width goes to numbers rather than to length. */
 .g-hub:not(:has(.gh-fig)) { grid-template-columns: minmax(0, 1fr); }
 .g-hub:not(:has(.gh-fig)) .gh-line { max-width: 80ch; text-wrap: balance; }
 .g-hub:not(:has(.gh-fig)) .gh-facts { gap: 1.4rem 2.6rem; }
-.gh-thesis { font-size: var(--fs-2xl); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; margin: .3rem 0 .5rem; text-wrap: balance; }
+.gh-thesis { font-size: var(--fs-2xl); line-height: 1.3; margin: .3rem 0 .5rem; text-wrap: balance; }
 .gh-line { font-size: var(--fs-sm); color: var(--text-muted); }
 .gh-facts { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: .9rem; }
-.gh-k { font-family: var(--num); font-size: var(--fs-2xs); color: var(--text-muted); display: block; }
-.gh-v { font-family: var(--num); font-variant-numeric: tabular-nums; font-size: var(--fs-md); font-weight: 700; color: var(--accent-ink); }
+.gh-k { font-size: var(--fs-2xs); color: var(--text-muted); display: block; }
+.gh-v { font-variant-numeric: tabular-nums; font-size: var(--fs-md); font-weight: 700; color: var(--accent-ink); }
 .gh-fig .fig { margin: 0; }
 
-/* The narrative and its rail are one card: the rail answers the questions the
-   prose raises, so the column beside the text is information rather than the
-   empty half of a wide measure. */
 .g-narr {
-  background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  box-shadow: var(--shadow); padding: 1.15rem 1.35rem; margin-bottom: 1.2rem;
-  display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.8rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.8rem;
 }
 .g-narr-h { grid-column: 1 / -1; }
 .g-narr-body p { margin: 0 0 .78rem; }
 .g-narr-body p:last-child { margin-bottom: 0; }
 .g-narr-body strong { color: var(--accent-ink); }
-/* The four moves. Each move's name stands in the margin beside it and rides
-   down with the move while it is read, in the act colour the 상세 tab gives
-   the same stage; 한계 is grey, the paper speaking against itself. A
-   stanza's first sentence carries the weight, so a reader skimming the
-   marked sentences gets the story. On a phone the name sits above its move. */
 .gn-move { --gn-c: var(--text-muted); display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); gap: 0 .9rem; }
 .gn-move + .gn-move { margin-top: 1.15rem; }
 .gn-move[data-move="1"] { --gn-c: var(--act1); }
@@ -2833,20 +1928,11 @@ html.is-turning .tabs-wrap { view-transition-name: probe-tabs; }
   font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .04em; color: var(--gn-c);
 }
 .gn-mark::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--gn-c); flex: none; }
-/* The lead is marked, not thickened: the reading face ships one weight, and
-   a bold the browser smears out of it fills the counters of every syllable
-   it touches. A band of the accent under the lower part of the line, broken
-   with the line, marks the sentence at the face's own weight. */
 .gn-lead, mark.hl-m {
   padding: 0 .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   background: linear-gradient(transparent 58%, color-mix(in oklab, var(--accent) 22%, transparent) 58%);
 }
-/* The reader's own 형광펜 (`highlight.js`) on a 상세 is the lead's band: one
-   mark on the site, one look. `<mark>`'s yellow and black are the
-   browser's, not this page's. */
 mark.hl-m { color: inherit; cursor: pointer; }
-/* A mark across a bold run or a link is several segments; the lead's side
-   padding goes on the passage's two ends only, or each seam opens a gap. */
 mark.hl-m:not(.hl-s) { padding-left: 0; }
 mark.hl-m:not(.hl-e) { padding-right: 0; }
 .hl-tool {
@@ -2866,29 +1952,22 @@ mark.hl-m:not(.hl-e) { padding-right: 0; }
   .g-narr { grid-template-columns: 1fr; }
   .g-rail { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 1rem; }
 }
-.gr-k { font-family: var(--num); font-size: var(--fs-2xs); color: var(--text-muted); }
+.gr-k { font-size: var(--fs-2xs); color: var(--text-muted); }
 .gr-v { font-size: var(--fs-xs); line-height: 1.55; }
-.gr-v strong, .gr-v b { font-family: var(--num); color: var(--accent-ink); }
+.gr-v strong, .gr-v b { color: var(--accent-ink); }
 .gr-n { font-size: var(--fs-2xs); color: var(--text-muted); line-height: 1.5; }
 
-
-/* ── ⌘K palette ───────────────────────────────────────────────────────── */
-/* The whole dialog is `palette.js`'s markup: an unscripted page has none of
-   it, so nothing here needs a `html.js` guard. What opens it is the nav pill's
-   magnifier (`.isl-q`), which leaves an unscripted page with the rest of the
-   pill. */
+/* ⌘K palette */
 
 .cmdk { position: fixed; inset: 0; z-index: var(--z-cmdk); }
 .cmdk-scrim {
   position: absolute; inset: 0;
   background: var(--scrim);
-  animation: cmdk-in var(--dur-short) var(--ease-out);
+  animation: cmdk-in var(--quick);
 }
 .cmdk-box {
   position: relative; z-index: 1;
   width: min(44rem, calc(100vw - 1.6rem));
-  /* Held above centre: a dialog that grows downward from a fixed top edge does
-     not move under the reader as results arrive. */
   margin: min(12vh, 6rem) auto 0;
   background: var(--surface);
   border-radius: var(--radius); box-shadow: var(--shadow-overlay);
@@ -2916,7 +1995,6 @@ mark.hl-m:not(.hl-e) { padding-right: 0; }
   font-family: var(--mono); font-size: var(--fs-3xs); padding: .18rem .4rem;
   cursor: pointer;
 }
-.cmdk-esc:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .cmdk-esc .x { display: none; }
 
 .cmdk-list { list-style: none; overflow-y: auto; overscroll-behavior: contain; padding: .35rem; }
@@ -2926,20 +2004,12 @@ mark.hl-m:not(.hl-e) { padding-right: 0; }
   padding: .45rem .55rem; border-radius: var(--radius-sm);
   text-decoration: none; color: inherit; cursor: pointer;
 }
-/* Each of the three names its own column. Auto-placement would put whichever
-   parts a row happens to have into the first tracks instead — a paper with
-   neither a star nor a 읽음 mark would take the title's `1fr` for its marks and
-   leave the id nothing, which is a title that fits and an id off the edge. */
+/* Explicit columns: auto-placement would shift the title into another track when a row has no marks. */
 .cmdk-marks { grid-column: 1; }
 .cmdk-main  { grid-column: 2; }
 .cmdk-meta  { grid-column: 3; }
-/* One highlight, and the keyboard owns it: the pointer sets `aria-selected` as
-   it moves rather than painting a second hover state, so there is never a row
-   that looks picked and a different row that Enter would open. */
 .cmdk-row[aria-selected="true"] { background: var(--surface-3); }
 .cmdk-marks { display: flex; align-items: center; gap: .25rem; }
-/* A result row's 즐겨찾기 mark is a statement, not a control — nothing here
-   toggles it — so the star arrives already filled. */
 .cmdk-star { color: var(--accent-ink); display: inline-flex; }
 .cmdk-star .ico { width: 12px; height: 12px; fill: currentColor; }
 .cmdk-read {
@@ -2948,30 +2018,16 @@ mark.hl-m:not(.hl-e) { padding-right: 0; }
   padding: 0 .3rem; line-height: 1.5;
 }
 .cmdk-main { min-width: 0; display: grid; gap: .1rem; }
-.cmdk-title {
-  font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; color: var(--text);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.cmdk-line {
-  font-size: var(--fs-2xs); color: var(--text-muted); line-height: 1.4;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-/* Which track a row belongs to, in the column a narrow screen keeps. Amber
-   rather than the 읽음 green: it is not a mark the reader put there, it is what
-   the row is. */
+.cmdk-title { font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
+.cmdk-line { font-size: var(--fs-2xs); color: var(--text-muted); line-height: 1.4; }
 .cmdk-kind {
   font-size: var(--fs-2xs); font-weight: 700; color: var(--accent-ink);
   border: 1px solid var(--accent-line); border-radius: var(--radius-pill);
   padding: 0 .3rem; line-height: 1.5; white-space: nowrap;
 }
 .cmdk-meta { display: flex; align-items: center; gap: .3rem; }
-/* A paper prints its own id and never reaches the cap; a comparison prints the
-   two or three it holds, and the cap is what stops that list from taking the
-   title's room — this column is `auto`, so anything it asks for the title
-   gives up. */
 .cmdk-id {
-  font-family: var(--mono); font-size: var(--fs-3xs); color: var(--text-muted);
-  max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--mono); font-size: var(--fs-3xs); color: var(--text-muted); max-width: 12rem;
 }
 .cmdk-none { padding: 1.1rem .8rem; font-size: var(--fs-xs); color: var(--text-muted); text-align: center; }
 
@@ -2981,44 +2037,27 @@ mark.hl-m:not(.hl-e) { padding-right: 0; }
   background: var(--surface-2);
   font-size: var(--fs-2xs); color: var(--text-muted);
 }
-.cmdk-keys { margin-left: auto; font-family: var(--num); }
-/* The page behind must not scroll under an open dialog — a wheel over the
-   scrim would otherwise take the reader somewhere they cannot see. */
+.cmdk-keys { margin-left: auto; }
 html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 
-/* A device driven by a thumb has no key to name and no pointer to hover a
-   tooltip with, so the dialog's own shortcuts go and the hit areas grow
-   instead. */
 @media (hover: none) and (pointer: coarse) {
   .isl-q, .isl-b, .cmdk-esc { position: relative; }
   .cmdk-esc::after { content: ""; position: absolute; inset: -7px; }
-  /* The pill's two glyphs grow up and down only: sideways they would reach
-     into each other across the hairline. */
   .isl-q::after, .isl-b::after { content: ""; position: absolute; inset: -7px 0; }
   .cmdk-esc .k { display: none; }
   .cmdk-esc .x { display: inline-flex; }
   .cmdk-keys { display: none; }
-  /* Nothing here is reached by a key, so the row is sized to be reached by a
-     finger instead. */
   .cmdk-row { padding: .6rem .55rem; }
 }
 @media (max-width: 560px) {
   .cmdk-box { margin-top: 3.5rem; max-height: calc(var(--vh-live) - 5rem); }
-  /* Two columns, not three: the id and the chips together are wider than the
-     title gets to be, and the title is what the reader is reading. */
   .cmdk-meta { display: none; }
   .cmdk-keys { display: none; }
 }
 
-/* A theme or colour change repaints every token at once, and a control whose
-   hover transition happens to name `background` would fade there a beat after
-   the page — a light pill left on a dark ground. `theme.js` holds this class
-   for the frame the change lands in. */
 .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
 
-/* Everything above moves; this is where all of it stops. */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
@@ -3027,38 +2066,12 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
   }
 }
 
-/* ── Reading size ─────────────────────────────────────────────────────── */
-/* A desktop reads at 17px with open leading; a phone, held closer, at 15.5px
-   with tighter leading so a paragraph is not a column of three words. */
+/* Reading size */
 @media (max-width: 720px) { body { font-size: 15.5px; line-height: 1.7; } }
 
-/* Every page title and list title in the display face at one weight. */
 .paper-title, .article h2.h-sec, .gh-thesis,
-.row-title, .cmp-card-t, .rel-title { font-family: var(--t-display); font-weight: 700; letter-spacing: -.015em; }
+.row-title, .cmp-card-t, .rel-title { font-weight: 700; letter-spacing: -.015em; }
 
-/* ── Reader colour ────────────────────────────────────────────────────── */
-/* The palettes a reader picks from the nav's 색 테마 row (`theme.js`), past
-   상아, which is `:root` and its dark block. Each restates every ground,
-   ink, accent, gradient and poster token those two blocks name and nothing
-   else, so no palette can reach a surface another misses; the light half is
-   guarded off the dark theme so it never outranks the dark block, and the
-   poster's printed colours, the same in either theme, sit in an unguarded
-   block of their own ahead of the pair. 상아, the default, is the quiet
-   one: sand and taupe over ivory with a charcoal corner, and by dark a warm
-   charcoal under an ivory ink — the least saturated of the four, so it
-   reads late and steps back from the papers. 빙하 lays cyan and blue over
-   an ice paper, and by dark a deep indigo lit cyan; 숲빛 lays moss and
-   amber over a cream paper, and by dark a deep forest with a cream ink and
-   an amber accent; 노을 runs coral into terracotta over a peach paper, and
-   by dark a plum night lit coral. Each
-   swatch on the card is drawn from its palette's reference poster, the same
-   in either theme, so a palette is recognised by the poster it came from. */
-/* ── A calendar's wire binding ────────────────────────────────────────── */
-/* The run calendar's and the first screen's month pads': each loop comes over
-   the sheet's top edge from its hole (`components.wire`). The sheet is
-   positioned and its own stacking context, so a hole lies on its ground and
-   under its loop. In dark the hole is the page's own night, so the bright
-   wire ends in it. */
 .wire { position: absolute; left: 1.4rem; right: 1.4rem; top: -.8rem; display: flex; justify-content: space-between; pointer-events: none; }
 .wire i { position: relative; width: 6px; height: 1.6rem; border-radius: 3px; background: var(--wire); box-shadow: var(--shadow); }
 .wire i::before {
@@ -3067,28 +2080,25 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 }
 :root[data-theme="dark"] .wire i::before { background: var(--bg); box-shadow: 0 0 0 1px var(--border); }
 
-/* 빙하 */
+/* Reader colour palettes */
+/* A dark block must restate every token its palette's first block sets, save the four ramp stops and `--strip`. */
 :root[data-accent="glacier"] {
   --r1: #E6FBFF; --r2: #7EE6FF; --r3: #2861FF; --r4: #C9A6FF;
   --strip: linear-gradient(90deg, var(--r2), var(--r3) 55%, var(--r4));
-  --hull1: var(--r2); --hull2: var(--r3); --hull3: var(--r4);
-}
-:root[data-accent="glacier"]:not([data-theme="dark"]) {
   --hue: 262;
   --bg: #F7F8FB; --surface: #FEFEFF; --surface-2: #F1F2F7; --surface-3: #E9EBF0;
   --border: #C7CAD5; --border-soft: #D6D8E1;
   --text: #0B0D2C; --text-muted: #444967; --control-quiet: #80859F;
-  --accent: #2861FF; --accent-ink: #1433A7; --on-accent: #FFFFFF; --accent-soft: #EEF2FE;
+  --accent: #2861FF; --accent-ink: #1433A7; --accent-soft: #EEF2FE;
   --g1: #1689B0; --g2: #2861FF; --g3: #8656E8;
   --f1: #0B6A8A; --f2: #1F50E0; --f3: #6A3CCF;
   --m1: #7EE6FF; --m2: #9FBEFE; --m4: #F4FEFF;
   --pp-base: linear-gradient(120deg, #F2FDFF 0%, #D6F5FF 38%, #C9D6FF 72%, #DCCBFF 100%);
   --pp-a: rgb(126 230 255 / .75); --pp-b: #2861FF; --pp-c: rgb(201 166 255 / .55); --pp-d: rgb(255 255 255 / .85);
   --pp-ink: #1E1946; --pp-muted: #3F3A6B;
-  --code-bg: #F2F3F6; --code-bar: #EAECF1; --code-rule: #C7CAD5; --code-ink: #424763;
+  --code-bg: #F2F3F6; --code-bar: #EAECF1; --code-ink: #424763;
 }
 :root[data-accent="glacier"][data-theme="dark"] {
-  --hue: 262;
   --bg: #10132A; --surface: #232843; --surface-2: #2B304E; --surface-3: #333959;
   --border: #585F87; --border-soft: #444B6E;
   --text: #EEF3FF; --text-muted: #AEB5D2; --control-quiet: #777F9F;
@@ -3101,28 +2111,24 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
   --pp-ink: #F2F6FF; --pp-muted: #C3CDF0;
   --code-bg: #1B2039; --code-bar: #232944; --code-rule: #434A70; --code-ink: #BCC2DB;
 }
-/* 숲빛 */
 :root[data-accent="forest"] {
   --r1: #0B2D1B; --r2: #4E7A4A; --r3: #D9A652; --r4: #EEF1D6;
   --strip: linear-gradient(90deg, var(--r1), var(--r2) 40%, var(--r3) 80%, var(--r4));
   --hull1: var(--r1); --hull2: var(--r2); --hull3: var(--r3);
-}
-:root[data-accent="forest"]:not([data-theme="dark"]) {
   --hue: 140;
   --bg: #F8F9F4; --surface: #FFFFFE; --surface-2: #F3F3ED; --surface-3: #EAECE4;
   --border: #C8CBBB; --border-soft: #D7D9CC;
   --text: #031409; --text-muted: #424E3E; --control-quiet: #838B79;
-  --accent: #2E6A3A; --accent-ink: #1B4826; --on-accent: #FFFFFF; --accent-soft: #EDF3E5;
+  --accent: #2E6A3A; --accent-ink: #1B4826; --accent-soft: #EDF3E5;
   --g1: #245A34; --g2: #4E7A4A; --g3: #A86E14;
   --f1: #0B2D1B; --f2: #3A6638; --f3: #8A5810;
   --m1: #9BCA96; --m2: #E9B562; --m4: #F4F6E0;
   --pp-base: linear-gradient(150deg, #1C4529 0%, #0F3320 50%, #0B2D1B 100%);
   --pp-a: rgb(78 122 74 / .55); --pp-b: #D9A652; --pp-c: rgb(30 74 45 / .6); --pp-d: rgb(190 210 140 / .55);
   --pp-ink: #EEF1D6; --pp-muted: #C9D1B0;
-  --code-bg: #F2F3EC; --code-bar: #EAEBE3; --code-rule: #C8CBBB; --code-ink: #3F4A3A;
+  --code-bg: #F2F3EC; --code-bar: #EAEBE3; --code-ink: #3F4A3A;
 }
 :root[data-accent="forest"][data-theme="dark"] {
-  --hue: 140;
   --bg: #0C1D14; --surface: #1C3125; --surface-2: #233A2D; --surface-3: #2A4335;
   --border: #4D6B57; --border-soft: #3B5545;
   --text: #F2F5DA; --text-muted: #B3BCA0; --control-quiet: #7B8872;
@@ -3130,33 +2136,24 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
   --g1: #7FB274; --g2: #B9B45C; --g3: #E5AE5A;
   --f1: #9CCB8C; --f2: #CFC271; --f3: #E8B462;
   --m1: #255022; --m2: #604103; --m4: #8B9C53;
-  --pp-base: linear-gradient(150deg, #1C4529 0%, #0F3320 50%, #0B2D1B 100%);
-  --pp-a: rgb(78 122 74 / .55); --pp-b: #D9A652; --pp-c: rgb(30 74 45 / .6); --pp-d: rgb(190 210 140 / .55);
-  --pp-ink: #EEF1D6; --pp-muted: #C9D1B0;
   --code-bg: #12251A; --code-bar: #1A2F22; --code-rule: #3B5845; --code-ink: #BAC3A9;
 }
-/* 노을 */
 :root[data-accent="terracotta"] {
   --r1: #FFE6D9; --r2: #FF8A6B; --r3: #C85A49; --r4: #5B2E56;
-  --strip: linear-gradient(90deg, var(--r2), var(--r3) 50%, var(--r4));
-  --hull1: var(--r2); --hull2: var(--r3); --hull3: var(--r4);
-}
-:root[data-accent="terracotta"]:not([data-theme="dark"]) {
   --hue: 20;
   --bg: #FBF8F6; --surface: #FFFEFE; --surface-2: #F4F0ED; --surface-3: #EDE6E3;
   --border: #D1C5C0; --border-soft: #DED4D0;
   --text: #1C0D1A; --text-muted: #563E4E; --control-quiet: #937E8A;
-  --accent: #C85A49; --accent-ink: #772434; --on-accent: #FFFFFF; --accent-soft: #FCEDE7;
+  --accent: #C85A49; --accent-ink: #772434; --accent-soft: #FCEDE7;
   --g1: #D9583A; --g2: #B5473E; --g3: #6E3268;
   --f1: #B23E26; --f2: #963436; --f3: #5B2E56;
   --m1: #FF9D83; --m2: #FF9C8A; --m4: #FFEDE4;
   --pp-base: linear-gradient(120deg, #FFEFE7 0%, #FFD3C2 40%, #FFB29A 75%, #F09A84 100%);
   --pp-a: rgb(255 230 217 / .9); --pp-b: #5B2E56; --pp-c: rgb(255 138 107 / .45); --pp-d: rgb(255 240 232 / .8);
   --pp-ink: #2E1129; --pp-muted: #55304C;
-  --code-bg: #F4EFEC; --code-bar: #ECE6E3; --code-rule: #D1C5C0; --code-ink: #523B4A;
+  --code-bg: #F4EFEC; --code-bar: #ECE6E3; --code-ink: #523B4A;
 }
 :root[data-accent="terracotta"][data-theme="dark"] {
-  --hue: 20;
   --bg: #1B1120; --surface: #312536; --surface-2: #3B2D41; --surface-3: #46354B;
   --border: #715A75; --border-soft: #5A455F;
   --text: #FFEDE4; --text-muted: #C9AEB4; --control-quiet: #8D7585;
@@ -3174,10 +2171,7 @@ html.cmdk-on, html.cmdk-on body { overflow: hidden; }
 .isl-sw[data-sw="forest"] { --sw-ink: #FFFFFF; background: radial-gradient(circle at 80% 15%, #D9A652, transparent 65%), linear-gradient(150deg, #0B2D1B, #4E7A4A 50%, #EEF1D6); }
 .isl-sw[data-sw="terracotta"] { --sw-ink: #3E1328; background: radial-gradient(circle at 80% 15%, #C85A49, transparent 65%), linear-gradient(150deg, #FFE6D9, #FF8A6B 50%, #5B2E56); }
 
-/* ── 연구 축 popup ────────────────────────────────────────────────────── */
-/* What an axis chip opens (`pillar.js`): a card under the chip, a sheet from
-   below on a phone. The chips become controls only where the script runs, and
-   never inside a dialog: a card over a card is a stack to climb out of. */
+/* 연구 축 popup */
 html.axp-on .chip.pillar[data-p] { position: relative; z-index: 2; }
 html.axp-on .chip.pillar[role="button"] { cursor: pointer; }
 html.axp-on .chip.pillar[role="button"]:hover,
@@ -3185,23 +2179,16 @@ html.axp-on .chip.pillar[role="button"]:focus-visible { box-shadow: 0 0 0 2px co
 html.axp-on .chip.pillar[role="button"][data-p="P8"]:hover,
 html.axp-on .chip.pillar[role="button"][data-p="P8"]:focus-visible { box-shadow: var(--p8-glow), 0 0 0 2px color-mix(in srgb, var(--pi) 35%, transparent); }
 html.axp-lock { overflow: hidden; }
-/* It grows out of the chip — `pillar.js` puts the transform origin on the
-   chip's edge, above or below — and shrinks back into it on the way out: the
-   layer keeps its box until the card has left (`allow-discrete`), so closing
-   is a motion too, a little quicker than opening. A sheet rises from the
-   bottom and sinks back. An engine without discrete transitions opens and
-   closes at once. */
 .axp {
   position: fixed; inset: 0; z-index: var(--z-panel); pointer-events: none;
   transition: display var(--dur-long) allow-discrete;
 }
-.axp[hidden] { display: none; }
 .axp-bg { position: absolute; inset: 0; pointer-events: auto; }
 .axp-peek .axp-bg { pointer-events: none; }
 .axp-sheet .axp-bg { background: var(--scrim); transition: opacity var(--dur-mid) var(--ease-out); }
 .axp-p {
   position: absolute; pointer-events: auto; overflow-y: auto; overscroll-behavior: contain;
-  background: var(--surface); color: var(--text); font-size: var(--fs-sm); line-height: 1.6;
+  background: var(--surface); font-size: var(--fs-sm); line-height: 1.6;
   border-radius: var(--radius); box-shadow: var(--shadow-overlay);
   transform-origin: var(--ox, 0) var(--oy, 0);
   transition: opacity var(--dur-pop-in) var(--ease-out), transform var(--dur-pop-in) var(--ease-out);
@@ -3221,55 +2208,39 @@ html.axp-lock { overflow: hidden; }
 .axp-sheet[hidden] .axp-p { transform: translateY(100%); transition-duration: var(--dur-mid); }
 .axp-sheet[hidden] .axp-bg { opacity: 0; }
 .axp-pop[hidden] { transition-duration: var(--dur-pop-out); }
-/* the head carries the axis's own colour, fading into the card */
 .axp-h {
   position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; gap: .7rem; padding: 1rem 1rem .8rem 1.1rem;
   background: linear-gradient(100deg, color-mix(in oklab, var(--pc) 70%, var(--surface)), var(--surface) 85%);
 }
 .axp-h .chip { flex: none; margin-top: .15rem; }
-/* An axis card opens on the axis's clay icon and two lines beside it: the
-   name, which needs the whole width, then the code with the Korean name. */
 .axp-pic { flex: none; align-self: center; width: 60px; height: 60px; }
 .axp-pic + .axp-names { align-self: center; gap: .25rem; }
 .axp-sub { display: flex; align-items: center; gap: .45rem; }
 .axp-sub .chip { margin: 0; }
 .axp-names { display: grid; flex: 1; min-width: 0; }
-.axp-names b { font-family: var(--t-display); font-size: var(--fs-lg); line-height: 1.3; }
+.axp-names b { font-size: var(--fs-lg); line-height: 1.3; }
 .axp-names span { font-size: var(--fs-2xs); color: var(--text-muted); }
-.axp-x {
-  flex: none; display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); padding: 0; cursor: pointer;
-  border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted);
-}
-.axp-x:hover { color: var(--accent-ink); background: var(--accent-soft); }
-/* The introduction stands as far from the band as from the rule below it,
-   and the rule as far again from the list's heading. */
+.axp-x { flex: none; }
 .axp-intro { margin: .8rem 1.1rem; }
 .axp-decs { margin: 0 1.1rem .9rem; padding-top: .8rem; border-top: 1px solid var(--border-soft); }
-.axp-intro + .axp-decs { margin-top: 0; }
-/* Under the band the list's heading stands as far from it as one row stands
-   from the next, so the band reads as the card's head, not as crowding. */
-.axp-h + .axp-decs { border-top: 0; padding-top: .8rem; }
-.axp-decs h3 { margin: 0 0 .4rem; font-family: var(--ko); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0; }
+.axp-h + .axp-decs { border-top: 0; }
+.axp-decs h3 { margin: 0 0 .4rem; font-size: var(--fs-xs); letter-spacing: 0; }
 .axp-decs h3 span { margin-left: .4rem; font-weight: 500; color: var(--text-muted); }
-.axp-decs ul { list-style: none; margin: 0; padding: 0; }
+.axp-decs ul { list-style: none; }
 .axp-decs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .45rem; padding: .4rem 0; border-bottom: 1px dashed var(--border-soft); }
 .axp-decs li:last-child { border-bottom: 0; }
 .axp-dt { font-size: var(--fs-xs); }
-/* A `D#` card: the axis chip and code over the question, then the rewrites
-   that cite it — narrower than an axis card, since it holds one question. */
 .axp-pop .axp-d { width: min(22rem, calc(100vw - 24px)); }
 .axp-d .axp-names b { font-size: var(--fs-md); }
 .axp-code { font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .axp-decs a { font-size: var(--fs-xs); color: var(--text); text-decoration: none; }
 .axp-decs a:hover { color: var(--accent-ink); text-decoration: underline; }
-/* An axis's seeds: one pill per rewrite, wrapping, each its rewrite's link.
-   A long title is cut at the pill's edge and named whole on hover. */
 .axp-seeds { display: flex; flex-wrap: wrap; gap: .35rem; padding-top: .15rem; }
 .axp-decs a.axp-seed {
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  padding: .12rem .6rem; border-radius: 999px; font-size: var(--fs-2xs); line-height: 1.5;
+  padding: .12rem .6rem; border-radius: var(--radius-pill); font-size: var(--fs-2xs); line-height: 1.5;
   border: 1px solid var(--border); background: var(--surface-2);
 }
-.axp-decs a.axp-seed:hover { color: var(--accent-ink); border-color: var(--accent); text-decoration: none; }
+.axp-decs a.axp-seed:hover { border-color: var(--accent); text-decoration: none; }
 abbr.dref[data-d] { cursor: pointer; }
 .axp-dc { font-size: var(--fs-3xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }

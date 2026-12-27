@@ -1,21 +1,5 @@
 name: Deploy site
 
-# Build the reading site from tracks/analysis/, tracks/comparison/,
-# tracks/scouting/ and the context/ files it reads (the open questions, the
-# pillar introductions and EVENTS.md) and publish it to GitHub Pages. A
-# scouting run's or the follow routine's push to main lands here too, so what
-# it wrote is published as it lands.
-#
-# The generated HTML is NOT committed — a page-per-rewrite bot commit on every
-# merge would bury the history this repo is read through. The artifact is built
-# fresh on each push to main instead.
-#
-# On a pull request the site is BUILT BUT NOT DEPLOYED, so broken markdown, an
-# `analysis_of` mismatch or a new KaTeX failure is caught before it merges.
-#
-# One-time manual setup, which no workflow file can do for you:
-#   Settings → Pages → Source: GitHub Actions
-
 on:
   push:
     branches: [main]
@@ -40,8 +24,6 @@ permissions:
   contents: read
 
 concurrency:
-  # Never cancel a deploy in flight — a half-uploaded artifact would leave the
-  # published site inconsistent. PR builds are cancellable; they publish nothing.
   group: deploy-site-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -51,10 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Full history: the landing page orders the corpus by the commit that
-          # landed each rewrite, and the default one-commit clone carries none of
-          # those. The build reports the shallow clone rather than ordering off
-          # it, so `--strict` would fail here instead of publishing a wrong 최근.
+          # Landing order is read from git history; a shallow clone fails --strict.
           fetch-depth: 0
 
       - uses: actions/setup-python@v5
@@ -68,9 +47,6 @@ jobs:
           node-version: '22'
 
       - name: Query the corpus with the standard library alone
-        # Before the install, on purpose: an agent in a checkout runs
-        # `site/query.py` without `pip install`, and `-I -S` hides whatever
-        # site-packages the runner already carries.
         run: |
           python3 -I -S site/query.py catalog > /dev/null
           python3 -I -S site/query.py pairs --by contrast --limit 3 > /dev/null
@@ -79,19 +55,11 @@ jobs:
         run: pip install -r site/requirements.txt
 
       - name: Install KaTeX and the webfont sources
-        # ONE npm call. There is no package.json here, so npm rebuilds the tree
-        # from scratch on every invocation and a second `install --no-save`
-        # prunes whatever the first one put there — splitting this line silently
-        # removes KaTeX and breaks the math render.
         run: |
           npm install --no-save --prefix site/builder \
-            katex@0.16.22 pretendard jetbrains-mono @fontsource/gowun-dodum@5.3.0
+            katex@0.16.22 esbuild@0.25.12 pretendard jetbrains-mono @expo-google-fonts/gowun-dodum@0.4.1
 
       - name: Cache rendered formulas and scouting figures
-        # Formulas are keyed by sha256(tex|display), so a warm cache turns the
-        # KaTeX stage into a no-op and a cold one costs a single batched node
-        # call, not one per formula. The scouting figures are keyed by arXiv
-        # id, so a warm cache fetches only a new run's papers.
         uses: actions/cache@v4
         with:
           path: .site-cache
@@ -109,7 +77,6 @@ jobs:
           path: .site
 
   deploy:
-    # Pull requests stop after `build` — they are a gate, not a release.
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest

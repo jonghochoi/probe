@@ -1,44 +1,22 @@
-"""The 요약 surface — AUTHORING §4 (G1–G6).
-
-One screen: the claim, a narrative told in four moves, and the conditions
-beside it. Parsing and validation live here rather than in `render.py`
-because this surface has its own component vocabulary and its own failure
-modes, and because `--check` has to catch them without rendering anything.
-
-Two rules carry most of the weight and both are checked here:
-
-* the spine is fixed (G2). The reader's path is claim → story → conditions,
-  and a surface that reorders it delivers numbers before the reason they
-  matter.
-* our own view never appears (G6). Act 4 of the body is where a `D#` belongs;
-  one card away from the paper's own figures it reads as something the paper
-  claimed.
-"""
-
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from itertools import groupby, zip_longest
 
 from . import components as c
 from .mdext import probefence
 
-# G4's length band. The printed target is 8–10 연 / 900–1,100 자; the build
-# rejects outside the wider band, because "roughly" is the author's business
-# and "a paragraph" or "the body again" is the build's.
 STANZA_MIN, STANZA_MAX = 8, 10
 CHARS_MIN, CHARS_MAX = 750, 1350
 
 RAIL_MIN, RAIL_MAX = 5, 7
 
-# G4's four moves, in reading order. Each opens on a stanza that starts with
-# its tag, `[문제] …`; the page prints the name in the margin beside the move.
+SPINE = ["probe-hub", "prose", "probe-rail"]
 MOVES = ("문제", "방법", "결과", "한계")
 
 _FENCE = re.compile(r"^```(probe-[a-z]+)[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 _SPACE = re.compile(r"\s")
-# `D2DV` but not the `D` in `3D`: no letter, digit or `_` may stand on either
-# side, so a decision id inside a longer token is not one.
 _DREF = re.compile(r"(?<![A-Za-z0-9_])D\d[A-Z]{2}(?![A-Za-z0-9])")
 _CONTEXT = re.compile(r"\bcontext/[A-Za-z0-9_]+\.md")
 _LISTY = re.compile(r"^\s*(?:[-*+•]\s|\d+[.)]\s|#{1,6}\s|>\s)")
@@ -54,72 +32,37 @@ class Glance:
 
 
 def parse(source: str) -> tuple[Glance, list[str]]:
-    """`(model, problems)` — everything G1–G6 can be checked without rendering."""
     problems: list[str] = []
-    model = Glance()
-
-    blocks: list[tuple[str, str]] = []      # (kind, payload) in document order
-    cursor = 0
+    kinds: list[str] = []
     prose: list[str] = []
-    for match in _FENCE.finditer(source):
-        chunk = source[cursor:match.start()].strip()
-        if chunk:
-            blocks.append(("prose", chunk))
-            prose.append(chunk)
-        blocks.append((match.group(1), match.group(2)))
-        cursor = match.end()
-    tail = source[cursor:].strip()
-    if tail:
-        blocks.append(("prose", tail))
-        prose.append(tail)
-
-    kinds = [kind for kind, _ in blocks]
     payloads: dict[str, list[dict]] = {}
-    for kind, raw in blocks:
-        if kind == "prose":
-            continue
-        try:
-            payloads.setdefault(kind, []).append(probefence.parse(kind, raw))
-        except probefence.FenceError as exc:
-            problems.append(f"glance: {exc}")
+    chunks = _FENCE.split(source)
+    for text, kind, raw in zip_longest(chunks[::3], chunks[1::3], chunks[2::3]):
+        if text.strip():
+            kinds.append("prose")
+            prose.append(text.strip())
+        if kind:
+            kinds.append(kind)
+            try:
+                payloads.setdefault(kind, []).append(probefence.parse(kind, raw))
+            except probefence.FenceError as exc:
+                problems.append(f"glance: {exc}")
 
-    known = {"probe-hub", "probe-rail", "prose"}
-    for kind in kinds:
-        if kind not in known:
-            problems.append(
-                f"glance: ```{kind} does not belong on this surface — the glance "
-                f"is probe-hub, prose and probe-rail (G2)"
-            )
+    problems += [f"glance: ```{kind} does not belong on this surface — the glance "
+                 f"is probe-hub, prose and probe-rail (G2)"
+                 for kind in kinds if kind not in SPINE]
+    shape = [kind for kind, _ in groupby(k for k in kinds if k in SPINE)]
+    if shape != SPINE:
+        problems.append("glance: the spine is 중심 주장 카드 → 내러티브 → 팩트 레일 "
+                        f"(G2) — got {' → '.join(shape) or 'nothing'}")
+    hub, found = _hub(payloads.get("probe-hub", []))
+    problems += found
+    narrative, moves, found = _narrative(prose)
+    problems += found
+    rail, found = _rail(payloads.get("probe-rail", []))
+    problems += found + _check_our_view(source)
+    return Glance(hub, narrative, moves, rail), problems
 
-    problems += _check_spine(kinds)
-    model.hub, hub_problems = _hub(payloads.get("probe-hub", []))
-    problems += hub_problems
-    model.narrative, model.moves, narr_problems = _narrative(prose)
-    problems += narr_problems
-    model.rail, rail_problems = _rail(payloads.get("probe-rail", []))
-    problems += rail_problems
-    problems += _check_our_view(source)
-    return model, problems
-
-
-# ── G2 · the spine ──────────────────────────────────────────────────────────
-
-def _check_spine(kinds: list[str]) -> list[str]:
-    spine = [k for k in kinds if k in ("probe-hub", "prose", "probe-rail")]
-    shape = []
-    for kind in spine:
-        if not shape or shape[-1] != kind:
-            shape.append(kind)
-    expected = ["probe-hub", "prose", "probe-rail"]
-    if shape != expected:
-        return [
-            "glance: the spine is 중심 주장 카드 → 내러티브 → 팩트 레일 "
-            f"(G2) — got {' → '.join(shape) or 'nothing'}"
-        ]
-    return []
-
-
-# ── G3 · the hub card ───────────────────────────────────────────────────────
 
 def _hub(cards: list[dict]) -> tuple[dict, list[str]]:
     if len(cards) != 1:
@@ -141,8 +84,6 @@ def _hub(cards: list[dict]) -> tuple[dict, list[str]]:
                 problems.append(f"glance: probe-hub fact needs `k` and `v` (got {fact!r})")
     return hub, problems
 
-
-# ── G4 · the narrative ──────────────────────────────────────────────────────
 
 def _narrative(prose: list[str]) -> tuple[list[str], list[tuple[str, int]], list[str]]:
     if not prose:
@@ -174,12 +115,6 @@ def _narrative(prose: list[str]) -> tuple[list[str], list[tuple[str, int]], list
 
 
 def _moves(stanzas: list[str]) -> tuple[list[tuple[str, int]], list[str], list[str]]:
-    """`(moves, untagged stanzas, problems)` — G4's four moves, from their tags.
-
-    A move is the author's call, not the build's: where 방법 starts differs
-    from paper to paper and no keyword finds it. The build holds the tags to
-    their order and to the one boundary it can see, the close on 한계.
-    """
     moves, plain = [], []
     for i, stanza in enumerate(stanzas):
         m = _MOVE.match(stanza)
@@ -205,8 +140,6 @@ def _moves(stanzas: list[str]) -> tuple[list[tuple[str, int]], list[str], list[s
     return (moves if not problems else []), plain, problems
 
 
-# ── G5 · the fact rail ──────────────────────────────────────────────────────
-
 def _rail(rails: list[dict]) -> tuple[list[dict], list[str]]:
     if len(rails) != 1:
         return [], [f"glance: expected exactly one ```probe-rail, got {len(rails)} (G5)"]
@@ -226,8 +159,6 @@ def _rail(rails: list[dict]) -> tuple[list[dict], list[str]]:
     return items, problems
 
 
-# ── G6 · what may not appear ────────────────────────────────────────────────
-
 def _check_our_view(source: str) -> list[str]:
     problems = []
     refs = sorted(set(_DREF.findall(source)))
@@ -241,10 +172,7 @@ def _check_our_view(source: str) -> list[str]:
     return problems
 
 
-# ── rendering ───────────────────────────────────────────────────────────────
-
 def render(model: Glance, renderer, katex, figure_urls: dict[str, str]) -> str:
-    """The tab's HTML. `renderer.inline` carries the corpus's inline dialect."""
     if not model or not model.hub:
         return ""
     md = renderer.inline
@@ -255,7 +183,8 @@ def render(model: Glance, renderer, katex, figure_urls: dict[str, str]) -> str:
         f'<span class="gh-v">{c.glue_units(esc(f.get("v", "")))}</span></div>'
         for f in model.hub.get("facts", []) if isinstance(f, dict)
     )
-    fig = _figure(model.hub.get("figure"), model.hub.get("caption"), figure_urls)
+    url = figure_urls.get(str(model.hub.get("figure")).strip())
+    fig = _figure(url, esc(model.hub.get("caption") or "")) if url else ""
     hub = (
         '<section class="g-hub">'
         + c.card_head("주장")
@@ -263,7 +192,7 @@ def render(model: Glance, renderer, katex, figure_urls: dict[str, str]) -> str:
         f'<h2 class="gh-thesis">{md(str(model.hub.get("thesis", "")))}</h2>'
         f'<p class="gh-line">{md(str(model.hub.get("line", "")))}</p>'
         f'<div class="gh-facts">{facts}</div></div>'
-        + (f'<div class="gh-fig">{fig}</div>' if fig else "")
+        + fig
         + "</section>"
     )
 
@@ -287,11 +216,6 @@ def render(model: Glance, renderer, katex, figure_urls: dict[str, str]) -> str:
 
 
 def _render_moves(model: Glance, md) -> str:
-    """The stanzas grouped by move, each stanza's first sentence as its lead.
-
-    A rewrite whose tags fail G4 has no moves; its stanzas print ungrouped
-    rather than under a name that may be wrong.
-    """
     para = lambda s: f"<p>{_lead(md(s))}</p>"
     if not model.moves:
         return "".join(para(s) for s in model.narrative)
@@ -310,16 +234,10 @@ def _render_moves(model: Glance, md) -> str:
 _TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(/?)>")
 _VOID = {"br", "img", "wbr", "hr", "input", "col", "source"}
 _STOP = re.compile(r"[.?!](?=\s)")
-_LAST = re.compile(r"[.?!](?=\s|$)")   # the stanza's own end closes it too
+_LAST = re.compile(r"[.?!](?=\s|$)")
 
 
 def _lead(html: str) -> str:
-    """Wrap a stanza's first sentence in `.gn-lead`.
-
-    The sentence ends at the first `.`, `?` or `!` followed by a space that
-    stands outside every inline element — a period inside math or a bold run
-    is not the end of the sentence. A one-sentence stanza is its own lead.
-    """
     depth, pos = 0, 0
     for m in list(_TAG.finditer(html)) + [None]:
         end = m.start() if m else len(html)
@@ -336,26 +254,12 @@ def _lead(html: str) -> str:
     return html
 
 
-def _figure(fid, caption, figure_urls: dict[str, str]) -> str:
-    """A figure cited by id — the URL comes from the body's own `probe-figure`.
-
-    Citing by id rather than by URL is what keeps one figure one hotlink: the
-    body already declared where it lives, and a second URL here could drift
-    from it silently. The image links to itself: beside the claim it stands
-    at the narrow track's size, and an overview drawn finer than that opens
-    whole in its own tab.
-    """
-    if not fid:
-        return ""
-    url = figure_urls.get(str(fid).strip())
-    if not url:
-        return ""
-    cap = c.esc(caption or "")
+def _figure(url: str, cap: str) -> str:
     return (
-        f'<a href="{c.esc(url)}" target="_blank" rel="noopener noreferrer" '
+        f'<div class="gh-fig"><a href="{c.esc(url)}" target="_blank" rel="noopener noreferrer" '
         'title="원본 크기로 보기">'
         f'<figure class="fig"><img src="{c.esc(url)}" alt="{cap}" '
         f'loading="lazy" decoding="async" referrerpolicy="no-referrer">'
         + (f"<figcaption>{cap}</figcaption>" if cap else "")
-        + "</figure></a>"
+        + "</figure></a></div>"
     )

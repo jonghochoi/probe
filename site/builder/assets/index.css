@@ -1,25 +1,15 @@
-/* The list pages — the analysis list, 탐색, 서재, the 비교 index — and the
-   404 page. Every paper and comparison page skips it. Tokens all come from
-   site.css, so dark mode needs no work here beyond the two places that need a
-   real surface color instead of a tint. */
+/* List pages and the 404 only: paper and comparison pages do not load this. */
 
 .filter-spacer { flex: 1; }
 
 .linkish {
-  font: inherit; font-size: inherit; background: none; border: none;
-  color: var(--accent-ink); cursor: pointer; padding: 0;
+  font: inherit; background: none; border: none;
+  color: var(--accent-ink); cursor: pointer;
   text-decoration: underline; text-underline-offset: 2px;
 }
 
-/* ── Deck: the axis line over the list ────────────────────────────── */
+/* Axis line */
 .deck { max-width: 1240px; margin: 0 auto; padding: var(--head-gap) 1.25rem 5rem; }
-/* One card over the list: a tinted icon cell names it, the axes follow as
-   pills on one row, and the count the filter leaves sits at the right end. A
-   pill is its code and count — the name is its tooltip — so a growing axis
-   set lengthens the row instead of stacking a second one; past the card's
-   width the row scrolls sideways under the fade. The edge is a firm
-   hairline and no shadow. With no script the axes would be inert, so the
-   line leaves. */
 .pline { display: none; }
 html.js .pline {
   position: relative; z-index: 1;
@@ -44,30 +34,17 @@ html.js .pline {
                     font-size: var(--fs-xs); color: var(--text); align-items: baseline; }
 .pline .rail-item .sw { align-self: center; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pi, transparent) 35%, transparent); }
 .pline .rail-item .rn { font-size: var(--fs-2xs); }
-html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.pline[data-filters] .pline-items::-webkit-scrollbar { display: none; }
+html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto; }
 .pline[data-filters] .rail-item { flex: none; }
-.pline .rail-item[data-p="P0"] .sw { --pi: var(--p0-ink); background: var(--p0-dot); }
-.pline .rail-item[data-p="P1"] .sw { --pi: var(--p1-ink); background: var(--p1-dot); }
-.pline .rail-item[data-p="P2"] .sw { --pi: var(--p2-ink); background: var(--p2-dot); }
-.pline .rail-item[data-p="P3"] .sw { --pi: var(--p3-ink); background: var(--p3-dot); }
-.pline .rail-item[data-p="P4"] .sw { --pi: var(--p4-ink); background: var(--p4-dot); }
-.pline .rail-item[data-p="P5"] .sw { --pi: var(--p5-ink); background: var(--p5-dot); }
-.pline .rail-item[data-p="P6"] .sw { --pi: var(--p6-ink); background: var(--p6-dot); }
-.pline .rail-item[data-p="P7"] .sw { --pi: var(--p7-ink); background: var(--p7-dot); }
+.pline .rail-item[data-p] .sw { --pi: var(--lane); background: var(--lane-dot); }
 .pline .rail-item[data-p="P8"] .sw { background: var(--p8-face); box-shadow: 0 0 0 1px var(--p8-rim), 0 0 4px var(--p8-halo); }
 .pline .rail-item[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--on-accent); }
 .rail-item {
-  font: inherit; font-size: var(--fs-2xs); width: 100%;
-  display: flex; align-items: center; gap: .4rem;
-  padding: .18rem .3rem; border-radius: var(--radius-xs); cursor: pointer;
-  background: none; border: none; color: var(--text-muted);
-  transition: background var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+  font-size: var(--fs-2xs); width: 100%; display: flex; align-items: center; gap: .4rem;
+  padding: .18rem .3rem; border-radius: var(--radius-xs); border: none;
+  transition: background var(--quick), color var(--quick);
 }
-.rail-item b {
-  font-weight: 600; color: var(--text); overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap;
-}
+.rail-item b { font-weight: 600; color: var(--text); }
 .rail-item .rn {
   margin-left: auto; font-size: var(--fs-3xs); opacity: .6;
   font-variant-numeric: tabular-nums;
@@ -75,53 +52,28 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
 .rail-item .sw {
   width: 9px; height: 9px; border-radius: var(--radius-xs); flex: none; background: var(--pna);
 }
-/* The axis name, riding after the id. The id is what the rows, the chips and
-   the ⌘K palette are marked with, so it stays the item's name and keeps its
-   width; the label is what shrinks when a name outgrows the column. It is the
-   only label here that is not also a filter token — `filter.js` reads
-   `data-facet-pillar`, never this text. */
-.rail-item .rl {
-  font-size: var(--fs-2xs); min-width: 0; margin-left: -.1rem;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
+.rail-item .rl { min-width: 0; margin-left: -.1rem; }
 .rail-item .rl::before { content: "· "; opacity: .5; }
 .rail-item.pillar b { flex: none; }
 .rail-item:hover { background: var(--surface-2); color: var(--text); }
 .rail-item[aria-pressed="true"] { background: var(--grad-fill); }
-/* Pressing and releasing land at once (`filter.js` sets `is-snap` for the
-   frame the state changes): the label's colour switches with the state, so a
-   fill fading in or out under it would leave light text on a pale ground, or
-   dark text on the accent, for the length of the fade. The hover tint keeps
-   its transition. */
 .rail-item.is-snap { transition: none; }
 .rail-item[aria-pressed="true"] b,
 .rail-item[aria-pressed="true"] .rn { color: var(--on-accent); opacity: 1; }
 .rail-item[aria-pressed="true"] .rl { color: var(--on-accent); opacity: .85; }
 .rail-item[hidden] { display: none; }
-/* The query a `#q=` address carries, as the line's first item (`filter.js`
-   makes it): the list is filtered by it as much as by an axis, so it is said
-   where the axes are, and its × is the way to drop it short of an empty
-   result. It wears the accent's tint rather than its fill — a filter that is
-   on, but not one of the axes the line offers. */
 .pline .pline-q {
   align-items: center; gap: .3rem; margin-right: .2rem;
   background: var(--accent-soft); color: var(--accent-ink);
 }
 .pline .pline-q b { color: var(--accent-ink); max-width: 14em; }
 .pline .pline-q .pline-x { font-size: var(--fs-xs); line-height: 1; opacity: .7; }
-.pline .pline-q:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); }
+.pline .pline-q:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .pline .pline-q:hover .pline-x { opacity: 1; }
-/* A row, the count or the token a filter change took away, fading where it
-   stood while the list settles (`filter.js`): laid over its old spot, out of
-   the flow and out of reach. Scoped to the list's frame so it outranks the
-   row's own `position: relative`. */
-.corpus .is-leaving { position: absolute; margin: 0; pointer-events: none; box-sizing: border-box; }
+/* Scoped under .corpus to outrank the row's own `position: relative`. */
+.corpus .is-leaving { position: absolute; pointer-events: none; }
 
-/* ── 책갈피: one line back to where the reader stopped ────────────────── */
-/* The reader's own unfinished business, over the list: it is only there at
-   all when they left a mark. One line, whatever the count —
-   the marks are chips so that three of them cost the first screen one row
-   rather than three, and the strip is not there when there are none. */
+/* 책갈피 */
 .resume {
   display: flex; align-items: center; gap: .4rem;
   padding: .42rem .5rem .42rem .7rem; margin-bottom: .9rem;
@@ -134,96 +86,60 @@ html.js .pline[data-filters] .pline-items { flex-wrap: nowrap; overflow-x: auto;
   font-size: var(--fs-2xs); font-weight: 800;
   color: var(--accent-ink);
 }
-/* The chips give up width before the row gives up its one line: each shrinks
-   to a floor that still fits an arXiv id, and past that — a phone — the rail
-   scrolls sideways rather than hiding a chip the count beside it has already
-   promised. */
 .resume-chips {
   display: flex; align-items: center; gap: .4rem; min-width: 0;
-  overflow-x: auto; scrollbar-width: none;
-  /* The cut edge is what says the rail keeps going, so it fades rather than
-     stopping mid-word against the link beside it. With nothing to scroll the
-     fade lands on empty space and does nothing. */
+  overflow-x: auto;
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
   mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
 }
-.resume-chips::-webkit-scrollbar { display: none; }
-/* The id is mono and tabular so the chips keep one width as marks come and
-   go; the section beside it is what a reader recognises, and it gives up its
-   tail first when the row runs out of room. */
 .resume-chip {
-  display: inline-flex; align-items: baseline; gap: .4rem; min-width: 0;
-  flex: 0 1 auto; min-width: 7.6rem; max-width: 15rem;
+  display: inline-flex; align-items: baseline; gap: .4rem;
+  min-width: 7.6rem; max-width: 15rem;
   padding: .2rem .55rem; border-radius: var(--radius-pill);
   background: var(--surface); border: 1px solid var(--border);
   text-decoration: none; color: inherit; font-size: var(--fs-2xs);
-  transition: border-color var(--dur-short) var(--ease-out);
+  transition: border-color var(--quick);
 }
 .resume-chip:hover { border-color: var(--accent); }
 .resume-chip b {
-  flex: none; font-family: var(--mono); font-size: var(--fs-2xs); font-weight: 600;
+  flex: none; font-family: var(--mono); font-weight: 600;
   color: var(--accent-ink); font-variant-numeric: tabular-nums;
 }
-.resume-chip span {
-  color: var(--text-muted); overflow: hidden;
-  text-overflow: ellipsis; white-space: nowrap;
-}
+.resume-chip span { color: var(--text-muted); }
 .resume-all {
   flex: none; margin-left: auto; padding: 0 .2rem 0 .45rem;
   font-size: var(--fs-2xs); font-weight: 600; color: var(--accent-ink); text-decoration: none;
 }
 .resume-all:hover { text-decoration: underline; text-underline-offset: 2px; }
 
-/* ── 즐겨찾기 ─────────────────────────────────────────────────────────── */
-/* The paper header's 즐겨찾기 control at the list's scale: a ghost circle
-   whose glyph rests in `--control-quiet` — faint enough that forty rows read
-   as rows, strong enough to be found as a control — and which answers the
-   pointer the way every control does, with the accent's soft ground. Pressed,
-   the ground stays and the star fills. The row's other cells ride the
-   title's baseline, so the circle starts at the row's top with no pull-up:
-   its middle then lands on the first line, level with the date. */
+/* 즐겨찾기 */
 .rowstar {
-  width: 1.75rem; height: 1.75rem; margin: 0 0 -.3rem -.35rem; padding: 0;
-  align-self: start; place-items: center; border-radius: var(--radius-pill);
-  background: none; border: none; cursor: pointer; color: var(--control-quiet);
-  transition: color var(--dur-short) var(--ease-out),
-              background-color var(--dur-short) var(--ease-out);
+  width: 1.75rem; height: 1.75rem; margin: 0 0 -.3rem -.35rem; align-self: start; border: none;
+  color: var(--control-quiet); transition: color var(--quick), background-color var(--quick);
 }
-.rowstar:hover { color: var(--accent-ink); background: var(--accent-soft); }
-.rowstar[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent-soft); }
 
-/* ── The list ─────────────────────────────────────────────────────────── */
-/* The frame a table stands in — the list's and the light tables' — is a
-   card's: the same edge, ground and shadow. It clips, which rounds the head
-   band and the end rows, and hides the last row's rule: a row's rule is its
-   shadow, so the last one falls outside. */
+/* The list */
 .tframe {
-  overflow: clip; background: var(--card-bg, var(--surface));
+  overflow: clip; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: var(--shadow-sm), var(--shadow);
 }
-/* The rows' box anchors the rows a filter change is fading out. */
 .rows { position: relative; }
 .listhead, .row {
   display: grid; align-items: baseline;
   grid-template-columns: 4.2rem 7rem minmax(0, 1fr) 7.8rem;
   gap: .9rem;
 }
-/* The column head is the list's one loud line: the head band
-   (`--accent-soft`) with its names in the accent ink, over a firm rule. */
-.listhead {
-  font-family: var(--num); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
+.listhead, .tl-head {
+  font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
   background: var(--accent-soft); padding: .6rem 1rem; border-bottom: 2px solid var(--accent-line);
 }
-.row { position: relative; padding: .65rem 1rem; box-shadow: 0 1px 0 var(--border-soft); }
+.row, .tl-row { padding: .65rem 1rem; box-shadow: 0 1px 0 var(--border-soft); }
+.row:hover, .tl-row:hover { background: var(--surface-2); }
+.row { position: relative; transition: background var(--quick); }
 .row[hidden] { display: none; }
-/* The star is a control and nothing else, so with JavaScript off it leaves. */
 .rowstar { display: none; }
 html.js .rowstar { display: grid; }
-/* 읽음 is a tick in front of the date rather than a chip of its own: the row
-   has its columns already, and the state is a footnote to the paper, not a
-   fact about it. 새 글 takes the same slot — the two cannot both hold, since
-   opening a paper is what takes its badge off. */
 .row[data-read="done"] .row-when::before {
   content: "✓"; color: var(--green); font-weight: 700; margin-right: .28rem;
 }
@@ -231,21 +147,15 @@ html.js .rowstar { display: grid; }
   content: "●"; color: var(--accent-ink); font-size: .62em;
   vertical-align: .15em; margin-right: .3rem;
 }
-/* A row under the pointer takes a ground. */
-.row { transition: background var(--dur-short) var(--ease-out); }
-.row:hover { background: var(--surface-2); }
-/* Dates and ids in the figure face, so the columns line up digit for digit. */
-.row-when, .row-id {
-  font-family: var(--num); font-size: var(--fs-2xs); color: var(--text-muted);
+.row-when, .row-id, .tl-id {
+  font-size: var(--fs-2xs); color: var(--text-muted);
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.row-id { color: var(--text); opacity: .8; }
-/* The title is the row's link and its `::after` covers the row, so the whole
-   line answers a press; the star, the chips and the link icons sit above that
-   cover. */
+.row-id, .tl-id { color: var(--text); opacity: .8; }
+/* The title's `::after` covers the row; anything clickable must be layered above it. */
 .row-main { min-width: 0; }
 .row-title {
-  display: block; font-size: var(--fs-base); font-weight: 700;
+  display: block; font-size: var(--fs-base);
   line-height: 1.45; letter-spacing: -.01em;
 }
 .row-go { color: inherit; text-decoration: none; }
@@ -253,37 +163,29 @@ html.js .rowstar { display: grid; }
 .row:hover .row-go { color: var(--accent-ink); }
 .row-open { display: none; }
 .row-links { display: inline-flex; gap: .2rem; white-space: nowrap; position: relative; z-index: 1; margin-left: .45rem; }
-/* The paper header's link closed to its mark, at the row's scale: bare at
-   rest, since every row carries them, and the accent's ground under the
-   pointer. */
 .row-link {
   display: inline-grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm);
   border-radius: 50%; color: var(--text-muted);
-  transition: color var(--dur-short) var(--ease-out), background var(--dur-short) var(--ease-out);
+  transition: color var(--quick), background var(--quick);
 }
 .row-link:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .row-link .src-mark { width: .8rem; height: .8rem; }
-.row-tagline {
+.row-tagline, .tl-g {
   display: block; font-size: var(--fs-xs); line-height: 1.55; color: var(--text-muted);
   margin-top: .1rem;
 }
 .row-pillars { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; }
 
-/* A month's band over its rows. */
 .month {
-  display: flex; align-items: baseline; gap: .4rem; margin: 0; padding: .42rem .9rem;
-  font-family: var(--num); font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; letter-spacing: 0;
+  display: flex; align-items: baseline; gap: .4rem; padding: .42rem .9rem;
+  font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; letter-spacing: 0;
   color: var(--accent-ink); background: var(--accent-soft); box-shadow: 0 1px 0 var(--border-soft);
 }
 .month[hidden] { display: none; }
 .month span, .month i { font-style: normal; font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .month i { margin-left: auto; font-size: var(--fs-2xs); }
 
-/* ── The list and its card ────────────────────────────────────────────── */
-/* With a script the list is one line a paper in a frame that scrolls by
-   itself, under its month's band, and beside it stands the card of the paper
-   the reader is on (`stack.js`), the next few behind it. The two share the
-   window's height, so the page itself does not scroll to walk the list. */
+/* The list and its card */
 .pane { display: none; }
 html.js .browse {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(560px, 47%)); gap: 1.4rem;
@@ -301,29 +203,25 @@ html.js .browse .rows { flex: 1; min-width: 0; overflow-y: auto; overscroll-beha
     animation-range: calc(100% - 3rem) 100%;
   }
 }
-/* The band stays while its rows pass under it, chips and all: a row keeps its
-   own layers to itself. */
 html.js .browse .month { position: sticky; top: 0; z-index: 2; }
 html.js .browse .row {
   isolation: isolate; grid-template-columns: 1.6rem 4.1rem minmax(0, 1fr) auto; gap: .6rem;
   align-items: center; min-height: 2.5rem; padding: .15rem .9rem .15rem .7rem; cursor: pointer;
 }
 html.js .browse :is(.row-id, .row-links, .row-tagline) { display: none; }
-html.js .browse .rowstar { order: 0; z-index: 1; align-self: center; margin: 0; }
+html.js .browse .rowstar { z-index: 1; align-self: center; margin: 0; }
 html.js .browse .row-pillars { order: 1; flex-wrap: nowrap; gap: .1rem; }
 html.js .browse .row-pillars .chip { transform: scale(.88); }
 html.js .browse .row-main { order: 2; margin: 0; }
 html.js .browse .row-when { order: 3; }
 html.js .browse .row-title {
-  font-family: inherit; font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0;
+  font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 html.js .browse .row-go { outline: 0; }
 html.js .browse .row-go:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
 html.js .browse .row.is-on { background: var(--accent-soft); }
 html.js .browse .row.is-on .row-title { font-weight: 700; }
-/* The way into the paper stands over the date of the row the reader is on, in
-   the date's own room, so nothing beside it moves. */
 html.js .browse .row.is-on .row-when { visibility: hidden; }
 html.js .browse .row.is-on .row-open {
   position: absolute; z-index: 1; right: .85rem; top: 50%; translate: 0 -50%;
@@ -334,14 +232,11 @@ html.js .browse .row-open::before { content: ""; position: absolute; inset: -.25
 html.js .browse .row-open:hover { filter: brightness(1.15); }
 html.js .browse .row-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* The cards. The open one is whole; the next three show their heads over it,
-   each a little further back, and one the reader has passed tips forward and
-   goes. `--d` is how many papers on from the open one a card stands. */
 html.js .pane { display: block; position: relative; min-height: 0; perspective: 1500px; perspective-origin: 50% 30%; }
 .sheet {
   --back: clamp(0, var(--d), 4);
   position: absolute; inset: 3.4rem 0 0; display: flex; flex-direction: column; overflow: hidden;
-  background: var(--card-bg, var(--surface)); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: var(--shadow-sm), var(--shadow); transform-origin: 50% 0; z-index: calc(20 - var(--d));
   transform: translateY(calc(var(--back) * -1.05rem)) scale(calc(1 - .045 * var(--back)));
   transition: transform .36s var(--ease-out), opacity .3s;
@@ -351,36 +246,32 @@ html.js .pane { display: block; position: relative; min-height: 0; perspective: 
   opacity: calc(var(--back) * .07); transition: opacity .36s;
 }
 html[data-theme="dark"] .sheet::after { background: #000; }
-/* The card coming to the front is solid from the first frame, so the one it
-   covers never shows through it. */
 .sheet.is-on { transition: transform .36s var(--ease-out); }
 .sheet:not(.is-on) { cursor: pointer; }
 .sheet.is-far { opacity: 0; pointer-events: none; }
 .sheet.is-past { opacity: 0; pointer-events: none; transform: translateY(4.4rem) rotateX(-58deg) scale(1.02); }
 .pane.is-set .sheet, .pane.is-set .sheet::after { transition: none; }
 @media (prefers-reduced-motion: reduce) { .sheet, .sheet.is-on, .sheet::after { transition: none; } }
-/* The figure takes what the words leave. */
 .sheet-fig {
-  flex: 1; min-height: 0; width: 100%; padding: 0; border: 0; display: grid; place-items: center;
+  flex: 1; min-height: 0; width: 100%; border: 0; display: grid; place-items: center;
   overflow: hidden; background: var(--fig-pad);
 }
 button.sheet-fig { cursor: zoom-in; }
 button.sheet-fig:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 div.sheet-fig { background: var(--surface-2); color: var(--text-muted); font-size: var(--fs-lg); }
-.sheet-fig img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.sheet-fig img, .cmp-fig img, .card-fig img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .sheet-b {
   flex: none; display: flex; flex-direction: column; gap: .5rem; padding: .75rem 1.25rem .7rem;
   border-top: 1px solid var(--border-soft);
 }
-.sheet-b p { margin: 0; }
 .sheet-h { display: flex; align-items: center; gap: .6rem; }
 html.js .sheet-h .rowstar { display: none; }
 .sheet-h .chip { flex: none; }
 .sheet h2 {
-  flex: 1; min-width: 0; margin: 0; font-family: var(--t-display); font-size: var(--fs-lg); font-weight: 700; line-height: 1.35;
+  flex: 1; min-width: 0; font-size: var(--fs-lg); line-height: 1.35;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.sheet-who { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sheet-who { font-size: var(--fs-2xs); color: var(--text-muted); }
 .sheet-th { font-size: var(--fs-base); font-weight: 700; line-height: 1.5; text-wrap: pretty; }
 .sheet-g { font-size: var(--fs-xs); line-height: 1.6; color: var(--text-muted); text-wrap: pretty; }
 .sheet dl {
@@ -389,21 +280,18 @@ html.js .sheet-h .rowstar { display: none; }
 }
 .sheet dl div { min-width: 0; padding: .4rem .75rem .45rem; background: var(--surface-2); }
 .sheet dl div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.sheet dt { font-size: var(--fs-3xs); line-height: 1.5; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sheet dd { margin: 0; font-size: var(--fs-sm); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.sheet dt { font-size: var(--fs-3xs); line-height: 1.5; color: var(--text-muted); }
+.sheet dd { font-size: var(--fs-sm); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .sheet-c { font-size: var(--fs-2xs); line-height: 1.6; }
 .sheet-c b { margin-right: .5rem; color: var(--accent-ink); }
 .sheet-c a { margin-right: .7rem; color: inherit; text-decoration: underline 1px var(--accent-line); text-underline-offset: 3px; }
 .sheet-c a:hover { color: var(--accent-ink); }
 .sheet-f {
-  display: flex; align-items: center; gap: .7rem; font-family: var(--num); font-size: var(--fs-2xs);
+  display: flex; align-items: center; gap: .7rem; font-size: var(--fs-2xs);
   color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .sheet-l { display: inline-flex; gap: .2rem; margin-left: auto; }
-/* A low window gives the figure the tagline's room. */
 @media (max-height: 760px) { .sheet-g { display: none; } }
-/* Too narrow for two columns, the card stands over the list; it carries the
-   star there, where a line has no room for one. */
 @media (max-width: 900px) {
   html.js .browse { display: flex; flex-direction: column; gap: .9rem; height: auto; max-height: none; }
   html.js .pane { order: -1; height: 32rem; }
@@ -429,9 +317,6 @@ html.js .sheet-h .rowstar { display: none; }
   padding: 3.5rem 1rem;
 }
 
-/* Says the bar dropped from "every term" to "any term". It sits above the rows
-   rather than replacing them: the rows are the answer, this is the caveat —
-   an aside on a ground of its own. */
 .corpus-partial {
   color: var(--text-muted); font-size: var(--fs-xs);
   padding: .55rem .75rem; margin: 0 0 .5rem;
@@ -439,19 +324,14 @@ html.js .sheet-h .rowstar { display: none; }
 }
 .corpus-partial b { color: var(--text); font-weight: 600; }
 
-/* ── 서재 ──────────────────────────────────────────────────────────── */
-/* One kind at a time under underline tabs — the paper page's 요약 · 상세
-   underline — each with its own icon, and the ⋯ menu at the row's end. */
+/* 서재 */
 .hub { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
 .shelf { --tl-cols: 3.4rem 5.6rem minmax(0, 1fr) 7.8rem; display: grid; gap: .9rem; }
-/* The tab row has no frame: its first ink is a tab's star, a button's top
-   padding and its centring below the row's edge, so the shelf rises by that
-   much to keep `--head-gap` the room a reader sees. */
 .shelf > .sh-tabs:first-child { --ink-top: 1.1rem; margin-top: calc(-1 * var(--ink-top)); }
 .sh-tabs { display: flex; align-items: stretch; gap: .2rem; border-bottom: 1px solid var(--border); }
 .sh-tabs > button {
   display: inline-flex; align-items: center; gap: .4rem; padding: .7rem .8rem .65rem; flex: none;
-  border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--fs-sm); cursor: pointer;
+  font-size: var(--fs-sm);
 }
 .sh-tabs > button b { font-weight: 600; }
 .sh-tabs > button:hover { color: var(--text); }
@@ -462,25 +342,13 @@ html.js .sheet-h .rowstar { display: none; }
 .sh-tabs > button[aria-selected="true"] b { font-weight: 700; }
 .sh-tabs .tab-n { font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .sh-tabs > button[aria-selected="true"] .tab-n { color: var(--accent-ink); }
-/* Nothing behind the ⋯ works without a script — both exports are built in the
-   browser and the import is read there — so it leaves rather than sitting
-   inert. The page's `noscript` line is what an unscripted reader gets. */
 .sh-more { position: relative; display: none; align-self: center; }
 html.js .sh-more { display: block; }
-.sh-more-b {
-  display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); padding: 0; cursor: pointer;
-  border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted);
-}
-.sh-more-b:hover, .sh-more-b[aria-expanded="true"] { color: var(--accent-ink); background: var(--accent-soft); }
 .sh-more-b .ico circle { fill: currentColor; }
 .sh-menu {
   position: absolute; right: 0; top: calc(100% + .35rem); z-index: var(--z-raised); display: flex; flex-direction: column;
   min-width: 10rem; padding: .3rem; border-radius: var(--radius); background: var(--surface);
   box-shadow: var(--shadow-overlay); transform-origin: top right;
-}
-/* The menu grows out of the button that opened it and shrinks back
-   into it, closing a little quicker than they open (`--dur-pop-*`). */
-.sh-menu {
   transition: opacity var(--dur-pop-in) var(--ease-out), transform var(--dur-pop-in) var(--ease-out),
               display var(--dur-pop-in) allow-discrete;
 }
@@ -491,12 +359,12 @@ html.js .sh-more { display: block; }
               display var(--dur-pop-out) allow-discrete;
 }
 .sh-menu button, .sh-menu-i {
-  text-align: left; padding: .5rem .7rem; border: 0; border-radius: var(--radius-sm);
-  background: none; color: var(--text); font: inherit; font-size: var(--fs-xs); cursor: pointer;
+  text-align: left; padding: .5rem .7rem; border-radius: var(--radius-sm); color: var(--text);
+  font-size: var(--fs-xs);
 }
 .sh-menu button:hover, .sh-menu-i:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .sh-menu button[disabled] { opacity: .5; cursor: not-allowed; background: none; color: var(--text); }
-.hub-status { margin: 0; font-size: var(--fs-2xs); color: var(--accent-ink); }
+.hub-status { font-size: var(--fs-2xs); color: var(--accent-ink); }
 .hub-status:empty { display: none; }
 .sh-tag {
   display: inline-block; margin-left: .45rem; padding: .05rem .45rem; border-radius: var(--radius-pill);
@@ -508,8 +376,6 @@ html.js .sh-more { display: block; }
 .sh-mk { display: inline-flex; align-items: center; gap: .3rem; color: var(--accent-ink); }
 .sh-mk svg { fill: currentColor; }
 .tl-g.sh-memo { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
-/* A star or a memo outlives the rewrite it points at. The row stays, without a
-   link, rather than disappearing and taking the reader's record with it. */
 .tl-main.gone .tl-t { color: var(--text-muted); }
 .sh-note { display: block; font-size: var(--fs-2xs); color: var(--red); margin-top: .15rem; }
 .sh-foot { margin: 0 .35rem; font-size: var(--fs-2xs); color: var(--text-muted); }
@@ -529,7 +395,6 @@ html.js .sh-more { display: block; }
 .notfound-acts {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem 1.2rem;
 }
-/* The palette is script, so the button that opens it goes with the script. */
 .notfound-find {
   display: none; font: inherit; font-size: var(--fs-sm); font-weight: 700;
   padding: .5rem 1rem; border-radius: var(--radius-sm); cursor: pointer;
@@ -542,7 +407,7 @@ html.js .notfound-find { display: inline-block; }
   font-size: var(--fs-2xs); font-weight: 700; color: var(--text-muted);
 }
 .notfound-list {
-  list-style: none; margin: 0 auto; padding: 0; max-width: 34rem; text-align: left;
+  list-style: none; margin: 0 auto; max-width: 34rem; text-align: left;
   border-top: 1px solid var(--border);
 }
 .notfound-list a {
@@ -553,8 +418,6 @@ html.js .notfound-find { display: inline-block; }
 
 @media (max-width: 680px) {
   .deck { padding: var(--head-gap) .9rem 4rem; }
-  /* A five-column row cannot survive a phone, so it becomes a block: title
-     and one line under it, with the numbers folded onto one trailing row. */
   .listhead { display: none; }
   .row { display: block; padding: .8rem .95rem; }
   .row-when, .row-id { font-size: var(--fs-2xs); }
@@ -564,30 +427,21 @@ html.js .notfound-find { display: inline-block; }
   .row-links { display: none; }
   .pline-stat { display: none; }
   .pline-ic { width: 2.5rem; }
-  /* A phone fits one chip and a bit of the next, which is what says the rail
-     swipes. Hiding the others would make `외 N개` a lie about what is there. */
   .resume { padding-left: .55rem; gap: .3rem; }
   .resume-chip { min-width: 9rem; }
 }
 
-/* The wide column 탐색 stands in before its first run lands. */
 .hub-wide { max-width: 1240px; padding-top: 1.5rem; }
 @media (max-width: 720px) { .hub-wide { padding: 1rem .9rem 4rem; } }
 
-/* ── Cards ────────────────────────────────────────────────────────────── */
-/* The card list 탐색 and 비교 share. As many columns as keep the rows even
-   (five cards: three and two, `--cols` from the build), a short row's cards
-   widening to fill it. Two across on a tablet, one on a phone. */
+/* Cards */
 .cards { display: flex; flex-wrap: wrap; gap: 1rem; }
 .card {
   flex: 1 1 calc((100% - (var(--cols) - 1) * 1rem) / var(--cols)); min-width: 0; overflow: hidden;
   display: flex; flex-direction: column; cursor: pointer; color: inherit; text-decoration: none;
-  background: var(--card-bg, var(--surface)); border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   box-shadow: var(--shadow-sm), var(--shadow); transition: border-color var(--dur-short), box-shadow var(--dur-short);
 }
-/* Every card opens on the same head band, whatever its axes: the palette's
-   pale accent, so a page of cards is one colour and the chips tell them
-   apart. */
 .card-h, .card-b { display: flex; flex-direction: column; gap: .45rem; }
 .card-h { padding: .75rem 1.15rem .7rem; background: var(--accent-soft); border-bottom: 1px solid var(--border-soft); }
 .card-b { flex: 1; padding: .85rem 1.15rem 1rem; }
@@ -595,22 +449,19 @@ html.js .notfound-find { display: inline-block; }
 .card.is-open { box-shadow: 0 0 0 3px var(--accent-soft); }
 .card-top { display: flex; align-items: center; gap: .5rem; }
 .card-top .card-chips { flex: 1; min-width: 0; }
-.card-chips { margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.card-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .card-id { flex: none; text-decoration: none; font-size: var(--fs-3xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .card-id:hover { color: var(--accent-ink); }
-.card h3 { margin: 0; font-family: var(--t-display); font-size: var(--fs-xl); line-height: 1.3; }
+.card h3 { font-size: var(--fs-xl); line-height: 1.3; }
 .card h3 a:hover, a.card:hover h3 { color: var(--accent-ink); }
 .card-fig {
   height: 150px; margin: .15rem 0 .1rem; overflow: hidden;
   background: var(--fig-pad); border: 1px solid var(--border-soft); border-radius: calc(var(--radius) - 4px);
 }
-.card-fig img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.card-title { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.5; text-wrap: pretty; }
+.card-fig img { display: block; }
+.card-title { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.5; text-wrap: pretty; }
 .card-gist { margin: .1rem 0 0; font-size: var(--fs-sm); line-height: 1.65; }
-/* What a reader decides by, as one quiet line: every card has it, so it is
-   text and not a row of badges. It sits on each card's bottom edge, so a
-   row's endings line up. */
-.card-tags { margin: 0; font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-muted); }
+.card-tags { font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-muted); }
 .card-foot { display: flex; align-items: baseline; gap: .8rem; margin-top: auto; padding-top: .55rem; }
 .card-foot .card-id { margin-left: auto; }
 
@@ -621,14 +472,10 @@ html.js .notfound-find { display: inline-block; }
   .card-b { gap: .35rem; }
 }
 
-/* A comparison as a card: the question, its thesis, what the papers share, and under a
-   rule each paper's figure, its name and its stance on the question. */
 .card[hidden] { display: none; }
 .cmp-q h3 { font-size: var(--fs-lg); line-height: 1.4; text-wrap: balance; }
-/* The thesis under the question: the answer reading the papers together
-   gives, a step under the question and above what they share. */
-.cmp-thesis { margin: 0; font-size: var(--fs-sm); line-height: 1.55; color: var(--text); text-wrap: pretty; }
-.cmp-common { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.55; }
+.cmp-thesis { font-size: var(--fs-sm); line-height: 1.55; color: var(--text); text-wrap: pretty; }
+.cmp-common { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.55; }
 .cmp-common b { font-weight: 700; color: var(--text); margin-right: .35rem; }
 .cmp-sts { margin-top: auto; display: grid; gap: .35rem; padding-top: .55rem; border-top: 1px solid var(--border-soft); }
 .cmp-st { display: grid; grid-template: auto auto / 6rem minmax(0, 1fr); align-content: center; gap: 0 .8rem; font-size: var(--fs-xs); line-height: 1.45; }
@@ -637,28 +484,13 @@ html.js .notfound-find { display: inline-block; }
   background: var(--fig-pad); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
 }
 div.cmp-fig:not(:has(img)) { background: var(--surface-2); color: var(--text-muted); }
-.cmp-fig img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.cmp-st b { align-self: end; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-st b { align-self: end; font-weight: 700; }
 .cmp-st > span { color: var(--text-muted); }
 .cmps > .pline { margin-bottom: 1.2rem; }
 
-/* ── The card drawer ──────────────────────────────────────────────────── */
-/* 비교's cards stood up in a drawer: one open, each one behind it showing its
-   question over the last, and each one already leafed past folded to its
-   question in front of it. Everything about a card's place comes from `--d`,
-   how many cards behind the open one it stands — a fraction while the drawer
-   is moving, negative once it has been passed — and `--s`, how many of the
-   `--seen` folded places are in front rather than behind. As the reader leafs,
-   the open card climbs from the foot of the drawer to its top, and a passed
-   card folds down where it stood.
-   The build writes the resting places and `cards.js` moves them.
-   The drawer is its own scroller, one card to `--step`, with the cards stuck
-   to its frame, so a wheel, a finger and a scroll key leaf it natively and
-   the page itself keeps one height. `--back` is how many cards show besides
-   the open one, by the room the window has. Without a script these rules
-   stand aside and the cards are the grid above. */
-/* A card's place is its own: none of it is handed down, or every frame of a
-   turn would restyle every word on every card. */
+/* Card drawer */
+/* `--d` (cards behind the open one) and `--s` are written by the build and moved by cards.js. */
+/* inherits: false, or every frame of a turn restyles every word on every card. */
 @property --d { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --s { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --b { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -672,19 +504,13 @@ html.js .crate {
   height: calc(var(--card-h) + 2.6rem + var(--seen) * var(--strip));
 }
 html.js .crate-sc {
-  position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: none; outline: 0;
+  position: absolute; inset: 0; overflow: hidden auto; outline: 0;
 }
-.crate-sc::-webkit-scrollbar { display: none; }
 html.js .crate-sc::after { content: ""; display: block; height: calc((var(--n) - 1) * var(--step)); }
 html.js .crate .cards {
   position: sticky; top: 0; display: block; height: 100%; overflow: hidden;
   perspective: 1500px; perspective-origin: 50% 38%;
 }
-/* `--b` counts back from the open card and `--p` forward from it. `--o` is how
-   far the card is open and `--f` how far it has crossed to the front; the two
-   are apart so that a card can cross without opening. A folded card is its
-   question's band alone, and behind the open one a little more, tucked under
-   the next. */
 html.js .crate .card {
   --b: max(0, var(--d)); --p: max(0, 0 - var(--d));
   --slot: calc(var(--seen) - var(--s) - var(--d));
@@ -702,28 +528,21 @@ html.js .crate .card {
   box-shadow: 0 -5px 14px oklch(21% 0.018 var(--hue) / .08);
   transition: translate var(--dur-mid) var(--ease-out);
 }
-/* A layer of its own only while it moves, so a card at rest is drawn at its
-   own scale and its type stays sharp. */
+/* will-change only while moving: a card at rest would render its type blurry. */
 html.js .crate.is-moving .card:not(.is-off) { will-change: transform, opacity; }
 html.js .crate .card[hidden], html.js .crate .card.is-off { visibility: hidden; }
-/* Depth as shade: a card further back is dimmer, never too dim to read. */
 html.js .crate .card::after {
   --b: inherit; content: ""; position: absolute; inset: 0; pointer-events: none;
   background: var(--accent); opacity: min(.2, .02 * var(--b));
 }
 html.js[data-theme="dark"] .crate .card::after { background: var(--bg); opacity: min(.42, .042 * var(--b)); }
 html.js .crate .card.is-front { --o: 1; border-color: var(--accent-line); box-shadow: 0 16px 38px oklch(21% 0.018 var(--hue) / .18); }
-html.js .crate .card:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-/* On the card's one-line band the chips, the question and the date share the
-   row, since the band is all a card behind the front shows. */
+html.js .crate .card:focus-visible { outline-offset: -2px; }
 html.js .crate .card-h { flex: none; flex-direction: row; align-items: center; gap: .75rem; height: calc(var(--band) - 1px); padding-block: 0; }
 html.js .crate .card-top { display: contents; }
 html.js .crate .card-chips { flex: none; flex-wrap: nowrap; }
 html.js .crate .card h3 { order: 1; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.js .crate .card-id { order: 2; }
-/* The answer and what the papers share, then the papers side by side, each
-   an equal share of the card however many there are: its figure, and centred
-   under it its name and its stance. */
 html.js .crate .card-b { flex: none; gap: .3rem; height: calc(var(--card-h) - var(--band) - 2px); padding: .8rem 1.35rem .75rem; }
 html.js .crate .cmp-thesis { font-size: var(--fs-base); }
 html.js .crate .cmp-sts {
@@ -734,11 +553,7 @@ html.js .crate .cmp-st {
   min-height: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; align-items: baseline; gap: .35rem .6rem;
 }
 html.js .crate .cmp-fig { flex: none; width: 100%; height: 8.2rem; }
-/* A card that is not open answers as one thing — it opens — so its chips
-   wait until it has. */
 html.js .crate .card:not(.is-front) :is(.chip, .cmp-pick) { pointer-events: none; }
-/* A paper other comparisons hold too: its name gathers them, and the number
-   says how many there are. */
 html.js .cmp-pick {
   position: relative; cursor: pointer; color: var(--text); font-weight: 700;
   text-decoration: underline 1.5px var(--accent-line); text-underline-offset: 3px;
@@ -753,9 +568,6 @@ html.js .cmp-pick:hover { text-decoration-color: currentColor; text-decoration-t
 html.js .cmp-pick[aria-pressed="true"] .cmp-pick-n { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) { html.js .crate .card:not(.is-front):hover { translate: 0 -8px; } }
 
-/* ── The older comparisons ────────────────────────────────────────────── */
-/* The light table under the drawer: the date, the question with its papers
-   after it over the thesis, and the axes. The link covers its row. */
 .cmp-list { --tl-cols: 3.4rem minmax(0, 1fr) 7.8rem; margin-top: 1.2rem; }
 .cmp-list[hidden], .cmp-list .tl-row[hidden] { display: none; }
 .cmp-list .tl-row { position: relative; }
@@ -763,10 +575,8 @@ html.js .cmp-pick[aria-pressed="true"] .cmp-pick-n { background: var(--accent); 
 .cmp-list .tl-row:hover .tl-t { color: var(--accent-ink); }
 .cmp-list .tl-p { position: relative; z-index: 1; }
 
-/* As many folded cards as leave the whole drawer on the screen. */
 @media (max-height: 659px) { html.js .crate { --back: 3; } }
 @media (max-height: 619px) { html.js .crate { --back: 2; } }
-/* A narrower card wraps its answer and its stances once more. */
 @media (max-width: 960px) { html.js .crate { --card-h: 21rem; } }
 @media (max-width: 680px) {
   html.js .crate { --card-h: 22.8rem; }
@@ -774,7 +584,6 @@ html.js .cmp-pick[aria-pressed="true"] .cmp-pick-n { background: var(--accent); 
   html.js .crate .card-h { gap: .5rem; padding-inline: .75rem; }
   html.js .crate .card h3 { font-size: var(--fs-md); }
   html.js .crate .card-id { display: none; }
-  /* The front card has the room to say its question whole. */
   html.js .crate .card.is-front .card-h { height: auto; min-height: var(--band); padding-block: .55rem; }
   html.js .crate .card.is-front h3 { white-space: normal; }
   html.js .crate .card-b { padding: .7rem .85rem .75rem; }
@@ -788,44 +597,25 @@ html.js .cmp-pick[aria-pressed="true"] .cmp-pick-n { background: var(--accent); 
 @media (max-width: 680px) and (max-height: 739px) { html.js .crate { --back: 3; } }
 @media (max-width: 680px) and (max-height: 689px) { html.js .crate { --back: 2; } }
 @media (max-width: 380px) { html.js .crate { --card-h: 24.2rem; } }
-/* Leafing without the tilt: a passed card only folds. */
 @media (prefers-reduced-motion: reduce) {
   html.js .crate .card { transition: none; }
   html.js .crate .cards { perspective: none; }
 }
 
-/* ── A light table ────────────────────────────────────────────────────── */
-/* The analysis list's frame, head band and ruled rows for a list with fewer facts
-   per row (탐색's candidates, 서재): an id or date column, the title over one
-   line, and a trailing column. `--tl-cols` sets the columns. */
+/* Light table */
 .tl-head, .tl-row {
   display: grid; grid-template-columns: var(--tl-cols, 5.6rem minmax(0, 1fr) 7.8rem);
   gap: .9rem; align-items: baseline;
 }
-.tl-head {
-  font-family: var(--num); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
-  background: var(--accent-soft); padding: .6rem 1rem; border-bottom: 2px solid var(--accent-line);
-}
-.tl { list-style: none; margin: 0; padding: 0; }
-.tl-row {
-  padding: .65rem 1rem; box-shadow: 0 1px 0 var(--border-soft);
-  transition: background var(--dur-short);
-}
+.tl { list-style: none; }
+.tl-row { transition: background var(--dur-short); }
 .tl-row[data-open] { cursor: pointer; }
-.tl-row:hover { background: var(--surface-2); }
 .tl-row.is-open { background: var(--accent-soft); }
-.tl-id {
-  font-family: var(--num); font-size: var(--fs-2xs); color: var(--text); opacity: .8;
-  font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: none;
-}
+.tl-id { text-decoration: none; }
 a.tl-id:hover { color: var(--accent-ink); opacity: 1; }
 .tl-main { display: block; min-width: 0; color: inherit; text-decoration: none; }
 .tl-t { display: block; font-size: var(--fs-sm); font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
 a.tl-main:hover .tl-t { color: var(--accent-ink); }
-/* A name's full title after it, when the name is a short alias. With a
-   pointer the title keeps to the name's line, cut where the line ends, and
-   hovering it names the whole; on a touch screen there is no hover to name
-   it, so the title wraps whole. */
 .tl-full {
   margin-left: .6rem; padding-left: .6rem; border-left: 1px solid var(--border);
   font-weight: 400; letter-spacing: 0; color: var(--text-muted);
@@ -833,7 +623,6 @@ a.tl-main:hover .tl-t { color: var(--accent-ink); }
 @media (hover: hover) {
   .tl-t:has(> .tl-full) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
-.tl-g { display: block; font-size: var(--fs-xs); line-height: 1.55; color: var(--text-muted); margin-top: .1rem; }
 .tl-p { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem; align-self: center; }
 @media (max-width: 680px) {
   .tl-head { display: none; }
@@ -842,7 +631,6 @@ a.tl-main:hover .tl-t { color: var(--accent-ink); }
   .tl-p { margin-top: .45rem; }
 }
 
-/* The figure whole, from a click or a tap on a card's. */
 .figbox {
   width: min(960px, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); margin: auto;
   padding: .5rem .6rem .8rem; border: 0; border-radius: var(--radius);
@@ -851,10 +639,7 @@ a.tl-main:hover .tl-t { color: var(--accent-ink); }
 }
 .figbox::backdrop { background: rgb(0 0 0 / .55); }
 .figbox-bar { display: flex; justify-content: flex-end; }
-.figbox-x {
-  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0;
-  border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer;
-}
+.figbox-x { width: 2.5rem; height: 2.5rem; border-radius: var(--radius-sm); }
 .figbox-x:hover, .figbox-x:focus-visible { color: var(--text); background: var(--surface-2); }
 .figbox img {
   display: block; width: 100%; max-height: min(70dvh, 640px); object-fit: contain;
@@ -862,9 +647,6 @@ a.tl-main:hover .tl-t { color: var(--accent-ink); }
 }
 .figbox-c { margin: .7rem .3rem 0; font-size: var(--fs-sm); line-height: 1.6; }
 .figbox-s { margin: .3rem .3rem 0; font-size: var(--fs-xs); color: var(--text-muted); }
-/* The axis row's right edge fades while more of it is off to the right —
-   a mask on the row itself, so the fade ends where the axes end, at the
-   count on a wide screen and at the card's edge on a phone. */
 html.js .pline[data-filters]:not(.at-end) .pline-items {
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent);
           mask-image: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent);

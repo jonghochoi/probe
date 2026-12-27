@@ -1,14 +1,4 @@
-"""`context/EVENTS.md` — the conference and submission dates the first
-screen counts down to.
-
-The dates table in that file — the one whose header opens `시작` — read row by
-row against the shape the file itself states: two ISO dates, a kind out of
-three, a name, an optional place and the official page the date came from. The
-venues table above it is the follow routine's input and is not read here. A
-row that breaks the shape is a problem the build reports rather than a date it
-guesses at. Standard library only, so the routine runs this check without the
-site's dependencies.
-"""
+"""Standard library only: the follow routine runs this without the site's dependencies."""
 from __future__ import annotations
 
 import datetime as dt
@@ -19,7 +9,6 @@ from pathlib import Path
 from .corpus import REPO_ROOT
 
 PATH = REPO_ROOT / "context" / "EVENTS.md"
-# The file's Korean kind, and the class the page colours it by.
 KINDS = {"학회": "conf", "마감": "deadline", "발표": "notice"}
 _ROW = re.compile(r"^\|(.*)\|\s*$")
 
@@ -28,14 +17,13 @@ _ROW = re.compile(r"^\|(.*)\|\s*$")
 class Event:
     start: str
     end: str
-    kind: str          # conf · deadline · notice
+    kind: str
     name: str
     place: str
     url: str
 
 
 def discover(path: Path = PATH) -> tuple[list[Event], list[str]]:
-    """Every row, nearest first, and what is wrong with the ones that break."""
     if not path.is_file():
         return [], []
     events, problems = [], []

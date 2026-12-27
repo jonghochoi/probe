@@ -28,6 +28,7 @@ import re
 import signal
 import subprocess
 import sys
+from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
@@ -40,7 +41,6 @@ ACTS = range(1, 5)
 
 
 def load() -> tuple[dict, dict]:
-    """The records, and every source document by id or comparison slug."""
     global WEIGHTS
     papers, _ = corpus.discover()
     by_id = {p.stem: p for p in papers}
@@ -52,9 +52,19 @@ def load() -> tuple[dict, dict]:
     return cat, {**by_id, **{x.slug: x for x in comps}}
 
 
-# `corpus.decision_weights` over the loaded corpus — the weights `corpus.score`
-# ranks with, so every order printed here is the site's own.
 WEIGHTS: dict[str, float] = {}
+
+
+def newest_first() -> list:
+    papers, _ = corpus.discover()
+    return sorted(papers, key=lambda p: p.order_key, reverse=True)
+
+
+def known_pillar(key: str) -> str:
+    pillar = key.upper()
+    if pillar not in corpus.PILLAR_NAMES:
+        sys.exit(f"query: no pillar {pillar} — {', '.join(corpus.PILLAR_NAMES)}")
+    return pillar
 
 
 def resolve(cat: dict, key: str) -> dict:
@@ -66,15 +76,13 @@ def resolve(cat: dict, key: str) -> dict:
 
 
 def resolve_doc(cat: dict, key: str) -> dict:
-    """A paper's record, or failing that a comparison's, by its slug."""
-    for x in cat["comparisons"]:
-        if key == x["slug"]:
-            return x
-    return resolve(cat, key)
+    return next((x for x in cat["comparisons"] if x["slug"] == key), None) or resolve(cat, key)
 
 
-def doc_key(r: dict) -> str:
-    return r.get("id") or r["slug"]
+def load_doc(key: str):
+    cat, docs = load()
+    r = resolve_doc(cat, key)
+    return docs[r.get("id") or r["slug"]]
 
 
 def name(r: dict) -> str:
@@ -82,7 +90,6 @@ def name(r: dict) -> str:
 
 
 def by_weight(codes) -> list[str]:
-    """Rarest first, ties by code — the same order on every run."""
     return sorted(codes, key=lambda d: (-WEIGHTS.get(d, 0.0), d))
 
 
@@ -99,13 +106,8 @@ def emit(rows: list[list], as_json: bool, header: list[str]) -> None:
 MATCH_FIELDS = ("title", "alias", "tagline", "keywords", "summary")
 
 
-def cmd_catalog(cat: dict, a) -> None:
-    """One row per paper; `--json` is the whole record, `--match` a text filter.
-
-    `--match` is a case-folded regular expression over the fields that say what
-    a paper is about, and each row names the fields it hit — which is what a
-    topic search needs before it opens anything.
-    """
+def cmd_catalog(a) -> None:
+    cat, _ = load()
     pillar = a.pillar.upper() if a.pillar else ""
     code = a.decision.upper() if a.decision else ""
     if pillar and pillar not in cat["pillars"]:
@@ -123,13 +125,10 @@ def cmd_catalog(cat: dict, a) -> None:
         return [f for f in MATCH_FIELDS
                 if rx.search(" · ".join(r[f]) if isinstance(r[f], list) else r[f])]
 
-    rows = []
-    for r in cat["papers"]:
-        if ((not pillar or pillar in r["pillars"])
-                and (not code or code in r["decisions"] + r["retired_decisions"])):
-            fields = hits(r)
-            if not rx or fields:
-                rows.append((r, fields))
+    rows = [(r, fields) for r in cat["papers"]
+            if (not pillar or pillar in r["pillars"])
+            and (not code or code in r["decisions"] + r["retired_decisions"])
+            and ((fields := hits(r)) or not rx)]
     if a.json:
         for r, fields in rows:
             print(json.dumps({**r, "matched": fields} if rx else r, ensure_ascii=False))
@@ -139,29 +138,24 @@ def cmd_catalog(cat: dict, a) -> None:
          False, ["id", "name", "pillars"] + (["matched"] if rx else []) + ["tagline"])
 
 
-def cmd_show(cat: dict, a) -> None:
+def cmd_show(a) -> None:
+    cat, _ = load()
     print(json.dumps(resolve_doc(cat, a.paper), ensure_ascii=False,
                      indent=None if a.json else 1))
 
 
-def cmd_related(cat: dict, a, docs: dict) -> None:
-    """Every relation the paper has, one kind per block and never merged.
-
-    `neighbour` rows are `corpus.score` over the whole corpus — the order the
-    page's own neighbour row takes its first three from — each with the codes
-    and pillars behind its score, rarest code first.
-    """
+def cmd_related(a) -> None:
+    cat, docs = load()
     me = resolve(cat, a.paper)
     by_id = {r["id"]: r for r in cat["papers"]}
-    # Ties break newest first on `order_key`, as `corpus.related` and the
-    # catalog's `neighbours` do, so the first three rows are the page's own.
+    # Tie-break must match `corpus.related` and the catalog's `neighbours`.
     near = sorted(
         ((corpus.score(docs[me["id"]], docs[r["id"]], WEIGHTS), r) for r in cat["papers"]
          if r is not me),
         key=lambda t: (t[0], docs[t[1]["id"]].order_key), reverse=True,
-    )
+    )[:max(a.limit, 0)]
     rows = []
-    for s, r in near[:max(a.limit, 0)]:
+    for s, r in near:
         if not s:
             break
         codes = by_weight(set(me["decisions"]) & set(r["decisions"]))
@@ -169,39 +163,32 @@ def cmd_related(cat: dict, a, docs: dict) -> None:
         rows.append(["neighbour", r["id"], name(r), f"score {s}: {' '.join(codes + axes)}"])
     for kind in ("cites", "cited_by", "mentions", "mentioned_by"):
         rows += [[kind, i, name(by_id[i]), ""] for i in me[kind]]
-    for x in cat["comparisons"]:
-        if me["id"] not in x["compares"]:
-            continue
-        for pid, stance in zip(x["compares"], x["stances"]):
-            if pid != me["id"]:
-                rows.append(["compared_with", pid, name(by_id[pid]),
-                             f"{x['slug']}: {stance}"])
-    # A comparison this paper is not in, holding a paper it is linked to: the
-    # question may already be argued one step away.
-    linked = {r["id"] for _, r in near[:max(a.limit, 0)]}.union(
+    linked = {r["id"] for _, r in near}.union(
         me["cites"], me["cited_by"], me["mentions"], me["mentioned_by"])
+    direct, nearby = [], []
     for x in cat["comparisons"]:
-        if me["id"] in x["compares"]:
-            continue
+        mine = me["id"] in x["compares"]
         for pid, stance in zip(x["compares"], x["stances"]):
-            if pid in linked:
-                rows.append(["nearby_comparison", pid, name(by_id[pid]),
-                             f"{x['slug']}: {stance}"])
+            row = [pid, name(by_id[pid]), f"{x['slug']}: {stance}"]
+            if mine and pid != me["id"]:
+                direct.append(["compared_with", *row])
+            elif not mine and pid in linked:
+                nearby.append(["nearby_comparison", *row])
+    rows += direct + nearby
     emit(rows, a.json, ["relation", "id", "name", "detail"])
 
 
-def cmd_outline(cat: dict, a, by_id: dict) -> None:
-    paper = by_id[doc_key(resolve_doc(cat, a.paper))]
-    heads = catalog.outline(paper)
+def cmd_outline(a) -> None:
+    heads = catalog.outline(load_doc(a.paper))
     if a.json:
-        emit([[lv, t] for lv, t in heads], True, ["level", "heading"])
+        emit(heads, True, ["level", "heading"])
         return
     for level, text in heads:
         print(f"{'  ' * (level - 2)}{'#' * level} {text}")
 
 
-def cmd_section(cat: dict, a, by_id: dict) -> None:
-    paper = by_id[doc_key(resolve_doc(cat, a.paper))]
+def cmd_section(a) -> None:
+    paper = load_doc(a.paper)
     if a.act is not None and a.act not in ACTS:
         sys.exit("query: acts are 1–4 — the problem, the method, the evidence, the pillars")
     text = catalog.section(paper, act=a.act, match=a.match or "")
@@ -211,82 +198,50 @@ def cmd_section(cat: dict, a, by_id: dict) -> None:
     sys.stdout.write(text)
 
 
-def asks_on(code: str, papers: list) -> list[tuple]:
-    """(ask, paper) for every `asks:` line on one question — a comparison
-    before a change before a part used as found."""
+def asks_on(code: str, papers: list) -> list[list]:
     rank = list(corpus.ASK_VERBS)
-    return sorted(((ask, p) for p in papers for ask in p.asks
-                   if ask.code == code and ask.verb in rank),
-                  key=lambda t: rank.index(t[0].verb))
+    asked = [(ask, p) for p in papers for ask in p.asks if ask.code == code and ask.verb in rank]
+    asked.sort(key=lambda t: rank.index(t[0].verb))
+    return [[p.stem, p.alias or p.title, ask.verb, ask.what, ask.evidence] for ask, p in asked]
 
 
-def cmd_decision(a) -> None:
-    """The papers on one question — what each does to it, then who only cites it.
-
-    The first rows come from the rewrites' `asks:` records, a comparison before
-    a change before a part used as found: read down, they are the directions
-    the corpus has taken on the question. It needs the papers alone, so it
-    skips the catalog.
-    """
-    papers, _ = corpus.discover()
-    papers.sort(key=lambda p: p.order_key, reverse=True)
-    code = a.code.upper()
-    citing = [p for p in papers if code in p.decisions]
-    if not citing:
-        sys.exit(f"query: no rewrite cites {code}")
-    retired = code in retired_decisions()
-    owner, title = harvest_decisions().get(code, (None, ""))
-    pillar = "retired" if retired or owner is None else f"P{owner}"
-    asked = asks_on(code, citing)
-    rows = [[p.stem, p.alias or p.title, ask.verb, ask.what, ask.evidence]
-            for ask, p in asked]
-    recorded = {p.stem for _, p in asked}
-    rows += [[p.stem, p.alias or p.title, "cites", p.tagline, ""]
-             for p in citing if p.stem not in recorded]
-    if a.json:
-        emit([[code, pillar, title, *row] for row in rows], True,
+def emit_question(question: list[str], heading: str, rows: list[list], as_json: bool) -> None:
+    if as_json:
+        emit([[*question, *row] for row in rows], True,
              ["decision", "pillar", "title", "id", "name", "verb", "what", "evidence"])
         return
-    print(f"# {code} (retired — context/MASTER.md)" if retired
-          else f"# {code} ({pillar}) {title}")
+    print(f"# {heading}")
     emit(rows, False, [])
 
 
-def cmd_threads(a) -> None:
-    """Every question of one pillar, each with the `asks:` lines on it.
+def cmd_decision(a) -> None:
+    code = a.code.upper()
+    citing = [p for p in newest_first() if code in p.decisions]
+    if not citing:
+        sys.exit(f"query: no rewrite cites {code}")
+    owner, title = harvest_decisions().get(code, (None, ""))
+    retired = code in retired_decisions()
+    pillar = "retired" if retired or owner is None else f"P{owner}"
+    heading = f"{code} (retired — context/MASTER.md)" if retired else f"{code} ({pillar}) {title}"
+    rows = asks_on(code, citing)
+    recorded = {row[0] for row in rows}
+    rows += [[p.stem, p.alias or p.title, "cites", p.tagline, ""]
+             for p in citing if p.stem not in recorded]
+    emit_question([code, pillar, title], heading, rows, a.json)
 
-    The rows under a question are the ways of answering it the corpus has
-    followed. A question no rewrite records anything on prints its heading alone.
-    """
-    pillar = a.pillar.upper()
-    if pillar not in corpus.PILLAR_NAMES:
-        sys.exit(f"query: no pillar {pillar} — {', '.join(corpus.PILLAR_NAMES)}")
-    papers, _ = corpus.discover()
-    papers.sort(key=lambda p: p.order_key, reverse=True)
+
+def cmd_threads(a) -> None:
+    pillar = known_pillar(a.pillar)
+    papers = newest_first()
     for code, (owner, title) in harvest_decisions().items():
-        if f"P{owner}" != pillar:
-            continue
-        rows = [[p.stem, p.alias or p.title, ask.verb, ask.what, ask.evidence]
-                for ask, p in asks_on(code, papers)]
-        if a.json:
-            emit([[code, pillar, title, *row] for row in rows], True,
-                 ["decision", "pillar", "title", "id", "name", "verb", "what", "evidence"])
-            continue
-        print(f"# {code} ({pillar}) {title}")
-        emit(rows, False, [])
+        if f"P{owner}" == pillar:
+            emit_question([code, pillar, title], f"{code} ({pillar}) {title}",
+                          asks_on(code, papers), a.json)
 
 
 def cmd_tracked(a) -> None:
-    """A pillar's tracked literature, newest rewrite first (`corpus.tracked`).
-
-    `seed` marks the first `corpus.SEEDS` rows — the papers a scouting run's
-    citation pass expands; `--seeds` prints those alone. It reads the front
-    matter alone, so it skips the catalog every other command loads.
-    """
+    pillar = known_pillar(a.pillar)
     papers, _ = corpus.discover()
-    pillar = a.pillar.upper()
-    if pillar not in corpus.PILLAR_NAMES:
-        sys.exit(f"query: no pillar {pillar} — {', '.join(corpus.PILLAR_NAMES)}")
     rows = corpus.tracked(papers).get(pillar, [])
     if a.seeds:
         rows = rows[:corpus.SEEDS]
@@ -295,25 +250,8 @@ def cmd_tracked(a) -> None:
          a.json, ["id", "alias", "generated", "seed", "title", "tagline"])
 
 
-def cmd_pairs(cat: dict, a, docs: dict) -> None:
-    """Pairs no comparison has set side by side yet — raw material for an idea.
-
-    Two orders, each a different question, and every column prints under both:
-
-    - `score` (the default) is `corpus.score`, the rule the site's neighbour
-      row and `/compare`'s candidate list already rank by — a second rule for
-      that question would be a second answer to it.
-    - `contrast` asks which pairs meet on a *narrow* open question from
-      *different* directions. Only a narrow code counts — one among the
-      rarest third of the live codes by how many rewrites cite it, since a
-      code half the corpus bears on is no meeting point. The cut is relative
-      to the vocabulary rather than to the corpus size: a pillar file keeps a
-      few broad questions, so every code can be cited by many rewrites and
-      still be rarer than the rest — and its weight is discounted by how much the two
-      papers' pillars already overlap (`1 - Jaccard`): two papers filed under
-      the same axes reach the question the same way. A pair sharing no narrow
-      code is not a contrast and is left out of this order.
-    """
+def cmd_pairs(a) -> None:
+    cat, docs = load()
     df = {d: v["rewrites"] for d, v in cat["decisions"].items()
           if not v.get("retired")}
     ranked = sorted(df.values())
@@ -367,21 +305,13 @@ PAIRS_COLUMNS = """columns:
 pairs a comparison already holds are never listed."""
 
 
-# The `Proofread:` block a proofread rewrite lands with (`.claude/prompts/
-# proofread.txt` step 8): one `- <lens>/<rule> — …` line per fix.
+# Parses the `Proofread:` block whose format `.claude/prompts/proofread.txt` step 8 defines.
 _LANDS = re.compile(r"^analysis: (?:add|update) (\d{4}\.\d{4,5})\b")
 _FIX = re.compile(r"^- ([A-G])/(R\d{1,2}|G\d|§\d(?:-\d+)?)\s+—", re.M)
 
 
-def cmd_proofread(cat: dict, a) -> None:
-    """Which kinds of fix `/proofread` keeps making, read from `git log`.
-
-    Each `analysis:` commit's `Proofread:` block is one rewrite's rounds. A
-    kind counts the rewrites it was found in, not its lines: one paper fixed
-    six times for one slip is one paper's habit, and a kind found across
-    several rewrites is what `/analyze` gets wrong — the row to read when
-    deciding what to promote into `tracks/analysis/AUTHORING.md` or `analyze.txt`.
-    """
+def cmd_proofread(a) -> None:
+    cat, _ = load()
     root = Path(__file__).resolve().parent.parent
     try:
         if subprocess.run(["git", "-C", str(root), "rev-parse", "--is-shallow-repository"],
@@ -396,7 +326,7 @@ def cmd_proofread(cat: dict, a) -> None:
         sys.exit(f"query: git could not be read ({exc})")
 
     names = {r["id"]: name(r) for r in cat["papers"]}
-    found: dict[str, dict[str, int]] = {}
+    found: dict[str, Counter[str]] = {}
     blocks = 0
     for rec in out.split("\x1e")[1:]:
         _, subject, body = (rec.split("\x1f") + ["", ""])[:3]
@@ -406,20 +336,18 @@ def cmd_proofread(cat: dict, a) -> None:
         blocks += 1
         for lens, rule in _FIX.findall(body):
             key = {"tag": f"{lens}/{rule}", "rule": rule, "lens": lens}[a.by]
-            seen = found.setdefault(key, {})
-            seen[m.group(1)] = seen.get(m.group(1), 0) + 1
+            found.setdefault(key, Counter())[m.group(1)] += 1
     if not blocks:
         sys.exit("query: no `analysis:` commit carries a `Proofread:` block yet")
 
     rows = sorted(((k, v) for k, v in found.items() if len(v) >= a.min),
-                  key=lambda kv: (-len(kv[1]), -sum(kv[1].values()), kv[0]))
-    emit([[k, len(v), sum(v.values()), sorted(names.get(i, i) for i in v)]
+                  key=lambda kv: (-len(kv[1]), -kv[1].total(), kv[0]))
+    emit([[k, len(v), v.total(), sorted(names.get(i, i) for i in v)]
           for k, v in rows],
          a.json, [a.by, "rewrites", "fixes", "papers"])
 
 
 def main() -> int:
-    # A pipe closed early (`| head`) ends the listing, not the program with a trace.
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -428,60 +356,47 @@ def main() -> int:
     common.add_argument("--json", action="store_true", help="one JSON object per line")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    def command(cmd: str, text: str) -> argparse.ArgumentParser:
-        return sub.add_parser(cmd, help=text, parents=[common])
+    def command(cmd: str, run, text: str, **options) -> argparse.ArgumentParser:
+        p = sub.add_parser(cmd, help=text, parents=[common], **options)
+        p.set_defaults(run=run)
+        return p
 
-    p = command("catalog", "one row per paper, optionally filtered")
+    p = command("catalog", cmd_catalog, "one row per paper, optionally filtered")
     p.add_argument("--pillar")
     p.add_argument("--decision")
     p.add_argument("--match", help="regex over title, alias, tagline, keywords, summary")
-    p = command("show", "one paper's or comparison's full record")
+    p = command("show", cmd_show, "one paper's or comparison's full record")
     p.add_argument("paper")
-    p = command("related", "every relation a paper has, by kind")
+    p = command("related", cmd_related, "every relation a paper has, by kind")
     p.add_argument("paper")
     p.add_argument("--limit", type=int, default=8, help="rows of neighbour")
-    p = command("outline", "a rewrite's or comparison's headings")
+    p = command("outline", cmd_outline, "a rewrite's or comparison's headings")
     p.add_argument("paper")
-    p = command("section", "parts of a rewrite's or comparison's body")
+    p = command("section", cmd_section, "parts of a rewrite's or comparison's body")
     p.add_argument("paper")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--act", type=int, help="the numbered part, 1–4")
     g.add_argument("--match", help="a substring of any H2–H4 heading; every hit prints")
-    p = command("decision", "an open question: what each paper does to it, then the rewrites that only cite it")
+    p = command("decision", cmd_decision,
+                "an open question: what each paper does to it, then the rewrites that only cite it")
     p.add_argument("code")
-    p = command("threads", "a pillar's questions, each with what every rewrite does to it")
+    p = command("threads", cmd_threads, "a pillar's questions, each with what every rewrite does to it")
     p.add_argument("pillar")
-    p = command("tracked", "a pillar's tracked rewrites, newest first; the first are its seeds")
+    p = command("tracked", cmd_tracked, "a pillar's tracked rewrites, newest first; the first are its seeds")
     p.add_argument("pillar")
     p.add_argument("--seeds", action="store_true", help="the seeds alone")
-    p = sub.add_parser("pairs", help="paper pairs no comparison covers yet",
-                       parents=[common], epilog=PAIRS_COLUMNS,
-                       formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = command("pairs", cmd_pairs, "paper pairs no comparison covers yet", epilog=PAIRS_COLUMNS,
+                formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--with", dest="with_", metavar="PAPER")
     p.add_argument("--by", choices=("score", "contrast"), default="score")
     p.add_argument("--limit", type=int, default=20)
-    p = command("proofread", "kinds of fix /proofread keeps making, from git log")
+    p = command("proofread", cmd_proofread, "kinds of fix /proofread keeps making, from git log")
     p.add_argument("--by", choices=("tag", "rule", "lens"), default="tag",
                    help="tag is lens/rule together")
     p.add_argument("--min", type=int, default=1, help="rewrites a kind is found in")
     a = ap.parse_args()
 
-    if a.cmd == "tracked":
-        cmd_tracked(a)
-        return 0
-    if a.cmd == "threads":
-        cmd_threads(a)
-        return 0
-    if a.cmd == "decision":
-        cmd_decision(a)
-        return 0
-    cat, by_id = load()
-    if a.cmd in ("outline", "section", "pairs", "related"):
-        {"outline": cmd_outline, "section": cmd_section, "pairs": cmd_pairs,
-         "related": cmd_related}[a.cmd](cat, a, by_id)
-    else:
-        {"catalog": cmd_catalog, "show": cmd_show,
-         "proofread": cmd_proofread}[a.cmd](cat, a)
+    a.run(a)
     return 0
 
 

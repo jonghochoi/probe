@@ -1,29 +1,3 @@
-"""계보 — who stands on whom, read out of the rewrites.
-
-Every rewrite already says what it stands on, twice: its ```probe-lineage rail
-names the line of work in time order, and its prose links the papers it argues
-from. Nothing here is authored a second time — the graph is those two readings
-of `tracks/analysis/*.md`, and a paper nobody linked has no edge.
-
-The graph is read one paper at a time, for that paper's 계보 tab: the paper
-with the older papers it is joined to on its left and the newer ones on its
-right. `near_svg` is that as inline SVG whose every node is a link, so the tab
-reads without a script; `assets/lineage.js` replaces it with the same three
-columns as cells. Only the paper's own edges are drawn — a neighbour's
-neighbours would read as a path the paper's ideas travelled, and the graph
-makes no such claim.
-
-An edge is one of two kinds, and the drawings keep them apart. A **rail** edge
-joins a paper to one its lineage rail names — a claim that the two are one
-line of work. A **text** edge is an arXiv link in the prose — the paper was
-mentioned, which may be a comparison or a baseline. Either way the older paper
-is the parent (`Graph.link`).
-
-A paper outside the corpus is a node only when a rail named it: the rail's
-`what` is the one place a rewrite gives such a paper a name, and a node with
-no name is a number.
-"""
-
 from __future__ import annotations
 
 import json
@@ -34,8 +8,7 @@ from html import escape
 from .corpus import _ARXIV_IN_BODY, Paper
 
 RAIL, TEXT = "rail", "text"
-OUTSIDE = "outside"          # the lane of a paper with no rewrite
-# A node outside the corpus links to arXiv, which is another site.
+OUTSIDE = "outside"
 _NEW_TAB = ' target="_blank" rel="noopener noreferrer"'
 
 _FENCE = re.compile(r"^```probe-lineage\n(.*?)\n```", re.S | re.M)
@@ -46,27 +19,17 @@ _ABS = re.compile(r"arxiv\.org/abs/(\d{4}\.\d{4,5})")
 class Node:
     id: str
     name: str
-    lane: str                 # the primary pillar, or `OUTSIDE`
+    lane: str
     paper: Paper | None = None
 
 
 @dataclass
 class Graph:
     nodes: dict[str, Node] = field(default_factory=dict)
-    up: dict[str, dict[str, str]] = field(default_factory=dict)     # child → {parent: kind}
-    down: dict[str, dict[str, str]] = field(default_factory=dict)   # parent → {child: kind}
+    up: dict[str, dict[str, str]] = field(default_factory=dict)
+    down: dict[str, dict[str, str]] = field(default_factory=dict)
 
     def link(self, a: str, b: str, kind: str) -> None:
-        """Join two papers, the older as the parent.
-
-        Which rewrite named which says nothing about descent: a rail runs past
-        the paper being read into the work that followed it, and prose links
-        later papers as freely as earlier ones. The arXiv id is the one clock
-        both papers carry, so it alone sets the direction — and two rewrites
-        naming each other are one edge, not a loop.
-
-        A rail edge outranks a text edge between the same two papers.
-        """
         parent, child = sorted((a, b))
         if self.up.setdefault(child, {}).get(parent) == RAIL:
             return
@@ -81,11 +44,6 @@ class Graph:
 
 
 def _rail_items(body: str) -> list[tuple[str, str]]:
-    """`(arXiv id, name)` for each rail entry that links an abstract.
-
-    A fence that does not parse is `render.py`'s to report; here it simply
-    contributes no edge.
-    """
     out = []
     for block in _FENCE.findall(body):
         try:
@@ -103,7 +61,6 @@ def _rail_items(body: str) -> list[tuple[str, str]]:
 
 
 def build(papers: list[Paper], name) -> Graph:
-    """The graph over `papers`. `name` gives a rewrite its short name."""
     g = Graph()
     for p in papers:
         g.nodes[p.stem] = Node(p.stem, name(p), p.primary, p)
@@ -126,15 +83,10 @@ def _clip(text: str, limit: int) -> str:
 
 
 def _curve(a: tuple[float, float], b: tuple[float, float]) -> str:
-    """One edge, left to right."""
     dx = b[0] - a[0]
     return (f"M{a[0]} {a[1]}C{a[0] + dx * .5:.1f} {a[1]} "
             f"{b[0] - dx * .5:.1f} {b[1]} {b[0]} {b[1]}")
 
-
-# ── One paper's neighbourhood ───────────────────────────────────────────────
-# Three columns: what the paper stands on, the paper, what stands on it. Each side is in arXiv order, which is time order, so the eye
-# reads both lists oldest first.
 
 NEAR_W, NEAR_ROW, NEAR_TOP = 640, 22, 34
 NEAR_L, NEAR_C, NEAR_R = 232, 320, 408
@@ -142,11 +94,10 @@ NEAR_LABEL = 30
 
 
 def near_svg(g: Graph, nid: str, href) -> str:
-    """`nid` between its parents and its children, or `""` when it has neither."""
     parents, children = g.parents(nid), g.children(nid)
     if not parents and not children:
         return ""
-    rows = max(len(parents), len(children), 1)
+    rows = max(len(parents), len(children))
     height = NEAR_TOP + rows * NEAR_ROW + 14
     mid = NEAR_TOP + rows * NEAR_ROW / 2
 
@@ -167,10 +118,6 @@ def near_svg(g: Graph, nid: str, href) -> str:
             f'<text x="{tx}" y="{y + 4}" text-anchor="{anchor}">'
             f'{escape(_clip(n.name, NEAR_LABEL))}</text></a>')
 
-    def edge(a: tuple[float, float], b: tuple[float, float], kind: str) -> str:
-        return (f'<path class="near-edge{" is-text" if kind == TEXT else ""}" '
-                f'd="{_curve(a, b)}"/>')
-
     me = g.nodes[nid]
     out = [f'<svg class="near-svg" width="{NEAR_W}" height="{height:.0f}" '
            f'viewBox="0 0 {NEAR_W} {height:.0f}" role="img" '
@@ -179,14 +126,15 @@ def near_svg(g: Graph, nid: str, href) -> str:
            f'<text class="near-head" x="{NEAR_L}" y="16" text-anchor="end">'
            f'선행 {len(parents)}</text>',
            f'<text class="near-head" x="{NEAR_R}" y="16">후속 {len(children)}</text>']
-    for other, y in zip(parents, ys(len(parents))):
-        out.append(edge((NEAR_L, y), (NEAR_C, mid), g.up[nid][other]))
-    for other, y in zip(children, ys(len(children))):
-        out.append(edge((NEAR_C, mid), (NEAR_R, y), g.down[nid][other]))
-    for other, y in zip(parents, ys(len(parents))):
-        out.append(node(other, NEAR_L, y, True))
-    for other, y in zip(children, ys(len(children))):
-        out.append(node(other, NEAR_R, y, False))
+    edges, dots = "", ""
+    for others, x, kinds in ((parents, NEAR_L, g.up), (children, NEAR_R, g.down)):
+        for other, y in zip(others, ys(len(others))):
+            left = x == NEAR_L
+            ends = ((x, y), (NEAR_C, mid)) if left else ((NEAR_C, mid), (x, y))
+            text = " is-text" if kinds[nid][other] == TEXT else ""
+            edges += f'<path class="near-edge{text}" d="{_curve(*ends)}"/>'
+            dots += node(other, x, y, left)
+    out += [edges, dots]
     out.append(f'<g class="near-me" data-lane="{me.lane}">'
                f'<circle cx="{NEAR_C}" cy="{mid}" r="7"/></g></svg>')
     return "".join(out)

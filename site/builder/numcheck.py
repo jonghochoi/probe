@@ -1,48 +1,4 @@
-"""Every number a rewrite states, looked up in the arXiv original it was read from.
-
-`tracks/analysis/AUTHORING.md` §1 makes the original the source of every fact, and a
-number is the fact a reader takes away and the easiest one to get wrong: a
-digit slips, a figure from v1 survives into a rewrite of v2, a value from
-another table lands beside the wrong method. `arxiv.py --grep` confirms one
-number at a time when a writer thinks to ask. This module asks for all of
-them at once: it reads the version the rewrite records (`arxiv_html:` or
-`arxiv_src:`), never the newest, and prints every number in the rewrite that
-the original does not carry.
-
-A number counts as carried when the original states it, after reading it the
-ways a rewrite may legitimately restate it:
-
-- thousands written any way — `14,678`, `$14{,}678$`, `\\num{14678}`;
-- a multiplier word — `5.78M`, `5.78 million`, `2만` (Korean 만 · 억);
-- a percentage as a fraction and back — `88 %` against `0.88`;
-- rounded to the rewrite's own precision — `35.3` against `35.27`.
-
-What it cannot carry is read past, not guessed at: identifiers and pointers
-(`D#` codes, arXiv ids, `§`, figure, table and equation numbers, citations
-`[12]`, years, dates, URLs), inline code and code fences other than
-`probe-*` (a code span quotes the code, not the paper), and a line that marks
-its fact as the public code's (`공개 코드`).
-
-Two lists come out, because the contract binds them differently:
-
-1. **Headline numbers** — `metric:` and the `probe-hub` facts. AUTHORING
-   says each is a number the paper itself states (§1 `metric`, G3), so a
-   miss here is a defect until shown otherwise: a value read off a figure is
-   stated, but only the image can show it (R18).
-2. **Body numbers** — the rest. A miss is a question, not a verdict: the
-   number was computed from the paper's (and the sentence should say so, as
-   ours), read off a figure (and the sentence should say 약), taken from the
-   code, or wrong.
-
-The header prints the version read and the SHA-256 of its text, so a round
-log can say exactly which original the numbers were checked against.
-
-Exit status: 0 when every headline number is carried, 1 when one is not, 2
-when the original cannot be read. Body misses never change it. Standard
-library only, and run from the repo root:
-
-    python3 site/builder/numcheck.py <arxiv-id> [<arxiv-id> ...] [--fresh]
-"""
+"""Every number a rewrite states, looked up in the arXiv original it was read from."""
 from __future__ import annotations
 
 import hashlib
@@ -54,34 +10,29 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# A number: digits with optional thousands commas and a fraction, then an
-# optional multiplier — `k`/`M`/`B` not followed by a letter (`5 Mbps` is a
-# unit, not a million), a multiplier word, or Korean 만 · 억 (not `만큼`).
 _NUM = re.compile(
     r"(?<![\w.,])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?"
-    r"(?:\s*(?:([kKMB])(?![A-Za-z])|(thousand|million|billion)\b|(만|억)(?!큼)))?"
+    r"(?:\s*([kKMB](?![A-Za-z])|(?:thousand|million|billion)\b|[만억](?!큼)))?"
 )
 _MULT = {"k": 10**3, "K": 10**3, "M": 10**6, "B": 10**9,
          "thousand": 10**3, "million": 10**6, "billion": 10**9,
          "만": 10**4, "억": 10**8}
-_MAX_DIGITS = 15            # past this a token is an identifier, not a quantity
-_PRECISIONS = range(0, 4)   # decimal places a rewrite rounds a paper's number to
+_MAX_DIGITS = 15
+_PRECISIONS = range(0, 4)
 
-# What a rewrite line holds that is a pointer or an identifier, not a quantity.
 _POINTERS = re.compile("|".join([
-    r"`[^`]*`",                                   # inline code
-    r"\]\([^)]*\)", r"https?://\S+",              # link targets, URLs
-    r"\bD\d[A-Z]{2}\b", r"\bP\d\b",               # D# codes, pillars
-    r"\b\d{4}\.\d{4,5}(?:v\d+)?\b",               # arXiv ids
-    r"\b\d{4}-\d{2}-\d{2}\b",                     # dates
-    r"(?<!\d)(?:19|20)\d{2}(?!\d)",               # years
-    r"§\s*[\w.\-]+",                              # section anchors
-    r"\b[SA]\d+(?:\.[A-Z]+\d+)+\b",               # LaTeXML ids (S3.F3)
+    r"`[^`]*`",
+    r"\]\([^)]*\)", r"https?://\S+",
+    r"\bD\d[A-Z]{2}\b", r"\bP\d\b",
+    r"\b\d{4}\.\d{4,5}(?:v\d+)?\b",
+    r"\b\d{4}-\d{2}-\d{2}\b",
+    r"(?<!\d)(?:19|20)\d{2}(?!\d)",
+    r"§\s*[\w.\-]+",
+    r"\b[SA]\d+(?:\.[A-Z]+\d+)+\b",
     r"(?:Fig(?:ure)?|Table|Tab|Eq|Algorithm|Alg|Appendix|Sec|그림|표|식|부록|알고리즘)"
-    r"\.?\s*[A-Z]?\d+(?:\.\d+)*(?:\([a-z]\))?",   # figure, table, equation numbers
-    r"\[\d+(?:,\s*\d+)*\]",                       # citations
+    r"\.?\s*[A-Z]?\d+(?:\.\d+)*(?:\([a-z]\))?",
+    r"\[\d+(?:,\s*\d+)*\]",
 ]))
-# How LaTeX writes a thousands separator or a space inside a number.
 _TEX_SPACING = re.compile(r"\{,\}|\\[,!;: ]")
 _APPROX = re.compile(r"(?:약|~|≈|∼)\s*$")
 _CODE_OWNED = "공개 코드"
@@ -90,30 +41,22 @@ _CODE_OWNED = "공개 코드"
 @dataclass
 class Miss:
     line: int
-    where: str      # "metric", "facts" or the fence / "body" the line sits in
+    where: str
     token: str
     text: str
     approx: bool
 
 
 def _numbers(text: str):
-    """`(match, value)` per number token; `value` already multiplied."""
     for m in _NUM.finditer(text):
         whole = m.group(1).replace(",", "")
         if len(whole) > _MAX_DIGITS:
             continue
-        try:
-            value = Decimal(whole + (m.group(2) or ""))
-        except InvalidOperation:
-            continue
-        suffix = m.group(3) or m.group(4) or m.group(5)
-        yield m, value, (value * _MULT[suffix] if suffix else None)
+        value = Decimal(whole + (m.group(2) or ""))
+        yield m, value, (value * _MULT[m.group(3)] if m.group(3) else None)
 
 
 def _forms(value: Decimal) -> set[Decimal]:
-    """`value` as written and as a rewrite may restate it: ×100 or ÷100 (a
-    percentage against a fraction), each rounded to every precision a
-    rewrite uses."""
     out = set()
     for v in (value, value * 100, value / 100):
         out.add(v.normalize())
@@ -128,8 +71,6 @@ def _forms(value: Decimal) -> set[Decimal]:
 
 
 def original_text(paper) -> str:
-    """Every place the original states a number: abstract, sections, table
-    cells and captions, figure captions."""
     blocks = [paper.title, paper.abstract]
     blocks += [f"{s.title}\n{s.text}" for s in paper.sections]
     blocks += [f"{t.caption}\n{t.markdown}" for t in paper.tables]
@@ -147,10 +88,6 @@ def carried(text: str) -> set[Decimal]:
 
 
 def _lines(text: str) -> list[tuple[int, str, str]]:
-    """`(line number, where, text)` for every rewrite line whose numbers are
-    the paper's to carry. Front matter gives `metric:` alone; a code fence
-    gives nothing unless it is a `probe-*` fence; in `probe-hub`, the
-    lines holding a fact are `facts`."""
     lines = text.split("\n")
     out = []
     start = 0
@@ -169,8 +106,8 @@ def _lines(text: str) -> list[tuple[int, str, str]]:
         if fence is not None and not fence.startswith("probe-"):
             continue
         if fence is None:
-            line = re.sub(r"^## \d+ ", "", line)      # act number
-        line = re.sub(r"^\s*\d+\.\s", "", line)        # list number
+            line = re.sub(r"^## \d+ ", "", line)
+        line = re.sub(r"^\s*\d+\.\s", "", line)
         where = fence or "body"
         if fence == "probe-hub" and re.search(r'"[kv]"\s*:', line):
             where = "facts"
@@ -179,7 +116,6 @@ def _lines(text: str) -> list[tuple[int, str, str]]:
 
 
 def check(text: str, numbers: set[Decimal]) -> tuple[int, list[Miss]]:
-    """`(numbers read, misses)` for a rewrite's text."""
     seen, misses = 0, []
     for no, where, line in _lines(text):
         if _CODE_OWNED in line:
@@ -196,10 +132,6 @@ def check(text: str, numbers: set[Decimal]) -> tuple[int, list[Miss]]:
     return seen, misses
 
 
-def _version(front: dict[str, str], paper_id: str) -> str:
-    return front.get("arxiv_html") or front.get("arxiv_src") or paper_id
-
-
 def report(paper_id: str) -> int:
     from builder import arxiv, frontmatter
 
@@ -209,9 +141,8 @@ def report(paper_id: str) -> int:
         return 2
     text = path.read_text(encoding="utf-8")
     front, _ = frontmatter.parse(text)
-    version = _version(front, paper_id)
     try:
-        paper = arxiv.load(version)
+        paper = arxiv.load(front.get("arxiv_html") or front.get("arxiv_src") or paper_id)
     except arxiv.Unavailable as exc:
         print(f"unavailable: {exc}", file=sys.stderr)
         return 2
@@ -256,10 +187,7 @@ def main(argv: list[str]) -> int:
     return worst
 
 
-if __name__ == "__main__":  # `python3 site/builder/numcheck.py <arxiv-id> … [--fresh]`
-    # Run from the repo root, as `builder.numcheck`, so `builder.arxiv` and
-    # `builder.frontmatter` resolve without `cd site`. A reader piping into
-    # `head` closes the pipe early; that ends the output, it is not an error.
+if __name__ == "__main__":
     import os
     import signal
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
