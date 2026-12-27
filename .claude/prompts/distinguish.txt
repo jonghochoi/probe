@@ -15,7 +15,7 @@ the folder is the method outside it.
 The format of every document is `tracks/distinction/AUTHORING.md`. Read it end to
 end before writing, except §3-5, which only the code note uses. This prompt
 owns the procedure. The folder's own files — `BASKET.md`, `MY-METHOD.md`,
-`CODEMAP.md`, `code` — are the human's (schemas: `tracks/distinction/SETUP.md` §2):
+`CODEMAP.md`, `codemap.sh`, `code` — are the human's (schemas: `tracks/distinction/SETUP.md` §2):
 read them, never edit them. A wanted change goes under 제안 in the report.
 
 
@@ -259,23 +259,11 @@ PROCEDURE
    the lint cannot answer:
      - Does every §2 row name an axis on which the two really chose
        differently — not the paper's abstract restated against a config key?
-     - Did every §3 gap come from the paper's own text, with the quote to
-       prove it, and none from what the paper did not mention?
-     - Was every row of step 6 applied — nothing graded 재작성본 or 추론
-       still standing in §3 or §6, or behind a verdict other than `무관`?
+     - Was every row of steps 6 and 7 applied — nothing graded 재작성본 or
+       추론 still standing in §3 or §6, or behind a verdict other than `무관`?
      - Is every §4 verdict honest against `MY-METHOD.md` §4 — would the human
        who wrote that section agree with each `메운다`?
-     - Was every number in §6 confirmed with `builder.arxiv --grep`, and does
-       a bullet that could not be confirmed say it carries the rewrite's
-       number?
-     - Does every idea borrow from both sides, and does its 반증 실험 name
-       `cfg:` keys the digest lists?
-     - Is the report only what changed — nothing restated from the versus notes,
-       `- 없음` wherever nothing moved?
-     - Did every versus note step 7 audited get all three of its checks, and
-       does `8 감사` hold one line for each?
-     - Does `BASKET.md` and `MY-METHOD.md` sit untouched, with every change you
-       wanted under 제안?
+     - Does every idea's 반증 실험 name `cfg:` keys the digest lists?
 
 9. PERSIST — write the changed versus notes, each at
    `versus/<id>--<alias>.md` (the existing one for that id — the file
@@ -299,13 +287,5 @@ WHAT THIS MODE NEVER DOES
 
 - Runs `git add`, `git commit` or `git push`, or writes any file under the
   checkout. `git log` and `git rev-parse` are the only git it uses.
-- Writes anywhere outside `$PROBE_PRIVATE_DIR` — a scratch file included.
-- Edits `BASKET.md`, `MY-METHOD.md`, `CODEMAP.md`, `codemap.sh` or anything in
-  `code/` — or a rewrite under `tracks/analysis/`, whatever the errata found.
-- Adds a paper to the basket. A candidate is a line under 제안.
-- Writes a bullet without its anchors, or a number it did not confirm as if
-  it had (AUTHORING §4).
-- Reads a directory of the codebase. `CODEMAP.md`, then `grep`.
-- Saves an output the lint rejects, or one carrying a `MY-METHOD.md` §6 string.
-- Saves a versus note the verify pass (step 6) did not read, or keeps a §3 gap
-  or a §6 threat it graded below `원문`.
+- Edits a rewrite under `tracks/analysis/`, whatever the errata found.
+- Writes a number it did not confirm as if it had (AUTHORING §4).

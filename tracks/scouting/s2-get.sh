@@ -1,8 +1,18 @@
 #!/bin/sh
 # One lock per run dir spaces every agent's calls; backoff sleeps while holding it on purpose.
-# The scout prompt counts `FAIL` lines of `s2.log`.
 
-case "$#:${4-}" in 3: | 4:late) ;; *) echo "usage: s2-get.sh <run dir> <url> <out> [late]" >&2; exit 2 ;; esac
+usage="usage: s2-get.sh <run dir> <url> <out> [late] | s2-get.sh tally <run dir>"
+
+if [ "$#:${1-}" = 2:tally ]; then
+  [ -s "$2/s2.log" ] || { echo "S2: no calls"; exit 0; }
+  awk '$2 == "FAIL" { last[$3] = "FAIL"; next }
+       { a++; last[$3] = $2 } $2 == 429 { r++ }
+       END { for (u in last) if (last[u] == "FAIL") f++
+             printf "S2: %d attempts, %d HTTP 429, %d failed\n", a, r, f }' "$2/s2.log"
+  exit 0
+fi
+
+case "$#:${4-}" in 3: | 4:late) ;; *) echo "$usage" >&2; exit 2 ;; esac
 run=$1 url=$2 out=$3
 waits="0 5 15 30"; [ "${4-}" = late ] && waits=0
 

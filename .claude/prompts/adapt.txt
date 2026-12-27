@@ -205,12 +205,8 @@ WHAT THIS MODE NEVER DOES
 - Sends NotebookLM anything but `tracks/analysis/<id>.md`, the arXiv original, a
   `brief.md` the lint passed, and step 6's revision instructions — each
   stating only what the original says.
-- Reads `PROBE_PRIVATE_DIR` or anything under it.
-- Runs `git add`, `git commit` or `git push`, or writes any file under the
-  checkout, or outside `$PROBE_ADAPT_DIR`.
 - Runs `notebooklm share`, `notebooklm login` or `notebooklm language set`.
   The account is the operator's.
 - Edits a rewrite under `tracks/analysis/`, whatever the check found. A wrong
   statement that traces to the rewrite is named in the chat with
   `/proofread <id>` as the way to correct it.
-- Writes a check note the check pass (step 5) did not read.
