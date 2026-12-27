@@ -524,10 +524,9 @@ html.js .notfound-find { display: inline-block; }
 }
 /* Every card opens on the same head band, whatever its axes: the palette's
    pale accent, so a page of cards is one colour and the chips tell them
-   apart. A head of one line (`card-h1`) sets the name beside its chips. */
+   apart. */
 .card-h, .card-b { display: flex; flex-direction: column; gap: .45rem; }
 .card-h { padding: .75rem 1.15rem .7rem; background: var(--accent-soft); border-bottom: 1px solid var(--border-soft); }
-.card-h1 { flex-direction: row; align-items: center; gap: .6rem; padding-block: .5rem; }
 .card-b { flex: 1; padding: .85rem 1.15rem 1rem; }
 .card:hover, .card.is-open { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-soft)); }
 .card.is-open { box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -536,7 +535,6 @@ html.js .notfound-find { display: inline-block; }
 .card-chips { margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
 .card-id { flex: none; text-decoration: none; font-size: var(--fs-3xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .card-id:hover { color: var(--accent-ink); }
-.card-h1 .card-chips { flex: none; }
 .card h3 { margin: 0; font-family: var(--t-display); font-size: var(--fs-xl); line-height: 1.3; }
 .card h3 a:hover, a.card:hover h3 { color: var(--accent-ink); }
 .card-fig {
@@ -552,7 +550,6 @@ html.js .notfound-find { display: inline-block; }
 .card-tags { margin: 0; font-size: var(--fs-2xs); line-height: 1.5; color: var(--text-muted); }
 .card-foot { display: flex; align-items: baseline; gap: .8rem; margin-top: auto; padding-top: .55rem; }
 .card-foot .card-id { margin-left: auto; }
-.card .card-h1 h3 { font-size: var(--fs-lg); }
 
 @media (max-width: 960px) { .card { flex-basis: calc((100% - 1rem) / 2); } }
 @media (max-width: 680px) {

@@ -1941,9 +1941,9 @@ def _arxiv_href(paper_id: str) -> str:
     return f"https://arxiv.org/abs/{c.esc(paper_id)}"
 
 
-def _scout_card(paper, decisions: dict, fig: dict | None, katex=None) -> str:
-    """A recommended paper: its axes and name on one line of the head band,
-    then the overview figure, the English title, one line, and at the foot
+def _scout_card(paper, i: int, decisions: dict, fig: dict | None, katex=None) -> str:
+    """A recommended paper: the overview figure — or the English title in its
+    place — then its axes and name, the English title, one line, and at the foot
     the line of judgements beside the arXiv id. A card
     is a paper some axis ranked first or more than one picked, so it prints no
     rank — the detail does. The whole
@@ -1952,15 +1952,16 @@ def _scout_card(paper, decisions: dict, fig: dict | None, katex=None) -> str:
     chips = c.pillar_chips([p.pillar for p in _scout_picks(paper)])
     title = _scout_title(paper)
     figure = (f'<div class="card-fig"><img src="{c.esc(fig["url"])}" alt="" loading="lazy" '
-              f'decoding="async"></div>' if fig else "")
+              f'decoding="async" draggable="false"></div>' if fig else
+              f'<div class="card-fig is-word">{c.esc(title or paper.alias)}</div>')
     gist = (f'<p class="card-gist">{_new_branch(paper)}'
             f'{_scout_md(paper.gist, decisions, inline=True, katex=katex)}</p>'
             if paper.gist else "")
-    return (f'<article class="card" data-open="{pid}">'
-            f'<div class="card-h card-h1"><p class="card-chips">{chips}</p>'
+    return (f'<article class="card" style="--d:{i}" data-open="{pid}">{figure}<div class="card-b">'
+            f'<div class="card-n"><p class="card-chips">{chips}</p>'
             f'<h3><a href="#p-{pid}" data-detail="{pid}" title="{c.esc(paper.title)}">'
-            f'{c.esc(paper.alias)}</a></h3></div><div class="card-b">{figure}'
-            + (f'<p class="card-title">{c.esc(title)}</p>' if title else "")
+            f'{c.esc(paper.alias)}</a></h3></div>'
+            + (f'<p class="card-title">{c.esc(title)}</p>' if title and fig else "")
             + f'{gist}<div class="card-foot">{_scout_tags(paper)}'
             f'<a class="card-id" href="{_arxiv_href(paper.paper_id)}" target="_blank" '
             f'rel="noopener" title="arXiv 초록">{pid}</a></div></div></article>')
@@ -2238,9 +2239,31 @@ def scout_split(run) -> tuple[list, list]:
     return first, more
 
 
+def _fan_nav(run, runs: list, n: int, href) -> str:
+    """Under the deck: a step each way and the count. At either end the step
+    gives way to the run on that side, so the deck reads on into it."""
+    at = next(i for i, r in enumerate(runs) if r.date == run.date)
+
+    def side(i: int, key: str, word: str, mark: str) -> str:
+        if not 0 <= i < len(runs):
+            return ""
+        date = _md_date(runs[i].date)
+        text = f"{mark} {date}" if key == "newer" else f"{date} {mark}"
+        return (f'<a class="fan-run" data-{key} href="{href(runs[i].date)}'
+                f'{"#end" if key == "newer" else ""}" aria-label="{word} 회차 {date}">{text}</a>')
+
+    return (f'<nav class="fan-nav" aria-label="추천 논문 넘기기">'
+            f'{side(at - 1, "newer", "다음", "‹")}'
+            f'<button type="button" data-step="-1" aria-label="앞 논문">‹</button>'
+            f'<span class="fan-n" data-fan-n>1 / {n}</span>'
+            f'<button type="button" data-step="1" aria-label="다음 논문">›</button>'
+            f'{side(at + 1, "older", "이전", "›")}</nav>')
+
+
 def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
                       figures: dict, *, depth: int, katex=None) -> str:
-    """One run: the date line, the recommended papers as cards, the rest of
+    """One run: the date line, the recommended papers as a deck of cards leafed
+    sideways (`fan.js`; with no script, a grid), the rest of
     the written-up papers as a table, and each paper's detail.
 
     A card is a paper some axis ranked first, or one more than one axis
@@ -2264,8 +2287,11 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
     # As many columns as keep the rows even — five cards are three and two,
     # never four and one — and a short row's cards widen to fill it.
     cols = -(-len(first) // -(-len(first) // 4)) if first else 1
-    cards = "".join(_scout_card(p, decisions, figures.get(p.paper_id), katex) for p in first)
-    cards = (f'<div class="cards" style="--cols:{cols}">{cards}</div>' if cards
+    cards = "".join(_scout_card(p, i, decisions, figures.get(p.paper_id), katex)
+                    for i, p in enumerate(first))
+    cards = (f'<div class="fan" style="--n:{len(first)}" data-fan><div class="fan-sc" data-fan-sc>'
+             f'<div class="cards" style="--cols:{cols}">{cards}</div></div>'
+             f'{_fan_nav(run, runs, len(first), href)}</div>' if cards
              else '<p class="corpus-empty">이 회차에 게이트를 통과한 논문이 없습니다.</p>')
     table = ""
     if more:
@@ -2304,7 +2330,7 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
         description=f"{run.date} 스카우팅 회차 — 연구 축마다 먼저 읽을 논문을 고른 목록",
         body=body,
         depth=depth,
-        scripts=["scout.js"],
+        scripts=["leaf.js", "scout.js", "fan.js"],
         extra_head=(f'<link rel="stylesheet" href="{c.asset(f"{up}assets/index.css")}">'
                     f'<link rel="stylesheet" href="{c.asset(f"{up}assets/scout.css")}">'),
     )

@@ -62,7 +62,7 @@ def _check_intact(before: str, after: str) -> list[str]:
 
 ASSET_FILES = ("site.css", "index.css", "scout.css", "lineage.css", "theme.js",
                "brand.js", "nav.js", "paper.js", "compare.js", "memo.js", "highlight.js", "shelf.js",
-               "match.js", "palette.js", "filter.js", "hub.js", "scout.js", "leaf.js", "cards.js",
+               "match.js", "palette.js", "filter.js", "hub.js", "scout.js", "leaf.js", "cards.js", "fan.js",
                "home.css", "home.js", "pillar.js", "lineage.js")
 # The icons `components.icon_links()` links, and the manifest that names the
 # installed app's own. Shipped and hashed like everything else
