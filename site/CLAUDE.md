@@ -7,7 +7,7 @@ Repo-wide rules are in the root `CLAUDE.md`.
 
 ## The build implements contracts it does not own
 
-`analysis/AUTHORING.md` and `comparison/AUTHORING.md` are the rules; this
+`tracks/analysis/AUTHORING.md` and `tracks/comparison/AUTHORING.md` are the rules; this
 folder enforces them. A new rule is written into the contract
 first and checked here second — a rule that exists only in `builder/` is a rule
 no author can read. The same holds in reverse: what the build refuses, the
@@ -15,7 +15,7 @@ contract must say.
 
 ## Invariants
 
-**Only `analysis/`, `comparison/` and `scouting/` publish.**
+**Only `tracks/analysis/`, `tracks/comparison/` and `tracks/scouting/` publish.**
 Nothing else in the repo reaches the site — `context/` is not a published
 surface beyond the title and pillar a `D#` card prints, the dates of
 `context/EVENTS.md`, which the first screen counts down to, and what an axis
@@ -64,7 +64,7 @@ is owned by its `assets/*.js` file. Marks are set by the reader and never
 inferred: neither opening a page nor scrolling to its end is evidence it was
 read.
 
-**The article frame is the stylesheet's.** What `analysis/AUTHORING.md` R12
+**The article frame is the stylesheet's.** What `tracks/analysis/AUTHORING.md` R12
 forbids an author to write, `builder/assets/site.css` keeps:
 
 - No card, row or line carries a colored left edge. A callout is keyed by its
@@ -110,11 +110,11 @@ surfaces answering the same query differently is a bug, not two behaviours.
 **A resource-link kind is defined twice.** The header's resource links come
 from a rewrite's `links:`; adding or renaming a kind changes `LINK_KINDS` in
 `builder/corpus.py` and `SRC_MARKS` in `builder/components.py` together, plus
-the six-kind list in `analysis/AUTHORING.md` R10.
+the six-kind list in `tracks/analysis/AUTHORING.md` R10.
 
 **`components.mark()` has copies.** The README's hero, track icons and
 who-writes-what picture redraw it with their animation inlined
-(`assets/CLAUDE.md`), and `builder/assets/og.png` carries it. Change the mark
+(`.github/assets/CLAUDE.md`), and `builder/assets/og.png` carries it. Change the mark
 here and bring all of those into step. `favicon.svg` is not a copy but a
 close-up portrait of the same character in the deerstalker;
 `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png` and `icon-512.png`
@@ -147,7 +147,7 @@ it reads the original through `arxiv.py` and the rewrite through
 library too.
 
 **The distinction track draws with four pieces of this folder.**
-`distinction/render-distinction.py` draws the private versus notes, reports
+`tracks/distinction/render-distinction.py` draws the private versus notes, reports
 and code notes with `builder/charts.py` and `assets/charts.css`, which exist
 for it alone and no site page links, and with `builder/decisions.py` and the
 `:root` blocks of `assets/site.css`, which it shares with the site. It runs on
@@ -194,11 +194,11 @@ pillar walks the checklist in `context/SETUP.md` §5 and draws its icon.
 **A pillar's icon is one object in the character's clay, in the two places
 that introduce an axis**: the first screen's list and the popup an axis chip
 opens. Everywhere else an axis is its tinted chip. An icon follows
-`assets/CLAUDE.md`'s drawing rules — light from the upper left, a white sheen,
-an underside, no hairline outline, no eyes and no sprout — and shows what the
-pillar is about. Its `viewBox` is 96×96 and centred on what is drawn, since
-the row aligns the box: an off-centre drawing sits crooked. The code always
-stands beside it.
+`.github/assets/CLAUDE.md`'s drawing rules — light from the upper left, a
+white sheen, an underside, no hairline outline, no eyes and no sprout — and
+shows what the pillar is about. Its `viewBox` is 96×96 and centred on what is
+drawn, since the row aligns the box: an off-centre drawing sits crooked. The
+code always stands beside it.
 
 **Each icon plays its own beat, one icon at a time.** The motion is the
 pillar's subject at work — a scan turns the data glove into the robot's hand,
@@ -231,7 +231,7 @@ sees them. The rest of the checks are in the root `CLAUDE.md`.
 A row names the contract rule and the module that fails the strict build on
 it. A rule moved between modules moves its row.
 
-`analysis/AUTHORING.md`:
+`tracks/analysis/AUTHORING.md`:
 
 | Rule | Enforced by |
 |---|---|
@@ -246,7 +246,7 @@ it. A rule moved between modules moves its row.
 | 요약's spine — hub, narrative, rail (G2); `probe-hub` / `probe-rail` payload shapes (G3, G5); narrative length band, its list ban and its four move tags in order (G4) | `site/builder/glance.py` |
 | A `D#` token or a `context/…md` path inside `::: glance` (G6) | `site/builder/glance.py` |
 
-`comparison/AUTHORING.md`:
+`tracks/comparison/AUTHORING.md`:
 
 | Rule | Enforced by |
 |---|---|
@@ -257,5 +257,5 @@ it. A rule moved between modules moves its row.
 | `primer` — each id a card that exists, none named twice (§2-1) | `site/builder/comparisons.py` |
 | `probe-flow` `marks` and `blind` — compared papers only, each within its width, never both on one step (§3-3); `probe-timeline` payload — `span`, `unit`, `why`, values on the ruler, a row per paper at most once, a span's `style` and `level`, `cut_label` with `cuts` (§3-4) | `site/builder/mdext/probefence.py` |
 | At least one `probe-matrix`; the length ceiling; an unavailable fence in a comparison; `probe-matrix` in a rewrite (§2-4, §2-5) | `site/builder/render.py` |
-| Term anchor ↔ definition pairing, unclosed `**`, math published as literal text (R4, §2-7) | `site/builder/render.py`, shared with `analysis/` |
-| Every `D#` cited exists in a pillar's Open Questions | `linters/check-decision-refs.py` |
+| Term anchor ↔ definition pairing, unclosed `**`, math published as literal text (R4, §2-7) | `site/builder/render.py`, shared with `tracks/analysis/` |
+| Every `D#` cited exists in a pillar's Open Questions | `.github/linters/check-decision-refs.py` |

@@ -1,6 +1,6 @@
 """Every number a rewrite states, looked up in the arXiv original it was read from.
 
-`analysis/AUTHORING.md` §1 makes the original the source of every fact, and a
+`tracks/analysis/AUTHORING.md` §1 makes the original the source of every fact, and a
 number is the fact a reader takes away and the easiest one to get wrong: a
 digit slips, a figure from v1 survives into a rewrite of v2, a value from
 another table lands beside the wrong method. `arxiv.py --grep` confirms one
@@ -203,7 +203,7 @@ def _version(front: dict[str, str], paper_id: str) -> str:
 def report(paper_id: str) -> int:
     from builder import arxiv, frontmatter
 
-    path = REPO_ROOT / "analysis" / f"{paper_id}.md"
+    path = REPO_ROOT / "tracks" / "analysis" / f"{paper_id}.md"
     if not path.exists():
         print(f"no rewrite: {path.relative_to(REPO_ROOT)}", file=sys.stderr)
         return 2
@@ -223,7 +223,7 @@ def report(paper_id: str) -> int:
     body = [m for m in misses if m.where not in ("metric", "facts")]
 
     print(f"{paper.version} · original sha256 {digest} · "
-          f"{seen} numbers in analysis/{paper_id}.md")
+          f"{seen} numbers in tracks/analysis/{paper_id}.md")
     print("\n── headline numbers: metric and probe-hub facts (AUTHORING §1, G3) ──")
     if not head:
         print("  every one is in the original")

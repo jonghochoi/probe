@@ -5,7 +5,7 @@
 
 # Research Context — Hand-centric Dexterous Manipulation
 
-> **Agent usage**: This file is the *static, cross-cutting* **global anchor** — Purpose, Long-term Context, the Pillars overview, and cross-pillar references. Per-pillar working context (Scope, Anti-topics, Open Questions) is **owned by `context/P0–P8.md`**, which the retrieval agent reads (never writes). Findings go to `scouting/P#/YYYY-MM-DD.md` (one file per run, per pillar).
+> **Agent usage**: This file is the *static, cross-cutting* **global anchor** — Purpose, Long-term Context, the Pillars overview, and cross-pillar references. Per-pillar working context (Scope, Anti-topics, Open Questions) is **owned by `context/P0–P8.md`**, which the retrieval agent reads (never writes). Findings go to `tracks/scouting/P#/YYYY-MM-DD.md` (one file per run, per pillar).
 
 ---
 
@@ -13,7 +13,7 @@
 
 **What lives where**
 - This document (`MASTER.md`) is the **global anchor**: cross-cutting content that is not specific to one pillar. It is *not* a superset of the pillar files.
-- `context/P0–P8.md` are the **owners** of their pillar's Scope, Anti-topics and Open Questions. A pillar's tracked literature is not kept here: it is every rewrite whose `pillars:` files it under the pillar (`scouting/AUTHORING.md` §5-6). Edit the pillar file for pillar content; edit this anchor only for cross-cutting content.
+- `context/P0–P8.md` are the **owners** of their pillar's Scope, Anti-topics and Open Questions. A pillar's tracked literature is not kept here: it is every rewrite whose `pillars:` files it under the pillar (`tracks/scouting/AUTHORING.md` §5-6). Edit the pillar file for pillar content; edit this anchor only for cross-cutting content.
 
 **Section markers**
 - `[STABLE]`: changes rarely (purpose, scope)
@@ -25,7 +25,7 @@
 - Pillars: structure stable; the open questions and their threads evolve as evidence accumulates
 
 **Output formatting & authoring rules**
-Output format is one contract per track — `scouting/AUTHORING.md`, `analysis/AUTHORING.md`, `comparison/AUTHORING.md`. The agent reads its track's contract before producing any output. Do not duplicate formatting rules here; edit the contract instead.
+Output format is one contract per track — `tracks/scouting/AUTHORING.md`, `tracks/analysis/AUTHORING.md`, `tracks/comparison/AUTHORING.md`. The agent reads its track's contract before producing any output. Do not duplicate formatting rules here; edit the contract instead.
 
 **Audience**: maintainer (self, future-self) + AI retrieval agent + future collaborators. Keep terminology accessible without sacrificing precision.
 
@@ -109,9 +109,10 @@ is a second copy to keep in step, so it is not restated.
 
 Retired: **D17**, **D18**, **D6ZD**, **D4NT**, **D5QT**, **D4QX**, **D5SH**, **D5DQ**, **D8SD**, **D9WZ**, **D7VC**, **D5ZL**, **D9ZP**.
 A retired id is never re-issued. When a question folds into another, every
-citation of the retired id in `analysis/`, `comparison/` and `scouting/` is
-rewritten to the id it folded into — or dropped, where it became a premise
-rather than part of another question — so no published page points at it.
+citation of the retired id in `tracks/analysis/`, `tracks/comparison/` and
+`tracks/scouting/` is rewritten to the id it folded into — or dropped, where
+it became a premise rather than part of another question — so no published
+page points at it.
 
 ---
 

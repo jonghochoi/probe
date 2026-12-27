@@ -3,7 +3,7 @@ name: Check doc links
 # Verify that local path references in the structural index docs resolve, on
 # every PR that touches those docs or the linter itself — the dangling-path
 # half of the CLAUDE.md "When adding a new doc" checklist. What it scans and
-# skips is `linters/check-doc-links.py`'s docstring.
+# skips is `.github/linters/check-doc-links.py`'s docstring.
 #
 # Lint-only, no auto-fix: repairing a broken path reference means deciding
 # where the file went, which only a human knows.
@@ -17,13 +17,14 @@ on:
     paths:
       - 'CLAUDE.md'
       - '*/CLAUDE.md'
+      - '.github/*/CLAUDE.md'
       - 'README.md'
       - '*/README.md'
       - '*/*/README.md'
       - '.claude/vendor/*/README.md'
-      - '*/SETUP.md'
+      - 'tracks/*/SETUP.md'
       - 'context/**'
-      - 'linters/check-doc-links.py'
+      - '.github/linters/check-doc-links.py'
       - '.github/workflows/check-doc-links.yml'
 
 permissions:
@@ -42,4 +43,4 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check doc path references resolve
-        run: python3 linters/check-doc-links.py
+        run: python3 .github/linters/check-doc-links.py

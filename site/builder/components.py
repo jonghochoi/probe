@@ -137,7 +137,7 @@ _SPROUT = ('<g class="sprout"><path class="stem" d="M48 28 V18.5"/>'
 
 # The wardrobe — what the first screen's mark wears (`home.js` picks it,
 # `home.css` shows it). The track props are the README icons' own drawings
-# (`assets/probe-*.svg`), on the same 96-unit grid, so a prop moves in both
+# (`.github/assets/probe-*.svg`), on the same 96-unit grid, so a prop moves in both
 # places or neither. Two layers, by where a prop sits in the stack: in front
 # of the eyes (the deerstalker, whose visor comes down over them and which
 # covers the sprout: `home.css` hides it while the hat is on; what rides
@@ -448,7 +448,7 @@ def src_mark(kind: str) -> str:
 # A rewrite's four acts, as the page names them: a short noun the act strip,
 # the contents and the act's own divider can hold at a phone's width. The noun
 # stands alone — a line beside it saying what it means would say the noun
-# twice. The acts are fixed by `analysis/AUTHORING.md` R1, so their names are
+# twice. The acts are fixed by `tracks/analysis/AUTHORING.md` R1, so their names are
 # the page's, keyed by act number.
 ACT_NAMES = {"1": "문제", "2": "방법", "3": "검증", "4": "시사점"}
 

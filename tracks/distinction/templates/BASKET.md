@@ -2,8 +2,8 @@
 
 <!-- Human-owned. The routine reads this file and never edits it; what it
      wants changed arrives in `runs/<date>.md` under 제안. Column rules:
-     `distinction/SETUP.md` §2-1. One paper per row, active rows capped at 12,
-     and a row needs `analysis/<arXiv>.md` in the checkout before a versus note is
+     `tracks/distinction/SETUP.md` §2-1. One paper per row, active rows capped at 12,
+     and a row needs `tracks/analysis/<arXiv>.md` in the checkout before a versus note is
      written for it. -->
 
 | arXiv | alias | role | claims | status | note |

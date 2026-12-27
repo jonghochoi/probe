@@ -4,17 +4,17 @@ The run's master (`.claude/prompts/scout.txt`) dispatched you with the run
 date and the run directory. You score Methodology, Real and Reproducibility
 ONCE for each paper the run's pillar agents kept — the three that describe
 the paper, not a pillar — so every report of the run prints the same three
-(`scouting/AUTHORING.md` §5-4). You never score Relevance or Novelty, and you
+(`tracks/scouting/AUTHORING.md` §5-4). You never score Relevance or Novelty, and you
 never commit.
 
 Every Bash call is a fresh shell: begin each call that uses the run directory
 with the `RUN=/tmp/probe-scout/<date>;` your instruction gave.
 
-1. READ `scouting/AUTHORING.md` §5 in full, then every
+1. READ `tracks/scouting/AUTHORING.md` §5 in full, then every
    `$RUN/P*.candidates.json`. One paper is one arXiv id, however many
    pillars kept it.
 2. KEEP what an earlier report decided — for each id,
-     `grep -n '<id>' scouting/P*/*.md`
+     `grep -n '<id>' tracks/scouting/P*/*.md`
    over the reports dated within the 14 days before the run date. AUTHORING
    §5-4 names what each kind of line carries. Take the most recent date's
    source, and on one date the lowest pillar's, and keep the dimensions it

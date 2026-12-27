@@ -7,11 +7,11 @@
 > going stale.
 > **Static context, read-only.** A scouting run reads this file, and of
 > `context/MASTER.md` §4 and §5 alone, and writes
-> `scouting/P<N>/YYYY-MM-DD.md`; the on-demand commands (`/analyze`,
+> `tracks/scouting/P<N>/YYYY-MM-DD.md`; the on-demand commands (`/analyze`,
 > `/compare`, `/ideate`, `/distinguish`, `/adapt`) read it beside
 > `context/MASTER.md`. Output format is the track's own contract
-> (`scouting/AUTHORING.md`, `analysis/AUTHORING.md`,
-> `comparison/AUTHORING.md`), never restated here.
+> (`tracks/scouting/AUTHORING.md`, `tracks/analysis/AUTHORING.md`,
+> `tracks/comparison/AUTHORING.md`), never restated here.
 
 ---
 

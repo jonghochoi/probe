@@ -5,24 +5,24 @@ deck, an infographic, an audio overview or a mind map that NotebookLM draws
 from one rewrite, with the brief that was sent and a check note that grades
 every drawn page against the original. `.claude/prompts/adapt.txt` owns the
 procedure and defers to this file for what the kit must look like;
-`adaptation/SETUP.md` owns the account, the CLI and the folder. Edit this
+`tracks/adaptation/SETUP.md` owns the account, the CLI and the folder. Edit this
 file first, then the prompt, then the lint.
 
 ## 1. The two rules
 
 **Only public material goes to NotebookLM.** The sources are the rewrite
-`analysis/<id>.md` and the arXiv original at the version the rewrite read
+`tracks/analysis/<id>.md` and the arXiv original at the version the rewrite read
 (its `arxiv_html:` or `arxiv_src:`), and the instructions sent are `brief.md`
 and the slide revisions, written from the rewrite, the original and
 `context/` alone. Nothing of the operator's private folder
-(`distinction/SETUP.md` §2) is read, uploaded or quoted into a brief, and a
+(`tracks/distinction/SETUP.md` §2) is read, uploaded or quoted into a brief, and a
 kit says nothing about the operator's own method.
 
 **Nothing this track writes reaches the repository.** A kit is generated
 from someone else's paper and is checked only as far as its check note says,
 so it is not published: it lives in the folder `PROBE_ADAPT_DIR` names,
 outside the checkout, and the track has no site section and no commit step.
-Only a paper with a rewrite in `analysis/` gets a kit.
+Only a paper with a rewrite in `tracks/analysis/` gets a kit.
 
 ## 2. The folder
 
@@ -40,19 +40,19 @@ $PROBE_ADAPT_DIR/
 
 Only the kinds the run asked for are present. `<alias>` is the rewrite's
 `alias:` with every run of whitespace turned into `-`, or the id when the
-rewrite has none — the rule `distinction/AUTHORING.md` §2 fixes for its
+rewrite has none — the rule `tracks/distinction/AUTHORING.md` §2 fixes for its
 files.
 
 ## 3. The documents
 
-Both are Korean, 개조식 as `scouting/AUTHORING.md` §4-4 fixes it. Section
+Both are Korean, 개조식 as `tracks/scouting/AUTHORING.md` §4-4 fixes it. Section
 headers are fixed strings: the lint matches them verbatim.
 
 ### 3-1. The brief — `brief.md`
 
 ```
 # <alias> 각색 지시문
-Paper: XXXX.XXXXX · Rewrite: analysis/XXXX.XXXXX.md · Run: YYYY-MM-DD
+Paper: XXXX.XXXXX · Rewrite: tracks/analysis/XXXX.XXXXX.md · Run: YYYY-MM-DD
 
 ## slide-deck
 <NotebookLM 에 보내는 지시 — 한국어>
@@ -97,7 +97,7 @@ It carries no anchor of the private side — no `C#`, `METHOD §n`, `cfg:` or
 
 ```
 # <alias> 각색 점검 — <한 문장: 이 키트를 보여 주기 전에 알아야 할 것>
-Paper: XXXX.XXXXX · Rewrite: analysis/XXXX.XXXXX.md · Notebook: <NotebookLM notebook id> · Run: YYYY-MM-DD
+Paper: XXXX.XXXXX · Rewrite: tracks/analysis/XXXX.XXXXX.md · Notebook: <NotebookLM notebook id> · Run: YYYY-MM-DD
 
 ## 1 소스
 ## 2 생성물
@@ -107,7 +107,7 @@ Paper: XXXX.XXXXX · Rewrite: analysis/XXXX.XXXXX.md · Notebook: <NotebookLM no
 
 | Section | Holds | Each bullet carries |
 |---|---|---|
-| `1 소스` | Every source the notebook holds, one bullet each | exactly `` `analysis/<id>.md` `` or the arXiv URL of the read version — nothing else may stand here |
+| `1 소스` | Every source the notebook holds, one bullet each | exactly `` `tracks/analysis/<id>.md` `` or the arXiv URL of the read version — nothing else may stand here |
 | `2 생성물` | One bullet per kind made | the kind in backticks, its file names, then `점검함` or `미점검` — audio is always `미점검`, because no reader here hears it |
 | `3 대조` | One line `점검 N · 맞음 n · 틀림 n · 과장 n · 원문 없음 n`, then one bullet per statement graded other than `맞음` | a verdict first, the place — `slide-deck p.<n>`, `infographic` or `mind-map` — and, but for `원문 없음`, a quote anchor (§4) |
 | `4 남은 오류` | Each §3 statement still standing after the revision pass, so a reader knows which slide not to show | the place, and what the original says instead |
@@ -131,7 +131,7 @@ the only state in which the kit is ready to show as it is.
 A quote anchor is `원문 §<section> "<verbatim English>"` — at least a clause,
 copied byte for byte, a table row quoted whole under `§TABLE-<n>` — and
 resolves through `python3 site/builder/arxiv.py <id> --grep "<a phrase
-of it>"`, as `distinction/AUTHORING.md` §4 defines it.
+of it>"`, as `tracks/distinction/AUTHORING.md` §4 defines it.
 
 ## 5. Caps
 
@@ -142,7 +142,7 @@ of it>"`, as `distinction/AUTHORING.md` §4 defines it.
 
 ## 6. Enforcement
 
-`linters/check-adaptation-format.py` reads the folder (`PROBE_ADAPT_DIR`, or
+`.github/linters/check-adaptation-format.py` reads the folder (`PROBE_ADAPT_DIR`, or
 a path argument); its docstring lists what it checks, by section. It is the
 routine's own gate, run before a brief is sent and before the check note is
 final, and in no workflow, because what it checks is in no checkout.

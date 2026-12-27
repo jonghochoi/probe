@@ -76,7 +76,7 @@ The hosts the routine needs and the environment's network allowlist does not
 let it reach — a venue's site it was refused, or the next edition's site it
 will need once the current edition ends. The routine keeps this list: it adds
 a host the week it finds one and drops it the week the host answers. A host
-listed here is the operator's to add (`scouting/SETUP.md` §5-1); until then,
+listed here is the operator's to add (`tracks/scouting/SETUP.md` §5-1); until then,
 that venue's dates wait.
 
 | 주소 | 학회 | 이유 | 처음 본 날 |

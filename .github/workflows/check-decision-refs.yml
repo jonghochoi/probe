@@ -12,11 +12,11 @@ name: Check decision refs
 on:
   pull_request:
     paths:
-      - 'analysis/*.md'
-      - 'scouting/**/*.md'
-      - 'comparison/*.md'
+      - 'tracks/analysis/*.md'
+      - 'tracks/scouting/**/*.md'
+      - 'tracks/comparison/*.md'
       - 'context/**'
-      - 'linters/check-decision-refs.py'
+      - '.github/linters/check-decision-refs.py'
       - '.github/workflows/check-decision-refs.yml'
 
 permissions:
@@ -35,4 +35,4 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check decision citations resolve
-        run: python3 linters/check-decision-refs.py
+        run: python3 .github/linters/check-decision-refs.py

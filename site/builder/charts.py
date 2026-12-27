@@ -1,8 +1,8 @@
 """The results chart drawn from a paper's own numbers, as inline SVG.
 
 One fence, ```probe-chart, which the distinction track's code notes stand among
-their §6 bullets (`distinction/AUTHORING.md` §3-5) and
-`distinction/render-distinction.py` draws on their pages: `line` over a sweep,
+their §6 bullets (`tracks/distinction/AUTHORING.md` §3-5) and
+`tracks/distinction/render-distinction.py` draws on their pages: `line` over a sweep,
 `dots` across categories, `scatter` for one quantity against another (cost
 against quality) — with at most one series marked `us` in the accent and
 every other one in the de-emphasis grey.
@@ -45,8 +45,9 @@ a glance:
 linter and the author's self-check, never drawn.
 
 The module imports nothing outside the standard library and `components`:
-`distinction/render-distinction.py` and `linters/check-distinction-format.py`
-import it on a machine that has not installed the site's dependencies.
+`tracks/distinction/render-distinction.py` and
+`.github/linters/check-distinction-format.py` import it on a machine that has not
+installed the site's dependencies.
 """
 
 from __future__ import annotations

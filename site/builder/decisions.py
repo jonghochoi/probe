@@ -5,7 +5,7 @@ The open questions live per pillar in `context/P<m>.md`, one entry shaped
 reads it to turn every `D<n>` citation in a rewrite into a tooltip naming the
 question the citation bears on.
 
-`linters/check-decision-refs.py` lints the same citations across the whole repo
+`.github/linters/check-decision-refs.py` lints the same citations across the whole repo
 and parses the log itself: it must run without the site's build dependencies,
 so the two parsers stay separate on purpose.
 """
@@ -59,7 +59,7 @@ _CODE = re.compile(r"\bD\d[A-Z]{2}\b")
 def retired_decisions() -> set[str]:
     """The retired codes `context/MASTER.md` lists on its `Retired:` line.
 
-    A retired code is never re-issued, and `linters/check-decision-refs.py`
+    A retired code is never re-issued, and `.github/linters/check-decision-refs.py`
     keeps it out of published documents; one that reaches a build anyway is
     set aside here rather than weighed or listed as a live question. Only the `D<digit><two capitals>` form is
     returned: it is the only form the site's citation regex matches, so a

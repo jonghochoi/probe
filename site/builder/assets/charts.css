@@ -1,7 +1,7 @@
 /* charts.css — the drawn results chart: the ```probe-chart fence that
    `builder/charts.py` draws as inline SVG inside a `.pc-frame`.
 
-   `distinction/render-distinction.py` inlines this sheet whole into the
+   `tracks/distinction/render-distinction.py` inlines this sheet whole into the
    standalone pages it draws beside the private versus notes, reports and deep
    dives, after the `:root` token blocks of `site.css`. No site page links it.
 

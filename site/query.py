@@ -330,7 +330,7 @@ def cmd_proofread(cat: dict, a) -> None:
     kind counts the rewrites it was found in, not its lines: one paper fixed
     six times for one slip is one paper's habit, and a kind found across
     several rewrites is what `/analyze` gets wrong — the row to read when
-    deciding what to promote into `analysis/AUTHORING.md` or `analyze.txt`.
+    deciding what to promote into `tracks/analysis/AUTHORING.md` or `analyze.txt`.
     """
     root = Path(__file__).resolve().parent.parent
     try:

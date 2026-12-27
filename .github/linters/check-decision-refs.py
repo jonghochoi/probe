@@ -25,10 +25,10 @@ paper-internal labels, not Decision citations — and so is anything inside an
 inline code span, where an output puts a paper's own name shaped like a code.
 
 Usage (repo root):
-    python3 linters/check-decision-refs.py [PATH ...]
+    python3 .github/linters/check-decision-refs.py [PATH ...]
 
-No PATH -> scan the default set: `analysis/*.md`, `scouting/P*/*.md` and
-`comparison/*.md` (templates and `AUTHORING.md` excluded — they carry
+No PATH -> scan the default set: `tracks/analysis/*.md`, `tracks/scouting/P*/*.md` and
+`tracks/comparison/*.md` (templates and `AUTHORING.md` excluded — they carry
 `D<a>`-style placeholders and illustrative ids).
 
 Exit codes: 0 = clean / 1 = bad citation(s) found / 2 = no open questions or no
@@ -41,7 +41,7 @@ import os
 import re
 import sys
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Ids of questions folded into others or dropped. `context/MASTER.md` lists
 # them on its `Retired:` line (the same line `site/builder/decisions.py` reads)
@@ -146,10 +146,10 @@ def check_file(path: str, owners: dict[str, int],
 
 def _gather_default_docs() -> list[str]:
     patterns = [
-        "analysis/*.md",
-        "scouting/P*/*.md",
+        "tracks/analysis/*.md",
+        "tracks/scouting/P*/*.md",
         # A comparison's act 4 is our layer and cites the log like any rewrite.
-        "comparison/*.md",
+        "tracks/comparison/*.md",
     ]
     docs: list[str] = []
     for pat in patterns:

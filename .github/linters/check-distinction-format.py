@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check the distinction track's private folder against distinction/AUTHORING.md.
+"""Check the distinction track's private folder against tracks/distinction/AUTHORING.md.
 
 The distinction track writes nothing into the repository: its versus notes, scoreboard
 and run reports hold the method beside the papers, so they live in a private folder
-on the machine that runs `/distinguish` (`distinction/SETUP.md` §2). No build
+on the machine that runs `/distinguish` (`tracks/distinction/SETUP.md` §2). No build
 reads them and no workflow can, which makes this lint the track's only gate —
 the routine runs it before saving (prompt step 8), and a human runs it after
 editing a document by hand.
@@ -12,7 +12,7 @@ Checks, grouped by the contract section they enforce:
 
   AUTHORING §1   every `versus/<id>--<alias>.md` names a `BASKET.md` row by
              id and alias, one file per id, and the checkout holds
-             `analysis/<id>.md`.
+             `tracks/analysis/<id>.md`.
   AUTHORING §3-1 the versus note — an H1, the five-field metadata line, the seven
              `##` headers verbatim and in order with no other `##`.
   AUTHORING §3-1 / §4  per section, every bullet carries the anchors its row
@@ -56,9 +56,9 @@ a literal token the contract fixes. Whether a difference is a difference, and
 whether a gap came from the paper's own ablation, is reading (AUTHORING §8).
 
 Usage (repo root):
-    python3 linters/check-distinction-format.py [PRIVATE_DIR]
+    python3 .github/linters/check-distinction-format.py [PRIVATE_DIR]
 
-No PRIVATE_DIR -> `$PROBE_PRIVATE_DIR`. The checkout's `analysis/` and
+No PRIVATE_DIR -> `$PROBE_PRIVATE_DIR`. The checkout's `tracks/analysis/` and
 `context/` are resolved next to this file.
 
 Exit codes: 0 = clean / 1 = violations found / 2 = no folder to scan.
@@ -72,7 +72,7 @@ import os
 import re
 import sys
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 _ARXIV_ID = re.compile(r"^\d{4}\.\d{5}$")
 # AUTHORING §2: `<alias>` is the alias with whitespace runs turned into `-`,
@@ -130,13 +130,14 @@ _H3 = re.compile(r"^### ")
 _BULLET = re.compile(r"^- ")
 _FENCE = re.compile(r"^\s*(```|~~~)")
 
+# A note is outside the repo, so its `Rewrite:` path is either form a run wrote.
 _LEDGER_META = re.compile(
     r"^Role: (baseline|nearest|threat|donor) · Claims: (C\d+(?:, C\d+)*) · "
-    r"Rewrite: analysis/(\d{4}\.\d{5})\.md · Method: [0-9a-f]{7} · Run: \d{4}-\d{2}-\d{2}$"
+    r"Rewrite: (?:tracks/)?analysis/(\d{4}\.\d{5})\.md · Method: [0-9a-f]{7} · Run: \d{4}-\d{2}-\d{2}$"
 )
 _DISSECT_H1 = re.compile(r"^# .+ × [a-z0-9_]+ — \S")
 _DISSECT_META = re.compile(
-    r"^Paper: (\d{4}\.\d{5}) · Scope: ([a-z0-9_]+) · Rewrite: analysis/(\d{4}\.\d{5})\.md · "
+    r"^Paper: (\d{4}\.\d{5}) · Scope: ([a-z0-9_]+) · Rewrite: (?:tracks/)?analysis/(\d{4}\.\d{5})\.md · "
     r"Code: [0-9a-f]{7,12} · Method: [0-9a-f]{7} · Run: \d{4}-\d{2}-\d{2}$"
 )
 _ERRATA_COUNT = re.compile(r"^점검 \d+ · 맞음 \d+ · 틀림 \d+ · 과장 \d+ · 원문 없음 \d+$")
@@ -423,8 +424,8 @@ def check_ledger(path: str, basket: dict[str, dict], claims: set[str], forbidden
         findings.append((name, 0, f"§1 {pid} is not a `BASKET.md` row"))
     elif slug != alias_slug(basket[pid]["alias"]):
         findings.append((name, 0, f"§1 the file name says `{slug}`, the `BASKET.md` alias makes `{alias_slug(basket[pid]['alias'])}` — rename the note and its page"))
-    if not os.path.exists(os.path.join(_REPO_ROOT, "analysis", pid + ".md")):
-        findings.append((name, 0, f"§1 analysis/{pid}.md does not exist — the paper has no rewrite"))
+    if not os.path.exists(os.path.join(_REPO_ROOT, "tracks", "analysis", pid + ".md")):
+        findings.append((name, 0, f"§1 tracks/analysis/{pid}.md does not exist — the paper has no rewrite"))
     lines = _read(path)
     if lines is None:
         return findings + [(name, 0, "unreadable")]
@@ -433,7 +434,7 @@ def check_ledger(path: str, basket: dict[str, dict], claims: set[str], forbidden
         findings.append((name, 1, "§3-1 line 1 is not the H1"))
     meta_line = next((ln for ln, raw in enumerate(lines[1:], start=2) if raw.strip()), None)
     if meta_line is None or not _LEDGER_META.match(lines[meta_line - 1]):
-        findings.append((name, meta_line or 2, "§3-1 metadata line is not `Role: … · Claims: … · Rewrite: analysis/<id>.md · Method: <7 hex> · Run: YYYY-MM-DD`"))
+        findings.append((name, meta_line or 2, "§3-1 metadata line is not `Role: … · Claims: … · Rewrite: tracks/analysis/<id>.md · Method: <7 hex> · Run: YYYY-MM-DD`"))
     else:
         mm = _LEDGER_META.match(lines[meta_line - 1])
         if mm.group(3) != pid:
@@ -512,8 +513,8 @@ def check_dissection(path: str, claims: set[str], forbidden: list[str],
     if not m:
         return [(name, 0, "§3-5 file name is not `<arxiv-id>--<alias>--<scope>.md`")]
     pid, slug, scope = m.groups()
-    if not os.path.exists(os.path.join(_REPO_ROOT, "analysis", pid + ".md")):
-        findings.append((name, 0, f"§1 analysis/{pid}.md does not exist — the paper has no rewrite"))
+    if not os.path.exists(os.path.join(_REPO_ROOT, "tracks", "analysis", pid + ".md")):
+        findings.append((name, 0, f"§1 tracks/analysis/{pid}.md does not exist — the paper has no rewrite"))
     lines = _read(path)
     if lines is None:
         return findings + [(name, 0, "unreadable")]
@@ -527,7 +528,7 @@ def check_dissection(path: str, claims: set[str], forbidden: list[str],
     meta_line = next((ln for ln, raw in enumerate(lines[1:], start=2) if raw.strip()), None)
     mm = _DISSECT_META.match(lines[meta_line - 1]) if meta_line else None
     if not mm:
-        findings.append((name, meta_line or 2, "§3-5 metadata line is not `Paper: <id> · Scope: <scope> · Rewrite: analysis/<id>.md · Code: <hash> · Method: <7 hex> · Run: YYYY-MM-DD`"))
+        findings.append((name, meta_line or 2, "§3-5 metadata line is not `Paper: <id> · Scope: <scope> · Rewrite: tracks/analysis/<id>.md · Code: <hash> · Method: <7 hex> · Run: YYYY-MM-DD`"))
     elif (mm.group(1), mm.group(2), mm.group(3)) != (pid, scope, pid):
         findings.append((name, meta_line, "§3-5 metadata `Paper:` / `Scope:` / `Rewrite:` disagree with the file name"))
 
@@ -617,7 +618,7 @@ def check_matrix(path: str, basket: dict[str, dict], claims: set[str], forbidden
         findings.append((name, meta_line or 2, "§3-2 metadata line is not `Method: <7 hex> · Run: YYYY-MM-DD`"))
 
     expected_cols = [pid for pid, r in basket.items()
-                     if r["status"] == "active" and os.path.exists(os.path.join(_REPO_ROOT, "analysis", pid + ".md"))]
+                     if r["status"] == "active" and os.path.exists(os.path.join(_REPO_ROOT, "tracks", "analysis", pid + ".md"))]
     header: list[str] | None = None
     seen_rows: set[str] = set()
     for lineno, raw in enumerate(lines, start=1):
@@ -766,7 +767,7 @@ def check_folder(folder: str) -> list[Finding]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Check the distinction track's private folder against distinction/AUTHORING.md."
+        description="Check the distinction track's private folder against tracks/distinction/AUTHORING.md."
     )
     parser.add_argument("folder", nargs="?", default=os.environ.get("PROBE_PRIVATE_DIR"),
                         help="the private folder (default: $PROBE_PRIVATE_DIR)")

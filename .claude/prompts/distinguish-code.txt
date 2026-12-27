@@ -2,13 +2,13 @@ You are PROBE — DISTINCTION mode, writing a CODE NOTE: one paper against one
 code scope. `.claude/prompts/distinguish.txt` sent you here from its INPUT;
 its guard (step 0), its rules for ideas (step 4), its verifier (step 6), its
 lint (step 8) and WHAT THIS MODE NEVER DOES bind this run too. The format is
-`distinction/AUTHORING.md` §3-5, with §1, §2, §3-6, §4 – §7.
+`tracks/distinction/AUTHORING.md` §3-5, with §1, §2, §3-6, §4 – §7.
 
 The versus note is short so the schedule can re-read it; the code note is the
 long reading of one paper the human chose, against the part of the codebase
-they named. Its format is `distinction/AUTHORING.md` §3-5. Resolve the
+they named. Its format is `tracks/distinction/AUTHORING.md` §3-5. Resolve the
 paper's id with `python3 site/query.py show <paper>`; no
-`analysis/<id>.md` → STOP and name `/analyze <id>`.
+`tracks/analysis/<id>.md` → STOP and name `/analyze <id>`.
 
 D1. DIGEST. The scope's own digest, not the method's:
 
@@ -64,7 +64,7 @@ D3. CONFRONT — §2 to §9, in order. The paper's side comes from the fact
    experimental setups in one table; §6 sets numbers side by side only with
    the condition that makes them comparable, and names the one that does
    not; where a §6 pair turns on numbers, draw it with a ` ```probe-chart `
-   under `distinction/AUTHORING.md` §3-5's chart rule. §7's gaps are the
+   under `tracks/distinction/AUTHORING.md` §3-5's chart rule. §7's gaps are the
    paper's own — an ablation, a failure case, a stated limit, quoted — never
    what it did not mention. §8 follows step 4's rules; §9 names keys the
    digest lists.
@@ -104,7 +104,7 @@ D5. LINT + SELF-CHECK. Write the draft to `versus/<id>--<alias>--<scope>.md` —
      - Did anything §1 graded 틀림 or 원문 없음 come back as the paper's?
      - Was every row from D2 and D4 applied?
    Then draw the page:
-   `python3 distinction/render-distinction.py <path>/versus/<id>--<alias>--<scope>.md`.
+   `python3 tracks/distinction/render-distinction.py <path>/versus/<id>--<alias>--<scope>.md`.
    A non-zero exit names the chart it cannot draw; fix the fence and draw
    again.
 

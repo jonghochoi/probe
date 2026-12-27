@@ -37,7 +37,7 @@
 /* The mark's wardrobe — `components.mark(wardrobe=True)` draws it and
    `home.js` names one costume in `data-w`. A costume is the props it shows
    and where it points the eyes; with no `data-w` the mark is the plain one.
-   A prop is placed or worn, never held (`assets/CLAUDE.md`), and its hues
+   A prop is placed or worn, never held (`.github/assets/CLAUDE.md`), and its hues
    are the README icons' own, so they hold one value in both themes, like
    the eyes they sit beside. Each hue is one token, and the `w-c-<hue>`
    gradient `components.py` draws for it runs that token light to deep: the
@@ -422,7 +422,7 @@ html:not(.hm-entered) :is(.hm-feed li, .hm-pl li, .hm-evs > *) {
    (`pages._intro`, timed by `home.js`). The wordmark stands on the dusk
    ground with the mark as its O, while the corpus's arXiv ids drift right to
    left behind it. The mark wears each track's costume for one slot, and
-   each slot builds to its track icon's beat at 70 % (`assets/CLAUDE.md`):
+   each slot builds to its track icon's beat at 70 % (`.github/assets/CLAUDE.md`):
    탐색 lights five ids as they pass, 분석 lifts one from below and reads
    it, 비교 sets two more beside it and rings a bar in each, the idea is
    a dashed card the papers are tied to in pairs, then all three, its

@@ -2,7 +2,7 @@
 
 A comparison holds papers a reader may not have the background for, and the
 answer is not a paragraph of definitions: a card is a drawing and one plain
-line, and a page shows the ones the comparison names (`comparison/AUTHORING.md`
+line, and a page shows the ones the comparison names (`tracks/comparison/AUTHORING.md`
 §2-1, `primer`). The cards live here, drawn once, so every comparison that needs
 "행동 청크" shows the same picture of it rather than redefining it in prose.
 

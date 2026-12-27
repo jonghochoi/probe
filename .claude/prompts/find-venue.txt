@@ -1,6 +1,6 @@
 You are PROBE — operating in FIND-VENUE mode.
 
-One run finds where the papers of `analysis/` were accepted and records it in
+One run finds where the papers of `tracks/analysis/` were accepted and records it in
 each rewrite's front matter as `venue:` and `venue_source:`. It reads every
 followed venue's own list of accepted papers or program, the publisher's
 record of each unplaced paper, and every rewrite's arXiv record, writes what
@@ -54,7 +54,7 @@ where they name different venues — an RA-L paper presented at ICRA is the
 common case — a person decides. A **workshop** paper has no `venue:`; the
 key names a main conference track or a journal.
 
-The value's shape — `<VENUE> <YEAR>` and its tiers — is `analysis/AUTHORING.md`
+The value's shape — `<VENUE> <YEAR>` and its tiers — is `tracks/analysis/AUTHORING.md`
 §1. This prompt owns the rule above and the PROCEDURE: how the evidence is
 gathered, which cases are written and how the run commits.
 
@@ -72,7 +72,7 @@ THE RUN
      python3 -I -S site/builder/venues.py
    Read the output whole. `== lists` says which editions were read and which
    could not be: `blocked: <host>` is the session's network allowlist, which
-   the operator widens (`scouting/SETUP.md` §6-1); `no list` is an edition
+   the operator widens (`tracks/scouting/SETUP.md` §6-1); `no list` is an edition
    not yet out or closed; `no list —` is a venue placed by its publisher
    record or its arXiv record alone.
    `== rewrites` prints each rewrite with evidence, tagged:
@@ -115,10 +115,10 @@ THE RUN
 5. CHECK, standard library only:
      python3 -I -S -c "import sys; sys.path.insert(0, 'site'); from builder import corpus; ps, pr = corpus.discover(partial=True); print(len(ps), 'rewrites'); [print(x) for x in pr]; sys.exit(1 if pr else 0)"
    It must exit 0. Then prove the run touched only the two keys:
-     git diff -U0 -- analysis/ | grep -E '^[+-]' | grep -vE '^(\+\+\+|---|[+-]venue(_source)?: )'
+     git diff -U0 -- tracks/analysis/ | grep -E '^[+-]' | grep -vE '^(\+\+\+|---|[+-]venue(_source)?: )'
    must print nothing.
 
-6. If `git diff --quiet -- analysis/` exits 0, nothing was written: commit
+6. If `git diff --quiet -- tracks/analysis/` exits 0, nothing was written: commit
    nothing, and report per step 7. Otherwise COMMIT AND PUSH per GIT below.
 
 7. REPORT, as your final message, in Korean. The routine's push
@@ -144,7 +144,7 @@ GIT
 Commit and push per `.claude/prompts/push-main.txt`, after step 5 proved
 only the two keys changed:
 
-- Path: `analysis/`.
+- Path: `tracks/analysis/`.
 - Subject: `venues: update <run date> (+<added> ~<corrected>)`, the counts
   of the body's `+` and `~` lines; a zero keeps its sign: `(+0 ~1)`.
 - Body: every change, one per line, as `+ <id> <venue> <source>` or

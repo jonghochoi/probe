@@ -1,6 +1,6 @@
 # Analysis Rewrite Authoring Guide
 
-> **Scope:** every `analysis/<arxiv-id>.md` — the corpus the reading site
+> **Scope:** every `tracks/analysis/<arxiv-id>.md` — the corpus the reading site
 > publishes. This file is the single source of truth for that format.
 > `.claude/prompts/analyze.txt` owns the *procedure* (which paper, how to read
 > it, how to verify and commit) and defers to this file for the output
@@ -26,7 +26,7 @@ github.com.
 
 ## 1. File and Front Matter Contract
 
-One rewrite per paper, `analysis/<arxiv-id>.md` — flat, no per-paper folder.
+One rewrite per paper, `tracks/analysis/<arxiv-id>.md` — flat, no per-paper folder.
 
 The site takes **all** of its metadata from this front matter — there is no
 other source, so a missing field is a hole on the analysis list or the paper page.
@@ -61,11 +61,11 @@ summary: >                       # 한 문단 요약 — <meta>, search, card.js
 |---|---|
 | `analysis_of` | must equal the file name — it catches the copy-paste that lands a rewrite under the wrong id |
 | `title` | required. The paper's title, as the card and the page header print it |
-| `alias` | **optional.** The paper's own codename, for surfaces with no room for a title — a reader sees `T-Rex` where an id says nothing. `comparison/` names every compared paper by it (`comparison/AUTHORING.md` §2-1), and a rewrite's commit subject carries it as `(<alias>)`. Resolved by the ladder below; under 24 characters |
+| `alias` | **optional.** The paper's own codename, for surfaces with no room for a title — a reader sees `T-Rex` where an id says nothing. `tracks/comparison/` names every compared paper by it (`tracks/comparison/AUTHORING.md` §2-1), and a rewrite's commit subject carries it as `(<alias>)`. Resolved by the ladder below; under 24 characters |
 | `tagline` | required. **One line naming what the paper does**, printed under the paper's title. The H1 is our thesis, often a metaphor, and does not say which paper this is; the tagline does. **It never restates the paper's name** — `<코드명> — <무엇을 하는가>` under a title reading `<코드명>: <…>` spends its one line on the word directly above it. Open with what the paper does |
 | `summary` | required. 2–3 sentences, read cold; not printed on the page (the 요약 tab says it at length) but flattened for the `<meta>` description and `card.json`. Authored as markdown — bold marks the three or four phrases that carry the argument for a reader of the source (§3-2 applies) |
 | `authors` | one line, as printed |
-| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only, and those two pillars track it — scouting reads novelty against it and seeds from it while it is among the newest (`scouting/AUTHORING.md` §5-6); a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar |
+| `pillars` | **ours**, not the paper's — read `context/P#.md` and pick honestly, **most relevant first**. The site files the paper under the **first two** only, and those two pillars track it — scouting reads novelty against it and seeds from it while it is among the newest (`tracks/scouting/AUTHORING.md` §5-6); a third is harmless and does not publish. Empty → 미분류, which beats a wrong pillar |
 | `links` | `kind\|url` pairs — kinds and sourcing rules in R10 |
 | `published` / `generated` | the paper's date / this rewrite's, as the clock reads when you write it. The list orders the corpus by the commit that lands the file; `generated` dates a rewrite that has not landed yet and separates two landing in one commit, which is why it carries the clock time |
 | `venue` / `venue_source` | **optional, as a pair.** Where the paper was accepted — `CoRL 2026`, `NeurIPS 2026 (Spotlight)` — and the one page that says so. Written only under the venue rule (below); a paper no source places **omits both keys**, which is the honest state of a preprint and never a defect. `/analyze` writes it with the rewrite; the venue routine (`.claude/prompts/find-venue.txt`) adds and corrects it later, touching those two keys and nothing else |
@@ -269,7 +269,7 @@ already covered a paper in that line, link it.
 
 At most one entry carries `current: true` — the paper being read. That is what
 turns a bibliography into a position. **Do not invent a lineage**: draw it from
-the paper's own related work and from the rest of `analysis/`, and verify
+the paper's own related work and from the rest of `tracks/analysis/`, and verify
 each link resolves before citing it. `link` is always the paper's own arXiv
 abstract; the build adds the 재작성본 marker itself (§3-3). `when` is the
 month of the paper's first arXiv version, whichever version was read. A paper's
@@ -751,7 +751,7 @@ plus its parenthesis.
 URL is explicit `[텍스트](…)` link syntax, which also keeps the prose readable.
 Inside a code span a bare URL is fine and stays literal.
 
-An `arxiv.org/abs|html|pdf` link whose id has a rewrite in `analysis/` gains a
+An `arxiv.org/abs|html|pdf` link whose id has a rewrite in `tracks/analysis/` gains a
 재작성본 marker to that paper's page automatically, in prose and in a
 `probe-lineage` rail alike — so link the arXiv page and never write a
 `../<id>/` site path by hand.
@@ -890,7 +890,7 @@ worse than no rail.
 The build checks the published artifact: `site/build-site.py --strict` fails
 on any rule a module enforces (which module checks which rule:
 `site/CLAUDE.md`), and CI builds with `--strict` on every PR and on `main`.
-`linters/check-decision-refs.py` checks that every `D#` cited exists — an
+`.github/linters/check-decision-refs.py` checks that every `D#` cited exists — an
 unresolved one prints as plain text, so the build cannot see it as wrong.
 
 Everything else in §1–§4 is review — the prompt's self-check. The rules code

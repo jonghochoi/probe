@@ -1,10 +1,10 @@
 name: Deploy site
 
-# Build the reading site from analysis/, comparison/, scouting/ and the
-# context/ files it reads (the open questions, the pillar introductions and
-# EVENTS.md) and publish it to GitHub Pages. A scouting run's or the follow
-# routine's push to main lands here too, so what it wrote is published as it
-# lands.
+# Build the reading site from tracks/analysis/, tracks/comparison/,
+# tracks/scouting/ and the context/ files it reads (the open questions, the
+# pillar introductions and EVENTS.md) and publish it to GitHub Pages. A
+# scouting run's or the follow routine's push to main lands here too, so what
+# it wrote is published as it lands.
 #
 # The generated HTML is NOT committed — a page-per-rewrite bot commit on every
 # merge would bury the history this repo is read through. The artifact is built
@@ -20,17 +20,17 @@ on:
   push:
     branches: [main]
     paths:
-      - 'analysis/**'
-      - 'scouting/**'
-      - 'comparison/**'
+      - 'tracks/analysis/**'
+      - 'tracks/scouting/**'
+      - 'tracks/comparison/**'
       - 'context/**'
       - 'site/**'
       - '.github/workflows/deploy-site.yml'
   pull_request:
     paths:
-      - 'analysis/**'
-      - 'scouting/**'
-      - 'comparison/**'
+      - 'tracks/analysis/**'
+      - 'tracks/scouting/**'
+      - 'tracks/comparison/**'
       - 'context/**'
       - 'site/**'
       - '.github/workflows/deploy-site.yml'
@@ -95,7 +95,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .site-cache
-          key: site-cache-${{ hashFiles('analysis/*.md', 'scouting/**/*.md') }}
+          key: site-cache-${{ hashFiles('tracks/analysis/*.md', 'tracks/scouting/**/*.md') }}
           restore-keys: |
             site-cache-
 

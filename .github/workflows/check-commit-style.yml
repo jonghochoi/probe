@@ -36,4 +36,4 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           git log --no-merges --format=%s "$BASE..$HEAD" \
-            | python3 linters/check-commit-style.py -
+            | python3 .github/linters/check-commit-style.py -

@@ -872,7 +872,7 @@ def paper_page(paper: Paper, katex, decisions: dict,
         self_id=paper.stem,
     )
     # The tagline prints in the header, not the body; it rides as the lead
-    # only so the body's literal-text checks (`analysis/AUTHORING.md` §3) read
+    # only so the body's literal-text checks (`tracks/analysis/AUTHORING.md` §3) read
     # it too.
     tagline = renderer.inline(paper.tagline) if paper.tagline else ""
     renderer.lead_html = tagline
@@ -884,7 +884,7 @@ def paper_page(paper: Paper, katex, decisions: dict,
         renderer.check_text(paper.body, glance_html)
     if problems is not None:
         problems.extend(
-            f"analysis/{paper.stem}.md: {p}" for p in renderer.problems
+            f"tracks/analysis/{paper.stem}.md: {p}" for p in renderer.problems
         )
 
     comps = comparisons or []
@@ -907,7 +907,7 @@ def paper_page(paper: Paper, katex, decisions: dict,
 </div>
 {_cmp_panel(paper, comps, by_id)}
 {lin_html}
-{c.memo_panel(paper.stem, paper.title, f"{BLOB}/analysis/{paper.stem}.md", DISCUSSIONS_NEW)}
+{c.memo_panel(paper.stem, paper.title, f"{BLOB}/tracks/analysis/{paper.stem}.md", DISCUSSIONS_NEW)}
 """
     return c.page(
         title=f"{paper.title} · PROBE",
@@ -918,7 +918,7 @@ def paper_page(paper: Paper, katex, decisions: dict,
         scripts=["paper.js", "memo.js", "highlight.js", "shelf.js"] + (["lineage.js"] if lin_n else []),
         # The source an agent should read instead of this page's markup.
         extra_head=(
-            f'<link rel="alternate" type="text/markdown" href="{c.RAW_URL}/analysis/{paper.stem}.md">'
+            f'<link rel="alternate" type="text/markdown" href="{c.RAW_URL}/tracks/analysis/{paper.stem}.md">'
             + (f'\n<link rel="stylesheet" href="{c.asset("../../assets/lineage.css")}">'
                if lin_n else "")),
     )
@@ -1384,7 +1384,7 @@ def comparison_page(comp, papers_by_id: dict, katex, decisions: dict,
                                      for pid, p in papers_by_id.items()})
     rendered = renderer.render(comp.body)
     if problems is not None:
-        problems.extend(f"comparison/{comp.slug}.md: {p}" for p in renderer.problems)
+        problems.extend(f"tracks/comparison/{comp.slug}.md: {p}" for p in renderer.problems)
 
     background, bg_entries = _cmp_background(comp)
     rendered, entries = _cmp_contents(rendered, renderer.toc)
@@ -1408,7 +1408,7 @@ def comparison_page(comp, papers_by_id: dict, katex, decisions: dict,
         body=body,
         depth=2,
         scripts=["paper.js", "compare.js"],
-        extra_head=f'<link rel="alternate" type="text/markdown" href="{c.RAW_URL}/comparison/{comp.slug}.md">',
+        extra_head=f'<link rel="alternate" type="text/markdown" href="{c.RAW_URL}/tracks/comparison/{comp.slug}.md">',
     )
 
 
@@ -1478,7 +1478,7 @@ def display_alias(paper: Paper) -> str:
     """The paper's short name, wherever a title does not fit.
 
     `alias:` is the rewrite's own answer, resolved against the paper's original
-    by the ladder in `analysis/AUTHORING.md` §1 — which reaches names no title
+    by the ladder in `tracks/analysis/AUTHORING.md` §1 — which reaches names no title
     carries (`XL-VLA` under *Cross-Hand Latent Representation…*). A paper the
     ladder leaves without one falls back to the title's colon prefix, and then
     to the title itself: the id printed beside it is what identifies the paper
@@ -1492,7 +1492,7 @@ def display_alias(paper: Paper) -> str:
 
 # ── The fork ────────────────────────────────────────────────────────────────
 # A paper page's 비교 panel draws a comparison's `stances:` and `common:`
-# (comparison/AUTHORING.md §2-1) rather than its tagline: a branch per paper
+# (tracks/comparison/AUTHORING.md §2-1) rather than its tagline: a branch per paper
 # for what it does, the trunk for what they all accept. The comparison's own
 # page draws the same two keys at full size as its paper cards (`_cmp_cards`),
 # and the 비교 index as one line per paper on its card. The branch carries the alias AND
@@ -1714,7 +1714,7 @@ def _scout_md(text: str, decisions: dict, *, inline: bool = False, katex=None) -
     The reports are not rewrites: none of `DocRenderer`'s rules binds them,
     and its checks would fire on prose they were never written to. The one
     thing they share with the rewrites is the decision codes, so the codes are
-    decorated the same way — and the math dialect, which `scouting/AUTHORING.md`
+    decorated the same way — and the math dialect, which `tracks/scouting/AUTHORING.md`
     shares with GitHub: given `katex`, `` $`X`$ `` typesets as on a rewrite.
     """
     md = _SCOUT_MD.get(id(katex))
@@ -1747,7 +1747,7 @@ _BRANCH_ICON = ('<svg viewBox="0 0 16 16" width="12" height="12" fill="none" str
 
 def _new_branch(paper) -> str:
     """새 갈래 — the badge that opens a paper's one line when an axis gave it
-    its 🥉 through the exploration slot (`scouting/AUTHORING.md` §5-3): a
+    its 🥉 through the exploration slot (`tracks/scouting/AUTHORING.md` §5-3): a
     paper none of the axis's seeds lead to, kept a medal so the list reaches
     past what was already read. It leads the line on the card, the row and
     the detail alike."""
@@ -1818,7 +1818,7 @@ def _after_headline(md: str) -> str:
 
 
 # What the paper's Real score says about its hardware evidence, in the words
-# `scouting/AUTHORING.md` §5-3 gives the page. The rubric's numbers rank the
+# `tracks/scouting/AUTHORING.md` §5-3 gives the page. The rubric's numbers rank the
 # papers and stay in the report; a reader deciding what to open needs only
 # whether the result stands on a robot, said in words.
 _REAL_LABEL = {3: "실물 정량, 다수 과제", 2: "실물 정량 결과", 1: "실물 시연만", 0: "실물 결과 없음"}
@@ -2195,7 +2195,7 @@ def scouting_run_page(run, runs: list, decisions: dict, papers_by_id: dict,
         f'<a href="{BLOB}/{c.esc(r.source)}" target="_blank" rel="noopener">{r.pillar}</a>'
         for r in run.reports)
     if run.run_file:
-        sources += (f' · <a href="{BLOB}/scouting/runs/{c.esc(run.date)}.md" target="_blank" '
+        sources += (f' · <a href="{BLOB}/tracks/scouting/runs/{c.esc(run.date)}.md" target="_blank" '
                     'rel="noopener">회차</a>')
 
     body = f"""<main class="sn" data-scout>

@@ -1,7 +1,7 @@
 name: Check scouting format
 
 # Verify that scouting reports follow the output contract in
-# scouting/AUTHORING.md — an oversized `Papers scanned:` log, a Reproducibility
+# tracks/scouting/AUTHORING.md — an oversized `Papers scanned:` log, a Reproducibility
 # score that contradicts its own rationale, a paper header that grows a grade
 # beside its rank.
 #
@@ -24,13 +24,13 @@ on:
     branches:
       - main
     paths:
-      - 'scouting/**/*.md'
-      - 'linters/check-scouting-format.py'
+      - 'tracks/scouting/**/*.md'
+      - '.github/linters/check-scouting-format.py'
       - '.github/workflows/check-scouting-format.yml'
   pull_request:
     paths:
-      - 'scouting/**/*.md'
-      - 'linters/check-scouting-format.py'
+      - 'tracks/scouting/**/*.md'
+      - '.github/linters/check-scouting-format.py'
       - '.github/workflows/check-scouting-format.yml'
 
 permissions:
@@ -51,4 +51,4 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check scouting reports against the output contract
-        run: python3 linters/check-scouting-format.py
+        run: python3 .github/linters/check-scouting-format.py

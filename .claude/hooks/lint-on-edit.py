@@ -11,9 +11,9 @@ takes one, so the result arrives with the edit itself.
 
 | Edited path | Lints |
 |---|---|
-| `analysis/<id>.md` | `check-decision-refs.py`, then `build-site.py --check --strict --only <id>` when the site's dependencies are installed |
-| `comparison/<slug>.md` | `check-decision-refs.py` |
-| `scouting/P<n>/*.md`, `scouting/runs/*.md` | `check-scouting-format.py`, `check-decision-refs.py` |
+| `tracks/analysis/<id>.md` | `check-decision-refs.py`, then `build-site.py --check --strict --only <id>` when the site's dependencies are installed |
+| `tracks/comparison/<slug>.md` | `check-decision-refs.py` |
+| `tracks/scouting/P<n>/*.md`, `tracks/scouting/runs/*.md` | `check-scouting-format.py`, `check-decision-refs.py` |
 | `context/*.md` | `check-doc-links.py`, `check-context-consistency.py`, `check-decision-refs.py` over the default set, since a moved question breaks the outputs that cite it |
 | any `CLAUDE.md`, `README.md`, `SETUP.md` | `check-doc-links.py`, `check-context-consistency.py` |
 | `AUTHORING.md`, `.claude/prompts/*.txt` | `check-doc-links.py` on the file |
@@ -45,7 +45,7 @@ TAIL = 40   # lines of a failing lint's output handed back
 
 
 def _lint(name: str, *args: str) -> list[str]:
-    return [sys.executable, str(ROOT / "linters" / name), *args]
+    return [sys.executable, str(ROOT / ".github" / "linters" / name), *args]
 
 
 def _site_deps() -> bool:
@@ -58,15 +58,15 @@ def commands(rel: str) -> list[list[str]]:
     name = parts[-1]
     if not name.endswith((".md", ".txt")):
         return []
-    if re.fullmatch(r"analysis/\d{4}\.\d{4,5}\.md", rel):
+    if re.fullmatch(r"tracks/analysis/\d{4}\.\d{4,5}\.md", rel):
         cmds = [_lint("check-decision-refs.py", rel)]
         if _site_deps():
             cmds.append([sys.executable, str(ROOT / "site" / "build-site.py"),
                          "--check", "--strict", "--only", Path(name).stem])
         return cmds
-    if re.fullmatch(r"comparison/[^/]+\.md", rel) and name != "AUTHORING.md":
+    if re.fullmatch(r"tracks/comparison/[^/]+\.md", rel) and name != "AUTHORING.md":
         return [_lint("check-decision-refs.py", rel)]
-    if re.fullmatch(r"scouting/(P\d+|runs)/[^/]+\.md", rel):
+    if re.fullmatch(r"tracks/scouting/(P\d+|runs)/[^/]+\.md", rel):
         return [_lint("check-scouting-format.py", rel), _lint("check-decision-refs.py", rel)]
     if parts[0] == "context" and len(parts) == 2:
         return [_lint("check-doc-links.py"), _lint("check-context-consistency.py"),

@@ -1,11 +1,11 @@
 """Discover the comparisons the site publishes.
 
 A comparison reads two or three papers against each other and says where they
-diverge — `comparison/<slug>.md`, written by `/compare`. Only papers that
+diverge — `tracks/comparison/<slug>.md`, written by `/compare`. Only papers that
 already have a rewrite may be compared, so a comparison naming a paper the
 corpus does not have is **not published** rather than published with a dead
 reference. The slug is the comparison's question, not its member list. The
-contract is `comparison/AUTHORING.md`.
+contract is `tracks/comparison/AUTHORING.md`.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import corpus, frontmatter, primers
 
-COMPARISON_DIR = corpus.REPO_ROOT / "comparison"
+COMPARISON_DIR = corpus.REPO_ROOT / "tracks" / "comparison"
 
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # `<id>v<n>` — the exact arXiv edition read, one per compared paper. The bare
@@ -30,7 +30,7 @@ COMPARE_MIN, COMPARE_MAX = 2, 3
 STANCE_MAX, COMMON_MAX = 20, 30
 # `problem` is the one sentence a reader meets under the question, and each
 # `plain` line sits on its paper's card — read before any term is explained, so
-# a plain line carries no Latin script and no math (`comparison/AUTHORING.md`
+# a plain line carries no Latin script and no math (`tracks/comparison/AUTHORING.md`
 # §2-1).
 PROBLEM_MAX, PLAIN_MAX = 60, 40
 _LATIN_OR_MATH = re.compile(r"[A-Za-z$\\]")
@@ -124,7 +124,7 @@ class Comparison:
 
 
 def discover(papers_by_id: dict) -> tuple[list[Comparison], list[str]]:
-    """Every `comparison/<slug>.md`, plus the problems found reading them.
+    """Every `tracks/comparison/<slug>.md`, plus the problems found reading them.
 
     A problem that would publish a broken page skips the document; the rest are
     reported and the document still builds, so one soft slip does not take the
@@ -142,14 +142,14 @@ def discover(papers_by_id: dict) -> tuple[list[Comparison], list[str]]:
         slug = path.stem
         if not SLUG_RE.match(slug):
             problems.append(
-                f"comparison/{name}: name is not a slug — lowercase words joined "
+                f"tracks/comparison/{name}: name is not a slug — lowercase words joined "
                 f"by hyphens, drawn from the question the comparison asks"
             )
             continue
         try:
             front, body = frontmatter.parse(path.read_text(encoding="utf-8"))
         except ValueError as exc:
-            problems.append(f"comparison/{name}: {exc}")
+            problems.append(f"tracks/comparison/{name}: {exc}")
             continue
 
         comp = Comparison(slug=slug, path=path, front=front, body=body)
@@ -157,24 +157,24 @@ def discover(papers_by_id: dict) -> tuple[list[Comparison], list[str]]:
         ids = comp.paper_ids
         if not COMPARE_MIN <= len(ids) <= COMPARE_MAX:
             problems.append(
-                f"comparison/{name}: `compares` names {len(ids)} papers — "
+                f"tracks/comparison/{name}: `compares` names {len(ids)} papers — "
                 f"{COMPARE_MIN}–{COMPARE_MAX}. Two is a contrast and three is a "
                 f"field; four is a survey and wants a different shape"
             )
             continue
-        # The track's one rule (`comparison/AUTHORING.md` §1) — a skip, not a
+        # The track's one rule (`tracks/comparison/AUTHORING.md` §1) — a skip, not a
         # warning.
         missing = [pid for pid in ids if pid not in papers_by_id]
         if missing:
             problems.append(
-                f"comparison/{name}: {', '.join(missing)} has no rewrite in "
-                f"`analysis/` — not published. A comparison links out for every "
+                f"tracks/comparison/{name}: {', '.join(missing)} has no rewrite in "
+                f"`tracks/analysis/` — not published. A comparison links out for every "
                 f"paper's own detail, so every compared paper needs a page to "
                 f"link to. Run `/analyze` on it first, or compare other papers"
             )
             continue
         if len(set(ids)) != len(ids):
-            problems.append(f"comparison/{name}: `compares` names the same paper twice")
+            problems.append(f"tracks/comparison/{name}: `compares` names the same paper twice")
             continue
 
         problems += _check_sources(name, ids, comp.sources)
@@ -183,10 +183,10 @@ def discover(papers_by_id: dict) -> tuple[list[Comparison], list[str]]:
         problems += _check_primer(name, comp.primer)
         for required in ("title", "tagline", "summary"):
             if not front.get(required):
-                problems.append(f"comparison/{name}: missing `{required}`")
+                problems.append(f"tracks/comparison/{name}: missing `{required}`")
         if not corpus._GENERATED.match(front.get("generated", "").strip()):
             problems.append(
-                f"comparison/{name}: `generated` is "
+                f"tracks/comparison/{name}: `generated` is "
                 f"{front.get('generated', '')!r} — write it as `YYYY-MM-DD HH:MM`"
             )
         comps.append(comp)
@@ -203,12 +203,12 @@ def _check_sources(name: str, ids: list[str], sources: list[str]) -> list[str]:
     """
     if not sources:
         return [
-            f"comparison/{name}: missing `sources` — the arXiv edition read for "
+            f"tracks/comparison/{name}: missing `sources` — the arXiv edition read for "
             f"each paper, as `<id>v<n>`, in the order `compares` names them"
         ]
     if len(sources) != len(ids):
         return [
-            f"comparison/{name}: `sources` has {len(sources)} entries for "
+            f"tracks/comparison/{name}: `sources` has {len(sources)} entries for "
             f"{len(ids)} papers — one edition per compared paper"
         ]
     problems = []
@@ -216,11 +216,11 @@ def _check_sources(name: str, ids: list[str], sources: list[str]) -> list[str]:
         m = SOURCE_RE.match(src)
         if not m:
             problems.append(
-                f"comparison/{name}: `sources` entry {src!r} is not `<id>v<n>`"
+                f"tracks/comparison/{name}: `sources` entry {src!r} is not `<id>v<n>`"
             )
         elif m.group(1) != pid:
             problems.append(
-                f"comparison/{name}: `sources` is out of step with `compares` — "
+                f"tracks/comparison/{name}: `sources` is out of step with `compares` — "
                 f"{src!r} sits where {pid} does"
             )
     return problems
@@ -241,19 +241,19 @@ def _check_fork(name: str, ids: list[str], stances: list[str], common: str) -> l
     problems = []
     if not stances:
         problems.append(
-            f"comparison/{name}: missing `stances` — what each paper does about "
+            f"tracks/comparison/{name}: missing `stances` — what each paper does about "
             f"the question, one per entry of `compares`, in the same order"
         )
     elif len(stances) != len(ids):
         problems.append(
-            f"comparison/{name}: `stances` has {len(stances)} entries for "
+            f"tracks/comparison/{name}: `stances` has {len(stances)} entries for "
             f"{len(ids)} papers — one per compared paper, in `compares` order"
         )
     else:
         for pid, stance in zip(ids, stances):
             if len(stance) > STANCE_MAX:
                 problems.append(
-                    f"comparison/{name}: the stance for {pid} is {len(stance)} "
+                    f"tracks/comparison/{name}: the stance for {pid} is {len(stance)} "
                     f"chars — keep it to {STANCE_MAX}. One that needs a clause of "
                     f"mechanism to land is not a stance; that clause is a "
                     f"`probe-matrix` cell"
@@ -263,12 +263,12 @@ def _check_fork(name: str, ids: list[str], stances: list[str], common: str) -> l
         # the skip: three stances that leave no trunk are three papers that are
         # merely different rather than diverging.
         problems.append(
-            f"comparison/{name}: missing `common` — the commitment all "
+            f"tracks/comparison/{name}: missing `common` — the commitment all "
             f"{len(ids)} share, in one line"
         )
     elif len(common) > COMMON_MAX:
         problems.append(
-            f"comparison/{name}: `common` is {len(common)} chars — keep it to "
+            f"tracks/comparison/{name}: `common` is {len(common)} chars — keep it to "
             f"{COMMON_MAX}. It prints as the trunk of a fork, on one line"
         )
     return problems
@@ -285,25 +285,25 @@ def _check_plain(name: str, ids: list[str], problem: str, plain: list[str]) -> l
     problems = []
     if problem and len(problem) > PROBLEM_MAX:
         problems.append(
-            f"comparison/{name}: `problem` is {len(problem)} chars — keep it to "
+            f"tracks/comparison/{name}: `problem` is {len(problem)} chars — keep it to "
             f"{PROBLEM_MAX}. It is the one sentence under the question"
         )
     if not plain:
         return problems
     if len(plain) != len(ids):
         return problems + [
-            f"comparison/{name}: `plain` has {len(plain)} entries for {len(ids)} "
+            f"tracks/comparison/{name}: `plain` has {len(plain)} entries for {len(ids)} "
             f"papers — one per compared paper, in `compares` order"
         ]
     for pid, line in zip(ids, plain):
         if len(line) > PLAIN_MAX:
             problems.append(
-                f"comparison/{name}: the plain line for {pid} is {len(line)} "
+                f"tracks/comparison/{name}: the plain line for {pid} is {len(line)} "
                 f"chars — keep it to {PLAIN_MAX}"
             )
         if _LATIN_OR_MATH.search(line):
             problems.append(
-                f"comparison/{name}: the plain line for {pid} carries Latin "
+                f"tracks/comparison/{name}: the plain line for {pid} carries Latin "
                 f"script or math ({line!r}) — say it in everyday Korean; the "
                 f"term belongs in a cell"
             )
@@ -316,11 +316,11 @@ def _check_primer(name: str, primer: list[str]) -> list[str]:
     for pid in primer:
         if pid not in primers.PRIMERS:
             problems.append(
-                f"comparison/{name}: `primer` names {pid!r}, which is not a card — "
+                f"tracks/comparison/{name}: `primer` names {pid!r}, which is not a card — "
                 f"one of {', '.join(primers.PRIMERS)}"
             )
     if len(set(primer)) != len(primer):
-        problems.append(f"comparison/{name}: `primer` names a card twice")
+        problems.append(f"tracks/comparison/{name}: `primer` names a card twice")
     return problems
 
 

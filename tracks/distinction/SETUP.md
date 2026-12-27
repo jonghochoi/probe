@@ -3,13 +3,13 @@
 Running `/distinguish` on the machine that holds the codebase — by hand first,
 then on a schedule. The scouting routine runs in the cloud and pushes to
 `main`; this one runs **locally** and pushes nothing, because what it reads
-and writes must not be in a repository (`distinction/AUTHORING.md` §1).
+and writes must not be in a repository (`tracks/distinction/AUTHORING.md` §1).
 
 | | Distinction routine |
 |---|---|
 | **Where** | A Linux machine with the codebase on disk — a workstation or server that stays on, or one that is not, with a timer that runs a missed job at the next boot |
-| **Durable asset** | `.claude/prompts/distinguish.txt` and `distinction/run-distinguish.sh` in the checkout. The schedule runs `git pull` first, so a merged change to either reaches the next run with nothing to re-paste |
-| **Reads** | The checkout (`context/`, `analysis/` through `site/query.py`) and the private folder (§2) |
+| **Durable asset** | `.claude/prompts/distinguish.txt` and `tracks/distinction/run-distinguish.sh` in the checkout. The schedule runs `git pull` first, so a merged change to either reaches the next run with nothing to re-paste |
+| **Reads** | The checkout (`context/`, `tracks/analysis/` through `site/query.py`) and the private folder (§2) |
 | **Writes** | The private folder only. No commit, no PR, no site |
 
 ## 1. Prerequisites
@@ -42,8 +42,8 @@ $PROBE_PRIVATE_DIR/
   .scratch/        the run's working files           the routine writes
 ```
 
-The two human-written files start from `distinction/templates/BASKET.md` and
-`distinction/templates/MY-METHOD.md`. Both are read-only to the routine, as
+The two human-written files start from `tracks/distinction/templates/BASKET.md` and
+`tracks/distinction/templates/MY-METHOD.md`. Both are read-only to the routine, as
 `context/` is: a change it wants arrives under 제안 in the run's report.
 
 ### 2-1. `BASKET.md`
@@ -52,14 +52,14 @@ One table, one paper per row.
 
 | Column | Values |
 |---|---|
-| `arXiv` | the bare id, `YYMM.NNNNN`. The versus note is written only once `analysis/<id>.md` exists in the checkout — `/analyze` it first |
+| `arXiv` | the bare id, `YYMM.NNNNN`. The versus note is written only once `tracks/analysis/<id>.md` exists in the checkout — `/analyze` it first |
 | `alias` | the rewrite's `alias:` where it has one, else a codename of your own |
 | `role` | `baseline` it goes in the experiment table · `nearest` the closest prior work · `threat` it could take a claim · `donor` a mechanism to borrow |
 | `claims` | the `C#` codes from `MY-METHOD.md` §1 this paper bears on, comma-separated. Empty is allowed and is what the routine asks about first |
 | `status` | `active` read every run · `parked` kept, not read · `graduated` carried into the paper, kept for the record |
 | `note` | why it is here, one line |
 
-At most 12 `active` rows (`distinction/AUTHORING.md` §5). The routine never
+At most 12 `active` rows (`tracks/distinction/AUTHORING.md` §5). The routine never
 adds a row: a new paper it finds citing a basket paper is a candidate under
 제안, and whether it enters is yours.
 
@@ -115,7 +115,7 @@ four sections. A scope the script does not know exits non-zero and writes
 nothing, which stops the run.
 
 A digest that lists a key without its file gives the versus note nothing to cite
-(`distinction/AUTHORING.md` §4). With no `codemap.sh` the routine reads the
+(`tracks/distinction/AUTHORING.md` §4). With no `codemap.sh` the routine reads the
 `CODEMAP.md` it finds and notes its age in the report; with no `CODEMAP.md`
 either, it stops.
 
@@ -147,22 +147,22 @@ claude --add-dir "$PROBE_PRIVATE_DIR"
 ```
 
 Each versus note, report and code note has a page drawn from its Markdown
-(`distinction/AUTHORING.md` §3-6). After editing one by hand, draw them
+(`tracks/distinction/AUTHORING.md` §3-6). After editing one by hand, draw them
 again:
 
 ```bash
-python3 distinction/render-distinction.py          # every page in $PROBE_PRIVATE_DIR
+python3 tracks/distinction/render-distinction.py # every page in $PROBE_PRIVATE_DIR
 ```
 
 `--add-dir` is what lets the session write outside the checkout. The first
 run is `--all`, with two or three active rows and the `MY-METHOD.md` sections 1
 and 4 written with care: those two sections are what the versus note argues with,
-and the first versus notes are what the rules in `distinction/AUTHORING.md` are
+and the first versus notes are what the rules in `tracks/distinction/AUTHORING.md` are
 tightened against.
 
 ## 4. The schedule
 
-The scheduler calls `distinction/run-distinguish.sh` in the checkout. The
+The scheduler calls `tracks/distinction/run-distinguish.sh` in the checkout. The
 script finds the checkout from its own path, appends everything it prints to
 `$PROBE_PRIVATE_DIR/runs/distinguish.log`, stops unless the checkout is on
 `main`, pulls, and runs `/distinguish` in delta mode with `claude -p` — which also
@@ -179,13 +179,13 @@ sets `PROBE_PRIVATE_DIR`, and puts `claude` on `PATH`, which a scheduled job
 does not inherit from the login shell. `<days>` and `<hour>` below stand for
 the schedule the operator picks — systemd's weekday list or cron's
 day-of-week field, and an hour of the day. Every versus note is re-read
-within two runs (`distinction/AUTHORING.md` §5), so the spacing between runs
+within two runs (`tracks/distinction/AUTHORING.md` §5), so the spacing between runs
 sets how long a moved anchor can stand:
 
 | Scheduler | Entry |
 |---|---|
 | **systemd timer** (Linux) | A user service and timer, below. `Persistent=true` fires a timer missed while off at the next boot |
-| **cron** (Linux) | `0 <hour> * * <days> PROBE_PRIVATE_DIR=$HOME/probe-private PATH=$HOME/.local/bin:/usr/bin:/bin <checkout>/distinction/run-distinguish.sh`. cron does not make up a missed run — on a machine that is not always on, use the timer or `anacron` |
+| **cron** (Linux) | `0 <hour> * * <days> PROBE_PRIVATE_DIR=$HOME/probe-private PATH=$HOME/.local/bin:/usr/bin:/bin <checkout>/tracks/distinction/run-distinguish.sh`. cron does not make up a missed run — on a machine that is not always on, use the timer or `anacron` |
 
 The systemd pair, in `~/.config/systemd/user/`:
 
@@ -195,7 +195,7 @@ The systemd pair, in `~/.config/systemd/user/`:
 Type=oneshot
 Environment=PROBE_PRIVATE_DIR=%h/probe-private
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=<checkout>/distinction/run-distinguish.sh
+ExecStart=<checkout>/tracks/distinction/run-distinguish.sh
 
 # distinguish.timer
 [Timer]
@@ -213,7 +213,7 @@ The log is the place to read a run that no one watched. When the private
 folder is a git repository of its own — the way to keep its history — its
 `.gitignore` lists the log, `.scratch/`, `CODEMAP.md` (regenerated each run)
 and `code`, and its commits take one of two subjects, which
-`linters/check-commit-style.py` reads like this repo's:
+`.github/linters/check-commit-style.py` reads like this repo's:
 
 ```
 run: record YYYY-MM-DD                          # what one run date wrote
@@ -232,20 +232,20 @@ Run `/distinguish --all` by hand (§3) before the schedule, then check:
 - [ ] `codemap.sh` ran and `CODEMAP.md` carries `path:line` and `cfg:` anchors
       in every section (§2-3). A digest without them gives the versus note nothing
       to cite.
-- [ ] `python3 linters/check-distinction-format.py` exits 0 over the folder,
+- [ ] `python3 .github/linters/check-distinction-format.py` exits 0 over the folder,
       and the transcript shows it ran before anything was saved.
 - [ ] The transcript shows one verify agent per versus note (prompt step 6), and
       its rows were applied — no §3 gap or §6 threat stands on a 재작성본 or
-      추론 grade (`distinction/AUTHORING.md` §4-1).
+      추론 grade (`tracks/distinction/AUTHORING.md` §4-1).
 - [ ] Every versus note §2 row names an axis on which the two really chose
       differently, and every §3 row came from the paper's own ablation or
       stated limit — the two things the lint cannot see
-      (`distinction/AUTHORING.md` §8).
+      (`tracks/distinction/AUTHORING.md` §8).
 - [ ] `runs/<date>.md` ends in a `probe-state` block, and a second `/distinguish`
       run on a later day writes a no-change report, rewrites no versus note, and
       lists the versus notes it audited under `8 감사` with their dates in
       `verified`.
 - [ ] `git status` in the checkout is clean. Nothing the run wrote is there.
 
-If a check fails, fix `.claude/prompts/distinguish.txt`, `distinction/AUTHORING.md`
+If a check fails, fix `.claude/prompts/distinguish.txt`, `tracks/distinction/AUTHORING.md`
 or the private files, re-run by hand, and only then let the schedule run.

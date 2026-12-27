@@ -1,6 +1,6 @@
 """The ` ```probe-* ` fences of the rewrite layer.
 
-`analysis/<id>.md` is markdown with JSON where structure is needed: an inline term
+`tracks/analysis/<id>.md` is markdown with JSON where structure is needed: an inline term
 definition, a cited figure, a per-section quiz. JSON because the nesting
 (quiz options, answer, explanation) parses strictly with the stdlib and fails
 loudly when malformed — a silently half-parsed quiz would publish with no
@@ -15,11 +15,11 @@ shapes made real.
 
 Rendering these is not optional decoration. Without it the fences fall through
 to the code highlighter and a term definition is published as a block of JSON,
-so `analysis/AUTHORING.md` and this module are one contract: the guide tells the
+so `tracks/analysis/AUTHORING.md` and this module are one contract: the guide tells the
 agent the build validates its fences, and this is where that is true.
 
 Every other fence language the corpus uses is `math` or a code language
-(`analysis/AUTHORING.md` R8), so the `probe-` names do not collide with
+(`tracks/analysis/AUTHORING.md` R8), so the `probe-` names do not collide with
 anything an author might mean literally.
 """
 
@@ -45,7 +45,7 @@ SURFACE_FENCES = ("probe-hub", "probe-rail")
 
 # The comparison track's own fence, and the ones it may not use. A comparison
 # compares; anything that zooms into a single paper belongs to that paper's own
-# page, which every compared paper is guaranteed to have (comparison/AUTHORING.md).
+# page, which every compared paper is guaranteed to have (tracks/comparison/AUTHORING.md).
 # Both directions are reported rather than silently dropped — a fence that
 # renders to nothing is one the author never learns was wrong.
 COMPARE_FENCES = ("probe-matrix", "probe-figs", "probe-timeline")
@@ -700,7 +700,7 @@ def error_block(message: str) -> str:
 
 MATRIX_MIN, MATRIX_MAX = 3, 7
 # An axis's `type` says what shape its answers take, and so how it is drawn
-# (`comparison/AUTHORING.md` §3-1): sentences, a place on a few named stops,
+# (`tracks/comparison/AUTHORING.md` §3-1): sentences, a place on a few named stops,
 # a yes/partly/no mark, or a measurement whose yardstick may differ by paper.
 MATRIX_TYPES = ("text", "stops", "mark", "measure")
 MATRIX_STOPS = (3, 5)

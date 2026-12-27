@@ -4,10 +4,10 @@ name: Check context consistency
 # `context/_TEMPLATE.md` defines the pillar section spine and `context/MASTER.md`
 # declares which sections it owns, so every check here is an existing contract
 # read back rather than a new rule. The checks (SPINE, COUNT, SECTION,
-# PILLARSET, SHAPE) are listed in `linters/check-context-consistency.py`.
+# PILLARSET, SHAPE) are listed in `.github/linters/check-context-consistency.py`.
 #
 # Paths mirror the linter's own default scan set (`_DEFAULT_ROOT_DOCS`,
-# `_CONTEXT_PILLAR_GLOB`, `_FOLDER_RULE_GLOB`); a doc it reads that this list
+# `_CONTEXT_PILLAR_GLOB`, `_FOLDER_RULE_GLOBS`); a doc it reads that this list
 # misses is a gate that stays silent on the edit that broke it.
 #
 # Lint-only, no auto-fix: when a count and a log disagree the linter cannot know
@@ -19,9 +19,10 @@ on:
       - 'context/**'
       - 'CLAUDE.md'
       - '*/CLAUDE.md'
+      - '.github/*/CLAUDE.md'
       - 'README.md'
-      - '*/SETUP.md'
-      - 'linters/check-context-consistency.py'
+      - 'tracks/*/SETUP.md'
+      - '.github/linters/check-context-consistency.py'
       - '.github/workflows/check-context-consistency.yml'
 
 permissions:
@@ -40,4 +41,4 @@ jobs:
         with:
           python-version: '3.x'
       - name: Check context keeps the shape its documents promise
-        run: python3 linters/check-context-consistency.py
+        run: python3 .github/linters/check-context-consistency.py

@@ -1,4 +1,4 @@
-# assets/CLAUDE.md
+# .github/assets/CLAUDE.md
 
 Rules for the images the root `README.md` embeds. The site's own images live
 under `site/builder/assets/` and are unrelated to this folder. Repo-wide rules
@@ -120,4 +120,4 @@ picture.
 
 `hero` and `own` are written by `build-art.py` from one source per image,
 light and dark from the same markup. Edit the script, never the SVG. Before
-pushing a change here: `python3 assets/build-art.py --check`.
+pushing a change here: `python3 .github/assets/build-art.py --check`.

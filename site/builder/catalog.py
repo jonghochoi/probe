@@ -68,9 +68,9 @@ URLS = {
     "page": f"{SITE}p/{{id}}/",
     "card": f"{SITE}p/{{id}}/card.json",
     "sections": f"{SITE}p/{{id}}/sections.json",
-    "source": f"{RAW}/analysis/{{id}}.md",
+    "source": f"{RAW}/tracks/analysis/{{id}}.md",
     "comparison_page": f"{SITE}c/{{slug}}/",
-    "comparison_source": f"{RAW}/comparison/{{slug}}.md",
+    "comparison_source": f"{RAW}/tracks/comparison/{{slug}}.md",
 }
 _URL_KEYS = ("page", "sections", "source")
 
@@ -273,7 +273,7 @@ def records(papers: list[Paper], comps: list, decisions: dict,
             "published": p.published,
             "date": p.date,
             "page": f"{SITE}p/{p.stem}/",
-            "source": f"{RAW}/analysis/{p.stem}.md",
+            "source": f"{RAW}/tracks/analysis/{p.stem}.md",
             "sections": f"{SITE}p/{p.stem}/sections.json",
             "compared_in": [x.slug for x in comps if p.stem in x.paper_ids],
             "cites": sorted(cites.get(p.stem, [])),
@@ -312,7 +312,7 @@ def records(papers: list[Paper], comps: list, decisions: dict,
                 "summary": corpus.plain_text(x.summary_md, limit=10_000),
                 "date": x.date,
                 "page": f"{SITE}c/{x.slug}/",
-                "source": f"{RAW}/comparison/{x.slug}.md",
+                "source": f"{RAW}/tracks/comparison/{x.slug}.md",
             }
             for x in comps
         ],
@@ -379,8 +379,8 @@ def llms_txt(cat: dict) -> str:
         f"3. `{site}p/<arxiv-id>/sections.json`: the rewrite's H3 sections — "
         "act, Korean heading, English keywords, anchor — and each is `" + site
         + "p/<arxiv-id>/s/<anchor>.md`, a few KB instead of the whole rewrite.",
-        f"4. Raw Markdown of any paper: `{RAW}/analysis/<arxiv-id>.md`; of a "
-        f"comparison: `{RAW}/comparison/<slug>.md`. Far lighter than the HTML "
+        f"4. Raw Markdown of any paper: `{RAW}/tracks/analysis/<arxiv-id>.md`; of a "
+        f"comparison: `{RAW}/tracks/comparison/<slug>.md`. Far lighter than the HTML "
         "page.",
         "",
         f"- Research context the `## 4` parts argue against — pillars, the "

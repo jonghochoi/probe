@@ -1,7 +1,7 @@
 # Scouting Report Authoring Guide
-> **Scope:** every `scouting/P#/YYYY-MM-DD.md` — the dated reports the
-> scheduled routine writes — the run file `scouting/runs/YYYY-MM-DD.md` beside
-> them (§8), and the skeletons in `scouting/templates/`.
+> **Scope:** every `tracks/scouting/P#/YYYY-MM-DD.md` — the dated reports the
+> scheduled routine writes — the run file `tracks/scouting/runs/YYYY-MM-DD.md` beside
+> them (§8), and the skeletons in `tracks/scouting/templates/`.
 > This document is the single source of truth for that format.
 > `.claude/prompts/scout.txt` owns the *procedure* (retrieval, evidence,
 > commit) and defers to this file for the output contract, the rubric
@@ -12,7 +12,7 @@
 ## 1. Output File Convention
 
 One run covers the pillars it was asked for and writes **one Korean file per
-pillar**, `scouting/P#/YYYY-MM-DD.md` — the pillar and the run date — plus one
+pillar**, `tracks/scouting/P#/YYYY-MM-DD.md` — the pillar and the run date — plus one
 run file for the run as a whole (§8). The run lands as one commit. There is
 no English twin: titles, arXiv links and `P#/D#` tags stay verbatim (§4-1),
 which is what de-duplication across reports keys on.
@@ -158,7 +158,7 @@ badge** — a `P#` in its pillar's color, every `D#` in one shared amber. The
 lint prints each row's opening cell, colored from the site's `--p<n>` tokens
 so a badge on GitHub and a chip on the site are one color:
 
-    python3 linters/check-scouting-format.py --badge P3 D3AG
+    python3 .github/linters/check-scouting-format.py --badge P3 D3AG
 
 ```markdown
 ## 🔑 참조 약어 풀이
@@ -208,7 +208,7 @@ shaped like a code (`D4RT`) goes in a code span, which the lint reads past.
 |----------|-----------|
 | Body prose | Korean **개조식** (명사형 종결) — register governed by §4-4 |
 | Paper titles | Keep original English title; add Korean description if helpful |
-| Technical terms | The field's word, as `analysis/AUTHORING.md` R16 tests it — never a dictionary calque. One form per term per report; the English rides once, in parentheses at first use |
+| Technical terms | The field's word, as `tracks/analysis/AUTHORING.md` R16 tests it — never a dictionary calque. One form per term per report; the English rides once, in parentheses at first use |
 | Config / code names | Keep verbatim (`env_cfg.py`, `ObservationManager`, etc.) |
 | Formulas / numbers | Keep verbatim (`ε = 0.1`, `±2σ`, `< 15%`, etc.) |
 | P#, D# tags | Keep verbatim (`P3`, `D3AG`, etc.). |
@@ -594,7 +594,7 @@ agent holds.
 **The tracked literature** is read, never kept. It is two sets, both of
 which move with what the operator reads and what the field puts out:
 
-- **The pillar's rewrites** — every `analysis/<id>.md` whose `pillars:`
+- **The pillar's rewrites** — every `tracks/analysis/<id>.md` whose `pillars:`
   files it under the pillar (its first two), as
   `python3 site/query.py tracked P<n>` lists them, newest rewrite first. The
   first `SEEDS` rows (`site/builder/corpus.py`) are the **seeds** the
@@ -690,7 +690,7 @@ ordinary occurrence in this corpus, and the reports read side by side across
 pillars. A bare alias is only safe where a `Link` column resolves it in the
 same row.
 
-- **The alias** is the name `analysis/AUTHORING.md` §1's alias ladder gives —
+- **The alias** is the name `tracks/analysis/AUTHORING.md` §1's alias ladder gives —
   the title's prefix before the colon, an acronym the paper defines for
   itself, or the name its authors give their method — so a report and a
   rewrite call a paper the same thing. Where the ladder yields nothing, a
@@ -711,7 +711,7 @@ same row.
 ## 8. The Run File
 
 One run of the routine covers the pillars it was asked for and writes, beside
-their reports, **one run file**: `scouting/runs/YYYY-MM-DD.md`. It is the
+their reports, **one run file**: `tracks/scouting/runs/YYYY-MM-DD.md`. It is the
 record of the run as a whole — which pillars it covered, the one judgement of
 each paper's own scores (§5-4).
 
@@ -746,7 +746,7 @@ each paper's own scores (§5-4).
 ## 9. Enforcement
 
 A run goes straight to `main` with no PR, so the routine runs
-`linters/check-scouting-format.py` on every file it wrote before committing,
+`.github/linters/check-scouting-format.py` on every file it wrote before committing,
 and CI re-runs it on every push to `main`. Its docstring lists what it
 checks, by section. Nothing parses the rest, which the routine's self-check
 and the reader hold:

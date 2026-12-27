@@ -104,7 +104,7 @@ _ACT_NUM = re.compile(r"^\s*(\d{1,2})[.)]?\s+(.*)$")
 
 # A comparison that runs as long as a rewrite has stopped comparing. The
 # ceiling warns rather than fails; what it counts and why is
-# `comparison/AUTHORING.md` §2-5.
+# `tracks/comparison/AUTHORING.md` §2-5.
 COMPARE_CHARS_MAX = 7000
 
 
@@ -156,8 +156,8 @@ class DocRenderer:
         self.siblings = siblings or {}
         self.self_id = self_id
         # Which contract this document answers to. `paper` is a rewrite under
-        # `analysis/AUTHORING.md`; `compare` is a comparison under
-        # `comparison/AUTHORING.md`, which teaches nothing and so owes none of the
+        # `tracks/analysis/AUTHORING.md`; `compare` is a comparison under
+        # `tracks/comparison/AUTHORING.md`, which teaches nothing and so owes none of the
         # rules that exist to make one paper learnable.
         self.kind = kind
         # `(id, label, href, mark)` per column for ```probe-matrix, in column order.
@@ -368,7 +368,7 @@ class DocRenderer:
             if self.kind == "compare" and info in probefence.COMPARE_BANNED:
                 # Not a render failure — it would draw fine. It is a scope
                 # failure: this belongs to one paper, and that paper's own page
-                # already carries it (comparison/AUTHORING.md).
+                # already carries it (tracks/comparison/AUTHORING.md).
                 message = (
                     f"```{info} is not for a comparison — it zooms into one "
                     f"paper, and that paper's own page already has it. Link to "
