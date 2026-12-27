@@ -91,9 +91,10 @@ forbids an author to write, `builder/assets/site.css` keeps:
   has (a rank, a count, the hardware evidence) is plain text, and an ordinary
   or zero state prints nothing. The `P#` chip is not a badge but a control: it
   opens its axis.
-- A row of the analysis list opens from its title block: the title link covers
-  the title and the tagline (`::after`), and the star, the figure glyph, the
-  link icons and the chips stand outside that cover or above it.
+- A row of the analysis list opens from anywhere on it: the title link covers
+  the row (`::after`), and the star and the chips stand above that cover. Its
+  card opens the same way, with the figure, the links and the comparisons
+  above.
 - No dialog opens over a dialog. A chip inside one is a plain label, and the
   ⌘K palette's `probe:palette-open` event closes whatever dialog is open — a
   new dialog listens for it.
@@ -101,8 +102,9 @@ forbids an author to write, `builder/assets/site.css` keeps:
   box before it arrives, and a state that comes and goes keeps its slot.
 
 **A browser with no script loses only the extras.** Every control removes
-itself rather than sitting inert, the analysis list falls back to one page, and
-비교's card drawer falls back to a grid of the same cards.
+itself rather than sitting inert, the analysis list falls back to a table with
+each paper's tagline and links, and 비교's card drawer falls back to a grid of
+the same cards.
 
 **One query is read by one rule.** `assets/match.js` is what both the analysis
 list (a `#q=` address) and the ⌘K palette ask their question with; two
