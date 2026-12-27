@@ -12,7 +12,7 @@ their colours.
 
 | File | Role |
 |---|---|
-| `hero.svg` (880×330) | The front door, and the link to the reading site. The headline, the claim and the button on the left; on the right, one 25 s cycle in two scenes — the flood, then the reader |
+| `hero.svg` (880×330) | The front door, and the link to the reading site. The headline, the claim and the button on the left. On the right, one 25 s cycle in two scenes — the flood, then the reader |
 | `own.svg` (880×204) | The picture under How it works — who writes what: you and `context/`, the probe that reads it, and the three folders it writes |
 | `probe-scouting.svg`, `probe-analysis.svg`, `probe-comparison.svg` | The published tracks' icons, each above its track's name in the How-it-works tables |
 | `probe-ideation.svg`, `probe-distinction.svg`, `probe-adaptation.svg` | The private tracks' icons, the same way |
@@ -57,7 +57,7 @@ of the eyes, its visor coming down over their tops: an eye over the brim
 reads as an eye on the hat. The
 person in `own.svg` is the probe's clay and shadow with no face and no sprout,
 and breathes on its own 4.6 s cycle rather than the probe's bob. The out-of-it
-probe is the same character dimmed, its sprout wilted and its eyes crossed; the
+probe is the same character dimmed, its sprout wilted and its eyes crossed. The
 only thing its eyes do is pulse, the two a half beat apart. A prop is placed or
 worn, never gripped: a handless probe holds nothing, and distinction's boxing
 gloves are worn on no hands.
@@ -112,7 +112,7 @@ the constraints).
 three folders, symmetric about the two frames. The one wire is `context/` into
 the probe, labelled *reads*. Nothing is drawn from the probe to its folders —
 the PROBE WRITES label says it — and nothing back into `context/`, which the
-agent never writes; the caption says a change comes to you as a proposal. The
+agent never writes. The caption says a change comes to you as a proposal. The
 frame names `P#.md`, never a count of pillars, so adding one does not date the
 picture.
 

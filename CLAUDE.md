@@ -5,20 +5,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 
 PROBE is a research-scouting agent for dexterous manipulation. A human owns
-the research context in `context/`; agent tracks read it and write Korean
+the research context in `context/`. Agent tracks read it and write Korean
 output into `tracks/scouting/`, `tracks/analysis/` and `tracks/comparison/`,
-which the reading site publishes. Those three are the **published tracks**;
-the **private tracks** — `/ideate`, `/distinguish` (`tracks/distinction/`) and
+which the reading site publishes. Those three are the **published tracks**.
+The **private tracks** — `/ideate`, `/distinguish` (`tracks/distinction/`) and
 `/adapt` (`tracks/adaptation/`) — write nothing to the repo, and their folders
 here hold only the contract, the operator guide and the tools. `README.md`
-carries the motivation and which track does what; this file is the contributor
+carries the motivation and which track does what. This file is the contributor
 reference for **commits, document style and the local checks**.
 
 ## Where the rules live
 
 A rule that binds one folder lives in that folder's `CLAUDE.md`. Output
 format is one contract per track, its `AUTHORING.md`, never restated in a
-prompt; a prompt owns its procedure. An operator guide is its track's
+prompt. A prompt owns its procedure. An operator guide is its track's
 `SETUP.md`. A folder's `README.md` maps what is in it and states no rules.
 One fact lives in one place — a second copy is the one that goes stale.
 
@@ -50,14 +50,14 @@ The canonical path index, one line per path.
 | `tracks/distinction/run-distinguish.sh` | human | What the local scheduler calls — pulls `main`, runs `/distinguish` headless |
 | `tracks/adaptation/AUTHORING.md` | human | Format contract for the kits `/adapt` writes **outside this repo** |
 | `tracks/adaptation/SETUP.md` | human | Operator guide for `/adapt` — the account, the CLI, the folder |
-| `.claude/prompts/**` | human | The agent prompts — one per command, named for it (`scout.txt`). A file serving one command opens on that command's name (`scout-pillar.txt`, `distinguish-code.txt`, `ideate-page.html`); one that several share opens on the verb of what it does (`push-main.txt`) |
+| `.claude/prompts/**` | human | The agent prompts — one per command, named for it (`scout.txt`). A file serving one command opens on that command's name (`scout-pillar.txt`, `distinguish-code.txt`, `ideate-page.html`), and one that several share opens on the verb of what it does (`push-main.txt`) |
 | `.claude/commands/**` | human | Slash-command wrappers pointing each command at its prompt |
 | `.claude/settings.json` | human | The edit allowlist the agent tracks write under, and the hook run after each edit |
 | `.claude/hooks/lint-on-edit.py` | human | That hook — runs the lints the Local checks table names for the edited file and hands a failure back with the edit |
 | `.claude/prompts/ideate-page.html` | human | The page skeleton `/ideate` fills — its slots' comments are the page format |
 | `.claude/vendor/html-plan/` | human | The runtime that packs `/ideate`'s page. Folder map: `.claude/vendor/html-plan/README.md` |
 | `.github/assets/` | human | The README images and `build-art.py`. Rules: `.github/assets/CLAUDE.md` |
-| `site/` | human | The reading site's generator and `site/query.py`. Folder map: `site/README.md`; rules: `site/CLAUDE.md` |
+| `site/` | human | The reading site's generator and `site/query.py`. Folder map: `site/README.md`. Rules: `site/CLAUDE.md` |
 | `.github/linters/` | human | One gate per rule set — each script's docstring says what it checks — over the shared `lintlib.py` |
 | `.github/workflows/` | human | `lint.yml` — every lint on PRs, `check-scouting-format` also on `push` to `main` — and the site's build and deploy |
 
@@ -72,7 +72,7 @@ The canonical path index, one line per path.
 - `<scope>` — the folder or track touched: `site`, `scouting`, `analysis`,
   `comparison`, `distinction`, `adaptation`, `context`, `prompts`, `assets`,
   `linters`, `ci`, `config`. A track's scope covers its contract and its
-  documents; the build code that publishes them is `site`.
+  documents, and the build code that publishes them is `site`.
 - The description opens on an imperative verb (`add`, `drop`, `move`,
   `tighten`, `restore` …), lowercase, no trailing period, ≲ 72 characters
   with the prefix, and no `(#NN)` — PROBE rebase-merges, so every subject
@@ -92,7 +92,7 @@ its own format — and are never used for a hand-written commit.
 **Body** — required when a commit touches more than one area. A blank line
 after the subject, wrapped at ~72 columns, the *why* first in one short
 paragraph, then the *what* as `-` bullets (or a path line ending in `:` with
-its bullets under it). Em dash `—` between a label and its explanation;
+its bullets under it). Em dash `—` between a label and its explanation,
 backticks around paths, identifiers, flags and commands.
 
 ## Local checks
@@ -102,14 +102,16 @@ CI runs each of these on the PR except `build-art.py --check`, the
 adaptation lints. Run the ones your change touches before pushing. In a
 Claude Code session the hook `.claude/hooks/lint-on-edit.py` already runs the
 per-file ones after each edit — `commands()` there maps path to lint — so a
-failure shows beside the edit; the full build and the commit-subject lint
-stay yours to run.
+failure shows beside the edit. It runs the site check on a rewrite only, and
+skips it silently when `site/requirements.txt` is not installed, as in a fresh
+cloud container. For a comparison or `site/` it never runs. That check, the
+full build and the commit-subject lint stay yours to run.
 
 | Change touches | Command |
 |---|---|
 | any `CLAUDE.md`, `README.md`, `SETUP.md` or `context/` file | `python3 .github/linters/check-doc-links.py` |
 | `tracks/analysis/`, `tracks/scouting/`, `tracks/comparison/`, `context/` | `python3 .github/linters/check-decision-refs.py` |
-| a rewrite's numbers, `site/builder/numcheck.py` | `python3 -I -S site/builder/numcheck.py <id>` — every number the recorded arXiv version does not carry; it reads the original, from `.site-cache/arxiv/` or the network |
+| a rewrite's numbers, `site/builder/numcheck.py` | `python3 -I -S site/builder/numcheck.py <id>` — every number the recorded arXiv version does not carry. It reads the original, from `.site-cache/arxiv/` or the network |
 | `context/`, any `CLAUDE.md`, `README.md` or `SETUP.md` | `python3 .github/linters/check-context-consistency.py` |
 | `tracks/scouting/` | `python3 .github/linters/check-scouting-format.py` |
 | `.claude/commands/` | `python3 .github/linters/check-command-frontmatter.py` |
@@ -122,8 +124,9 @@ stay yours to run.
 | `.github/assets/build-art.py` | `python3 .github/assets/build-art.py --check` |
 
 `-I -S` proves the standard library suffices. The site build's dependencies
-are in `site/README.md`; it orders the corpus by git history, so on a shallow
-clone `--strict` fails until `git fetch --unshallow`.
+are in `site/README.md` — `--check` needs only the pip ones, the full build
+the npm ones too. It orders the corpus by git history, so on a shallow clone
+`--strict` fails until `git fetch --unshallow`.
 
 ## Delegating mechanical edits
 
@@ -142,6 +145,9 @@ folder name, `# site/`), numbered headers (`## N.`, `### N-M.`) allowed,
 backticks around paths and identifiers, and an em dash `—` (U+2014) — never
 ` - ` — joining a label to its explanation.
 
+**No semicolon joins two sentences**, in English or Korean. End the first with
+a period, or cut one of them.
+
 **`README.md`** is the one narrative doc: the `.github/assets/hero.svg` `<picture>`
 pair stands where an H1 would, and every section below it is a `<details>`
 whose `<summary>` is a bold name, an em dash and one line.
@@ -157,19 +163,19 @@ human, reads, and a comment beside it drifts unnoticed. The one that earns its l
 the code cannot show and an edit would silently break: an external constraint
 (a browser bug, a library or file-format quirk) or a coupling nothing
 enforces. One line, two at most, stating the fact. A docstring is held to the
-same bar; a linter's module docstring naming its checks, and one `--help`
+same bar, but a linter's module docstring naming its checks, and one `--help`
 prints, stay. The reason for a design goes in the commit body.
 
 **Guides, contracts and prompts describe what the repo is now.** When a
 requirement changes, the text that stated it is rewritten, not annotated — no
-"X used to be Y", "renamed from", "kept for now" or incident logs; the change
+"X used to be Y", "renamed from", "kept for now" or incident logs. The change
 lives in `git log`. Dead code and dead rules are deleted, not commented out.
 
 ## When adding a new doc
 
-- [ ] **Place it** in one of the kinds "Where the rules live" names; a doc
+- [ ] **Place it** in one of the kinds "Where the rules live" names. A doc
       that fits none belongs in one of them, not in a new file.
 - [ ] **Add a row to the Repository map.**
 - [ ] **Run `python3 .github/linters/check-doc-links.py`** — it resolves the paths in
-      every `CLAUDE.md`, `README.md`, `SETUP.md` and `context/` file; pass a
+      every `CLAUDE.md`, `README.md`, `SETUP.md` and `context/` file. Pass a
       prompt or an `AUTHORING.md` as an argument to scan it too.

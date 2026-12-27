@@ -21,7 +21,7 @@ which is what de-duplication across reports keys on.
 
 ## 2. Emoji System and Section Headers
 
-Every `##` header opens with one emoji from §2-1; §2-3 holds the rules.
+Every `##` header opens with one emoji from §2-1. §2-3 holds the rules.
 
 ### 2-1. Scouting report `##` sections
 
@@ -38,7 +38,7 @@ synthesis last.
 | 🔍 | `## 🔍 근접 후보` | Near-Miss Candidates — this run's papers one gate axis short | §5-5 |
 | 🔄 | `## 🔄 직전 리포트 대비 종합` | Run-over-Run Synthesis — this run against the recent reports | §7-1 |
 
-The run file has one `##` section of its own, `## 📐 논문 판정` (§8); the
+The run file has one `##` section of its own, `## 📐 논문 판정` (§8), and the
 rules below bind it too.
 
 ### 2-2. Subsection (`###`) headers
@@ -81,7 +81,7 @@ place in every paper:
 - **Depth, not a cap.** A field opens with its answer in one line, and nested
   `-` sub-bullets carry what the paper gives to back it — prior approaches by
   name and what each misses, the method's components, every listed
-  contribution with its numbers. There is no length limit; a field that would
+  contribution with its numbers. There is no length limit. A field that would
   read the same for any paper in its area is not an answer.
 - **Source.** The brief argues from the introduction, the abstract and the
   comment field. A paper with no HTML edition is briefed from its abstract
@@ -90,7 +90,7 @@ place in every paper:
   simulation or hardware, the benchmark, the baseline — and a comparison the
   paper does not make is not drawn. Compression that changes a claim's scope
   is a wrong brief.
-- **From the paper, not from us.** What the paper means for a pillar is (c);
+- **From the paper, not from us.** What the paper means for a pillar is (c).
   `가치` states its worth to its field, never to a `P#` or `D#`.
 - **An absent answer is said, not invented.** When the paper names no prior
   approach, `기존 한계` and `차별점` read `원문에 대비 대상 언급 없음`.
@@ -145,7 +145,7 @@ decode the report without opening `context/P#.md`.
 
 **Scope.** Only `P#` (Pillar) and `D#` (open question) codes.
 **Only codes actually cited in this report.** Never list a code the body
-does not use; never list competitor codenames or the falsifier.
+does not use. Never list competitor codenames or the falsifier.
 
 **Placement.** A single `## 🔑 참조 약어 풀이` section, immediately after the
 top metadata block and before the first paper section — the report goes
@@ -171,7 +171,7 @@ so a badge on GitHub and a chip on the site are one color:
 
 If the body cites no such code (rare), omit the section entirely.
 
-**Meaning** — derived from `context/P#.md`, never invented; **English only**,
+**Meaning** — derived from `context/P#.md`, never invented. **English only**,
 commas not `;`, ≤ ~12 words:
 
 | Code | Source in `context/P#.md` | Meaning string |
@@ -180,11 +180,11 @@ commas not `;`, ≤ ~12 words:
 | `D#` | the Open Questions' `#### [D#] <title>` — a Korean question | the question, glossed in English |
 
 **Anchors.** Each legend row carries `<a id="ref-<CODE>"></a>` before its
-badge, `<CODE>` verbatim (`P5`, `D3GS`); the legend badge itself is not a link.
+badge, `<CODE>` verbatim (`P5`, `D3GS`). The legend badge itself is not a link.
 
 **In-body links — first occurrence per `##` section.** The first occurrence of
 each code in a `##` section is a linked badge
-`[![D3GS](https://img.shields.io/badge/D3GS-d97706.svg)](#ref-D3GS)`; later
+`[![D3GS](https://img.shields.io/badge/D3GS-d97706.svg)](#ref-D3GS)`. Later
 ones in that section stay plain. Codes in table cells and code blocks are not
 linked.
 
@@ -195,8 +195,8 @@ separated by single spaces, never followed by a Korean gloss.
 **Paper sections stay paper-focused.** (a) holds no body bullets. In (b)–(d)
 no `D#` codes or config-key / `*.yaml` names — a reader follows the
 paper without asking "what is D3AG?". The (a) badges are the paper's whole
-tie to the pillar's open questions; no other section restates it. A paper's own name
-shaped like a code (`D4RT`) goes in a code span, which the lint reads past.
+tie to the pillar's open questions, and no other section restates it. A paper's
+own name shaped like a code (`D4RT`) goes in a code span, which the lint reads past.
 
 ---
 
@@ -207,12 +207,12 @@ shaped like a code (`D4RT`) goes in a code span, which the lint reads past.
 | Category | Treatment |
 |----------|-----------|
 | Body prose | Korean **개조식** (명사형 종결) — register governed by §4-4 |
-| Paper titles | Keep original English title; add Korean description if helpful |
-| Technical terms | The field's word, as `tracks/analysis/AUTHORING.md` R16 tests it — never a dictionary calque. One form per term per report; the English rides once, in parentheses at first use |
+| Paper titles | Keep original English title, and add Korean description if helpful |
+| Technical terms | The field's word, as `tracks/analysis/AUTHORING.md` R16 tests it — never a dictionary calque. One form per term per report, and the English rides once, in parentheses at first use |
 | Config / code names | Keep verbatim (`env_cfg.py`, `ObservationManager`, etc.) |
 | Formulas / numbers | Keep verbatim (`ε = 0.1`, `±2σ`, `< 15%`, etc.) |
 | P#, D# tags | Keep verbatim (`P3`, `D3AG`, etc.). |
-| Reference Legend | Meaning column in **English** (mirrors the English code definitions — no Korean); codes + `<a id="ref-…">` anchors verbatim |
+| Reference Legend | Meaning column in **English** (mirrors the English code definitions — no Korean). Codes + `<a id="ref-…">` anchors verbatim |
 | Anchor / intra-doc links | Keep `id=` and `[…](#ref-…)` verbatim — links resolve within the file |
 | arXiv links | Keep verbatim |
 | Section headers | Verbatim from §2-1 and §2-2 (§4-3) |
@@ -246,14 +246,14 @@ not 합니다/됩니다 paragraphs.
   (`~함 / ~음 / ~필요 / 명사`), not a full polite sentence. `D3AG 인코더 학습
   기준 데이터` / `검증 필요` — not `…데이터입니다` / `…검증해야 합니다`.
 - **Labelled bullets.** Each item is a bold label + a terse phrase
-  (`- **판단 근거** — …`); nest sub-bullets for hierarchy. A section is a
+  (`- **판단 근거** — …`). Nest sub-bullets for hierarchy. A section is a
   short bullet list, not one or more paragraphs.
 - **A label is bold at every depth.** Whatever names the bullet before its
   ` — ` — a stage, a component, a dataset, a benchmark — is wrapped in `**`,
   in a nested sub-bullet as in a top-level one: `  - **1단계** — …`, never
   `  - 1단계 — …`. A bullet that names nothing is a phrase with no dash, and
   (b)'s and (c)'s headline bullets carry no label.
-- **One claim per bullet.** No `— …하기 위해` trailing-purpose tails; no
+- **One claim per bullet.** No `— …하기 위해` trailing-purpose tails. No
   hedging padding (`~할 수 있을 것으로 보입니다`). Speculation stays speculative
   in nominal form (`저하 우려` / `불필요 가능`), assertions stay assertive
   (단정↔추측 preserved).
@@ -266,8 +266,8 @@ causal direction or `P#`/`D#` / arXiv token.
 
 ### 4-5. Scannability — repetitive structure goes in a table
 
-§4-4 governs the register inside a bullet; this rule governs the layout above
-it.
+§4-4 governs the register inside a bullet, and this rule governs the layout
+above it.
 
 - **Repetitive records become a table, never a run-on sentence.** Wherever
   the report enumerates the same shape N times — near-miss paper → what
@@ -286,9 +286,9 @@ it.
 - **Machine identifiers stay out of prose.** Semantic Scholar author ids,
   and any arXiv id already carried by an adjacent `Link` column or table
   cell, do not belong inline in Korean sentences. Put them in a dedicated
-  cell; never repeat an id a sibling cell already shows (e.g. the 🔍
+  cell. Never repeat an id a sibling cell already shows (e.g. the 🔍
   `Paper` column drops the id its `Link` column already carries).
-- **No enumeration markers in body.** 개조식 uses bullets (§4-4); do not fall
+- **No enumeration markers in body.** 개조식 uses bullets (§4-4). Do not fall
   back to `①②` / `1. 2.` / `첫째·둘째` running inside a sentence.
 
 ### 4-6. No raw `~` in prose — it is a strikethrough delimiter on GitHub
@@ -341,7 +341,7 @@ follows. Bold the phrase, not the phrase plus its parenthesis.
 The rubric is **five fixed dimensions, 0–3 each, total /15**. A report never
 adds, drops, or renames one, and always shows all five for every paper it
 scores. This section owns the dimensions, who scores each, the gate and the
-rank order; the prompt owns how the evidence is fetched.
+rank order, and the prompt owns how the evidence is fetched.
 
 | Dimension | Code | What it scores | Scored by |
 |---|---|---|---|
@@ -368,7 +368,7 @@ The 3 is what makes the gate select. Methodology 2 is two baselines and an
 ablation, which most papers reach once their own text is read, so a gate of
 three 2s passes nearly every on-topic paper and the report stops being a short
 list. A paper that is only partly on a pillar and only partly new (`R2·N2`)
-is not worth a full read in a scanned document; one that measures a pillar's
+is not worth a full read in a scanned document, and one that measures a pillar's
 question directly, or is genuinely new against its tracked work, is.
 
 The 🌱 pick is the exception: its field is adjacent by definition, so it
@@ -385,9 +385,9 @@ kind of paper, not its quality.
 **The gate binds in both directions.** A candidate that clears the gate is
 surfaced — never parked in 🔍 or dropped over a closed repository or a
 simulation-only result. Those cost the paper points in the
-total and show in its code label (§5-3); they never remove it.
+total and show in its code label (§5-3). They never remove it.
 
-**The gate decides whether a paper surfaces; its rank decides the shape.**
+**The gate decides whether a paper surfaces, and its rank decides the shape.**
 The top three by rank (§5-3) take the full `## 🥇 / 🥈 / 🥉` sections, one
 medal each. Every further paper that clears the gate is still surfaced — as one
 row of `## 📋 기준 통과 · 추가 후보`, in rank order — so a strong week stays a
@@ -415,7 +415,7 @@ evidence (§5-2), in this form and no other:
 **점수 12/15** · R3 · N3 · M3 · Real3 · Repro0 — 초록·arXiv comment·본문 모두 코드 저장소나 공개 약속 없음
 ```
 
-The five sum to the total. A 📋 row carries the same scores in its own cells;
+The five sum to the total. A 📋 row carries the same scores in its own cells, and
 a paper the report did not surface carries none. Why a dimension scored what it
 did is what (b)–(d) and the run file (§8) already say, so no section restates
 it per dimension.
@@ -426,7 +426,7 @@ Methodology, Real and Reproducibility are scored from **strings the run
 actually received** — the arXiv `<arxiv:comment>` field, the abstract, and
 for a candidate that can surface or near-miss the paper's own text, searched
 through its HTML edition. Each level below names what
-the text must say; a score the text does not support is not given, and an
+the text must say. A score the text does not support is not given, and an
 absent signal is stated as absent. `초록상 미확인` / `확인 필요` is not an
 outcome — the run has already read the text.
 
@@ -440,7 +440,7 @@ outcome — the run has already read the text.
 | 0 | Demonstrations only — no comparison |
 
 **Real** — how much of the result stands on real hardware. A paper with no
-simulation at all is scored on its hardware results like any other; nothing
+simulation at all is scored on its hardware results like any other. Nothing
 here asks for a transfer from simulation.
 
 | Score | Condition |
@@ -477,8 +477,8 @@ itself.
 | The paper's own variants, or the base model before its change | Each counts as a baseline |
 | A model's weights or a dataset released with no code statement | Repro 0 |
 
-The score line **quotes the Reproducibility evidence** after the `—`; the run
-file quotes all three (§8):
+The score line **quotes the Reproducibility evidence** after the `—`, and the
+run file quotes all three (§8):
 
 ```markdown
 … · Repro2 — arXiv comment "Code: https://github.com/LeapWM/leapbot-wa"
@@ -510,7 +510,7 @@ Reproducibility count toward the total, so between two equally relevant papers
 the one with more on hardware and an artifact to run ranks first.
 Venue tier comes from the Venue Priority table `context/MASTER.md` §4 owns,
 read from the arXiv comment field and recorded on the paper header line.
-Venue breaks ties only; it never gates and never overrides the rubric.
+Venue breaks ties only. It never gates and never overrides the rubric.
 
 **The exploration slot.** A pillar's rewrites seed its citation pass, so the
 papers that cite them share their questions and outscore the rest on
@@ -554,11 +554,11 @@ are ≥ 2, and the paper would clear the gate (§5-1) were that one score 2:
 `R3·N2·M1` and `R1·N3·M2` are 🔍 rows, `R2·N2·M1` is not. Every other
 candidate that fails the gate — two or more axes short, or `R2·N2` with no
 3 — is dropped and appears in the report only as part of the filter count in
-🔄 (§7-1); a candidate that clears the gate is a surfaced paper (§5-1), never
+🔄 (§7-1). A candidate that clears the gate is a surfaced paper (§5-1), never
 a 🔍 row. A 🌱 proposal is never a 🔍 row (§5-1).
 
 The table is this run's alone. A row is not carried into the next report and
-is not re-checked there; like every id a report names, the paper is then held
+is not re-checked there. Like every id a report names, the paper is then held
 out of later runs by the routine's de-duplication window. `재검토 조건` names,
 for the reader, what would lift the short axis.
 
@@ -608,7 +608,7 @@ which move with what the operator reads and what the field puts out:
   the de-duplication window, 14 days.
 
 A paper read long ago stays in the first set, so novelty is never read
-against the newest papers alone; the second keeps the bar at the frontier
+against the newest papers alone, and the second keeps the bar at the frontier
 the run itself has seen.
 
 **Novelty** — what the paper adds over the pillar's tracked literature.
@@ -631,7 +631,7 @@ the run itself has seen.
 | The 🌱 proposal | Adjacent by design, so it sits outside the Scope and the Anti-topics do not drop it for being in the slot's field. Relevance reads whether its method would bear on a question if carried over: 2 with that question named, 1 otherwise, never 3 |
 
 **Every 3 names its evidence.** A Relevance 3 names the question and the
-words that compare its threads; a Novelty 3 names the closest tracked
+words that compare its threads. A Novelty 3 names the closest tracked
 paper and what the text shows it does not account for. A 3 that cannot name
 both is a 2. The report prints neither reason — (a) carries the question
 badges and (b)–(d) argue from the paper — so the rule binds the scoring, and
@@ -653,7 +653,7 @@ The block between the H1 and the first `---` is exactly two lines:
 - **Nothing else in the block** — the H1 carries the date, the commit the
   provenance.
 - **`Papers surfaced` is a bare integer** equal to the `## 🥇 / 🥈 / 🥉 / 🌱`
-  sections plus the `## 📋` rows (§5-1); why it is low belongs in 🔄.
+  sections plus the `## 📋` rows (§5-1). Why it is low belongs in 🔄.
 - **`Papers scanned` is ≤ 400 characters** and the report's only provenance:
   the passes run, an order-of-magnitude count per pass, and any call still
   failing at the end, verbatim as `… 최종 실패`. A retry that succeeded is a
@@ -708,8 +708,8 @@ same row.
 - In the 📋 and 🔍 tables the `Paper` column stays alias-only — the `Link`
   column is the disambiguator (§4-5).
 - One table row is **one paper**. A cell like `Faster-WAM 외 2편 (ω-0, WAM-Diff2)`
-  against a single link hides two papers behind a third one's id; give each its
-  own row.
+  against a single link hides two papers behind a third one's id, so give each
+  its own row.
 
 ---
 
@@ -743,7 +743,7 @@ each paper's own scores (§5-4).
   `Paper` is the paper's alias (§7-2) — the name every report of the run
   uses for it, and the one the site prints on the paper's row.
   `근거` quotes the text each score stands on, `M:`, `Real:` and `Repro:` in
-  that order; a score kept from an earlier report (§5-4) reads
+  that order. A score kept from an earlier report (§5-4) reads
   `<pillar> <date> 판정 유지` instead.
 
 ---

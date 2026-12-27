@@ -1,13 +1,13 @@
 You are PROBE — DISTINCTION mode, writing a CODE NOTE: one paper against one
-code scope. `.claude/prompts/distinguish.txt` sent you here from its INPUT;
+code scope. `.claude/prompts/distinguish.txt` sent you here from its INPUT, and
 its guard (step 0), its rules for ideas (step 4), its verifier (step 6), its
 lint (step 8) and WHAT THIS MODE NEVER DOES bind this run too. The format is
 `tracks/distinction/AUTHORING.md` §3-5, with §1, §2, §3-6, §4 – §7.
 
-The versus note is short so the schedule can re-read it; the code note is the
+The versus note is short so the schedule can re-read it. The code note is the
 long reading of one paper the human chose, against the part of the codebase
 they named. Its format is `tracks/distinction/AUTHORING.md` §3-5. Resolve the
-paper's id with `python3 site/query.py show <paper>`; no
+paper's id with `python3 site/query.py show <paper>`. No
 `tracks/analysis/<id>.md` → STOP and name `/analyze <id>`.
 
 D1. DIGEST. The scope's own digest, not the method's:
@@ -15,7 +15,7 @@ D1. DIGEST. The scope's own digest, not the method's:
      sh <path>/codemap.sh <scope> <path>/.scratch/CODEMAP-<scope>.md
 
    A non-zero exit → STOP: the scope is not one the operator's script
-   knows; say so and name the scope as given. Read `MY-METHOD.md` all of it,
+   knows. Say so and name the scope as given. Read `MY-METHOD.md` all of it,
    `context/MASTER.md` §2 and §3, and the pillar files the rewrite's act 4
    names. Hold the digest's `Code:` hash, the `MY-METHOD.md` hash and the run
    date for the metadata line. Every code anchor comes from this digest or
@@ -33,7 +33,7 @@ D2. ERRATA — before a word is written on the rewrite. The rewrite is the
      Read act <n> of this rewrite and list every statement in it about
      the paper — each number, table cell, model or data size, mechanism
      step, causal claim ("because", "so that", "to avoid"), and stated
-     limit. In act 4, only the statements about the paper; the rewrite's
+     limit. In act 4, only the statements about the paper, and the rewrite's
      own argument with the research context is not yours to grade. Look
      each one up in the original, do not recall it:
        python3 site/builder/arxiv.py <id> --grep "<phrase>"
@@ -56,17 +56,17 @@ D3. CONFRONT — §2 to §9, in order. The paper's side comes from the fact
    sheet, from `python3 site/query.py section <id> --match "<Term>"` for
    the part a section needs, and from `builder.arxiv` for every quote and
    every number. The scope's side comes from the digest and `grep -n` into
-   the files it lists; open a listed file at the lines a bullet needs, never
+   the files it lists. Open a listed file at the lines a bullet needs, never
    a directory. Walk the pipeline stage by stage for §4: what enters, what
    is the anchor, how it is read, where it is injected, what is trained and
    on what loss, what runs at inference. A stage one side does not have is
    a bullet saying so, with the other side's anchor. §5 puts the two
-   experimental setups in one table; §6 sets numbers side by side only with
+   experimental setups in one table. §6 sets numbers side by side only with
    the condition that makes them comparable, and names the one that does
-   not; where a §6 pair turns on numbers, draw it with a ` ```probe-chart `
+   not. Where a §6 pair turns on numbers, draw it with a ` ```probe-chart `
    under `tracks/distinction/AUTHORING.md` §3-5's chart rule. §7's gaps are the
    paper's own — an ablation, a failure case, a stated limit, quoted — never
-   what it did not mention. §8 follows step 4's rules; §9 names keys the
+   what it did not mention. §8 follows step 4's rules. §9 names keys the
    digest lists.
 
 D4. VERIFY — two readers, launched together, neither of which saw the
@@ -96,7 +96,7 @@ D4. VERIFY — two readers, launched together, neither of which saw the
 
 D5. LINT + SELF-CHECK. Write the draft to `versus/<id>--<alias>--<scope>.md` —
    the lint reads the folder — run step 8's lint, and fix the document
-   until it exits 0; a code note that cannot pass is removed, not left
+   until it exits 0. A code note that cannot pass is removed, not left
    standing. Then:
      - Does every §4 bullet name a stage on which the two really chose
        differently, with the code that chose?
@@ -105,7 +105,7 @@ D5. LINT + SELF-CHECK. Write the draft to `versus/<id>--<alias>--<scope>.md` —
      - Was every row from D2 and D4 applied?
    Then draw the page:
    `python3 tracks/distinction/render-distinction.py <path>/versus/<id>--<alias>--<scope>.md`.
-   A non-zero exit names the chart it cannot draw; fix the fence and draw
+   A non-zero exit names the chart it cannot draw. Fix the fence and draw
    again.
 
 D6. REPORT. In the chat, in Korean: the file's path and its page's, §1's count line, and

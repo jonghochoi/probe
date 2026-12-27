@@ -7,8 +7,8 @@ Repo-wide rules are in the root `CLAUDE.md`.
 
 ## The build implements contracts it does not own
 
-`tracks/analysis/AUTHORING.md` and `tracks/comparison/AUTHORING.md` are the rules; this
-folder enforces them. A new rule is written into the contract
+`tracks/analysis/AUTHORING.md` and `tracks/comparison/AUTHORING.md` are the rules, and
+this folder enforces them. A new rule is written into the contract
 first and checked here second — a rule that exists only in `builder/` is a rule
 no author can read. The same holds in reverse: what the build refuses, the
 contract must say.
@@ -31,7 +31,7 @@ section without one is reported. A report is the record of a run, so the
 build never asks one to be rewritten. The page merges by arXiv id and orders
 by the scores without printing one.
 
-**Generated HTML is never committed.** `deploy-site.yml` builds it fresh; a
+**Generated HTML is never committed.** `deploy-site.yml` builds it fresh, and a
 local build goes to `--out` and stays there.
 
 **`D#` and `context/` material never reach the 요약.** `builder/glance.py`
@@ -59,7 +59,7 @@ missing.
 
 **Reader state never reaches the build.** 즐겨찾기, the 읽음 mark, 책갈피, memos,
 형광펜 marks, view and theme settings and what the first screen's mascot has
-announced live in the browser's `localStorage` (or `sessionStorage`); each key
+announced live in the browser's `localStorage` (or `sessionStorage`). Each key
 is owned by its `assets/*.js` file. Marks are set by the reader and never
 inferred: neither opening a page nor scrolling to its end is evidence it was
 read.
@@ -68,12 +68,12 @@ read.
 forbids an author to write, `builder/assets/site.css` keeps:
 
 - No card, row or line carries a colored left edge. A callout is keyed by its
-  label's color and a tint of it in the wash and the even frame; a term panel
-  and a quiz are plain framed cards; a card in a multi-card grid
-  (`probe-split`) is keyed by its heading color; a row under the pointer takes
-  a ground; an annotation bound to what it sits beside (`probe-eq`'s reading
+  label's color and a tint of it in the wash and the even frame. A term panel
+  and a quiz are plain framed cards. A card in a multi-card grid
+  (`probe-split`) is keyed by its heading color. A row under the pointer takes
+  a ground. An annotation bound to what it sits beside (`probe-eq`'s reading
   line) is muted text.
-- Every component owns its internal spacing; body paragraph and list margins
+- Every component owns its internal spacing. Body paragraph and list margins
   apply only to the article flow, a callout body and a `::: details` body.
 - A `###` section keeps its `id` (contents, scroll-spy and memo anchor resolve
   against it) but prints no `#` anchor glyph — `builder/render.py` never emits
@@ -85,14 +85,14 @@ forbids an author to write, `builder/assets/site.css` keeps:
 **The interface says a thing once, plainly.** These hold on every page:
 
 - A heading is its noun. No grey line beside it explains the word, and no
-  helper sentence restates what a control already shows; copy names the thing
+  helper sentence restates what a control already shows. Copy names the thing
   rather than selling it.
 - A badge marks an exception — a near deadline, 새 갈래, 게시됨. What every row
   has (a rank, a count, the hardware evidence) is plain text, and an ordinary
   or zero state prints nothing. The `P#` chip is not a badge but a control: it
   opens its axis.
 - A press on a row of the analysis list brings its card and never leaves the
-  page; the arrow at the end of the row the reader is on opens the paper, and
+  page. The arrow at the end of the row the reader is on opens the paper, and
   so does Enter. The card itself opens nothing but its figure, its links and
   its comparisons. With no script the title link, which covers the row
   (`::after`), opens the paper.
@@ -113,14 +113,14 @@ only when the address carries a query (`#q=`).
 
 **A webfont carries only what it paints.** `--ko` falls from Gowun Dodum to
 Pretendard one cluster at a time, so `builder/fonts.py` cuts Pretendard to the
-characters Gowun lacks; a rule naming Pretendard first would find it empty.
+characters Gowun lacks, so a rule naming Pretendard first would find it empty.
 
 **One query is read by one rule.** `assets/match.js` is what both the analysis
-list (a `#q=` address) and the ⌘K palette ask their question with; two
+list (a `#q=` address) and the ⌘K palette ask their question with. Two
 surfaces answering the same query differently is a bug, not two behaviours.
 
 **A resource-link kind is defined twice.** The header's resource links come
-from a rewrite's `links:`; adding or renaming a kind changes `LINK_KINDS` in
+from a rewrite's `links:`. Adding or renaming a kind changes `LINK_KINDS` in
 `builder/corpus.py` and `SRC_MARKS` in `builder/components.py` together, plus
 the six-kind list in `tracks/analysis/AUTHORING.md` R10.
 
@@ -128,7 +128,7 @@ the six-kind list in `tracks/analysis/AUTHORING.md` R10.
 who-writes-what picture redraw it with their animation inlined
 (`.github/assets/CLAUDE.md`), and `builder/assets/og.png` carries it. Change the mark
 here and bring all of those into step. `favicon.svg` is not a copy but a
-close-up portrait of the same character in the deerstalker;
+close-up portrait of the same character in the deerstalker.
 `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png` and `icon-512.png`
 are drawn from it, and `icon-maskable.svg` redraws it with room to crop, for
 `icon-maskable-512.png`: a change to the clay, the hat or the loupe reaches
@@ -138,7 +138,7 @@ drawings: a prop or beat changed in a track icon is changed in the wardrobe
 too (`home.js`, `components.py`).
 
 **Four modules serve the prompts as well as the build.** `builder/arxiv.py`
-(its CLI: `site/README.md`) reads a paper's HTML edition, falling back to
+(its flags: `--help`) reads a paper's HTML edition, falling back to
 `builder/arxivsrc.py` for the LaTeX source, and raises `Unavailable` only when
 there is neither — `/analyze`'s stop condition — and
 `builder/mdext/probefence.py` owns the ` ```probe-* ` fences. All three are
@@ -149,11 +149,12 @@ The fourth, `builder/venues.py`, serves `/find-venue` and `/analyze` — it read
 venues' accepted lists, the publisher records and arXiv records, and
 `--set` writes the `venue:`/`venue_source:` pair. It runs from the repo root on the standard
 library, and the build imports only its `VENUE_RE`, the shape it checks
-`venue:` against; the build never fetches a list.
+`venue:` against. The build never fetches a list.
 
-`arxiv.py` keeps every edition it reads under `.site-cache/arxiv/`, which is
-also where `--scout-figures` leaves the pages it fetched; a stub page or a
-failed fetch is never kept. `builder/numcheck.py` serves the prompts alone:
+`arxiv.py` keeps every edition it reads under `.site-cache/arxiv/` — a
+versioned id for good, a bare one for 12 hours — which is also where
+`--scout-figures` leaves the pages it fetched. A stub page or a failed fetch
+is never kept. `builder/numcheck.py` serves the prompts alone:
 it reads the original through `arxiv.py` and the rewrite through
 `frontmatter.py`, prints, and never edits a rewrite, so keep it on the standard
 library too.
@@ -180,16 +181,16 @@ raw Markdown rather than holding it, and the build refuses the file past
 `catalog.records` into: the per-paper prose (`catalog.CARD_FIELDS` — summary,
 keywords, neighbours, asks) goes to `p/<id>/card.json`, and every URL is a template
 on the root, so the index grows by about a kilobyte a paper. Past the budget, a
-field moves down a tier; the budget does not move. From `context/` it carries
+field moves down a tier. The budget does not move. From `context/` it carries
 only what the pages already print in a `D#` card — the code, its pillar and
-its title. Relations stay one kind per field; only `neighbours` is a score, and
+its title. Relations stay one kind per field. Only `neighbours` is a score, and
 it is `corpus.score`, the rule the page's own neighbour row ranks by.
 
 **Section files are the page's own headings, never a second parser.** A full
 build writes each rewrite's H3s as `p/<id>/s/<anchor>.md` with
 `p/<id>/sections.json` beside the page, cut by `catalog.section_files` and
 named by the anchors `DocRenderer` gives the page. No reader surface links
-them; the page stays one page.
+them. The page stays one page.
 
 **`query.py` runs with the standard library.** An agent in a checkout has not
 run `pip install`, so `query.py` and every `builder/` module it imports —
@@ -201,7 +202,7 @@ network.
 in `builder/corpus.py` (the build refuses to start when the two disagree) and
 the `--p<n>` tokens in the CSS each carry it, and so does each pillar's icon,
 `builder/assets/pillar-p<n>.svg`, with its `--pic` line in `home.css`. Adding a
-pillar walks the checklist in `context/SETUP.md` §5 and draws its icon.
+pillar walks the checklist in `context/SETUP.md` §5.
 
 **A pillar's icon is one object in the character's clay, in the two places
 that introduce an axis**: the first screen's list and the popup an axis chip
@@ -255,19 +256,19 @@ it. A rule moved between modules moves its row.
 | The three accepted math forms (§3-1) | `site/builder/mdext/ghmath.py` |
 | Characters the code font cannot cover (R8) | `site/builder/fonts.py` |
 | The vendored KaTeX stylesheet keeping its faces — without it every formula publishes in the body font | `site/builder/assets_out.py` |
-| 요약's spine — hub, narrative, rail (G2); `probe-hub` / `probe-rail` payload shapes (G3, G5); narrative length band, its list ban and its four move tags in order (G4) | `site/builder/glance.py` |
+| 요약's spine — hub, narrative, rail (G2). `probe-hub` / `probe-rail` payload shapes (G3, G5). Narrative length band, its list ban and its four move tags in order (G4) | `site/builder/glance.py` |
 | A `D#` token or a `context/…md` path inside `::: glance` (G6) | `site/builder/glance.py` |
 
 `tracks/comparison/AUTHORING.md`:
 
 | Rule | Enforced by |
 |---|---|
-| A compared paper with no rewrite (§1) — **not published**; `compares` count and duplicates; `sources` present, parallel and in step; `stances` present, parallel and within its width; `common` present and within its; `title` / `tagline` / `summary`; `generated` format; the file name is a slug | `site/builder/comparisons.py` |
+| A compared paper with no rewrite (§1) — **not published**. `compares` count and duplicates. `sources` present, parallel and in step. `stances` present, parallel and within its width. `common` present and within its. `title` / `tagline` / `summary`. `generated` format. The file name is a slug | `site/builder/comparisons.py` |
 | `problem` and `plain` within their widths, `plain` parallel to `compares` and free of Latin script and math (§2-1) | `site/builder/comparisons.py` |
-| `probe-matrix` payload — axis count, `k`, a cell per paper, `of` known and unique, `v` present; a typed axis's own keys (§3-1) | `site/builder/mdext/probefence.py` |
+| `probe-matrix` payload — axis count, `k`, a cell per paper, `of` known and unique, `v` present, and a typed axis's own keys (§3-1) | `site/builder/mdext/probefence.py` |
 | `probe-figs` payload — `q`, a figure from at least two papers, `fig` declared by that paper's rewrite, `look` within its width (§3-2) | `site/builder/mdext/probefence.py` |
 | `primer` — each id a card that exists, none named twice (§2-1) | `site/builder/comparisons.py` |
-| `probe-flow` `marks` and `blind` — compared papers only, each within its width, never both on one step (§3-3); `probe-timeline` payload — `span`, `unit`, `why`, values on the ruler, a row per paper at most once, a span's `style` and `level`, `cut_label` with `cuts` (§3-4) | `site/builder/mdext/probefence.py` |
-| At least one `probe-matrix`; the length ceiling; an unavailable fence in a comparison; `probe-matrix` in a rewrite (§2-4, §2-5) | `site/builder/render.py` |
+| `probe-flow` `marks` and `blind` — compared papers only, each within its width, never both on one step (§3-3). `probe-timeline` payload — `span`, `unit`, `why`, values on the ruler, a row per paper at most once, a span's `style` and `level`, `cut_label` with `cuts` (§3-4) | `site/builder/mdext/probefence.py` |
+| At least one `probe-matrix`, the length ceiling, an unavailable fence in a comparison, `probe-matrix` in a rewrite (§2-4, §2-5) | `site/builder/render.py` |
 | Term anchor ↔ definition pairing, unclosed `**`, math published as literal text (R4, §2-7) | `site/builder/render.py`, shared with `tracks/analysis/` |
 | Every `D#` cited exists in a pillar's Open Questions | `.github/linters/check-decision-refs.py` |

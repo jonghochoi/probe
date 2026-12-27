@@ -19,8 +19,8 @@ the routine. Edit this file first, then the prompt, then the lint.
 Every row of a versus note sets a basket paper's mechanism next to this method's —
 a config key, a stated weakness, an unpublished number — and the repository is
 public. So the track has no output folder here, no site section, no CI gate
-and no commit step; the private folder (`tracks/distinction/SETUP.md` §2), outside
-the checkout, is where it reads and the only place it writes. Examples in this
+and no commit step. The private folder (`tracks/distinction/SETUP.md` §2),
+outside the checkout, is where it reads and the only place it writes. Examples in this
 file, the prompt and the templates use placeholder ids, claims and keys —
 never a real one.
 
@@ -45,13 +45,13 @@ Writes, all under `$PROBE_PRIVATE_DIR`:
 | `scoreboard.md` | folder | yes |
 | `runs/YYYY-MM-DD.md` | run | no — one file per run date, and the previous run's is what the next run diffs against |
 | `versus/<id>--<alias>.html`, `runs/<date>.html`, `versus/<id>--<alias>--<scope>.html` | document | yes — the page drawn from it (§3-6) |
-| `.scratch/` | run | yes — drafts for the verify agents and helper files; read by nothing after the run, and the only place a working file may go |
+| `.scratch/` | run | yes — drafts for the verify agents and helper files. Nothing reads it after the run, and it is the only place a working file may go |
 
 `<alias>` in a file name is the paper's alias with every run of whitespace
 turned into `-` (`Dexterous Point Policy` → `Dexterous-Point-Policy`), so the
-name says which paper it holds without opening it; an alias never contains
-`--`, the separator. A versus note takes the `BASKET.md` row's `alias`; a code
-note takes the `<alias>` its H1 names.
+name says which paper it holds without opening it. An alias never contains
+`--`, the separator. A versus note takes the `BASKET.md` row's `alias`, and a
+code note takes the `<alias>` its H1 names.
 
 **`versus/` holds both kinds, and the name says which.** Each sets one paper
 against something of ours, and the name ends on what: `<id>--<alias>.md` is
@@ -96,11 +96,11 @@ see that the method moved under this versus note.
 | `3 그들의 빈자리` | What the paper does not reach, **from its own ablation, failure case or stated limit** — never inferred from silence | a paper anchor, act 4 where it exists, and a quote anchor |
 | `4 내 방법이 메우는가` | For each gap in §3: `메운다`, `부분` or `못 메운다`, then why, against `MY-METHOD.md` §4 | the verdict first, then a `METHOD §n` anchor |
 | `5 그들을 개선할 아이디어` | At most two `###` ideas, strongest first, in the §3-4 shape | the five labels |
-| `6 위협` | The condition under which this paper takes a claim: which `C#`, on what number, in which setting — a condition on that claim's own axis, not a question the paper raises against it | a paper anchor and a quote anchor; a number confirmed in the original (§4) |
+| `6 위협` | The condition under which this paper takes a claim: which `C#`, on what number, in which setting — a condition on that claim's own axis, not a question the paper raises against it | a paper anchor, a quote anchor and a number confirmed in the original (§4) |
 | `7 최저가 반증 실험` | The cheapest run on this codebase that would show the position wrong | at least one `cfg:key` anchor — the keys to change and the values |
 
 A section with nothing to say holds the single bullet `- 없음`. That is a
-finding, and it is honest; a bullet padded to avoid it is not.
+finding, and it is honest. A bullet padded to avoid it is not.
 
 ### 3-2. The scoreboard — `scoreboard.md`
 
@@ -150,8 +150,8 @@ Only what changed since the previous run, section by section:
 | Section | Holds |
 |---|---|
 | `1 코퍼스 변화` | Rewrites, comparisons and scouting reports landed since `corpus_head`, **only those `related` to a basket paper**, with the relation kind (`neighbour`, `cites`, `compared_with`, …) |
-| `2 바구니 변화` | Rows added, removed or re-roled; rows with no rewrite yet; rows `graduated` |
-| `3 방법론 변화` | If `method` or `codemap` moved: which `MY-METHOD.md` sections changed and which versus notes were rewritten because of it; a `MY-METHOD.md` untouched for eight weeks or more earns one line here |
+| `2 바구니 변화` | Rows added, removed or re-roled. Rows with no rewrite yet. Rows `graduated` |
+| `3 방법론 변화` | If `method` or `codemap` moved: which `MY-METHOD.md` sections changed and which versus notes were rewritten because of it. A `MY-METHOD.md` untouched for eight weeks or more earns one line here |
 | `4 점수판 변화` | Cells whose verdict changed, old to new, with the versus note section behind each |
 | `5 새 아이디어` | At most three `###` ideas across the whole run, in the §3-4 shape — the strongest of what the rewritten versus notes' §5 hold, not a copy of all of them |
 | `6 제안` | What the human should change in `BASKET.md` or `MY-METHOD.md`: a basket candidate found citing a basket paper, a claim with no basket column, a row with empty `claims`, a `parked` row that bears on a claim new since the previous run |
@@ -202,7 +202,7 @@ that paper's rewrite against one **code scope** — a bare name
 (`[a-z0-9_]+`) that the operator's `codemap.sh` resolves to a part of the
 codebase (`tracks/distinction/SETUP.md` §2-3) — and the rewrite itself checked
 against the original first, because every later section stands on what the
-paper actually says. The paper needs a rewrite; it need not be in the
+paper actually says. The paper needs a rewrite, but it need not be in the
 basket. Nothing else in the folder reads a code note: no versus note, scoreboard or
 report changes because one was written.
 
@@ -228,7 +228,7 @@ date. The file name carries the same id and scope.
 
 | Section | Holds | Each bullet carries (§4) |
 |---|---|---|
-| `1 재작성본 정오표` | One line `점검 N · 맞음 n · 틀림 n · 과장 n · 원문 없음 n`, then one bullet per statement the errata pass graded other than `맞음`, and one per `맞음` statement a later section rests on | a verdict first — `맞음`, `틀림` the original says otherwise, `과장` it says less, `원문 없음` it does not say it — then a paper anchor; every verdict but `원문 없음` also a quote anchor |
+| `1 재작성본 정오표` | One line `점검 N · 맞음 n · 틀림 n · 과장 n · 원문 없음 n`, then one bullet per statement the errata pass graded other than `맞음`, and one per `맞음` statement a later section rests on | a verdict first — `맞음`, `틀림` the original says otherwise, `과장` it says less, `원문 없음` it does not say it — then a paper anchor, and every verdict but `원문 없음` also a quote anchor |
 | `2 동기` | The problem each side set out to solve, and why then — theirs in their words, this scope's from `MY-METHOD.md` §0 or as a reading | a quote anchor for theirs |
 | `3 공통` | The setting, the mechanism, the evaluation the two share | a paper anchor and a code, config or `METHOD §n` anchor |
 | `4 구성요소 대조` | One `###` per pipeline stage — input, anchor, read-out, injection, loss, inference, training recipe — each bullet their choice against this scope's | a paper anchor and a code or config anchor |
@@ -239,7 +239,7 @@ date. The file name carries the same id and scope.
 | `9 반증 실험` | The runs on this scope that would show a §3 – §7 reading wrong | at least one `cfg:` anchor — the keys and the values |
 
 A statement §1 grades `틀림` or `원문 없음` is never written as the paper's
-in §2 – §9; where a later section needs it, it is the rewrite's reading and
+in §2 – §9. Where a later section needs it, it is the rewrite's reading and
 says so. `C#` and `METHOD §n` anchors are allowed throughout and required
 nowhere: they bind only when the scope is the code `MY-METHOD.md` describes.
 A section with nothing to say holds `- 없음`, as in the versus note.
@@ -260,12 +260,12 @@ fences stand among §6's bullets, each one JSON object that
   `left`, `above`, `below`), `frontier` and `guides`.
 - **At most one series is `us`**, in the accent: the scope's series when the
   chart holds one, else the paper's own method. `vs` names the strongest
-  baseline at the point the note reads; a gap a `dots` row measures against a
-  fixed series is named by that row's `vs`.
+  baseline at the point the note reads, and a gap a `dots` row measures against
+  a fixed series is named by that row's `vs`.
 - **One annotation carries the takeaway** — `note` on a `line` (`at`, `text`,
   `side`, `place`) or a `scatter` (pinned to a point's `label`), `group` on
   `dots`.
-- **Numbers keep the precision they were written in**; `fmt` is `pct` or
+- **Numbers keep the precision they were written in**. `fmt` is `pct` or
   `raw` with its `unit`, and a series' `labels` print exactly what they say.
 - **Every fence carries** `source` (where every value is printed), `why`
   (which of the paper's figures or tables it redraws and what it leaves out),
@@ -288,7 +288,7 @@ versus note's §2 sides set side by side, a report's ids linked to their versus 
 its runs to each other, a code note's errata as a bar and its §6 fences
 drawn, every anchor a link into the code or the rewrite. The Markdown stays
 the record the lint reads and the next run builds on, so a fix goes into the
-Markdown and the page is drawn again; a page is never edited by hand.
+Markdown and the page is drawn again. A page is never edited by hand.
 
 ## 4. Anchors
 
@@ -303,7 +303,7 @@ they are the one check the lint can make that the facts were looked at.
 | method | `` `METHOD §<n>` `` | that section of `MY-METHOD.md` |
 | code | `` `<path>:<line>` `` | a line of the codebase, as `CODEMAP.md` lists it |
 | config | `` `cfg:<key>` `` | a key `CODEMAP.md` lists under its config section |
-| quote | `원문 §<section> "<verbatim English>"` — at least a clause, copied byte for byte; a table row is quoted whole under `§TABLE-<n>` | `python3 site/builder/arxiv.py <id> --grep "<a phrase of it>"` prints it under that section, a table row under `Table TABLE <n>:` |
+| quote | `원문 §<section> "<verbatim English>"` — at least a clause, copied byte for byte. A table row is quoted whole under `§TABLE-<n>` | `python3 site/builder/arxiv.py <id> --grep "<a phrase of it>"` prints it under that section, a table row under `Table TABLE <n>:` |
 
 Which sections need which is §3-1's table. Four further rules:
 
@@ -342,8 +342,8 @@ step 6, or D4 for a code note) assigns them.
 | `추론` | the note's own inference from either | §2 and §5 only, written as a reading | §4 and §8 only, written as a reading |
 
 A code note's §1 grades the rewrite itself, so it carries verdicts rather than
-grades; what it grades `틀림` or `원문 없음` stands nowhere later as the
-paper's (§3-5).
+grades, and what it grades `틀림` or `원문 없음` stands nowhere later as
+the paper's (§3-5).
 
 ## 5. Caps
 
@@ -352,7 +352,7 @@ paper's (§3-5).
 | `active` basket rows | 12 | past that a run re-reads everything and the report becomes a reprint |
 | Ideas per versus note (§3-1 `5`) | 2 | the versus note is a position, not a brainstorm |
 | Ideas per report (§3-3 `5`) | 3 | `/ideate`'s own ceiling, for the same reason |
-| Versus note prose | 7,000 characters outside fences | the comparison ceiling; a versus note past it has started explaining the paper, which its rewrite already does |
+| Versus note prose | 7,000 characters outside fences | the comparison ceiling. A versus note past it has started explaining the paper, which its rewrite already does |
 | Ideas per code note (§3-5 `8`) | 3 | `/ideate`'s ceiling |
 | Code note prose | 20,000 characters outside fences | room for every stage and the errata, short of retelling the paper |
 | Charts per code note (§3-5 `6`) | 3 | a chart is for the comparison the section turns on, not for every number it states |
@@ -384,7 +384,7 @@ lint fails. A versus note that needs to say the thing says it by its `C#` or
 ## 8. Enforcement
 
 `.github/linters/check-distinction-format.py` reads the private folder
-(`PROBE_PRIVATE_DIR`, or a path argument); its docstring lists what it
+(`PROBE_PRIVATE_DIR`, or a path argument). Its docstring lists what it
 checks, by section. It is the routine's own gate (prompt step 8), run by
 hand after editing a document, and in no workflow, because what it checks is
 in no checkout.
@@ -396,7 +396,7 @@ ablation rather than from what it did not mention, and whether a quote says
 what the bullet claims it says. Those are the verify pass's (prompt step 6):
 a separate agent that never saw the versus note being written reads it against the
 original and grades every paper-side statement (§4-1). The writer reads its
-own work with the reasons it wrote it; the verifier reads only the page. The
+own work with the reasons it wrote it. The verifier reads only the page. The
 audit (prompt step 7) sends a versus note nothing changed under back to a fresh
 verifier and re-resolves its code and method anchors, so a miss or a moved
 line does not stand for longer than two runs. A code note gets readers of
