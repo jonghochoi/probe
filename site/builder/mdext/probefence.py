@@ -33,7 +33,8 @@ def _esc(value) -> str:
 
 
 def _text(data: dict, key: str) -> str:
-    return str(data.get(key, "")).strip()
+    value = data.get(key)
+    return "" if value is None else str(value).strip()
 
 
 def _size(value) -> int | str:

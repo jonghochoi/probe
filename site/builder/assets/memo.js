@@ -86,11 +86,12 @@ function fill(memo) {
 function save(patch) {
   const failure = MemoStore.save(id, patch);
   if (failure) setStatus(failure);
+  return !failure;
 }
 
 function flush() {
   clearTimeout(timer);
-  save({ body: input.value, title, anchor });
+  return save({ body: input.value, title, anchor });
 }
 
 const stored = MemoStore.load(id);
@@ -101,7 +102,7 @@ input.addEventListener("input", () => {
   endUndo();
   setStatus("입력 중…");
   clearTimeout(timer);
-  timer = setTimeout(() => { flush(); setStatus("저장됨"); }, DEBOUNCE_MS);
+  timer = setTimeout(() => { if (flush()) setStatus("저장됨"); }, DEBOUNCE_MS);
   refreshFab();
 });
 

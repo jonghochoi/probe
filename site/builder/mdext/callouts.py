@@ -55,7 +55,8 @@ def _rule(tokens, report) -> None:
         cls, default_label = ROLES[m.group(1).lower()]
         label = m.group(2).strip() or default_label
         inline.content = rest
-        del inline.children[0]
+        kids = inline.children
+        del kids[:next((n for n, kid in enumerate(kids) if kid.type.endswith("break")), len(kids))]
         end = next(j for j in range(i, len(tokens))
                    if tokens[j].type == "blockquote_close" and tokens[j].level == token.level)
         token.meta = tokens[end].meta = {"role": cls, "label": label}
