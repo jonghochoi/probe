@@ -2,18 +2,16 @@ from __future__ import annotations
 
 import datetime as dt
 import math
-import re
 from collections import Counter
-from itertools import groupby
 
 from .. import components as c
 from ..components import esc
 from ..corpus import PILLAR_NAMES, Paper
-from .common import WEEKDAYS, display_alias, md_date, md_plain, newest_first
+from .common import display_alias, md_date, md_plain, newest_first
 from .scouting import by_rank, scout_split
 
 NEAR_DAYS = 7
-PADS, PAD_ROWS = 3, 4
+EVENTS, EVENTS_PHONE = 6, 4
 
 
 def _paper_url(paper: Paper) -> str:
@@ -181,32 +179,20 @@ def _pillars(ordered: list[Paper], monday: str) -> str:
         for k, name in PILLAR_NAMES.items() if filed[k])
 
 
-def _event(e, today: str) -> str:
-    day = dt.date.fromisoformat(e.start)
-    days = (day - dt.date.fromisoformat(today)).days
-    sub = " · ".join(filter(None, (f"{md_date(e.end)}까지" if e.end != e.start else "", e.place)))
-    name = re.sub(r" 20[0-9]{2}(?= |$)", "", e.name)
-    return (f'<a class="hm-ev {e.kind}{" is-near" if days <= NEAR_DAYS else ""}" href="{esc(e.url)}" '
-            f'target="_blank" rel="noopener" data-start="{e.start}" data-end="{e.end}">'
-            f'<span class="hm-day">{day.day}<small>{WEEKDAYS[day.weekday()]}</small></span>'
-            f'<span class="hm-en"><b>{esc(name)}</b>' + (f"<small>{esc(sub)}</small>" if sub else "")
-            + f'</span><span class="hm-dd" data-dday>{"진행 중" if days <= 0 else f"D-{days}"}</span></a>')
+def _event(e, today: str, extra: bool) -> str:
+    days = (dt.date.fromisoformat(e.start) - dt.date.fromisoformat(today)).days
+    span = md_date(e.start) + (f"–{md_date(e.end)}" if e.end != e.start else "")
+    return (f'<a class="hm-ev {e.kind}{" is-near" if days <= NEAR_DAYS else ""}{" hm-x" if extra else ""}" '
+            f'href="{esc(e.url)}" target="_blank" rel="noopener" data-start="{e.start}" data-end="{e.end}">'
+            f'<span class="hm-dd" data-dday>{"진행 중" if days <= 0 else f"D-{days}"}</span><b>{esc(e.name)}</b>'
+            f'<span>{esc(" · ".join(filter(None, (span, e.place))))}</span></a>')
 
 
 def _events(events: list, today: str) -> str:
-    """A sheet per month; `home.js` brings the hidden ones in as earlier months pass."""
-    pads = ""
-    upcoming = (e for e in events if e.end >= today)
-    for i, (month, group) in enumerate(groupby(upcoming, key=lambda e: e.start[:7])):
-        rows = [_event(e, today) for e in group]
-        rest = rows[PAD_ROWS:]
-        more = (f'<details class="hm-more"><summary>외 <span data-more>{len(rest)}</span>건</summary>'
-                f'{"".join(rest)}</details>' if rest else "")
-        pads += (f'<div class="hm-pad"{" hidden" if i >= PADS else ""}>{c.wire()}'
-                 f'<h3>{int(month[5:])}월 <span>{month[:4]}</span></h3>{"".join(rows[:PAD_ROWS])}{more}</div>')
-    return (f'<section class="hm-blk hm-cal" data-events data-near="{NEAR_DAYS}" data-pads="{PADS}" '
-            f'data-rows="{PAD_ROWS}">{c.wire()}<h2 class="hm-h">학회 일정</h2>'
-            f'<div class="hm-pads">{pads}</div></section>' if pads else "")
+    upcoming = [e for e in events if e.end >= today][:EVENTS]
+    rows = "".join(_event(e, today, i >= EVENTS_PHONE) for i, e in enumerate(upcoming))
+    return (f'<section class="hm-blk hm-panel" data-events data-near="{NEAR_DAYS}">'
+            f'<h2 class="hm-h">학회 일정</h2><div class="hm-evs">{rows}</div></section>' if rows else "")
 
 
 def home_page(papers: list[Paper], comps: list, runs: list, events: list, today: str) -> str:
