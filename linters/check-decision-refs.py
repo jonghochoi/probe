@@ -3,7 +3,7 @@
 
 The open questions are allocated per pillar (a section of `context/P#.md`, entries shaped
 `#### [D<n>] <title> (P<m>)` — see `context/SETUP.md` §1), and
-analysis / scouting outputs cite them constantly (`P5 / D9ZP`,
+analysis / scouting outputs cite them constantly (`P5 / D3GS`,
 `[![D6JW]](…)`, "feeds P2 D9QJ"). A mistyped id, or a decision moved between
 pillars, is invisible on the page, so this lint runs three checks:
 
@@ -58,7 +58,7 @@ _PILLAR_FILE = re.compile(r"^P(\d)\.md$")
 
 # A citation: D + one digit + two capitals, not embedded in a longer alphanumeric token.
 _DREF = re.compile(r"(?<![A-Za-z0-9_])(D\d[A-Z]{2})(?![A-Za-z0-9])")
-# An explicit pillar/decision tie: `P5 / D9ZP`, `P2 D9QJ`, `P5 · D9ZP` — the middle
+# An explicit pillar/decision tie: `P5 / D3GS`, `P2 D9QJ`, `P5 · D3GS` — the middle
 # dot is the separator the Korean output actually uses (badge pairs are covered
 # by the existence check on their D token).
 _PAIR = re.compile(r"(?<![A-Za-z0-9_])P(\d)\s*(?:[/·]\s*)?(D\d[A-Z]{2})(?![A-Za-z0-9])")
