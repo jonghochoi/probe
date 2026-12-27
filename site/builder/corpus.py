@@ -639,8 +639,9 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
     # is one being previewed before it lands, so it ranks above everything that
     # has: it is the next thing to arrive, and locally it is already here.
     # Imported here: `decisions` imports this module.
-    from .decisions import harvest_decisions
+    from .decisions import harvest_decisions, recorded_pillars
     questions = harvest_decisions()
+    recorded = recorded_pillars()
     landed, no_history = landings()
     pending = Landing(rank=len(landed) + 1, date="")
 
@@ -689,7 +690,7 @@ def discover(partial: bool = False) -> tuple[list[Paper], list[str]]:
                 f"`/proofread` rounds this version has been through, or `none`"
             )
         problems += _venue_problems(path.name, front)
-        problems += _ask_problems(path.name, front, questions)
+        problems += _ask_problems(path.name, front, questions, recorded)
         problems += _source_coverage(path.name, front, body)
 
         article, surfaces = split_surfaces(body)
@@ -795,16 +796,22 @@ def _venue_problems(name: str, front: dict[str, str]) -> list[str]:
 
 
 def _ask_problems(name: str, front: dict[str, str],
-                  questions: dict[str, tuple[int, str]]) -> list[str]:
+                  questions: dict[str, tuple[int, str]],
+                  recorded: set[str]) -> list[str]:
     """`asks:` in shape, and the filing it has to justify.
 
     A pillar is a claim that the paper bears on it, and nothing in the prose
     can be held to that claim. The record can: a pillar the site files the
     paper under needs a line saying the paper changes or compares something one
-    of that pillar's questions asks about.
+    of that pillar's questions asks about. A rewrite may go without the record
+    only while every pillar it is filed under lists its threads by hand:
+    a `recorded` pillar has no other list.
     """
+    filed = PILLAR_RE.findall(front.get("pillars", ""))[:FILED_PILLARS]
     if "asks" not in front:
-        return []
+        return [f"tracks/analysis/{name}: filed under {p}, whose threads are read "
+                f"from `asks` — the rewrite has none"
+                for p in filed if p in recorded]
     asks, bad = parse_asks(front["asks"])
     out = [f"`asks` line is not `D# | verb | what | evidence`: {line!r}" for line in bad]
     for a in asks:
@@ -821,7 +828,7 @@ def _ask_problems(name: str, front: dict[str, str],
                            f"keep it within {limit}")
     earned = {f"P{questions[a.code][0]}" for a in asks
               if a.code in questions and a.verb in FILING_VERBS}
-    for pillar in PILLAR_RE.findall(front.get("pillars", ""))[:FILED_PILLARS]:
+    for pillar in filed:
         if pillar not in earned:
             out.append(f"filed under {pillar}, but no `asks` line changes or "
                        f"compares anything {pillar} asks about")

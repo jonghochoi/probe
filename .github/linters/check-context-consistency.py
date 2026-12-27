@@ -24,7 +24,8 @@ those claims into checks:
   5. SHAPE — every pillar file writes its open questions the one way
      `context/SETUP.md` sets out. A question heading carries a Korean title
      and is followed by exactly one bullet, on one line, that names what the
-     question turns on and lists its `Threads:`. The bullet holds no bold, no
+     question turns on. A `Threads:` list closes every bullet of a file or
+     none of them. The bullet holds no bold, no
      TeX and no emoji, and runs to at most 420 characters.
 
 Precision over recall, mirroring the repo's other gates. SECTION resolves a
@@ -258,6 +259,7 @@ _EMOJI = re.compile("[\u2600-\u27bf\U0001f300-\U0001faff\ufe0f]")
 
 def check_shape(doc: str, lines: list[str]) -> list[tuple[int, str]]:
     findings: list[tuple[int, str]] = []
+    listed: list[tuple[int, bool]] = []
     for i, raw in enumerate(lines):
         if not _DECISION_HEADING.match(raw):
             continue
@@ -275,8 +277,7 @@ def check_shape(doc: str, lines: list[str]) -> list[tuple[int, str]]:
         if i + 2 < len(lines) and lines[i + 2].strip() and not lines[i + 2].startswith("#"):
             findings.append((at + 1, "SHAPE a question's bullet is one line — the line "
                                      "after it is neither blank nor a heading"))
-        if "Threads:" not in bullet:
-            findings.append((at, "SHAPE a question's bullet lists its `Threads:`"))
+        listed.append((at, "Threads:" in bullet))
         if "**" in bullet:
             findings.append((at, "SHAPE a question's bullet is plain — no bold marks "
                                  "a thread as the preferred one"))
@@ -288,6 +289,10 @@ def check_shape(doc: str, lines: list[str]) -> list[tuple[int, str]]:
                                  f"— at most {_BULLET_MAX}; an argument lives outside "
                                  "the pillar file"))
 
+    if len({has for _, has in listed}) > 1:
+        findings += [(at, "SHAPE this question lists no `Threads:` while others in the "
+                          "file do — all of them or none")
+                     for at, has in listed if not has]
     return findings
 
 

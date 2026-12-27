@@ -52,11 +52,11 @@ P<N> or a P<N> question):
 
 ## 2. Open Questions — P<N> [LIVING] [AGENT-INPUT]
 
-The questions this pillar keeps open. Each names what it turns on and the
-threads the corpus has followed so far; none is waiting to be closed, and a
-thread is added when a paper opens one.
+The questions this pillar keeps open. Each names what it turns on; none is
+waiting to be closed. The threads the corpus has followed on them are read
+from the rewrites — `python3 site/query.py threads P<N>`.
 
 #### [D<id>] <the question, in Korean> (P<N>)
-- <what the question turns on>. Threads: <thread>; <thread>; ….
+- <what the question turns on>.
 #### [D<id>] <the question, in Korean> (P<N>)
 - …

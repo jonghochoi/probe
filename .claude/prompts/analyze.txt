@@ -38,10 +38,10 @@ Two, with DIFFERENT jobs. Do not collapse them.
 
 2. **`context/MASTER.md` + `context/P#.md` (read-only) — the source of OUR
    VIEW.** The pillars' open questions are what act 4 is built from: which
-   `D#` this paper changes, compares or uses as found (`asks:`, AUTHORING §1),
-   which sibling did otherwise, and what we would check. The threads a
-   pillar file lists are its own; a rewrite never repeats them. A question has no answer to defend, so act 4 never scores the paper
-   for or against one. Never edit any
+   `D#` this paper changes, compares or uses as found (`asks:`, AUTHORING
+   §1), which sibling did otherwise, and what we would check. A rewrite
+   never lists a question's threads. A question has no answer to defend, so
+   act 4 never scores the paper for or against one. Never edit any
    `context/` file — propose in the document, never in the source.
 
 A summary keeps a fraction of a paper's figures and drops what a rewrite

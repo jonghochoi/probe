@@ -90,9 +90,10 @@ PROCEDURE
                              of its §1; the experiments in step 5 run on it
      context/P<n>.md         §2 Open Questions, §1 Anti-topics — background
 
-   Read the open questions of the pillars the input touches to know what
-   is already being asked and which threads are followed, not to filter
-   ideas by them. An idea that opens a thread no question lists, or asks
+   Read the open questions of the pillars the input touches, and
+   `python3 site/query.py threads P<n>` for the ways of answering them the
+   corpus has followed, to know what is already being asked, not to filter
+   ideas by them. An idea that opens a thread nobody has followed, or asks
    where no question exists yet, is welcome; say so in a line when it does —
    that is often the most useful thing an idea can do.
 
