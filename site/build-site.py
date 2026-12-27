@@ -1,27 +1,10 @@
 #!/usr/bin/env python3
-"""Build the PROBE reading site.
-
-Renders every published track — `tracks/analysis/<id>.md`, `tracks/comparison/<slug>.md`
-and each scouting run — with the first screen, 서재 and the 404 page into a
-static page tree under `--out`, and beside the pages what an agent reads
-instead — `llms.txt`, the `corpus.json` index, and per paper a `card.json`
-and a `sections.json` with one Markdown file per section. Build-time dependencies only — the published site
-ships no runtime Python, no CDN request and no math JavaScript.
-
-    python3 site/build-site.py --out .site           # full build
-    python3 site/build-site.py --only 2607.06559     # one rewrite
-    python3 site/build-site.py --serve               # build + preview
-    python3 site/build-site.py --check               # lint, write nothing
-    python3 site/build-site.py --check --strict      # lint, fail on any warning
-
-Requires `pip install -r site/requirements.txt`, plus Node with
-`npm install --no-save --prefix site/builder katex@0.16.22` for the math,
-rendered at build time.
-"""
+"""Build the PROBE reading site from the published tracks (site/README.md)."""
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import html as htmllib
 import json
 import re
@@ -29,23 +12,18 @@ import shutil
 import sys
 from pathlib import Path
 
-# Tag names and attribute values are never painted, so they must not drag
-# glyphs into the subset; `<script>`/`<style>` bodies likewise.
 _TEXT_ONLY = re.compile(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", re.S)
 
-# Every code fence (R8) and pseudocode transcription lands inside a `<pre>` —
-# `_code_box` wraps both the syntax-highlighted and the plain path in one.
-# This is the text JetBrains Mono actually has to render, which is why its
-# subset is cut from this narrower set instead of the whole-page `charset`
-# below (fonts.mono_coverage_gap reports on it too).
 _PRE_BLOCK = re.compile(r"<pre\b[^>]*>(.*?)</pre>", re.S)
 _TAG = re.compile(r"<[^>]+>")
+_CLUSTER = re.compile(r"[^\s<>][\u0300-\u036f]+")
+_MONO_BASE = {chr(c) for c in range(0x20, 0x7F)} | set("·→←↗×±–—%▸■●")
 
 _HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(_HERE))
 
 try:
-    import markdown_it  # noqa: F401
+    import markdown_it
 except ImportError:
     sys.stderr.write(
         "error: site build needs `pip install -r site/requirements.txt`\n"
@@ -56,8 +34,30 @@ except ImportError:
 from builder import (assets_out, catalog, comparisons, corpus, events, lineage,
                      pages, scouting, scoutfigs)
 from builder.decisions import harvest_decisions, pillar_cards, retired_decisions
-from builder.katex import KatexRenderer, KatexUnavailable, TocOnlyRenderer
-from builder.render import DocRenderer
+from builder.katex import KatexRenderer, KatexUnavailable
+
+
+def _compact(value) -> str:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def _write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _write_json(path: Path, value) -> None:
+    _write(path, json.dumps(value, ensure_ascii=False, indent=1) + "\n")
+
+
+def _write_sections(base: Path, secs: list[dict]) -> None:
+    listing = []
+    for sec in secs:
+        text = sec.pop("text")
+        path = f"s/{sec['anchor']}.md"
+        _write(base / path, text)
+        listing.append(sec | {"path": path, "bytes": len(text.encode("utf-8"))})
+    _write_json(base / "sections.json", listing)
 
 
 def build(args) -> int:
@@ -70,38 +70,23 @@ def build(args) -> int:
             return 2
 
     papers_by_id = {p.stem: p for p in papers}
-    # A partial build cannot judge a comparison: `--only` drops papers a
-    # comparison names, and every one of those reads as a missing rewrite.
-    comps: list = []
+    comps, runs, cards = [], [], {}
     if not args.only:
-        comps, comp_problems = comparisons.discover(papers_by_id)
-        problems += comp_problems
-    # Scouting runs need nothing from the corpus but the ids it holds, which a
-    # paper's detail links when the paper has a rewrite. A partial build skips
-    # them, as it does the comparisons: its corpus would mark every other
-    # rewrite missing.
-    runs: list = []
-    if not args.only:
-        runs, scout_problems = scouting.discover()
-        problems += scout_problems
-    # The dates the first screen counts down to (`context/EVENTS.md`).
+        comps, found = comparisons.discover(papers_by_id)
+        problems += found
+        runs, found = scouting.discover()
+        problems += found
     sched, sched_problems = events.discover()
     problems += sched_problems
 
-    # The agent's entry points: `corpus.json` and `llms.txt`. A full build
-    # only — under `--only` the catalog would describe a corpus of one and its
-    # relations would point at pages this build did not write. It needs no
-    # rendering, so `--check` measures it too.
     decisions = harvest_decisions()
     retired = retired_decisions()
     weights = corpus.decision_weights(papers, retired)
     cited = corpus.citations(papers)
-    agent_json = ""
-    cards: dict[str, dict] = {}
     if not args.only:
         cat = catalog.records(papers, comps, decisions, cited, retired)
         index, cards = catalog.tiers(cat)
-        agent_json = json.dumps(index, ensure_ascii=False, separators=(",", ":"))
+        agent_json = _compact(index)
         agent_size = len(agent_json.encode("utf-8"))
         if agent_size > catalog.CORPUS_JSON_BUDGET:
             problems.append(
@@ -131,23 +116,16 @@ def build(args) -> int:
 
     katex = KatexRenderer(corpus.REPO_ROOT / ".site-cache")
 
-    # Before a page is rendered, because every asset URL a page prints carries
-    # a token hashed over what this build ships (`assets_out.version`).
-    # A partial build's seeds would be the newest of a subset rather than of
-    # the pillar, so its axis popups print none.
     index_js = pages.corpus_index(papers, comps, pillar_cards([] if args.only else papers))
     assets_out.register("corpus-index.js", index_js)
+    assets_out.register("haystack.js", pages.haystack(papers))
 
     rendered: dict[Path, str] = {}
+    tocs: dict[str, list[dict]] = {}
     render_problems: list[str] = []
-    # `cited` is one pass over every rewrite's source, made above before any
-    # page is rendered: the backlinks on a paper's page are written by papers
-    # that come later in the loop as often as earlier ones.
-    # A partial build holds a corner of the corpus, and a 계보 drawn from it
-    # would show most of every paper's ancestors as missing.
     graph = None if args.only else lineage.build(papers, pages.display_alias)
     for paper in papers:
-        rendered[out / "p" / paper.stem / "index.html"] = pages.paper_page(
+        html, tocs[paper.stem] = pages.paper_page(
             paper, katex, decisions, render_problems,
             neighbours=corpus.related(paper, papers, weights),
             comparisons=comparisons.for_paper(paper.stem, comps),
@@ -155,31 +133,28 @@ def build(args) -> int:
             citers=cited.get(paper.stem, []),
             graph=graph,
         )
+        rendered[out / "p" / paper.stem / "index.html"] = html
     for comp in comps:
         rendered[out / "c" / comp.slug / "index.html"] = pages.comparison_page(
             comp, papers_by_id, katex, decisions, render_problems)
     rendered[out / "c" / "index.html"] = pages.comparison_index_page(comps, papers_by_id)
     if not args.only:
-        # Each written-up paper's overview figure, from its arXiv HTML edition
-        # when the build is asked to fetch, from the cache either way.
         ids = [p.paper_id for run in runs for part in pages.scout_split(run) for p in part]
         figs = scoutfigs.figures(ids, corpus.REPO_ROOT / ".site-cache", fetch=args.scout_figures)
+
+        def run_page(run, depth: int) -> str:
+            return pages.scouting_run_page(run, runs, decisions, papers_by_id, figs,
+                                           depth=depth, katex=katex)
         for run in runs:
-            rendered[out / "s" / run.date / "index.html"] = pages.scouting_run_page(
-                run, runs, decisions, papers_by_id, figs, depth=2, katex=katex)
+            rendered[out / "s" / run.date / "index.html"] = run_page(run, 2)
         rendered[out / "s" / "index.html"] = (
-            pages.scouting_run_page(runs[0], runs, decisions, papers_by_id, figs, depth=1,
-                                    katex=katex)
-            if runs else pages.scouting_empty_page())
+            run_page(runs[0], 1) if runs else pages.scouting_empty_page())
     problems += render_problems
 
-    # The analysis list indexes whatever was built — with `--only`, a subset.
     rendered[out / "p" / "index.html"] = pages.analysis_page(
         papers, katex, partial=bool(args.only), comps=comps)
-    # The first screen, at the root: what came in lately, the axes, the dates.
-    import datetime as _dt
     rendered[out / "index.html"] = pages.home_page(
-        papers, comps, runs, sched, _dt.date.today().isoformat())
+        papers, comps, runs, sched, dt.date.today().isoformat())
     rendered[out / "shelf" / "index.html"] = pages.shelf_page(papers)
     rendered[out / "404.html"] = pages.not_found_page(papers)
 
@@ -190,28 +165,18 @@ def build(args) -> int:
         return 2
     katex.save_cache()
 
-    final = {p: katex.splice(h) for p, h in rendered.items()}
-    for path, html in final.items():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(html, encoding="utf-8")
-
-    # The font subset is cut from the *assembled* pages, so it must be computed
-    # after the KaTeX splice — and from the asset sources too, since the JS
-    # writes Korean UI strings that appear in no page's markup. The ⌘K palette
-    # prints titles and taglines that no page's markup carries either — a paper
-    # page names one paper and the index names them all — so the index counts
-    # as asset text for the same reason.
-    charset = set(assets_out.asset_text()) | set(index_js)
-    # Metadata — dates, ids, counts, labels — is set in the mono face as well
-    # as code, so the subset always carries printable ASCII and the few
-    # separators a readout uses, whether or not any `<pre>` happens to.
-    mono_charset: set[str] = {chr(c) for c in range(0x20, 0x7F)} | set("·→←↗×±–—%▸■●")
-    for page_html in final.values():
-        charset |= set(_TEXT_ONLY.sub(" ", page_html))
-        for body in _PRE_BLOCK.findall(page_html):
+    charset: set[str] = set()
+    mono_charset = set(_MONO_BASE)
+    clusters: set[str] = set()
+    for path, page in rendered.items():
+        page = katex.splice(page)
+        _write(path, page)
+        text = _TEXT_ONLY.sub(" ", page)
+        charset |= set(text)
+        clusters |= set(_CLUSTER.findall(text))
+        for body in _PRE_BLOCK.findall(page):
             mono_charset |= set(htmllib.unescape(_TAG.sub("", body)))
-    stats = assets_out.copy_all(out, charset, mono_charset=mono_charset)
-    (out / "assets" / "corpus-index.js").write_text(index_js, encoding="utf-8")
+    stats = assets_out.copy_all(out, charset, mono_charset, clusters)
     size = len(index_js.encode("utf-8"))
     if size > pages.CORPUS_INDEX_BUDGET:
         problems.append(
@@ -221,41 +186,22 @@ def build(args) -> int:
             f"every page carries it, so drop a field from `pages.corpus_index` "
             f"or raise the budget on purpose"
         )
-    if agent_json:
-        (out / "corpus.json").write_text(agent_json + "\n", encoding="utf-8")
-        (out / "llms.txt").write_text(catalog.llms_txt(cat),
-                                      encoding="utf-8")
+    if not args.only:
+        _write(out / "corpus.json", agent_json + "\n")
+        _write(out / "llms.txt", catalog.llms_txt(cat))
         for stem, card in cards.items():
-            (out / "p" / stem).mkdir(parents=True, exist_ok=True)
-            (out / "p" / stem / "card.json").write_text(
-                json.dumps(card, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    # Every built rewrite, cut at its H3s beside its page for an agent that
-    # has only the site. The anchors come from the renderer the page is built
-    # with, so a section's file is named by the anchor its page carries.
+            _write_json(out / "p" / stem / "card.json", card)
     for paper in papers:
-        renderer = DocRenderer(TocOnlyRenderer())
-        renderer.render(paper.article or paper.body)
-        secs = catalog.section_files(paper, renderer.toc)
-        if not secs:
+        secs = catalog.section_files(paper, tocs[paper.stem])
+        if secs:
+            _write_sections(out / "p" / paper.stem, secs)
+        else:
             problems.append(f"tracks/analysis/{paper.stem}: its H3s and the page's "
                             f"contents disagree, so no section files were written")
-            continue
-        base = out / "p" / paper.stem
-        (base / "s").mkdir(parents=True, exist_ok=True)
-        for sec in secs:
-            (base / "s" / f"{sec['anchor']}.md").write_text(sec["text"], encoding="utf-8")
-        listing = [{k: v for k, v in sec.items() if k != "text"}
-                   | {"path": f"s/{sec['anchor']}.md",
-                      "bytes": len(sec["text"].encode("utf-8"))}
-                   for sec in secs]
-        (base / "sections.json").write_text(
-            json.dumps(listing, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    # An asset-pipeline failure is a page failure: a mangled KaTeX stylesheet
-    # publishes every formula in the body font and no reader reports it.
     problems.extend(stats["problems"])
 
-    warn = len(getattr(katex, "warnings", []))
-    kb = (stats["pretendard"] + stats["mono"]) / 1024
+    warn = len(katex.warnings)
+    kb = (stats["text"] + stats["mono"]) / 1024
     print(
         f"build-site: {len(rendered)} page(s) · {len(papers)} rewrite(s) · "
         f"{len(comps)} comparison(s) · "
@@ -264,16 +210,15 @@ def build(args) -> int:
         f"{size / 1024:.0f} KB of corpus index · "
         f"{warn} katex warning(s) → {out}"
     )
-    if not stats["pretendard"]:
+    if not stats["text"]:
         sys.stderr.write(
-            "warning: no Pretendard subset written — install the build fonts with\n"
-            "         npm install --no-save --prefix site/builder \\\n"
-            "           katex@0.16.22 pretendard jetbrains-mono\n"
+            "warning: no text font written — install the build fonts with\n"
+            "         the npm command in site/README.md\n"
             "         (the site falls back to system fonts)\n"
         )
     for line in problems:
         sys.stderr.write(f"warning: {line}\n")
-    for item in getattr(katex, "warnings", []):
+    for item in katex.warnings:
         sys.stderr.write(f"warning: katex {item.get('code')}: "
                          f"{str(item.get('tex', ''))[:80]!r} — "
                          f"{htmllib.unescape(str(item.get('msg', '')))[:160]}\n")
@@ -284,12 +229,6 @@ def build(args) -> int:
 
 
 def serve(out: Path, port: int) -> None:
-    """Preview under the same `/probe/` prefix Pages will use.
-
-    Serving the tree at `/` instead would make the local preview disagree with
-    production for every root-anchored URL — which is exactly the case
-    `404.html` needs, and exactly the bug a preview is supposed to catch.
-    """
     import functools
     import http.server
 

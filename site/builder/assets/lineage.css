@@ -1,16 +1,9 @@
-/* 계보 — the fourth tab of a paper's page (`pages._lin_panel`). The drawing
-   the tab holds before the script runs is `site.css`'s, which also gives a
-   node its axis ink (`--lane`, from `data-lane`). Everything here is the walk
-   `assets/lineage.js` puts in its place. */
+/* The pre-script drawing and each node's `--lane` ink are in site.css. */
 
-/* The key: two groups, each the drawing's own marks — what a cell is (a
-   rewrite, by its axis; a paper only arXiv holds) and what a line is (a rail,
-   a mention). The second leaves once the walk stands, whose groups are each
-   headed by their own line. */
 .lin-key { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .8rem; }
 .lin-key p {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin: 0; padding: .35rem .8rem;
-  font-size: var(--fs-2xs); color: var(--text); background: var(--surface);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; padding: .35rem .8rem;
+  font-size: var(--fs-2xs); background: var(--surface);
   border: 1px solid var(--border-soft); border-radius: var(--radius-pill);
 }
 .lin-key p[hidden] { display: none; }
@@ -20,7 +13,6 @@
 .k-line.is-text path { stroke: var(--text-muted); stroke-dasharray: 2 3; }
 .k-line.is-text .k-head { fill: var(--text-muted); stroke-dasharray: none; }
 
-/* What a cell is: the axis a rewrite is filed under, or the way out to arXiv. */
 .lt-ax, .lt-ext {
   flex: none; display: inline-grid; place-items: center; min-width: 1.7rem; height: 1.15rem; padding: 0 .3rem;
   border-radius: var(--radius-pill); font-size: var(--fs-3xs); font-weight: 700; line-height: 1;
@@ -28,9 +20,8 @@
 .lt-ax { color: var(--lane, var(--text-muted)); background: color-mix(in srgb, var(--lane, var(--text-muted)) 14%, var(--surface)); }
 .lt-ext { color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--border); }
 
-/* The walk: the older papers, the paper, the newer ones. */
 .lt-frame {
-  overflow-x: auto; background: var(--card-bg, var(--surface));
+  overflow-x: auto; background: var(--surface);
   border: 1px solid var(--border-soft); border-radius: var(--radius); box-shadow: var(--shadow-sm), var(--shadow);
 }
 .lt {
@@ -46,12 +37,12 @@
 .lt-col { position: relative; z-index: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: .35rem; padding-top: 2rem; min-width: 0; }
 .lt-h {
   position: absolute; top: 0; left: 0; display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
-  font-family: var(--t-display); font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
+  font-size: var(--fs-sm); font-weight: 700; color: var(--accent-ink);
 }
 .lt-h b { font-size: var(--fs-2xs); font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .lt-n {
   display: flex; align-items: center; gap: .45rem; width: 100%; min-width: 0; padding: .22rem .55rem;
-  font: inherit; font-size: var(--fs-xs); text-align: left; color: var(--text); cursor: pointer; text-decoration: none;
+  font-size: var(--fs-xs); text-align: left; color: var(--text); cursor: pointer; text-decoration: none;
   background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-sm);
 }
 .lt-n > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -64,18 +55,11 @@
   position: relative; z-index: 1; padding: .85rem 1rem; background: var(--surface);
   border: 1.5px solid var(--accent); border-radius: var(--radius); box-shadow: 0 0 0 3px var(--accent-soft);
 }
-.lt-who { display: flex; align-items: center; gap: .5rem; font-family: var(--t-display); font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
+.lt-who { display: flex; align-items: center; gap: .5rem; font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
 .lt-tag { margin: .45rem 0 0; font-size: var(--fs-xs); line-height: 1.6; }
 .lt-meta { display: flex; flex-wrap: wrap; gap: .3rem .8rem; margin: .55rem 0 0; font-size: var(--fs-2xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-/* The buttons over the strip a phone swipes through; a wider screen has the
-   three columns side by side and no use for them. */
 .lt-tabs { display: none; }
 
-/* A phone has no room for three columns, and the drawing shrunk to fit
-   prints its names too small to read: the lines and the paper's own card
-   leave, and the older and the newer papers become two panes of one strip,
-   each a screen wide, which `lineage.js` keeps as tall as the pane in
-   view. */
 @media (max-width: 760px) {
   .lt-tabs {
     display: flex; gap: .3rem; padding: .45rem; scroll-margin-top: 4.5rem;
@@ -89,7 +73,7 @@
   .lt-tabs button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lt-tabs button b {
     min-width: 1.3rem; padding: .05rem .35rem; border-radius: var(--radius-pill); font-size: var(--fs-3xs);
-    color: var(--text-muted); background: var(--border-soft);
+    background: var(--border-soft);
   }
   .lt-tabs button[aria-current="true"] { color: var(--accent-ink); background: var(--accent-soft); }
   .lt-tabs button[aria-current="true"] b { color: var(--on-accent); background: var(--grad-fill); }
@@ -99,9 +83,8 @@
     min-width: 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 100%;
     align-items: start; column-gap: 0; padding: .9rem 0;
     overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-    scrollbar-width: none; transition: height var(--dur-long) var(--ease-in-out);
+    transition: height var(--dur-long) var(--ease-in-out);
   }
-  .lt::-webkit-scrollbar { display: none; }
   .lt > * { scroll-snap-align: start; scroll-snap-stop: always; }
   .lt > svg { display: none; }
   .lt-col { align-self: start; padding: 0 .9rem; }

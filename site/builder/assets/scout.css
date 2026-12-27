@@ -1,25 +1,15 @@
-/* 탐색 — one run: the date line, the recommended papers as cards, the other
-   written-up papers as the analysis list's table, and a detail per paper.
-   Loaded after `index.css`, whose axis line (`.pline`) and `.rail-item` the
-   date line borrows so the two lines stand at the same place and size. */
+/* Loaded after index.css: the date line reuses its `.pline` and `.rail-item`. */
 
-.sn { max-width: 1240px; margin: 0 auto; padding: var(--head-gap) 1.25rem 5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; min-width: 0; }
+.sn { max-width: 1240px; margin: 0 auto; padding: var(--head-gap) 1.25rem 5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
 .sn a { color: inherit; text-decoration: none; }
 
-/* ── The date line ────────────────────────────────────────────────────── */
-/* The analysis list's axis line, with links for its items, so it stands with
-   no script as well. It does not clip: the calendar drops out of its right
-   end, so the icon cell keeps its own corners instead. */
+/* Must not clip: the calendar drops out of this line. */
 .sn .pline.sn-dline {
   position: relative; z-index: var(--z-raised); display: flex; align-items: stretch; margin: 0; min-width: 0;
   border-radius: var(--radius); background: var(--surface); overflow: visible;
   border: 1px solid color-mix(in srgb, var(--text) 24%, transparent);
 }
-/* One row however many runs there are: the line scrolls sideways (a wheel
-   turns into that scroll, `scout.js`), and each edge fades while more of the
-   line is off past it. */
-.sn-dline .pline-items { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.sn-dline .pline-items::-webkit-scrollbar { display: none; }
+.sn-dline .pline-items { flex-wrap: nowrap; overflow-x: auto; }
 .sn-dline.more-r .pline-items {
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent);
           mask-image: linear-gradient(90deg, #000 calc(100% - 2.6rem), transparent);
@@ -32,18 +22,13 @@
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.6rem, #000 calc(100% - 2.6rem), transparent);
           mask-image: linear-gradient(90deg, transparent, #000 2.6rem, #000 calc(100% - 2.6rem), transparent);
 }
-.sn-dline .rail-item { flex: none; gap: .35rem; text-decoration: none; }
+.sn-dline .rail-item { flex: none; gap: .35rem; }
 .sn-dline .rail-item b { font-variant-numeric: tabular-nums; }
 .sn-dline .rail-item:hover { background: var(--surface-2); }
 .sn-dline .rail-item[aria-current="page"] { background: var(--grad-fill); }
 .sn-dline .rail-item[aria-current="page"] b,
 .sn-dline .rail-item[aria-current="page"] .rn { color: var(--on-accent); opacity: 1; }
 
-/* The icon cell names the line, as the analysis list's does, and the right
-   end carries its count — here the calendar's button: a native disclosure,
-   so it opens with no script; `scout.js` closes it on a click elsewhere and
-   counts the older runs off past the line's edge into it. The line does
-   not clip, so the icon cell keeps its own corners. */
 .sn-dline .pline-ic { border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px); }
 .sn-calw { flex: none; display: flex; align-items: center; padding: 0 .5rem 0 .3rem; }
 .sn-lab {
@@ -51,25 +36,22 @@
   border-radius: var(--radius-pill); white-space: nowrap;
   font-size: var(--fs-2xs); color: var(--accent-ink);
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  transition: background var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+  transition: background var(--quick), border-color var(--quick);
 }
-.sn-lab::-webkit-details-marker { display: none; }
 .sn-lab-n { font-weight: 700; font-variant-numeric: tabular-nums; }
-.sn-lab .ico { flex: none; transition: transform var(--dur-short) var(--ease-out); }
+.sn-lab .ico { transition: transform var(--quick); }
 .sn-lab:hover, .sn-calw[open] > .sn-lab {
   background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 .sn-calw[open] > .sn-lab .ico { transform: rotate(180deg); }
-.sn-lab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sn-lab:focus-visible { outline: 2px solid var(--accent); }
 .sn-cal {
   position: absolute; right: 0; top: calc(100% + 1.15rem); z-index: var(--z-raised); width: 21rem; max-width: calc(100vw - 1.8rem);
   display: grid; gap: 1rem; padding: 1.35rem .9rem .8rem; border-radius: var(--radius); background: var(--surface);
   box-shadow: var(--shadow-overlay);
 }
-/* The pad opens a loop's height lower than another popup would, for its wire
-   binding (`.wire`, `site.css`). */
 .sn-cal-h { display: flex; align-items: center; gap: .2rem; min-height: var(--ctl-md); margin-bottom: .3rem; }
-.sn-cal-h h2 { flex: 1; margin: 0; padding-left: .5rem; font-size: var(--fs-xl); font-weight: 700; line-height: 1.3; }
+.sn-cal-h h2 { flex: 1; padding-left: .5rem; font-size: var(--fs-xl); line-height: 1.3; }
 .sn-cal-h h2 span { margin-left: .15rem; font-weight: 400; color: var(--text-muted); }
 .sn-nav {
   display: none; width: var(--ctl-md); height: var(--ctl-md); border-radius: var(--radius-pill); border: 0;
@@ -79,8 +61,6 @@ html.js .sn-nav { display: grid; place-items: center; }
 .sn-nav .ico { transform: rotate(90deg); }
 .sn-nav + .sn-nav .ico { transform: rotate(-90deg); }
 .sn-nav:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); }
-/* A month at either end of the runs has nowhere to step to: the arrow stays
-   in its place, faint, as the deck's does. */
 .sn-nav:disabled { opacity: .3; cursor: default; }
 html.js .sn-month[hidden] { display: none; }
 .sn-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
@@ -88,9 +68,6 @@ html.js .sn-month[hidden] { display: none; }
 .sn-day { position: relative; display: grid; place-items: center; height: 2.9rem; color: var(--text); }
 .sn-dn { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .sn-day.is-out:not(.has-run) { color: var(--control-quiet); }
-/* A run's day is a tile laid on the page a little askew, and the date steps
-   down to its corner on a patch of the page's own ground. The whole cell is
-   the link; the tile straightens under the pointer. */
 .sn-cnt {
   display: grid; place-items: center; width: 2.3rem; height: 2.2rem; border-radius: var(--radius);
   background: var(--accent-soft); border: 1px solid var(--accent-line); box-shadow: var(--shadow);
@@ -106,25 +83,17 @@ html.js .sn-month[hidden] { display: none; }
 .sn-day.is-sel .sn-cnt { background: var(--grad-fill); border-color: transparent; color: var(--on-accent); }
 @media (prefers-reduced-motion: reduce) { .sn-cnt { transition: none; } }
 
-/* An axis and its rank: the chip every list prints, and the rank after it. */
 .sn-pick { display: inline-flex; align-items: center; gap: .35rem; }
 .sn-pick + .sn-pick { margin-left: .35rem; }
 .sn-rk { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; }
 
-/* ── The deck ─────────────────────────────────────────────────────────── */
-/* The recommended papers, one facing the reader and the others turned away on
-   both sides. A card's place comes from `--d`, how many cards to the right of
-   the open one it stands — a fraction while the deck moves, negative on the
-   left; the build writes the first places and `fan.js` moves them. The deck
-   is its own sideways scroller with the cards stuck to its frame, so a finger
-   and a trackpad leaf it natively and an upright wheel still scrolls the
-   page. Without a script the cards are the grid of `index.css`. */
+/* `--d` (cards right of the open one) is written by the build and moved by fan.js. */
 @property --d { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --m { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --a { syntax: "<number>"; inherits: false; initial-value: 0; }
 .card-n { display: flex; align-items: center; gap: .6rem; }
 .card-n .card-chips { flex: none; }
-.card-n h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-n h3 { min-width: 0; }
 .sn .card-fig { margin: 0; border: 0; border-bottom: 1px solid var(--border-soft); border-radius: 0; }
 .card-fig.is-word {
   display: grid; place-items: center; padding: 1.5rem; background: var(--surface-2);
@@ -133,15 +102,13 @@ html.js .sn-month[hidden] { display: none; }
 .fan-nav { display: none; }
 html.js .fan { --step: 110px; --fan-h: 28rem; isolation: isolate; }
 html.js .fan-sc {
-  display: flex; height: calc(var(--fan-h) + 2.6rem); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+  display: flex; height: calc(var(--fan-h) + 2.6rem); overflow: auto hidden; overscroll-behavior-x: contain;
 }
-.fan-sc::-webkit-scrollbar { display: none; }
 html.js .fan-sc::after { content: ""; flex: none; width: calc((var(--n) - 1) * var(--step)); }
 html.js .fan .cards {
   position: sticky; left: 0; flex: none; display: block; width: 100%; height: 100%; overflow: clip;
   perspective: 1600px; perspective-origin: 50% 45%;
 }
-/* `--m` is the turn, over by one card's distance; `--a` how far off it is. */
 html.js .fan .card {
   --m: clamp(-1, var(--d), 1); --a: max(var(--d), 0 - var(--d));
   --out: max(0, var(--a) - 1);
@@ -165,7 +132,7 @@ html.js[data-theme="dark"] .fan .card::after { background: var(--bg); opacity: m
 html.js .fan .card-fig { flex: none; height: 15.5rem; }
 html.js .fan-nav { display: flex; justify-content: center; align-items: center; gap: .9rem; }
 .fan-nav :is(button, a) {
-  display: grid; place-items: center; min-width: var(--ctl-lg); height: var(--ctl-lg); padding: 0;
+  display: grid; place-items: center; min-width: var(--ctl-lg); height: var(--ctl-lg);
   border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);
   color: var(--text); font: inherit; font-size: var(--fs-xl); line-height: 1; cursor: pointer;
 }
@@ -175,47 +142,37 @@ html.js .fan-nav { display: flex; justify-content: center; align-items: center; 
 .fan-nav [hidden] { display: none; }
 .fan-n { min-width: 3.6rem; text-align: center; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
-/* The table under the cards is the shared `.tl` in its frame (`index.css`). */
 .sn .tframe { margin-top: .6rem; }
 
 .sc-sources { margin: 1rem 0 0; font-size: var(--fs-2xs); color: var(--text-muted); }
 .sn .sc-sources a { color: var(--accent-ink); }
 
-/* ── The detail ───────────────────────────────────────────────────────── */
-/* With no script every article stands in a column at the page's foot, its
-   tabs open one under another under their own names. With one, the column
-   leaves and `scout.js` opens an article in the drawer. */
 .sd-all { display: grid; gap: 1.2rem; margin-top: 1rem; }
 html.js .sd-all { display: none; }
 .sd-all > .sd { border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--surface); scroll-margin-top: calc(var(--nav-h) + 1rem); }
 .sd-h { padding: 1rem 1.4rem .9rem; background: var(--surface); border-bottom: 1px solid var(--border-soft); border-radius: var(--radius) var(--radius) 0 0; }
 .sd-top { display: flex; align-items: center; gap: .6rem; }
 .sd-top .card-chips { flex: 1; }
-/* A paper the corpus has already rewritten links that reading beside arXiv. */
 .sd-top .sd-rw { color: var(--accent-ink); font-weight: 700; }
 .sd-top .sd-rw:hover { text-decoration: underline; text-underline-offset: 2px; }
-.sd-h h2 { margin: .55rem 0 .15rem; font-family: var(--t-display); font-size: var(--fs-2xl); line-height: 1.25; }
-.sd-t { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.5; }
+.sd-h h2 { margin: .55rem 0 .15rem; font-size: var(--fs-2xl); line-height: 1.25; }
+.sd-t { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.5; }
 .sd-by { margin: .15rem 0 0; font-size: var(--fs-2xs); color: var(--text-muted); }
 .sd-g { margin: .45rem 0 0; font-size: var(--fs-sm); line-height: 1.6; }
 .sd-h .card-tags { margin-top: .5rem; }
 .sd-fig { margin: 1rem 1.4rem .2rem; padding: .6rem; border: 1px solid var(--border-soft); border-radius: var(--radius); background: var(--surface); }
 .sd-fig img { display: block; width: 100%; max-height: 420px; object-fit: contain; background: var(--fig-pad); border-radius: calc(var(--radius) - 5px); }
-.sd-fig figcaption { margin: .55rem .2rem 0; font-size: var(--fs-xs); line-height: 1.55; color: var(--text); }
-.sd-fig .sd-src { display: block; margin-top: .2rem; font-size: var(--fs-2xs); color: var(--text-muted); }
+.sd-fig figcaption { margin: .55rem .2rem 0; font-size: var(--fs-xs); line-height: 1.55; }
+.sd-fig .sd-src { margin-top: .2rem; font-size: var(--fs-2xs); color: var(--text-muted); }
 
 .dx { display: grid; padding: .4rem 1.4rem 2rem; font-size: var(--fs-sm); line-height: 1.65; }
 .dx ul { margin: .25rem 0 0; padding-left: 1.05rem; }
 .dx li { margin: .15rem 0; color: var(--text-muted); }
 .dx li::marker { color: color-mix(in srgb, var(--text) 35%, transparent); }
-.dx p { margin: 0; }
 .dx .sc-fig { font-weight: 700; color: var(--text); }
 .dx-tabbar { display: none; gap: .2rem; border-bottom: 1px solid var(--border); }
 html.js .dx-tabbar { display: flex; }
-.dx-tabbar button {
-  padding: .6rem .8rem .55rem; border: 0; background: none; color: var(--text-muted);
-  font: inherit; font-size: var(--fs-sm); cursor: pointer;
-}
+.dx-tabbar button { padding: .6rem .8rem .55rem; font-size: var(--fs-sm); }
 .dx-tabbar button:hover { color: var(--text); }
 .dx-tabbar button[aria-selected="true"] {
   color: var(--accent-ink); font-weight: 700;
@@ -224,39 +181,27 @@ html.js .dx-tabbar { display: flex; }
 .dx-tc { margin-left: .35rem; font-size: var(--fs-2xs); font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .dx-tabbar button[aria-selected="true"] .dx-tc { color: var(--accent-ink); }
 .dx-pane { padding-top: .5rem; }
-html.js .dx-pane[hidden] { display: none; }
 .dx-pt { margin: 1rem 0 0; font-size: var(--fs-xs); color: var(--accent-ink); }
 html.js .dx-pt { display: none; }
-/* Every heading inside is a short noun. The tab above is the pane's title, so the noun stays under it — the
-   body's size, the text colour — and takes only a small accent square as its
-   scan anchor: a pill would read as one more chip or tag, and a bar on its
-   left edge as an aside. */
 .dx-ns { padding: 1rem 0; border-top: 1px solid var(--border-soft); }
 .dx-pt + .dx-ns, html.js .dx-pane > .dx-ns:first-of-type { border-top: 0; padding-top: .3rem; }
-.dx-nh { margin: 0 0 .4rem; display: flex; align-items: baseline; font-size: var(--fs-sm); font-weight: 700; color: var(--text); }
+.dx-nh { margin: 0 0 .4rem; display: flex; align-items: baseline; font-size: var(--fs-sm); font-weight: 700; }
 .dx-nh::before {
   content: ""; flex: none; align-self: center; width: .38rem; height: .38rem; margin-right: .45rem;
   border-radius: 2px; background: var(--grad-fill);
 }
-.dx-lead { color: var(--text); }
 .dx-ax + .dx-ax { margin-top: .8rem; }
-.dx-axl { margin-bottom: .1rem; font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
+.dx-axl { font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
 
-/* The drawer: from the right, a sheet from below on a phone, over the nav. */
 html.sd-on { overflow: hidden; }
 .sd-dw { position: fixed; inset: 0; z-index: var(--z-panel); }
-.sd-dw[hidden] { display: none; }
 .sd-bg { position: absolute; inset: 0; background: var(--scrim); animation: sd-fade var(--dur-short) ease-out; }
 .sd-p {
   position: absolute; top: 0; right: 0; bottom: 0; width: min(46rem, 92vw); overflow-y: auto; overscroll-behavior: contain;
   background: var(--bg); box-shadow: var(--shadow-overlay); animation: sd-in var(--dur-long) var(--ease-out);
 }
 .sd-p .sd-h { position: sticky; top: 0; z-index: 1; border-radius: 0; }
-.sd-x {
-  flex: none; display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); padding: 0; cursor: pointer;
-  border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted);
-}
-.sd-x:hover { color: var(--accent-ink); background: var(--accent-soft); }
+.sd-x { flex: none; }
 @keyframes sd-fade { from { opacity: 0; } }
 @keyframes sd-in { from { transform: translateX(24px); opacity: .4; } }
 @keyframes sd-up { from { transform: translateY(40px); opacity: .4; } }
@@ -273,22 +218,14 @@ html.sd-on { overflow: hidden; }
   .sd-fig { margin: .8rem 1.1rem .2rem; }
   .sd-fig img { max-height: 300px; }
   .dx { padding: .3rem 1.1rem 2rem; }
-  .dx-tabbar { overflow-x: auto; scrollbar-width: none; }
+  .dx-tabbar { overflow-x: auto; }
   .dx-tabbar button { flex: none; }
 }
 
-/* ── 새 갈래 ──────────────────────────────────────────────────────────── */
-/* The badge that opens a line of a paper the exploration slot gave its 🥉.
-   It takes the font size of the line it opens and stands exactly one line
-   tall (`height` is the line's own `line-height`, `vertical-align: top`), so
-   its word sits on the same middle as the words after it on any of the three
-   lines it opens; the word inside is set smaller around that middle. A
-   browser without the `lh` unit keeps the badge its own height and centres
-   it on the line's middle instead, so it never rides up. */
 .sn-new {
   display: inline-flex; align-items: center; gap: .3em; vertical-align: middle;
-  margin: 1px .5em 1px 0; padding: .1em .6em .1em .5em; box-sizing: border-box;
-  border-radius: 999px; color: var(--branch); font-weight: 700; white-space: nowrap;
+  margin: 1px .5em 1px 0; padding: .1em .6em .1em .5em;
+  border-radius: var(--radius-pill); color: var(--branch); font-weight: 700; white-space: nowrap;
   background: color-mix(in srgb, var(--branch) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--branch) 40%, transparent);
 }

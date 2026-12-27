@@ -1,29 +1,4 @@
-"""The LaTeX source arXiv serves, read as a `Paper` when there is no HTML edition.
-
-arXiv builds its HTML edition by running LaTeXML over the source the authors
-submitted, and that build does not always succeed — a custom document class
-is the usual cause. The source itself is still the paper's full text: the
-same sections, figures, tables and math the HTML would have carried. This
-module reads it into the same `Paper` shape `builder.arxiv` produces, so
-`load`, `--grep`, `--section`, `--tables` and `--bib` behave the same on
-either edition, and the caller tells them apart by `Paper.source`.
-
-What the source cannot give is a figure to hotlink: its image files exist
-only inside the archive, and a rewrite never mirrors one (AUTHORING R6). Every
-figure read here is therefore unlinkable — `url` is empty — and its `id` is
-the figure's own `\\label`, or `F<n>` when it has none.
-
-The archive is downloaded data. It is read in memory — only the `.tex`,
-`.bib` and `.bbl` members, never extracted to disk, never executed — so a
-member path cannot land anywhere. A PDF-only submission has no source, and
-raises `Unavailable` like a paper with no HTML edition.
-
-Stdlib only, for the same reason as `builder.arxiv`. The LaTeX handling is a
-reading aid, not a renderer: sectioning, floats, citations, references,
-zero-argument macros and the common text commands are resolved; any other
-command stays in the text as written, which is still legible to a reader
-checking a number.
-"""
+"""Archive members are untrusted: read in memory only, never extracted or executed."""
 
 from __future__ import annotations
 
@@ -32,39 +7,22 @@ import io
 import posixpath
 import re
 import tarfile
-import urllib.error
-import urllib.request
 
 from builder.arxiv import (
-    TIMEOUT, UA, Figure, Paper, Section, Table, Unavailable, _BIB_ID, _VERSIONED,
-    cache_read, cache_write,
+    Figure, Paper, Section, Table, Unavailable, bib_line, cache_read, cache_write, download,
+    markdown_table, split_id, squeeze,
 )
 
 SRC_BASE = "https://arxiv.org/e-print"
 ABS_BASE = "https://arxiv.org/abs"
 
-# `.cls` / `.sty` are read for their zero-argument macros only — a house
-# class often defines the words the body is written with.
+# .cls / .sty are read for zero-argument macros: house classes define words the body uses.
 _TEXT_MEMBER = (".tex", ".bib", ".bbl", ".cls", ".sty")
 _MAX_INPUT_DEPTH = 8
 
 
-# ── Fetch ───────────────────────────────────────────────────────────────────
-
-def _get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-            return resp.read()
-    except urllib.error.HTTPError as exc:
-        raise Unavailable(f"{url} → HTTP {exc.code}") from exc
-    except OSError as exc:
-        raise Unavailable(f"{url} → {exc}") from exc
-
-
 def latest_version(paper_id: str) -> str:
-    """`<id>v<n>` for the newest version the abstract page's history lists."""
-    page = _get(f"{ABS_BASE}/{paper_id}").decode("utf-8", errors="replace")
+    page = download(f"{ABS_BASE}/{paper_id}").decode("utf-8", errors="replace")
     found = [int(n) for n in re.findall(r"\[v(\d+)\]", page)]
     if not found:
         raise Unavailable(f"{ABS_BASE}/{paper_id} → no version history on the page")
@@ -72,33 +30,24 @@ def latest_version(paper_id: str) -> str:
 
 
 def fetch_source(paper_id: str) -> tuple[str, dict[str, str]]:
-    """Return `(version, files)` — every `.tex` / `.bib` / `.bbl` member by path.
-
-    Raises `Unavailable` for a PDF-only submission or a failed fetch.
-    """
-    m = _VERSIONED.match(paper_id.strip())
-    if not m:
-        raise Unavailable(f"not an arXiv id: {paper_id!r}")
-    version = m.group(0) if m.group(2) else latest_version(m.group(1))
+    bare, version = split_id(paper_id)
+    version = bare + version if version else latest_version(bare)
     url = f"{SRC_BASE}/{version}"
     key = f"eprint-{version}"
     raw = cache_read(key, versioned=True)
     if raw is None:
-        raw = _get(url)
+        raw = download(url)
         if raw.startswith(b"%PDF"):
             raise Unavailable(f"{url} → PDF-only submission, no LaTeX source")
         cache_write(key, raw)
     try:
         with tarfile.open(fileobj=io.BytesIO(raw), mode="r:*") as tar:
-            files = {}
-            for member in tar.getmembers():
-                if member.isfile() and member.name.lower().endswith(_TEXT_MEMBER):
-                    data = tar.extractfile(member)
-                    if data is not None:
-                        name = posixpath.normpath(member.name.lstrip("/"))
-                        files[name] = data.read().decode("utf-8", errors="replace")
+            files = {posixpath.normpath(member.name.lstrip("/")):
+                     tar.extractfile(member).read().decode("utf-8", errors="replace")
+                     for member in tar.getmembers()
+                     if member.isfile() and member.name.lower().endswith(_TEXT_MEMBER)}
     except tarfile.TarError:
-        # A single-file submission is one gzipped `.tex`, not an archive.
+        # A single-file submission is one gzipped .tex, not an archive.
         try:
             text = gzip.decompress(raw).decode("utf-8", errors="replace")
         except OSError:
@@ -111,49 +60,37 @@ def fetch_source(paper_id: str) -> tuple[str, dict[str, str]]:
     return version, files
 
 
-# ── Brace-aware helpers ─────────────────────────────────────────────────────
+_BRACES = re.compile(r"(?<!\\)[{}]")
+_BRACKETS = re.compile(r"[\[\]]")
+
+
+def _closing(text: str, start: int, delimiters: re.Pattern) -> int:
+    """Where the group opening at `start` closes, -1 when it never does."""
+    depth = 0
+    for m in delimiters.finditer(text, start):
+        depth += 1 if m[0] in "{[" else -1
+        if depth == 0:
+            return m.start()
+    return -1
+
 
 def _group(text: str, start: int) -> tuple[str, int]:
-    """The `{…}` group opening at or after `start` (whitespace skipped):
-    `(inner, index after the closing brace)`. A missing group is `("", start)`."""
-    i = start
-    while i < len(text) and text[i] in " \t\n":
-        i += 1
-    if i >= len(text) or text[i] != "{":
+    m = re.compile(r"[ \t\n]*\{").match(text, start)
+    if not m:
         return "", start
-    depth = 0
-    for j in range(i, len(text)):
-        c = text[j]
-        if c == "\\":
-            continue
-        if c == "{" and (j == 0 or text[j - 1] != "\\"):
-            depth += 1
-        elif c == "}" and text[j - 1] != "\\":
-            depth -= 1
-            if depth == 0:
-                return text[i + 1:j], j + 1
-    return text[i + 1:], len(text)
+    close = _closing(text, m.end() - 1, _BRACES)
+    if close < 0:
+        return text[m.end():], len(text)
+    return text[m.end():close], close + 1
 
 
 def _optional(text: str, start: int) -> int:
-    """Skip one `[…]` optional argument at `start`, if present."""
-    i = start
-    while i < len(text) and text[i] in " \t":
-        i += 1
-    if i < len(text) and text[i] == "[":
-        depth = 0
-        for j in range(i, len(text)):
-            if text[j] == "[":
-                depth += 1
-            elif text[j] == "]":
-                depth -= 1
-                if depth == 0:
-                    return j + 1
-    return start
+    m = re.compile(r"[ \t]*\[").match(text, start)
+    close = _closing(text, m.end() - 1, _BRACKETS) if m else -1
+    return close + 1 if close >= 0 else start
 
 
 def _command_arg(text: str, name: str) -> str:
-    """The first argument of the first `\\name{…}` in `text`, or ""."""
     m = re.search(rf"\\{name}\*?\s*", text)
     if not m:
         return ""
@@ -163,8 +100,6 @@ def _command_arg(text: str, name: str) -> str:
 def _strip_comments(text: str) -> str:
     return re.sub(r"(?<!\\)%.*", "", text)
 
-
-# ── Assemble ────────────────────────────────────────────────────────────────
 
 def _resolve(files: dict[str, str], base: str, name: str) -> str | None:
     name = name.strip()
@@ -182,8 +117,6 @@ def _root(files: dict[str, str]) -> str:
                                                  _strip_comments(t), re.M)]
     if not roots:
         return min((n for n in files if n.endswith(".tex")), key=len)
-    # A source with several roots (a supplement beside the paper) keeps the
-    # one nearest the archive root, then the shortest name.
     return min(roots, key=lambda n: (n.count("/"), len(n), n))
 
 
@@ -201,13 +134,11 @@ def _expand_inputs(files: dict[str, str], path: str, depth: int = 0) -> str:
 
 
 def _macros(text: str) -> dict[str, str]:
-    """Zero-argument `\\newcommand` / `\\renewcommand` / `\\def` bodies — the
-    method's own name is usually one, and a `--grep` for it must hit."""
     out: dict[str, str] = {}
     rx = re.compile(r"\\(?:re)?newcommand\*?\s*\{?\\([A-Za-z]+)\}?(\s*\[)?|\\def\\([A-Za-z]+)(\s*[#\[])?")
     for m in rx.finditer(text):
         name = m.group(1) or m.group(3)
-        if m.group(2) or m.group(4):        # takes arguments — left as written
+        if m.group(2) or m.group(4):
             continue
         body, _ = _group(text, m.end())
         if body:
@@ -216,19 +147,11 @@ def _macros(text: str) -> dict[str, str]:
 
 
 def _apply_macros(text: str, macros: dict[str, str]) -> str:
-    if not macros:
-        return text
-    rx = re.compile(r"\\(" + "|".join(sorted(map(re.escape, macros), key=len, reverse=True))
-                    + r")(?![A-Za-z])(\{\})?")
+    rx = re.compile(r"\\([A-Za-z]+)(\{\})?")
     for _ in range(4):
-        new = rx.sub(lambda m: macros[m.group(1)], text)
-        if new == text:
-            break
-        text = new
+        text = rx.sub(lambda m: macros.get(m[1], m[0]), text)
     return text
 
-
-# ── Detex ───────────────────────────────────────────────────────────────────
 
 _KEEP_ARG = ("textbf", "textit", "emph", "texttt", "textsc", "textrm", "textsf",
              "underline", "mbox", "text", "textnormal", "uline", "textup")
@@ -317,8 +240,6 @@ def _detex(text: str, labels: dict[str, tuple[str, str]]) -> str:
 
 
 def _split_top(text: str, sep: str) -> list[str]:
-    """Split on `sep` outside every brace group — a `\\\\` inside
-    `\\shortstack{…}` breaks a line in a cell, not a row."""
     parts, depth, i, last = [], 0, 0, 0
     while i < len(text):
         c = text[i]
@@ -340,8 +261,6 @@ def _split_top(text: str, sep: str) -> list[str]:
 
 
 def _last_of(text: str, name: str, nargs: int) -> str:
-    """Replace each `\\name[…]{…}…{…}` taking `nargs` groups by its last
-    group — the cell text of `\\multicolumn` and `\\multirow`."""
     out, pos = [], 0
     for m in re.finditer(rf"\\{name}(?![A-Za-z])", text):
         if m.start() < pos:
@@ -376,25 +295,15 @@ def _tabular_markdown(body: str, labels: dict[str, tuple[str, str]]) -> str:
         line = _last_of(line, "rotatebox", 2)
         line = _replace_cmd(line, ("shortstack", "makecell"),
                             lambda _n, a, *_: a.replace("\\\\", " "))
-        cells = [_detex(c, labels).replace("\n", " ").strip()
-                 for c in _split_top(line, "&")]
-        if any(cells):
-            rows.append(cells)
-    if not rows:
-        return ""
-    width = max(len(r) for r in rows)
-    rows = [r + [""] * (width - len(r)) for r in rows]
-    out = ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * width]
-    out += ["| " + " | ".join(r) + " |" for r in rows[1:]]
-    return "\n".join(out)
+        rows.append([_detex(c, labels).replace("\n", " ").strip() for c in _split_top(line, "&")])
+    return markdown_table(rows)
 
-
-# ── Parse ───────────────────────────────────────────────────────────────────
 
 _LEVEL = {"section": 1, "subsection": 2, "subsubsection": 3}
 _FLOAT = re.compile(r"\\begin\{(figure\*?|wrapfigure|table\*?|wraptable)\}(.*?)\\end\{\1\}", re.S)
 _NUMBERED_EQ = re.compile(r"\\begin\{(equation|align|gather|multline|eqnarray)\}(.*?)\\end\{\1\}", re.S)
 _SUBFLOAT = re.compile(r"\\begin\{(subfigure|subtable)\}.*?\\end\{\1\}", re.S)
+_LABEL = re.compile(r"\\label\{([^}]*)\}")
 _HEAD = re.compile(r"\\(section|subsection|subsubsection)(\*?)|\\appendix(?![A-Za-z])")
 
 
@@ -410,71 +319,57 @@ def parse_source(version: str, files: dict[str, str]) -> Paper:
         if name.endswith((".tex", ".cls", ".sty")):
             macros.update(_macros(_strip_comments(text)))
     full = _apply_macros(full, macros)
-    title = re.sub(r"\s+", " ", _command_arg(full, "title")).strip()
+    title = squeeze(_command_arg(full, "title"))
     doc = re.search(r"\\begin\{document\}(.*?)(\\end\{document\}|$)", full, re.S)
     doc = doc.group(1) if doc else full
 
-    # The abstract is an environment in the standard classes and a command
-    # in many conference and house classes.
-    abstract = ""
     am = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", full, re.S)
     if am:
         abstract = am.group(1)
         doc = doc.replace(am.group(0), "")
     else:
         cm = re.search(r"\\abstract\s*(?=\{)", full)
+        abstract, end = _group(full, cm.end()) if cm else ("", 0)
         if cm:
-            abstract, end = _group(full, cm.end())
             doc = doc.replace(full[cm.start():end], "")
 
-    # Number the sections and floats first, so `\ref` can print what the PDF
-    # prints. Floats are numbered in source order, as LaTeX's counters run.
-    heads, labels = [], {}
+    heads: list[tuple[int, Section]] = []
+    labels: dict[str, tuple[str, str]] = {}
     in_app, counts, unnumbered = False, [0, 0, 0], 0
     for m in _HEAD.finditer(doc):
-        if m.group(0).startswith("\\appendix"):
+        if not m.group(1):
             in_app, counts = True, [0, 0, 0]
             continue
-        level, star = _LEVEL[m.group(1)], bool(m.group(2))
-        title_at = _optional(doc, m.end())
-        head_title, end = _group(doc, title_at)
-        if star:
+        level, prefix = _LEVEL[m.group(1)], "A" if in_app else "S"
+        head_title, end = _group(doc, _optional(doc, m.end()))
+        if m.group(2):
             unnumbered += 1
-            parent = (f"A{counts[0]}" if in_app else f"S{counts[0]}") if level > 1 else ""
-            sid = (f"{parent}.x{unnumbered}" if parent
-                   else (f"A0.x{unnumbered}" if in_app else f"Sx{unnumbered}"))
             number = ""
+            if level > 1 or in_app:
+                sid = f"{prefix}{counts[0] if level > 1 else 0}.x{unnumbered}"
+            else:
+                sid = f"Sx{unnumbered}"
         else:
-            counts[level - 1] += 1
-            for k in range(level, 3):
-                counts[k] = 0
+            counts[level - 1:] = [counts[level - 1] + 1] + [0] * (3 - level)
             first = _letter(counts[0]) if in_app else str(counts[0])
-            number = ".".join([first] + [str(c) for c in counts[1:level]])
-            prefix = "A" if in_app else "S"
+            number = ".".join([first, *map(str, counts[1:level])])
             sid = f"{prefix}{counts[0]}" + "".join(
                 f".{'S' * (k + 1)}{counts[k]}" for k in range(1, level))
-        heads.append((m.start(), end, sid, level, number, head_title))
+        heads.append((m.start(), Section(id=sid, level=level, number=number, title=head_title)))
         if number:
-            for lab in re.match(r"(\s*\\label\{[^}]*\})*", doc[end:]).group(0).split("\\label")[1:]:
+            for lab in re.match(r"(\s*\\label\{[^}]*\})*", doc[end:])[0].split("\\label")[1:]:
                 labels[lab.strip(" \n{}")] = ("App." if in_app else "Sec.", number)
 
     floats = []
-    n_fig = n_tab = 0
+    seen = {"Table": 0, "Fig.": 0}
     for m in _FLOAT.finditer(doc):
-        kind, body = m.group(1), m.group(2)
-        is_table = kind.startswith(("table", "wraptable"))
-        if is_table:
-            n_tab += 1
-            number = str(n_tab)
-        else:
-            n_fig += 1
-            number = str(n_fig)
-        for lab in re.findall(r"\\label\{([^}]*)\}", body):
-            labels.setdefault(lab, ("Table" if is_table else "Fig.", number))
-        floats.append((m.start(), m.end(), is_table, number, body))
+        kind, body = "Table" if "table" in m.group(1) else "Fig.", m.group(2)
+        seen[kind] += 1
+        number = str(seen[kind])
+        for lab in _LABEL.findall(body):
+            labels.setdefault(lab, (kind, number))
+        floats.append((m.start(), kind, number, body))
 
-    # Numbered display math: one number per equation, one per row of an
-    # aligned block unless the row opts out.
     n_eq = 0
     for m in _NUMBERED_EQ.finditer(doc):
         rows = _split_top(m.group(2), "\\\\") if m.group(1) != "equation" else [m.group(2)]
@@ -482,63 +377,36 @@ def parse_source(version: str, files: dict[str, str]) -> Paper:
             if re.search(r"\\(nonumber|notag)\b", row) or not row.strip():
                 continue
             n_eq += 1
-            for lab in re.findall(r"\\label\{([^}]*)\}", row):
+            for lab in _LABEL.findall(row):
                 labels.setdefault(lab, ("Eq.", str(n_eq)))
 
-    def section_at(pos: int) -> str:
-        sid = ""
-        for start, _e, s, *_ in heads:
-            if start > pos:
-                break
-            sid = s
-        return sid
-
-    # Any other label names the numbered section it sits in, as LaTeX's
-    # `\label` refers to the last counter stepped.
-    current = ("Sec.", "")
-    events = sorted([(h[0], "head", h) for h in heads] +
-                    [(m.start(), "label", m.group(1))
-                     for m in re.finditer(r"\\label\{([^}]*)\}", doc)], key=lambda e: e[0])
-    for _pos, what, item in events:
-        if what == "head":
-            if item[4]:
-                current = ("App." if item[2].startswith("A") else "Sec.", item[4])
-        elif item not in labels and current[1]:
-            labels[item] = current
+    for m in _LABEL.finditer(doc):
+        above = next((s for at, s in reversed(heads) if at < m.start() and s.number), None)
+        if above:
+            labels.setdefault(m.group(1), ("App." if above.id.startswith("A") else "Sec.", above.number))
 
     figures, tables = [], []
-    for start, _end, is_table, number, body in floats:
-        # A subfigure carries its own caption and label ahead of the float's.
+    for start, kind, number, body in floats:
+        # A subfigure's caption and label precede the float's own.
         own = _SUBFLOAT.sub("", body)
         caption = _detex(_command_arg(own, "caption"), labels).replace("\n", " ")
-        label = (re.findall(r"\\label\{([^}]*)\}", own) or [""])[-1]
-        if is_table:
+        label = (_LABEL.findall(own) or [""])[-1]
+        section = next((s.id for at, s in reversed(heads) if at < start), "")
+        if kind == "Table":
             tables.append(Table(id=label or f"T{number}", number=number, caption=caption,
-                                markdown=_tabular_markdown(body, labels),
-                                section=section_at(start)))
+                                markdown=_tabular_markdown(body, labels), section=section))
         else:
             figures.append(Figure(id=label or f"F{number}", url="", number=number,
-                                  caption=caption, section=section_at(start)))
+                                  caption=caption, section=section))
 
     stripped = _FLOAT.sub("", doc)
-    # Re-find the heads in the float-free text; their order is unchanged.
-    sections = []
-    spans = list(_HEAD.finditer(stripped))
-    head_iter = iter(heads)
-    marks = []
-    for m in spans:
-        if m.group(0).startswith("\\appendix"):
-            continue
-        _s, _e, sid, level, number, head_title = next(head_iter)
-        end = _group(stripped, _optional(stripped, m.end()))[1]
-        marks.append((m.start(), end, sid, level, number, head_title))
-    # Text before the first heading is the title block and the teaser; the
-    # abstract is read on its own above.
-    for i, (_s, end, sid, level, number, head_title) in enumerate(marks):
-        stop = marks[i + 1][0] if i + 1 < len(marks) else len(stripped)
-        sections.append(Section(id=sid, level=level, number=number,
-                                title=_detex(head_title, labels).replace("\n", " "),
-                                text=_detex(stripped[end:stop], labels)))
+    marks = [m for m in _HEAD.finditer(stripped) if m.group(1)]
+    stops = [m.start() for m in marks[1:]] + [len(stripped)]
+    sections = [s for _, s in heads][:len(marks)]
+    for m, stop, section in zip(marks, stops, sections):
+        body_at = _group(stripped, _optional(stripped, m.end()))[1]
+        section.title = _detex(section.title, labels).replace("\n", " ")
+        section.text = _detex(stripped[body_at:stop], labels)
     return Paper(id=paper_id, version=version, title=title,
                  abstract=_detex(abstract, labels),
                  sections=[s for s in sections if s.title or s.text],
@@ -547,29 +415,15 @@ def parse_source(version: str, files: dict[str, str]) -> Paper:
 
 
 def bibliography(files: dict[str, str]) -> list[str]:
-    """One line per entry — `.bbl` `\\bibitem`s when the source ships them,
-    else the `.bib` entries — with the arXiv id's first-version month, as
-    `builder.arxiv.bibliography` prints it for the HTML edition."""
     entries: list[str] = []
-    bbl = [t for n, t in files.items() if n.endswith(".bbl")]
-    if bbl:
-        for text in bbl:
-            entries += [e for e in re.split(r"\\bibitem", _strip_comments(text))[1:]]
-    else:
-        for name, text in files.items():
-            if name.endswith(".bib"):
-                entries += re.split(r"\n\s*@", "\n" + _strip_comments(text))[1:]
-    out = []
-    for entry in entries:
-        flat = re.sub(r"\\[A-Za-z]+\s*|[{}]", " ", entry)
-        flat = re.sub(r"\s+", " ", flat).strip()
-        flat = re.sub(r"\s+([,.;:)])", r"\1", flat)
-        m = _BIB_ID.search(flat)
-        out.append(flat + (f"  → arXiv {m.group(0)} · 20{m.group(1)}.{m.group(2)}"
-                           if m else "  → no arXiv id · venue year"))
-    return out
+    for suffix, separator in ((".bbl", r"\\bibitem"), (".bib", r"\n\s*@")):
+        texts = [text for name, text in files.items() if name.endswith(suffix)]
+        for text in texts:
+            entries += re.split(separator, "\n" + _strip_comments(text))[1:]
+        if texts:
+            break
+    return [bib_line(re.sub(r"\\[A-Za-z]+\s*|[{}]", " ", entry)) for entry in entries]
 
 
 def load_source(paper_id: str) -> Paper:
-    version, files = fetch_source(paper_id)
-    return parse_source(version, files)
+    return parse_source(*fetch_source(paper_id))

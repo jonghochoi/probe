@@ -1,12 +1,3 @@
-/* 탐색's deck — the recommended papers, leafed sideways.
- *
- * `leaf.js` moves it and `scout.css` draws each card from `--d`, its distance
- * from the open one. A card at the side comes to the front when pressed or
- * focused; the one in front answers as `scout.js` has it, opening its detail.
- * Past either end stands the neighbouring run: a further ← or →, or the link
- * that takes the step's place, goes there, and the newer one opens on its last
- * card (`#end`), so leafing back reads on without a jump.
- */
 (function () {
 "use strict";
 
@@ -59,7 +50,6 @@ addEventListener("keydown", (e) => {
   const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!by || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
   if (e.target !== document.body && !fan.contains(e.target)) return;
-  // The detail or a dialog over the page keeps the keys.
   if (document.documentElement.classList.contains("sd-on") || document.querySelector("dialog[open]")) return;
   const to = leaf.front() + by, run = to < 0 ? newer : to > last ? older : null;
   e.preventDefault();

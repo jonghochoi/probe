@@ -1,20 +1,4 @@
-"""The background cards a comparison may open on — one picture and one line each.
-
-A comparison holds papers a reader may not have the background for, and the
-answer is not a paragraph of definitions: a card is a drawing and one plain
-line, and a page shows the ones the comparison names (`tracks/comparison/AUTHORING.md`
-§2-1, `primer`). The cards live here, drawn once, so every comparison that needs
-"행동 청크" shows the same picture of it rather than redefining it in prose.
-
-Each drawing is inline SVG in a 260 × 150 box, coloured only through the
-site's tokens so the light and the dark theme are one drawing. A card says
-the idea and nothing a paper measured: no number on a card is a result.
-Adding a card is a change here and a line in the contract's list; a
-comparison names cards by id and cannot define its own.
-
-Standard library only: `comparisons.py` reads the ids at discovery, and
-`query.py` imports that.
-"""
+"""Standard library only: query.py imports this through comparisons.py."""
 
 from __future__ import annotations
 
@@ -32,7 +16,6 @@ def _t(x: float, y: float, s: str, size: float = 12, anchor: str = "start",
 
 
 def _arrow(x0: float, y0: float, x1: float, y1: float) -> str:
-    """A straight connector ending in a small head — the one arrow every card uses."""
     a = math.atan2(y1 - y0, x1 - x0)
     hx, hy = x1 - 7 * math.cos(a), y1 - 7 * math.sin(a)
     left = (hx + 4 * math.sin(a), hy - 4 * math.cos(a))
@@ -42,7 +25,6 @@ def _arrow(x0: float, y0: float, x1: float, y1: float) -> str:
 
 
 def _hand(cx: float, cy: float, fingers: int, s: float = 1.0) -> str:
-    """A flat hand: a palm, `fingers` fingers across its top and a thumb."""
     out = [f'<g transform="translate({cx} {cy}) scale({s})">']
     xs = {4: [-15, -5, 5, 15], 3: [-12, 0, 12]}[fingers]
     lens = {4: [30, 36, 33, 26], 3: [32, 34, 32]}[fingers]
@@ -57,8 +39,6 @@ def _hand(cx: float, cy: float, fingers: int, s: float = 1.0) -> str:
 def _frame(x: float, y: float, w: float, h: float, cls: str = "pr-box") -> str:
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" class="{cls}"/>'
 
-
-# ── the cards ───────────────────────────────────────────────────────────────
 
 def _vla() -> str:
     return "".join([
@@ -254,9 +234,7 @@ def _speedup() -> str:
     return "".join(out)
 
 
-# id → (title, one line, drawing). The line is what the card says in words,
-# 30 characters or fewer and free of Latin script, so it reads before any term
-# on the page is explained.
+# id → (title, line, drawing); the line is 30 characters or fewer with no Latin script (unchecked).
 PRIMERS: dict[str, tuple[str, str, object]] = {
     "vla": ("VLA", "카메라 화면과 지시문을 받아 로봇 행동을 내는 모델", _vla),
     "chunk": ("행동 청크", "행동 여러 개를 한 번에 뽑아 차례로 실행하는 묶음", _chunk),
@@ -275,8 +253,6 @@ PRIMERS: dict[str, tuple[str, str, object]] = {
 }
 
 def card(pid: str, anchor: str = "") -> str:
-    """One card as markup — the drawing over its title and line, with `anchor`
-    as its id when the page's contents link to it."""
     title, line, draw = PRIMERS[pid]
     ident = f' id="{html.escape(anchor)}"' if anchor else ""
     return (f'<figure class="primer"{ident}><svg viewBox="0 0 {_W} {_H}" role="img" '

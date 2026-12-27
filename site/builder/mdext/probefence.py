@@ -1,27 +1,4 @@
-"""The ` ```probe-* ` fences of the rewrite layer.
-
-`tracks/analysis/<id>.md` is markdown with JSON where structure is needed: an inline term
-definition, a cited figure, a per-section quiz. JSON because the nesting
-(quiz options, answer, explanation) parses strictly with the stdlib and fails
-loudly when malformed — a silently half-parsed quiz would publish with no
-right answer and nobody would notice.
-
-Four of these fences carry the planted context AUTHORING §2-5 (R5) asks for.
-Written as prose, 계보 is a paragraph, 숫자의 지형 is a sentence with numbers in
-it, and 대조 is two adjacent paragraphs the reader has to hold side by side —
-all three satisfy the rule and flatten into undifferentiated body text.
-`probe-lineage`, `probe-scale`, `probe-split` and `probe-parts` are those
-shapes made real.
-
-Rendering these is not optional decoration. Without it the fences fall through
-to the code highlighter and a term definition is published as a block of JSON,
-so `tracks/analysis/AUTHORING.md` and this module are one contract: the guide tells the
-agent the build validates its fences, and this is where that is true.
-
-Every other fence language the corpus uses is `math` or a code language
-(`tracks/analysis/AUTHORING.md` R8), so the `probe-` names do not collide with
-anything an author might mean literally.
-"""
+"""Fence schemas are also stated in the `AUTHORING.md` of tracks/analysis and tracks/comparison."""
 
 from __future__ import annotations
 
@@ -36,28 +13,55 @@ FENCES = (
     "probe-lineage", "probe-scale", "probe-split", "probe-parts",
 )
 
-# The short surface has its own fences, validated by `glance.py` where the
-# counts across a surface can be seen. Named here so the body renderer can say
-# so: one of these in the article is a section that ended up outside its `:::`
-# container, and highlighting it as code would publish the JSON as a code
-# block.
 SURFACE_FENCES = ("probe-hub", "probe-rail")
 
-# The comparison track's own fence, and the ones it may not use. A comparison
-# compares; anything that zooms into a single paper belongs to that paper's own
-# page, which every compared paper is guaranteed to have (tracks/comparison/AUTHORING.md).
-# Both directions are reported rather than silently dropped — a fence that
-# renders to nothing is one the author never learns was wrong.
 COMPARE_FENCES = ("probe-matrix", "probe-figs", "probe-timeline")
 COMPARE_BANNED = ("probe-figure", "probe-eq", "probe-quiz")
 
 
 class FenceError(ValueError):
-    """Malformed fence payload — carries a message fit for a build warning."""
+    pass
+
+
+def _need(ok, message: str) -> None:
+    if not ok:
+        raise FenceError(message)
 
 
 def _esc(value) -> str:
     return html.escape(str(value or ""), quote=True)
+
+
+def _text(data: dict, key: str) -> str:
+    return str(data.get(key, "")).strip()
+
+
+def _size(value) -> int | str:
+    return len(value) if isinstance(value, list) else type(value).__name__
+
+
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _items(data: dict, fence: str, key: str) -> list:
+    items = data.get(key)
+    _need(isinstance(items, list) and items, f"{fence}: `{key}` must be a non-empty list")
+    return items
+
+
+def _head(data: dict, tag: str = "div", cls: str = "box-head") -> str:
+    title = _text(data, "title")
+    return f'<{tag} class="{cls}">{_esc(title)}</{tag}>' if title else ""
+
+
+def _why(why: str) -> str:
+    return f'<p class="flow-why"><em class="fig-src">{_esc(why)}</em></p>'
+
+
+def _names(heads) -> dict[str, tuple[str, str]]:
+    """`heads` is `(id, label, href, mark)` per compared paper, in order."""
+    return {pid: (label, mark) for pid, label, _, mark in heads or []}
 
 
 def parse(info: str, content: str) -> dict:
@@ -65,68 +69,36 @@ def parse(info: str, content: str) -> dict:
         data = json.loads(content)
     except json.JSONDecodeError as exc:
         raise FenceError(f"{info}: invalid JSON — {exc.msg} (line {exc.lineno})") from exc
-    if not isinstance(data, dict):
-        raise FenceError(f"{info}: expected a JSON object, got {type(data).__name__}")
+    _need(isinstance(data, dict), f"{info}: expected a JSON object, got {type(data).__name__}")
     return data
 
 
-# ── ```probe-term ───────────────────────────────────────────────────────────
-
 def term(data: dict, inline_md) -> tuple[str, str]:
-    """Return `(term_id, html)` for a definition panel.
-
-    The panel is emitted **at the anchor**, not after the paragraph holding it
-    (R4). Emitted after the paragraph, the definition would land one or two
-    sentences below the word that needed it; opening it in place splits the
-    paragraph exactly where the reader stopped.
-
-    That placement is why this is a `<span>` wrapper and not a `<div>`: the
-    anchor sits inside a `<p>`, and a block-level child there is invalid markup
-    the parser would hoist somewhere else. The inner panel takes
-    `display:block` from CSS instead.
-    """
+    """Panel must stay a `<span>`: it sits inside a `<p>`."""
     tid = data.get("id", "").strip()
-    if not tid:
-        raise FenceError("probe-term: missing `id`")
+    _need(tid, "probe-term: missing `id`")
     title = data.get("title", "").strip()
     body = data.get("body", "").strip()
-    if not body:
-        raise FenceError(f"probe-term[{tid}]: missing `body`")
-
+    _need(body, f"probe-term[{tid}]: missing `body`")
     return tid, (
         f'<span class="tbox" data-term="{_esc(tid)}" hidden>'
         f'<span class="tdef">'
-        # A dedicated title class, never a bare `b` (site/CLAUDE.md): `display:block` on an
-        # inline tag also catches every `<b>` in the body and breaks the line at
-        # each emphasis.
+        # Not a bare `b`: its `display:block` would also hit every `<b>` in the body.
         f'<span class="th">{_esc(title) or _esc(tid)}</span>'
         f'<span class="tbody">{inline_md(body)}</span>'
         f"</span></span>"
     )
 
 
-
-# ── ```probe-figure ─────────────────────────────────────────────────────────
-
 def figure(data: dict) -> str:
+    where = f"probe-figure[{data.get('id', '?')}]"
     url = data.get("url", "").strip()
-    if not url:
-        raise FenceError(f"probe-figure[{data.get('id', '?')}]: missing `url`")
-    if not url.startswith(("http://", "https://")):
-        # Mirroring a paper's figure into the repo is a copyright problem
-        # (AUTHORING §2-6); a relative URL here means someone did.
-        raise FenceError(
-            f"probe-figure[{data.get('id', '?')}]: `url` must be absolute — "
-            f"figures are hotlinked, never mirrored"
-        )
+    _need(url, f"{where}: missing `url`")
+    _need(url.startswith(("http://", "https://")),
+          f"{where}: `url` must be absolute — figures are hotlinked, never mirrored")
     caption = data.get("caption", "").strip()
     source = data.get("source", "").strip()
-    # `source` is authored as `Figure <n>, 원문 §<x.y>` (R6). The figure number
-    # is what a reader matches against the PDF open beside them, so it leads the
-    # caption as a badge instead of trailing it in a parenthesis at the end of
-    # three lines of Korean; only the origin stays at the back.
-    num, _, origin = source.partition(",")
-    num, origin = num.strip(), origin.strip()
+    num, _, origin = (part.strip() for part in source.partition(","))
     cap = ""
     if caption or source:
         cap = (
@@ -143,40 +115,23 @@ def figure(data: dict) -> str:
     )
 
 
-# ── ```probe-quiz ───────────────────────────────────────────────────────────
-
 def quiz(data: dict, index: int, inline_md) -> str:
-    options = data.get("options")
+    options, answer = data.get("options"), data.get("answer")
     question = (data.get("q") or "").strip()
     why = (data.get("why") or "").strip()
-    answer = data.get("answer")
+    _need(question, "probe-quiz: missing `q`")
+    where = f"probe-quiz[{question[:32]}…]"
+    _need(isinstance(options, list) and len(options) == 3,
+          f"{where}: `options` must be a list of 3, got {_size(options)}")
+    _need(isinstance(answer, int) and 0 <= answer < 3,
+          f"{where}: `answer` must be an index 0–2, got {answer!r}")
+    _need(why, f"{where}: missing `why`")
 
-    if not question:
-        raise FenceError("probe-quiz: missing `q`")
-    if not isinstance(options, list) or len(options) != 3:
-        raise FenceError(
-            f"probe-quiz[{question[:32]}…]: `options` must be a list of 3, "
-            f"got {len(options) if isinstance(options, list) else type(options).__name__}"
-        )
-    if not isinstance(answer, int) or not 0 <= answer < 3:
-        raise FenceError(
-            f"probe-quiz[{question[:32]}…]: `answer` must be an index 0–2, got {answer!r}"
-        )
-    if not why:
-        raise FenceError(f"probe-quiz[{question[:32]}…]: missing `why`")
-
-    # Buttons, not radios. A radio dot reads as a form the reader is filling in
-    # and can be re-picked; the question is a single check with one shot at it,
-    # and a full-width button says that without a legend explaining it.
     choices = "".join(
-        f'<button type="button" class="qopt" '
-        f'data-correct="{"1" if i == answer else "0"}">'
+        f'<button type="button" class="qopt" data-correct="{int(i == answer)}">'
         f"{inline_md(str(opt).strip())}</button>"
         for i, opt in enumerate(options)
     )
-    # Folded to its question: one per section across fourteen sections is a
-    # check the reader opens when they want it, not a card that interrupts
-    # every section. `<details>` folds and opens with no script.
     return (
         f'<details class="quiz" data-quiz="{index}">'
         f'<summary class="q-sum"><span class="q-label">확인</span>'
@@ -187,53 +142,27 @@ def quiz(data: dict, index: int, inline_md) -> str:
     )
 
 
-# ── ```probe-eq ─────────────────────────────────────────────────────────────
-
 def equation(data: dict, katex_block, inline_md) -> str:
-    """A display equation with its reading line and symbol table (R7).
-
-    A fence rather than raw HTML: the parser runs with `html=False`, so a
-    hand-written `<div class="eqread">` would be escaped and published as
-    visible angle brackets. This also lets the build check that a display
-    equation actually carries its explanation.
-    """
     tex = (data.get("tex") or "").strip()
     read = (data.get("read") or "").strip()
     symbols = data.get("symbols") or []
-    if not tex:
-        raise FenceError("probe-eq: missing `tex`")
-    if not read:
-        raise FenceError(f"probe-eq[{tex[:32]}…]: missing `read` — a display "
-                         f"equation without its one-line reading is R7's whole point")
-    if not isinstance(symbols, list):
-        raise FenceError(f"probe-eq[{tex[:32]}…]: `symbols` must be a list")
+    _need(tex, "probe-eq: missing `tex`")
+    where = f"probe-eq[{tex[:32]}…]"
+    _need(read, f"{where}: missing `read` — a display equation without its one-line "
+                f"reading is R7's whole point")
+    _need(isinstance(symbols, list), f"{where}: `symbols` must be a list")
 
-    # A three-track grid, not a `<table>` with a 기호/이름/설명 header row. The
-    # header restated what every glance already tells you — a formula, a name,
-    # a sentence — and cost a boxed band of chrome directly under the equation,
-    # which is the one place the eye should travel straight down.
     rows = ""
     for entry in symbols:
-        if not isinstance(entry, dict) or not entry.get("sym"):
-            raise FenceError(
-                f"probe-eq[{tex[:32]}…]: each symbol needs at least `sym` "
-                f"(got {entry!r})"
-            )
-        if "$" in str(entry["sym"]) or "`" in str(entry["sym"]):
-            # The cell is wrapped as math below, so a `sym` that brings its own
-            # delimiters nests one math span inside another and KaTeX prints
-            # the source in red.
-            raise FenceError(
-                f"probe-eq: the `sym` of {entry.get('name', '')!r} carries its "
-                f"own math delimiters — write it as raw LaTeX like `tex`; the "
-                f"build adds the delimiters"
-            )
+        _need(isinstance(entry, dict) and entry.get("sym"),
+              f"{where}: each symbol needs at least `sym` (got {entry!r})")
+        sym = str(entry["sym"])
+        _need("$" not in sym and "`" not in sym,
+              f"probe-eq: the `sym` of {entry.get('name', '')!r} carries its own math "
+              f"delimiters — write it as raw LaTeX like `tex`; the build adds the delimiters")
         rows += (
             '<div class="sym-row">'
-            # The corpus math dialect is GitHub's `$`X`$`, so the symbol cell
-            # goes through the same inline rule as body math rather than a
-            # second, ambiguous plain-`$` one.
-            f'<span class="sym-k">{inline_md("$`" + str(entry["sym"]) + "`$")}</span>'
+            f'<span class="sym-k">{inline_md(f"$`{sym}`$")}</span>'
             f'<span class="sym-n">{_esc(entry.get("name", ""))}</span>'
             f'<span class="sym-d">{inline_md(str(entry.get("note", "")))}</span>'
             "</div>"
@@ -246,61 +175,6 @@ def equation(data: dict, katex_block, inline_md) -> str:
     )
 
 
-# ── ```probe-flow ───────────────────────────────────────────────────────────
-
-def flow(data: dict, inline_md, heads: list | None = None) -> str:
-    """A hand-drawn step diagram — R6's fallback for a point the paper does
-    not illustrate. HTML/CSS boxes, never ASCII art.
-
-    `why` is required and prints under the diagram. A redrawn figure competes
-    with figures the authors already drew, and when it wins by accident the
-    reader gets a box of our labels in place of the paper's own picture — with
-    nothing on the page saying an original existed. Naming the gap is cheap;
-    having to name it is the check.
-
-    In a comparison the same diagram is the map of where each paper intervenes:
-    a step's `marks` names, per compared paper, what that paper does at that
-    step, drawn with the paper's mark, and `blind` marks a step every paper
-    leaves untouched. `heads` is the comparison's `(id, label, href, mark)` per
-    paper; a rewrite passes none and may not mark. From the marks the build
-    reads the comparison's shape — one step held by two or more papers is
-    competition for one slot, marks on separate steps are papers filling
-    different slots — and prints it over the diagram.
-    """
-    steps = data.get("steps")
-    if not isinstance(steps, list) or not steps:
-        raise FenceError("probe-flow: `steps` must be a non-empty list")
-    why = str(data.get("why", "")).strip()
-    if not why:
-        raise FenceError(
-            "probe-flow: `why` is required — state which figure of the paper "
-            "would have covered this point and why it cannot be used "
-            "(no such figure / inline SVG with no file to hotlink). "
-            "If the paper does illustrate it, use `probe-figure` instead"
-        )
-    names = {pid: (label, mark) for pid, label, _, mark in (heads or [])}
-    marked = [_flow_marks(b, names) for b in _flow_boxes(steps)]
-    title = (data.get("title") or "").strip()
-    head = f'<p class="flow-title">{_esc(title)}</p>' if title else ""
-    if any(n >= 2 for n in marked):
-        head += ('<p class="flow-verdict"><span class="flow-tag">경쟁형</span>'
-                 '둘 이상이 같은 칸을 서로 다르게 메운다</p>')
-    elif sum(1 for n in marked if n) >= 2:
-        head += ('<p class="flow-verdict"><span class="flow-tag">보완형</span>'
-                 '저마다 다른 칸을 메운다</p>')
-    # Printed, not merely required: the reader deserves to know this box is
-    # ours and what the paper had in its place.
-    note = f'<p class="flow-why"><em class="fig-src">{_esc(why)}</em></p>'
-    hot = sum(1 for s in _flow_boxes(steps) if isinstance(s, dict) and s.get("hot"))
-    if hot > FLOW_HOT:
-        raise FenceError(
-            f"probe-flow: {hot} steps are `hot` — at most {FLOW_HOT}; the accent "
-            "marks what to look at first, and on every step it marks nothing"
-        )
-    return f'<div class="flow">{head}{_flow_grid(steps, inline_md, names)}{note}</div>'
-
-
-# A drawn flow keeps to what one look takes in; past these it is two flows.
 FLOW_ROWS = 9
 FLOW_LANES = (2, 3)
 FLOW_HOT = 2
@@ -308,206 +182,157 @@ FLOW_LOOP_LABEL = 16
 FLOW_MARK_MAX = 30
 
 
-def _flow_marks(s, names: dict) -> int:
-    """Check a step's `marks` and `blind`; the number of papers marking it."""
-    if not isinstance(s, dict):
-        return 0
-    marks, blind = s.get("marks"), s.get("blind")
-    if (marks or blind) and not names:
-        raise FenceError("probe-flow: `marks` and `blind` belong to a comparison — "
-                         "a rewrite describes one paper, so it has no papers to mark")
-    if blind is not None and (not str(blind).strip() or len(str(blind)) > FLOW_MARK_MAX):
-        raise FenceError(f"probe-flow: `blind` on {_flow_label(s)!r} says what every "
-                         f"paper leaves here, in {FLOW_MARK_MAX} characters or fewer")
+def flow(data: dict, inline_md, heads: list | None = None) -> str:
+    steps = [_flow_step(s) for s in _items(data, "probe-flow", "steps")]
+    why = _text(data, "why")
+    _need(why, "probe-flow: `why` is required — state which figure of the paper "
+               "would have covered this point and why it cannot be used "
+               "(no such figure / inline SVG with no file to hotlink). "
+               "If the paper does illustrate it, use `probe-figure` instead")
+    names = _names(heads)
+    boxes = [box for s in steps
+             for box in (s["lanes"] if isinstance(s.get("lanes"), list) else [s])]
+    marked = [n for n in (_flow_marks(b, names) for b in boxes) if n]
+    title = (data.get("title") or "").strip()
+    head = f'<p class="flow-title">{_esc(title)}</p>' if title else ""
+    if max(marked, default=0) >= 2:
+        head += ('<p class="flow-verdict"><span class="flow-tag">경쟁형</span>'
+                 '둘 이상이 같은 칸을 서로 다르게 메운다</p>')
+    elif len(marked) >= 2:
+        head += ('<p class="flow-verdict"><span class="flow-tag">보완형</span>'
+                 '저마다 다른 칸을 메운다</p>')
+    hot = sum(bool(b.get("hot")) for b in boxes)
+    _need(hot <= FLOW_HOT,
+          f"probe-flow: {hot} steps are `hot` — at most {FLOW_HOT}; the accent "
+          "marks what to look at first, and on every step it marks nothing")
+    return f'<div class="flow">{head}{_flow_grid(steps, inline_md, names)}{_why(why)}</div>'
+
+
+def _flow_step(s) -> dict:
+    step = s if isinstance(s, dict) else {"label": s}
+    if isinstance(step.get("lanes"), list):
+        return {**step, "lanes": [_flow_step(b) for b in step["lanes"]]}
+    return step
+
+
+def _flow_marks(s: dict, names: dict) -> int:
+    marks, blind, label = s.get("marks"), s.get("blind"), _text(s, "label")
+    _need(names or not (marks or blind),
+          "probe-flow: `marks` and `blind` belong to a comparison — "
+          "a rewrite describes one paper, so it has no papers to mark")
+    fits = lambda text: str(text).strip() and len(str(text)) <= FLOW_MARK_MAX
+    _need(blind is None or fits(blind),
+          f"probe-flow: `blind` on {label!r} says what every paper leaves here, "
+          f"in {FLOW_MARK_MAX} characters or fewer")
     if marks is None:
         return 0
-    if blind is not None:
-        raise FenceError(f"probe-flow: {_flow_label(s)!r} is both marked and `blind`")
-    if not isinstance(marks, dict) or not marks:
-        raise FenceError(f"probe-flow: `marks` on {_flow_label(s)!r} must map paper "
-                         f"ids to what each does there")
+    _need(blind is None, f"probe-flow: {label!r} is both marked and `blind`")
+    _need(isinstance(marks, dict) and marks,
+          f"probe-flow: `marks` on {label!r} must map paper ids to what each does there")
     for pid, text in marks.items():
-        if pid not in names:
-            raise FenceError(f"probe-flow: `marks` names {pid!r}, which is not one of "
-                             f"the compared papers ({', '.join(names)})")
-        if not str(text).strip() or len(str(text)) > FLOW_MARK_MAX:
-            raise FenceError(f"probe-flow: the mark of {pid} on {_flow_label(s)!r} is "
-                             f"what it does there, in {FLOW_MARK_MAX} characters or fewer")
+        _need(pid in names, f"probe-flow: `marks` names {pid!r}, which is not one of "
+                            f"the compared papers ({', '.join(names)})")
+        _need(fits(text), f"probe-flow: the mark of {pid} on {label!r} is what it does "
+                          f"there, in {FLOW_MARK_MAX} characters or fewer")
     return len(marks)
 
 
-def _flow_boxes(steps):
-    for s in steps:
-        if isinstance(s, dict) and isinstance(s.get("lanes"), list):
-            yield from s["lanes"]
-        else:
-            yield s
-
-
-def _flow_label(s) -> str:
-    return str(s.get("label", "") if isinstance(s, dict) else s).strip()
-
-
-def _flow_box(s, inline_md, cls: str, extra: str = "", names: dict | None = None) -> str:
-    hot = " hot" if isinstance(s, dict) and s.get("hot") else ""
-    note = (f'<span class="fs-note">{inline_md(str(s["note"]))}</span>'
-            if isinstance(s, dict) and s.get("note") else "")
-    marks = s.get("marks") if isinstance(s, dict) else None
+def _flow_box(s: dict, inline_md, names: dict, cls: str, attrs: str = "", back: str = "") -> str:
+    note = f'<span class="fs-note">{inline_md(str(s["note"]))}</span>' if s.get("note") else ""
+    marks = s.get("marks")
+    if s.get("hot"):
+        cls += " hot"
     if marks:
-        # In the comparison's column order, so a paper keeps its place on every step.
-        hot += " has-marks" + (" is-contested" if len(marks) >= 2 else "")
+        cls += " has-marks" + (" is-contested" if len(marks) >= 2 else "")
         note += '<span class="fs-marks">' + "".join(
-            f'<span class="fs-mark" data-paper="{_esc(pid)}">{names[pid][1]}'
+            f'<span class="fs-mark" data-paper="{_esc(pid)}">{mark}'
             f'<span>{inline_md(str(marks[pid]))}</span></span>'
-            for pid in (names or {}) if pid in marks) + "</span>"
-    if isinstance(s, dict) and s.get("blind"):
-        hot += " is-blind"
+            for pid, (_, mark) in names.items() if pid in marks) + "</span>"
+    if s.get("blind"):
+        cls += " is-blind"
         note += f'<span class="fs-blind">{inline_md(str(s["blind"]))}</span>'
-    return (f'<li class="{cls}{hot}"><span class="fs-label">{inline_md(_flow_label(s))}</span>'
-            f'{note}{extra}</li>')
+    return (f'<li{attrs} class="{cls}"><span class="fs-label">{inline_md(_text(s, "label"))}</span>'
+            f'{note}{back}</li>')
 
 
 def _flow_width(text: str) -> float:
-    """The width `text` takes at the loop label's size, in rem — a Hangul
-    syllable is a full em, anything else a little over half of one."""
     em = sum(1.0 if "\uac00" <= ch <= "\ud7a3" else 0.56 for ch in text)
     return em * 0.74
 
 
-def _flow_grid(steps: list, inline_md, names: dict | None = None) -> str:
-    """Steps down one spine, with the two shapes a list cannot say — lanes
-    and a loop.
+def _flow_loop(steps: list[dict], row: int, inline_md) -> tuple[str, str, str]:
+    """The step's spoken note, the grid's opening tag and the gutter drawn beside the rows."""
+    loop = steps[row - 1]["loop"]
+    where = f"probe-flow: row {row} `loop"
+    _need(isinstance(loop, dict),
+          where + '` must be {"to": "<an earlier step\'s label>", "label": "…"}')
+    to, label = _text(loop, "to"), _text(loop, "label")
+    hits = [r for r, s in enumerate(steps[:row - 1], 1)
+            if "lanes" not in s and _text(s, "label") == to]
+    _need(len(hits) == 1, f"{where}.to` must be the label of exactly one earlier step, "
+                          f"written as it is — {to!r} matches {len(hits)}")
+    _need("lanes" not in steps[row - 1], f"{where}` — a loop leaves a single step, not lanes")
+    _need(0 < len(label) <= FLOW_LOOP_LABEL,
+          f"{where}.label` is required and at most {FLOW_LOOP_LABEL} characters — what "
+          "repeats and how often; the rest goes in the step's `note`")
+    line = min(max(_flow_width(label) / 2 + 0.4, 2.5), 5.25)
+    span = f'style="grid-row:{hits[0]} / {row + 1}" aria-hidden="true"'
+    return (f'<span class="sr"> 여기서 「{_esc(to)}」 단계로 돌아가 반복합니다 — {_esc(label)}.</span>',
+            f'<ol class="fgrid has-loop" style="--fl-lw:{line:.2f}rem">',
+            f'<li class="fl-loop" {span}></li>'
+            f'<li class="fl-loopnote" {span}>{inline_md(label)}</li>')
 
-    A `lanes` row is work that runs side by side: the row before forks into
-    it and the row after merges out of it, so two paths over the same input
-    are not read as one step after the other. A `loop` on a step sends it
-    back to an earlier one, named by its label, so a repeat is drawn once
-    rather than unrolled into copies or folded into a last step that says 반복.
 
-    Every connector is orthogonal and every bend one quarter arc — the
-    connector rules of a routed schematic — and the whole figure is grid and
-    borders, so labels wrap in the site's own type and the tokens carry it
-    into the dark theme. A loop's label sits in a gutter sized to it, beside
-    the line rather than on it.
-
-    The grid is an `<ol>`, so a screen reader hears the steps in order, a
-    lanes row as one item that says it splits (side by side in a
-    rewrite, one lane per paper in a comparison), and a loop as a
-    sentence on the step it leaves; the wires and the gutter label are
-    hidden from it, since the words already say what they draw.
-    """
-    if len(steps) > FLOW_ROWS:
-        raise FenceError(f"probe-flow: {len(steps)} rows — at most {FLOW_ROWS}; "
-                         "past that it is two flows")
-    loops = [(i, s["loop"]) for i, s in enumerate(steps, 1)
-             if isinstance(s, dict) and "loop" in s]
-    if len(loops) > 1:
-        raise FenceError("probe-flow: one `loop` per flow — two loops cross "
-                         "or nest, and either is two flows")
-    back, gutter = {}, []
-    for i, lp in loops:
-        if not isinstance(lp, dict):
-            raise FenceError(f"probe-flow: row {i} `loop` must be "
-                             '{"to": "<an earlier step\'s label>", "label": "…"}')
-        to, label = str(lp.get("to", "")).strip(), str(lp.get("label", "")).strip()
-        hits = [r for r, s in enumerate(steps[:i - 1], 1)
-                if not (isinstance(s, dict) and "lanes" in s) and _flow_label(s) == to]
-        if len(hits) != 1:
-            raise FenceError(f"probe-flow: row {i} `loop.to` must be the label of "
-                             f"exactly one earlier step, written as it is — {to!r} "
-                             f"matches {len(hits)}")
-        if isinstance(steps[i - 1], dict) and "lanes" in steps[i - 1]:
-            raise FenceError(f"probe-flow: row {i} `loop` — a loop leaves a single "
-                             "step, not lanes")
-        if not label or len(label) > FLOW_LOOP_LABEL:
-            raise FenceError(f"probe-flow: row {i} `loop.label` is required and at "
-                             f"most {FLOW_LOOP_LABEL} characters — what repeats and "
-                             "how often; the rest goes in the step's `note`")
-        back[i] = (f'<span class="sr"> 여기서 「{_esc(to)}」 단계로 돌아가 '
-                   f'반복합니다 — {_esc(label)}.</span>')
-        span = f"grid-row:{hits[0]} / {i + 1}"
-        # Two lines at most: half the label's width, kept between a word and
-        # the width the gutter can afford.
-        line = min(max(_flow_width(label) / 2 + 0.4, 2.5), 5.25)
-        gutter = [f"--fl-lw:{line:.2f}rem",
-                  f'<li class="fl-loop" style="{span}" aria-hidden="true"></li>'
-                  f'<li class="fl-loopnote" style="{span}" aria-hidden="true">'
-                  f'{inline_md(label)}</li>']
-    rows = []
+def _flow_grid(steps: list[dict], inline_md, names: dict) -> str:
+    _need(len(steps) <= FLOW_ROWS, f"probe-flow: {len(steps)} rows — at most {FLOW_ROWS}; "
+                                   "past that it is two flows")
+    loops = [i for i, s in enumerate(steps, 1) if "loop" in s]
+    _need(len(loops) <= 1, "probe-flow: one `loop` per flow — two loops cross "
+                           "or nest, and either is two flows")
+    back, grid, gutter = (_flow_loop(steps, loops[0], inline_md) if loops
+                          else ("", '<ol class="fgrid">', ""))
+    rows = ""
     for i, s in enumerate(steps, 1):
-        style = f' style="grid-row:{i}"'
-        fin = " fg-in" if i > 1 else ""
-        if isinstance(s, dict) and "lanes" in s:
-            lanes = s["lanes"]
-            if (not isinstance(lanes, list)
-                    or not FLOW_LANES[0] <= len(lanes) <= FLOW_LANES[1]):
-                raise FenceError(f"probe-flow: row {i} `lanes` must list "
-                                 f"{FLOW_LANES[0]}–{FLOW_LANES[1]} steps")
-            if any(isinstance(b, dict) and ("lanes" in b or "loop" in b) for b in lanes):
-                raise FenceError(f"probe-flow: row {i} — a lane is one step, "
-                                 "with no lanes or loop of its own")
-            fork, merge = i > 1, i < len(steps)
-            tip = " fg-tip" if fork else ""
-            boxes = "".join(_flow_box(b, inline_md, "fg-step" + tip, names=names) for b in lanes)
-            cls = (f"fg-lanes n{len(lanes)}" + (" fg-split" if fork else "")
-                   + (" fg-join" if merge else ""))
-            wires = ('<span class="fl-fork" aria-hidden="true"></span>' if fork else "") + (
-                '<span class="fl-merge" aria-hidden="true"></span>' if merge else "")
-            rows.append(f'<li class="{cls}" style="grid-row:{i};--n:{len(lanes)}">{wires}'
-                        f'<span class="sr">{len(lanes)} 갈래로 나뉨:</span>'
-                        f'<ul class="fl-par">{boxes}</ul></li>')
+        if "lanes" not in s:
+            rows += _flow_box(s, inline_md, names, "fg-step" + (" fg-in" if i > 1 else ""),
+                              f' style="grid-row:{i}"', back if i in loops else "")
             continue
-        rows.append(_flow_box(s, inline_md, "fg-step" + fin, back.get(i, ""), names)
-                    .replace("<li ", f"<li{style} ", 1))
-    if gutter:
-        return (f'<ol class="fgrid has-loop" style="{gutter[0]}">'
-                f'{"".join(rows)}{gutter[1]}</ol>')
-    return f'<ol class="fgrid">{"".join(rows)}</ol>'
+        lanes = s["lanes"]
+        _need(isinstance(lanes, list) and FLOW_LANES[0] <= len(lanes) <= FLOW_LANES[1],
+              f"probe-flow: row {i} `lanes` must list {FLOW_LANES[0]}–{FLOW_LANES[1]} steps")
+        _need(not any("lanes" in b or "loop" in b for b in lanes),
+              f"probe-flow: row {i} — a lane is one step, with no lanes or loop of its own")
+        cls, tip, wires = f"fg-lanes n{len(lanes)}", "", ""
+        if i > 1:
+            cls, tip = cls + " fg-split", " fg-tip"
+            wires = '<span class="fl-fork" aria-hidden="true"></span>'
+        if i < len(steps):
+            cls += " fg-join"
+            wires += '<span class="fl-merge" aria-hidden="true"></span>'
+        boxes = "".join(_flow_box(b, inline_md, names, "fg-step" + tip) for b in lanes)
+        rows += (f'<li class="{cls}" style="grid-row:{i};--n:{len(lanes)}">{wires}'
+                 f'<span class="sr">{len(lanes)} 갈래로 나뉨:</span>'
+                 f'<ul class="fl-par">{boxes}</ul></li>')
+    return f'{grid}{rows}{gutter}</ol>'
 
 
-# ── ```probe-lineage ────────────────────────────────────────────────────────
-
-def lineage(data: dict, inline_md, sibling=None) -> str:
-    """R5's 계보 — the papers this one stands on, in date order.
-
-    A dated rail rather than a paragraph naming three prior works: the reader's
-    question is *what moved between them*, and a list answers that in one
-    downward scan. Exactly one entry may be `current` — the paper being read —
-    which is what turns a bibliography into a position.
-
-    `sibling` is `url -> marker HTML`, given by the build for a rail entry that
-    points at a paper the corpus has its own rewrite of. It defaults to nothing
-    so a run can call this module with the fence alone.
-    """
-    items = data.get("items")
-    if not isinstance(items, list) or not items:
-        raise FenceError("probe-lineage: `items` must be a non-empty list")
-    current = [i for i in items if isinstance(i, dict) and i.get("current")]
-    if len(current) > 1:
-        raise FenceError(
-            f"probe-lineage: {len(current)} entries marked `current` — "
-            f"exactly one (the paper being read) or none"
-        )
-
+def lineage(data: dict, inline_md, sibling) -> str:
+    items = _items(data, "probe-lineage", "items")
+    current = sum(isinstance(i, dict) and bool(i.get("current")) for i in items)
+    _need(current <= 1, f"probe-lineage: {current} entries marked `current` — "
+                        f"exactly one (the paper being read) or none")
     rows = ""
     for item in items:
-        if not isinstance(item, dict) or not item.get("what"):
-            raise FenceError(f"probe-lineage: each item needs `what` (got {item!r})")
-        note = str(item.get("note", "")).strip()
-        link = str(item.get("link", "")).strip()
-        if link and not link.startswith(("http://", "https://")):
-            raise FenceError(
-                f"probe-lineage[{item['what'][:32]}…]: `link` must be absolute"
-            )
+        _need(isinstance(item, dict) and item.get("what"),
+              f"probe-lineage: each item needs `what` (got {item!r})")
+        note, link = _text(item, "note"), _text(item, "link")
+        _need(not link or link.startswith(("http://", "https://")),
+              f"probe-lineage[{str(item['what'])[:32]}…]: `link` must be absolute")
         tail = (
             f' <a href="{_esc(link)}" target="_blank" rel="noopener">'
-            f"{_esc(item.get('link_label') or link)}</a>"
-            + (sibling(link) if sibling else "")
+            f"{_esc(item.get('link_label') or link)}</a>{sibling(link)}"
             if link else ""
         )
-        # Title and note share one cell so the `current` tint can wrap the
-        # entry's text without swallowing the date beside it — the date is the
-        # rail the reader scans down, and tinting it breaks that column.
         rows += (
             f'<li class="ln-item{" cur" if item.get("current") else ""}">'
             f'<span class="ln-when">{_esc(item.get("when", ""))}</span>'
@@ -516,100 +341,52 @@ def lineage(data: dict, inline_md, sibling=None) -> str:
             + (f'<span class="ln-note">{inline_md(note)}{tail}</span>' if note else "")
             + "</span></li>"
         )
-    title = str(data.get("title", "")).strip()
-    # The three planted-context components share one framed shape — a titled
-    # bar over a body — so the reader learns them as one family on first sight
-    # instead of three differently-dressed boxes (R5).
-    head = f'<div class="box-head">{_esc(title)}</div>' if title else ""
-    return (f'<div class="lineage">{head}'
+    return (f'<div class="lineage">{_head(data)}'
             f'<div class="box-body"><ol class="ln-list">{rows}</ol></div></div>')
 
 
-# ── ```probe-scale ──────────────────────────────────────────────────────────
-
 def scale(data: dict, inline_md) -> str:
-    """R5's 숫자의 지형 — one number placed against the others of its kind.
-
-    Bars are linear in `n` against the largest row, deliberately. A log scale
-    would make every row look comparable, which is the opposite of the point:
-    when the paper's own row is a stub next to the top of the range, the reader
-    should see the stub.
-    """
-    rows_in = data.get("rows")
-    if not isinstance(rows_in, list) or not rows_in:
-        raise FenceError("probe-scale: `rows` must be a non-empty list")
-
+    rows_in = _items(data, "probe-scale", "rows")
     numbers = []
     for row in rows_in:
-        if not isinstance(row, dict) or not row.get("label"):
-            raise FenceError(f"probe-scale: each row needs `label` (got {row!r})")
-        if "n" not in row:
-            raise FenceError(
-                f"probe-scale[{row['label']}]: missing `n` — the numeric value the "
-                f"bar is drawn from (`value` is only its printed form)"
-            )
+        _need(isinstance(row, dict) and row.get("label"),
+              f"probe-scale: each row needs `label` (got {row!r})")
+        where = f"probe-scale[{row['label']}]"
+        _need("n" in row, f"{where}: missing `n` — the numeric value the bar is drawn "
+                          f"from (`value` is only its printed form)")
         try:
             numbers.append(float(row["n"]))
         except (TypeError, ValueError):
-            raise FenceError(
-                f"probe-scale[{row['label']}]: `n` must be a number, got {row['n']!r}"
-            ) from None
+            raise FenceError(f"{where}: `n` must be a number, got {row['n']!r}") from None
     top = max(numbers) or 1.0
 
-    rows = ""
-    for row, n in zip(rows_in, numbers):
-        width = max(n / top * 100.0, 0.0)
-        rows += (
-            f'<div class="sc-row{" us" if row.get("us") else ""}">'
-            f'<span class="sc-label">{inline_md(str(row["label"]))}</span>'
-            f'<span class="sc-bar"><i style="width:{width:.4g}%"></i></span>'
-            f'<span class="sc-v">{_esc(row.get("value", row["n"]))}</span>'
-            "</div>"
-        )
-    title = str(data.get("title", "")).strip()
-    head = f'<div class="box-head">{_esc(title)}</div>' if title else ""
-    return f'<div class="scale">{head}<div class="box-body">{rows}</div></div>'
+    rows = "".join(
+        f'<div class="sc-row{" us" if row.get("us") else ""}">'
+        f'<span class="sc-label">{inline_md(str(row["label"]))}</span>'
+        f'<span class="sc-bar"><i style="width:{max(n / top * 100.0, 0.0):.4g}%"></i></span>'
+        f'<span class="sc-v">{_esc(row.get("value", row["n"]))}</span>'
+        "</div>"
+        for row, n in zip(rows_in, numbers)
+    )
+    return f'<div class="scale">{_head(data)}<div class="box-body">{rows}</div></div>'
 
-
-# ── ```probe-split ──────────────────────────────────────────────────────────
 
 def split(data: dict, inline_md) -> str:
-    """R5's 대조 — two or three things the paper holds apart, held apart here.
-
-    The paper's contrast is structural (this channel is slow, that one is
-    fast); rendering it as consecutive paragraphs asks the reader to rebuild
-    the parallel from prose. Cards put the parallel in the layout.
-
-    At most one card carries `us` — the position this paper takes in the
-    contrast — and it is the only card that gets a color, the same accent that
-    marks this paper's row in 숫자의 지형 and the reader's place in 계보. The
-    cards are peers until one of them is the paper's own, so a second color
-    would have to mean something, and there is nothing left for it to mean; a
-    palette handed out per card instead says only that the cards are numbered,
-    and runs out the moment a contrast grows.
-    """
     cards = data.get("cards")
-    if not isinstance(cards, list) or not 2 <= len(cards) <= 3:
-        raise FenceError(
-            f"probe-split: `cards` must be a list of 2–3, got "
-            f"{len(cards) if isinstance(cards, list) else type(cards).__name__}"
-        )
-    out = ""
-    marked = ""
+    _need(isinstance(cards, list) and 2 <= len(cards) <= 3,
+          f"probe-split: `cards` must be a list of 2–3, got {_size(cards)}")
+    out = marked = ""
     for card in cards:
-        if not isinstance(card, dict) or not card.get("title") or not card.get("body"):
-            raise FenceError(f"probe-split: each card needs `title` and `body` (got {card!r})")
+        _need(isinstance(card, dict) and card.get("title") and card.get("body"),
+              f"probe-split: each card needs `title` and `body` (got {card!r})")
         us = bool(card.get("us"))
-        if us and marked:
-            raise FenceError(
-                f"probe-split[{card['title']}]: `us` is already on "
-                f"[{marked}] — one card is the position this paper takes and "
-                f"the rest are what it is held against, so only one carries it"
-            )
+        _need(not (us and marked),
+              f"probe-split[{card['title']}]: `us` is already on "
+              f"[{marked}] — one card is the position this paper takes and "
+              f"the rest are what it is held against, so only one carries it")
         if us:
             marked = str(card["title"])
-        tag = str(card.get("tag", "")).strip()
-        note = str(card.get("note", "")).strip()
+        tag, note = _text(card, "tag"), _text(card, "note")
         out += (
             f'<div class="sp-card{" sp-us" if us else ""}">'
             f'<p class="sp-head">{inline_md(str(card["title"]))}'
@@ -622,59 +399,28 @@ def split(data: dict, inline_md) -> str:
     return f'<div class="split">{out}</div>'
 
 
-# ── ```probe-parts ──────────────────────────────────────────────────────────
-
-# Color slots, not meanings. A row's `state` is the paper's own word for the
-# condition that region is in, and the slot it lands in is decided by the order
-# the states appear — so two rows in the same state are the same color because
-# they say the same word, and the word is printed next to the color.
 PART_STATE_SLOTS = 4
 
 
 def parts(data: dict, inline_md) -> str:
-    """One object decomposed into named regions — R5's 대조 in its other shape.
-
-    A schedule split into front/interior/tail, a loss into its terms, a
-    pipeline into its stages. The `label` is set in mono because it is the
-    paper's own name for the region, `range` carries the math that bounds it,
-    and `state` names the condition it is in. All three take inline markdown:
-    a region the paper names with a symbol (`S^L`, `A^R_h`) is that symbol,
-    and escaped text would print its TeX source instead. That vocabulary belongs to the
-    rewrite — each paper cuts its object into the conditions that paper argues
-    about — so the fence takes the words rather than supplying a fixed set.
-
-    Rows sharing a state share a color, which is the whole reason the color is
-    there. Either every row carries a state or none does — a half-labelled band
-    says the unlabelled rows have no state, which is never what is meant.
-    """
-    rows_in = data.get("rows")
-    if not isinstance(rows_in, list) or not rows_in:
-        raise FenceError("probe-parts: `rows` must be a non-empty list")
-
-    states = [str(row.get("state", "")).strip() if isinstance(row, dict) else ""
-              for row in rows_in]
-    if any(states) and not all(states):
-        missing = [str(r.get("label", "?")) for r, s in zip(rows_in, states) if not s]
-        raise FenceError(
-            f"probe-parts: `state` is on some rows but not {', '.join(missing)} — "
-            f"give every row a state or none of them"
-        )
-    slots: dict[str, int] = {}
-    for state in states:
-        if state and state not in slots:
-            slots[state] = len(slots) + 1
-    if len(slots) > PART_STATE_SLOTS:
-        raise FenceError(
-            f"probe-parts: {len(slots)} distinct states "
-            f"({', '.join(slots)}) — at most {PART_STATE_SLOTS} carry a color; "
-            f"merge the ones that mean the same thing, or use a table"
-        )
+    rows = _items(data, "probe-parts", "rows")
+    states = [_text(row, "state") if isinstance(row, dict) else "" for row in rows]
+    missing = [str(r.get("label", "?")) if isinstance(r, dict) else "?"
+               for r, state in zip(rows, states) if not state]
+    _need(not missing or not any(states),
+          f"probe-parts: `state` is on some rows but not {', '.join(missing)} — "
+          f"give every row a state or none of them")
+    slots = {state: i for i, state in enumerate(dict.fromkeys(filter(None, states)), 1)}
+    _need(len(slots) <= PART_STATE_SLOTS,
+          f"probe-parts: {len(slots)} distinct states "
+          f"({', '.join(slots)}) — at most {PART_STATE_SLOTS} carry a color; "
+          f"merge the ones that mean the same thing, or use a table")
 
     out = ""
-    for row, state in zip(rows_in, states):
-        if not isinstance(row, dict) or not row.get("label") or not row.get("body"):
-            raise FenceError(f"probe-parts: each row needs `label` and `body` (got {row!r})")
-        rng = str(row.get("range", "")).strip()
+    for row, state in zip(rows, states):
+        _need(isinstance(row, dict) and row.get("label") and row.get("body"),
+              f"probe-parts: each row needs `label` and `body` (got {row!r})")
+        rng = _text(row, "range")
         out += (
             f'<div class="pt-row pt-s{slots.get(state, 0)}">'
             f'<div class="pt-label"><code>{inline_md(str(row["label"]))}</code>'
@@ -684,116 +430,63 @@ def parts(data: dict, inline_md) -> str:
             f'<div class="pt-body">{inline_md(str(row["body"]))}</div>'
             "</div>"
         )
-    title = str(data.get("title", "")).strip()
-    head = f'<div class="box-head">{_esc(title)}</div>' if title else ""
-    # No `box-body` here: the rows run edge to edge and divide themselves, so
-    # an inset wrapper would only add a margin the dividers have to stop short of.
-    return f'<div class="parts">{head}{out}</div>'
+    return f'<div class="parts">{_head(data)}{out}</div>'
 
 
 def error_block(message: str) -> str:
-    """A visible failure. A dropped fence would leave a hole nobody notices."""
     return f'<div class="fence-error">⚠️ {_esc(message)}</div>'
 
 
-# ── ```probe-matrix ─────────────────────────────────────────────────────────
-
 MATRIX_MIN, MATRIX_MAX = 3, 7
-# An axis's `type` says what shape its answers take, and so how it is drawn
-# (`tracks/comparison/AUTHORING.md` §3-1): sentences, a place on a few named stops,
-# a yes/partly/no mark, or a measurement whose yardstick may differ by paper.
 MATRIX_TYPES = ("text", "stops", "mark", "measure")
 MATRIX_STOPS = (3, 5)
 MATRIX_STOP_MAX = 16
 MATRIX_METRIC_MAX = 20
-# A mark is a claim, and `–` is the absence of one: drawn fainter than `○` so
-# a paper that says nothing never reads as a paper that says no.
 MATRIX_MARKS = {"●": ("full", "한다"), "◐": ("half", "일부"),
                 "○": ("none", "못 한다"), "–": ("na", "원문 언급 없음")}
 
 
 def matrix(data: dict, inline_md, heads: list[tuple[str, str, str, str]]) -> str:
-    """The comparison track's grid — one question per row, one paper per column.
-
-    Every other component here describes one paper. This one exists because a
-    comparison that lets an axis speak about two of its three papers has
-    stopped comparing: the schema requires a cell per paper per axis, so a
-    thought that only fits two of them has to be reworded until it fits all
-    three, or dropped. That reworking is where the comparison actually happens.
-
-    Cells are placed by `of` rather than by position, so the author writes them
-    in whatever order the axis reads best and the columns still line up.
-
-    `heads` is `(id, label, href, mark)` per column, in column order — the
-    fence has no way to know which papers are being compared or where their
-    rewrites live, and both come from the document's front matter. `mark` is
-    the paper's mark as markup (`components.paper_mark`), the same one its card
-    and its branch of the fork carry. Every head and cell carries
-    `data-paper`, so a reader pointing at one paper lights its whole column.
-    """
     axes = data.get("axes")
-    if not isinstance(axes, list) or not MATRIX_MIN <= len(axes) <= MATRIX_MAX:
-        raise FenceError(
-            f"probe-matrix: `axes` must be a list of {MATRIX_MIN}–{MATRIX_MAX}, got "
-            f"{len(axes) if isinstance(axes, list) else type(axes).__name__} — "
-            f"fewer than {MATRIX_MIN} is a sentence, more than {MATRIX_MAX} is a spreadsheet"
-        )
-    ids = [head[0] for head in heads]
+    _need(isinstance(axes, list) and MATRIX_MIN <= len(axes) <= MATRIX_MAX,
+          f"probe-matrix: `axes` must be a list of {MATRIX_MIN}–{MATRIX_MAX}, got {_size(axes)} — "
+          f"fewer than {MATRIX_MIN} is a sentence, more than {MATRIX_MAX} is a spreadsheet")
+    names = _names(heads)
 
     rows = ""
     for axis in axes:
-        if not isinstance(axis, dict) or not str(axis.get("k", "")).strip():
-            raise FenceError(f"probe-matrix: each axis needs `k`, the question it asks (got {axis!r})")
-        key = str(axis["k"]).strip()
-        cells = axis.get("cells")
-        if not isinstance(cells, list):
-            raise FenceError(f"probe-matrix[{key}]: `cells` must be a list")
+        _need(isinstance(axis, dict) and _text(axis, "k"),
+              f"probe-matrix: each axis needs `k`, the question it asks (got {axis!r})")
+        key, cells = _text(axis, "k"), axis.get("cells")
+        where = f"probe-matrix[{key}]"
+        _need(isinstance(cells, list), f"{where}: `cells` must be a list")
 
         by_id: dict[str, dict] = {}
         for cell in cells:
-            if not isinstance(cell, dict):
-                raise FenceError(f"probe-matrix[{key}]: each cell must be an object (got {cell!r})")
-            of = str(cell.get("of", "")).strip()
-            if of not in ids:
-                raise FenceError(
-                    f"probe-matrix[{key}]: `of` is {of!r}, which is not one of the "
-                    f"compared papers ({', '.join(ids)})"
-                )
-            if of in by_id:
-                raise FenceError(f"probe-matrix[{key}]: two cells claim {of} — one per paper")
-            if not str(cell.get("v", "")).strip():
-                raise FenceError(f"probe-matrix[{key}] · {of}: missing `v`")
+            _need(isinstance(cell, dict), f"{where}: each cell must be an object (got {cell!r})")
+            of = _text(cell, "of")
+            _need(of in names, f"{where}: `of` is {of!r}, which is not one of the "
+                               f"compared papers ({', '.join(names)})")
+            _need(of not in by_id, f"{where}: two cells claim {of} — one per paper")
+            _need(_text(cell, "v"), f"{where} · {of}: missing `v`")
             by_id[of] = cell
-
-        missing = [pid for pid in ids if pid not in by_id]
-        if missing:
-            # The one rule this component exists for. An axis that answers for
-            # some of the papers is a remark about those papers, and it reads
-            # on the page as though the others had nothing to say.
-            raise FenceError(
-                f"probe-matrix[{key}]: no cell for {', '.join(missing)} — an axis "
-                f"answers for every compared paper or it is not an axis"
-            )
+        missing = [pid for pid in names if pid not in by_id]
+        _need(not missing, f"{where}: no cell for {', '.join(missing)} — an axis "
+                           f"answers for every compared paper or it is not an axis")
 
         kind = str(axis.get("type", "text")).strip() or "text"
-        if kind not in MATRIX_TYPES:
-            raise FenceError(f"probe-matrix[{key}]: `type` is {kind!r} — one of "
-                             f"{', '.join(MATRIX_TYPES)}")
+        _need(kind in MATRIX_TYPES,
+              f"{where}: `type` is {kind!r} — one of {', '.join(MATRIX_TYPES)}")
         if kind == "stops":
-            rows += _stops_row(key, axis, by_id, heads, inline_md)
+            rows += _stops_row(where, axis, by_id, names, inline_md)
             continue
-        leads, flag = _cell_leads(key, kind, by_id, ids)
-
-        tds = ""
-        for pid in ids:
-            cell = by_id[pid]
-            note = str(cell.get("note", "")).strip()
-            tds += (
-                f'<td data-paper="{_esc(pid)}">{leads.get(pid, "")}'
-                f'<span class="mx-v">{inline_md(str(cell["v"]))}</span>'
-                + (f'<span class="mx-note">{inline_md(note)}</span>' if note else "")
-                + "</td>"
-            )
+        flag, leads = "", {}
+        if kind == "mark":
+            leads = _mark_leads(where, by_id, names)
+        elif kind == "measure":
+            flag, leads = _measure_leads(where, by_id, names)
+        tds = "".join(f'<td data-paper="{_esc(pid)}">{leads.get(pid, "")}'
+                      f'{_cell_text(by_id[pid], inline_md)}</td>' for pid in names)
         rows += f'<tr><th scope="row" class="mx-k">{inline_md(key)}{flag}</th>{tds}</tr>'
 
     cols = "".join(
@@ -801,12 +494,8 @@ def matrix(data: dict, inline_md, heads: list[tuple[str, str, str, str]]) -> str
         f'<span class="mx-id">{_esc(pid)}</span></th>'
         for pid, label, href, mark in heads
     )
-    title = str(data.get("title", "")).strip()
-    head = f'<div class="box-head">{_esc(title)}</div>' if title else ""
-    # Three columns of Korean sentences overflow a phone, so the table scrolls
-    # inside its own wrapper rather than taking the page with it.
     return (
-        f'<div class="matrix">{head}'
+        f'<div class="matrix">{_head(data)}'
         f'<div class="mx-wrap"><table class="mx">'
         f'<thead><tr><td class="mx-corner"></td>{cols}</tr></thead>'
         f"<tbody>{rows}</tbody>"
@@ -814,173 +503,120 @@ def matrix(data: dict, inline_md, heads: list[tuple[str, str, str, str]]) -> str
     )
 
 
-def _cell_leads(key: str, kind: str, by_id: dict, ids: list[str]) -> tuple[dict, str]:
-    """What a `mark` or `measure` cell prints before its sentence, and the flag
-    a `measure` row carries when its papers measured different things.
+def _cell_text(cell: dict, inline_md) -> str:
+    note = _text(cell, "note")
+    return (f'<span class="mx-v">{inline_md(str(cell["v"]))}</span>'
+            + (f'<span class="mx-note">{inline_md(note)}</span>' if note else ""))
 
-    A measurement means nothing next to another on a different yardstick, and
-    the sentences rarely say so where a reader compares the numbers. So the
-    build compares the `metric` each cell names: the papers outside a majority
-    are flagged `다른 잣대`, and a row with no majority says its yardsticks all
-    differ.
-    """
-    leads: dict[str, str] = {}
-    if kind == "mark":
-        for pid in ids:
-            mark = str(by_id[pid].get("mark", "")).strip()
-            if mark not in MATRIX_MARKS:
-                raise FenceError(f"probe-matrix[{key}] · {pid}: a `mark` axis needs "
-                                 f"`mark`, one of {' '.join(MATRIX_MARKS)}")
-            cls, word = MATRIX_MARKS[mark]
-            leads[pid] = f'<span class="mx-mk mx-mk-{cls}">{word}</span>'
-        return leads, ""
-    if kind != "measure":
-        return leads, ""
-    metrics: dict[str, str] = {}
-    for pid in ids:
-        metric = str(by_id[pid].get("metric", "")).strip()
-        if not metric or len(metric) > MATRIX_METRIC_MAX:
-            raise FenceError(f"probe-matrix[{key}] · {pid}: a `measure` axis needs "
-                             f"`metric`, what the number measures, in "
-                             f"{MATRIX_METRIC_MAX} characters or fewer")
-        metrics[pid] = metric
-    top, n = Counter(metrics.values()).most_common(1)[0]
-    flag, off = "", set()
-    if len(set(metrics.values())) > 1:
-        if n * 2 > len(ids):
-            off = {pid for pid, m in metrics.items() if m != top}
-        else:
-            flag = '<span class="mx-flag">잣대가 모두 다름</span>'
+
+def _mark_leads(where: str, by_id: dict, names: dict) -> dict[str, str]:
+    leads = {}
+    for pid in names:
+        mark = _text(by_id[pid], "mark")
+        _need(mark in MATRIX_MARKS, f"{where} · {pid}: a `mark` axis needs "
+                                    f"`mark`, one of {' '.join(MATRIX_MARKS)}")
+        cls, word = MATRIX_MARKS[mark]
+        leads[pid] = f'<span class="mx-mk mx-mk-{cls}">{word}</span>'
+    return leads
+
+
+def _measure_leads(where: str, by_id: dict, names: dict) -> tuple[str, dict[str, str]]:
+    metrics = {pid: _text(by_id[pid], "metric") for pid in names}
     for pid, metric in metrics.items():
-        tag = "다른 잣대 · " if pid in off else ""
-        leads[pid] = (f'<span class="mx-metric{" is-off" if pid in off else ""}">'
-                      f'{tag}{_esc(metric)}</span>')
-    return leads, flag
+        _need(0 < len(metric) <= MATRIX_METRIC_MAX,
+              f"{where} · {pid}: a `measure` axis needs `metric`, what the number "
+              f"measures, in {MATRIX_METRIC_MAX} characters or fewer")
+    top, n = Counter(metrics.values()).most_common(1)[0]
+    majority = n * 2 > len(metrics)
+    flag = "" if majority else '<span class="mx-flag">잣대가 모두 다름</span>'
+    leads = {}
+    for pid, metric in metrics.items():
+        cls, tag = (" is-off", "다른 잣대 · ") if majority and metric != top else ("", "")
+        leads[pid] = f'<span class="mx-metric{cls}">{tag}{_esc(metric)}</span>'
+    return flag, leads
 
 
 def _plain(md: str) -> str:
-    """A cell's sentence as a tooltip — the markdown marks taken off."""
     return re.sub(r"[*`$\\]", "", md)
 
 
-def _stops_row(key: str, axis: dict, by_id: dict, heads: list, inline_md) -> str:
-    """A `stops` axis: a few named places, each paper's mark on the one it holds.
-
-    The places are the author's, named from values the compared papers actually
-    reach, and they say order only — never distance — so the drawing gives
-    every stop the same width. `probes` are places a paper went only in an
-    ablation, drawn as its mark hollow, so an empty-looking stop that was tried
-    and failed does not read as one nobody tried. The sentences stay one click
-    down, under the strip, where each mark's grounds can be checked.
-    """
+def _stops_row(where: str, axis: dict, by_id: dict, names: dict, inline_md) -> str:
     stops = axis.get("stops")
     lo, hi = MATRIX_STOPS
-    if (not isinstance(stops, list) or not lo <= len(stops) <= hi
-            or not all(isinstance(t, str) and t.strip() for t in stops)):
-        raise FenceError(f"probe-matrix[{key}]: a `stops` axis needs `stops`, "
-                         f"{lo}–{hi} names for the places on it")
+    _need(isinstance(stops, list) and lo <= len(stops) <= hi
+          and all(isinstance(t, str) and t.strip() for t in stops),
+          f"{where}: a `stops` axis needs `stops`, {lo}–{hi} names for the places on it")
     for t in stops:
-        if len(t) > MATRIX_STOP_MAX:
-            raise FenceError(f"probe-matrix[{key}]: stop {t!r} is {len(t)} chars — "
-                             f"keep a stop's name to {MATRIX_STOP_MAX}")
-    names = {pid: (label, mark) for pid, label, _, mark in heads}
+        _need(len(t) <= MATRIX_STOP_MAX, f"{where}: stop {t!r} is {len(t)} chars — "
+                                         f"keep a stop's name to {MATRIX_STOP_MAX}")
+    pins = [""] * len(stops)
+    lines = ""
 
-    def at(where: str, value) -> int:
-        if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value < len(stops):
-            raise FenceError(f"probe-matrix[{key}] · {where}: `at` must be the index "
-                             f"of a stop, 0–{len(stops) - 1}")
-        return value
-
-    pins: list[list[str]] = [[] for _ in stops]
-    lines = []
-    for pid, (label, mark) in names.items():
-        cell = by_id[pid]
-        i = at(pid, cell.get("at"))
-        pins[i].append(f'<span class="mx-pin" data-paper="{_esc(pid)}" '
-                       f'title="{_esc(label)} — {_esc(_plain(str(cell["v"])))}">{mark}</span>')
-        note = str(cell.get("note", "")).strip()
-        lines.append(f'<li data-paper="{_esc(pid)}">{mark}<span><span class="mx-v">'
-                     f'{inline_md(str(cell["v"]))}</span>'
-                     + (f'<span class="mx-note">{inline_md(note)}</span>' if note else "")
-                     + "</span></li>")
-    probes = axis.get("probes", [])
-    if not isinstance(probes, list):
-        raise FenceError(f"probe-matrix[{key}]: `probes` must be a list")
-    for probe in probes:
-        pid = str(probe.get("of", "")).strip() if isinstance(probe, dict) else ""
-        if pid not in names or not str(probe.get("v", "")).strip():
-            raise FenceError(f"probe-matrix[{key}]: each probe needs `of` (a compared "
-                             f"paper), `at` and `v`, what the ablation found")
-        i = at(f"probe of {pid}", probe.get("at"))
+    def pin(pid: str, item: dict, who: str, cls: str, tag: str, text: str) -> None:
+        nonlocal lines
         label, mark = names[pid]
-        pins[i].append(f'<span class="mx-pin is-probe" data-paper="{_esc(pid)}" '
-                       f'title="{_esc(label)} 절제 실험 — {_esc(_plain(str(probe["v"])))}">{mark}</span>')
-        lines.append(f'<li data-paper="{_esc(pid)}">{mark}<span><span class="mx-v">'
-                     f'<span class="mx-probe-l">절제 실험</span> {inline_md(str(probe["v"]))}</span></span></li>')
+        at = item.get("at")
+        _need(isinstance(at, int) and _is_number(at) and 0 <= at < len(stops),
+              f"{where} · {who}: `at` must be the index of a stop, 0–{len(stops) - 1}")
+        pins[at] += (f'<span class="mx-pin{cls}" data-paper="{_esc(pid)}" '
+                     f'title="{_esc(label)}{tag} — {_esc(_plain(str(item["v"])))}">{mark}</span>')
+        lines += f'<li data-paper="{_esc(pid)}">{mark}<span>{text}</span></li>'
+
+    for pid in names:
+        pin(pid, by_id[pid], pid, "", "", _cell_text(by_id[pid], inline_md))
+    probes = axis.get("probes", [])
+    _need(isinstance(probes, list), f"{where}: `probes` must be a list")
+    for probe in probes:
+        pid = _text(probe, "of") if isinstance(probe, dict) else ""
+        _need(pid in names and _text(probe, "v"),
+              f"{where}: each probe needs `of` (a compared paper), `at` and `v`, "
+              f"what the ablation found")
+        pin(pid, probe, f"probe of {pid}", " is-probe", " 절제 실험",
+            f'<span class="mx-v"><span class="mx-probe-l">절제 실험</span> '
+            f'{inline_md(str(probe["v"]))}</span>')
     strip = "".join(
-        f'<div class="mx-stop"><span class="mx-pins">{"".join(p)}</span>'
+        f'<div class="mx-stop"><span class="mx-pins">{p}</span>'
         f'<span class="mx-stop-l">{_esc(t.strip())}</span></div>'
         for t, p in zip(stops, pins))
-    return (f'<tr class="mx-row-stops"><th scope="row" class="mx-k">{inline_md(key)}</th>'
+    return (f'<tr class="mx-row-stops"><th scope="row" class="mx-k">{inline_md(_text(axis, "k"))}</th>'
             f'<td colspan="{len(names)}"><div class="mx-stops" style="--k:{len(stops)}">{strip}</div>'
-            f'<details class="mx-why"><summary>칸마다 근거</summary><ul>{"".join(lines)}</ul></details>'
+            f'<details class="mx-why"><summary>칸마다 근거</summary><ul>{lines}</ul></details>'
             "</td></tr>")
 
-
-# ── ```probe-figs ───────────────────────────────────────────────────────────
 
 FIGS_Q_MAX, FIGS_LOOK_MAX = 40, 60
 
 
 def figs(data: dict, inline_md, heads: list, figures: dict) -> str:
-    """The compared papers' own figures for one question, one frame at a time.
-
-    The truest picture of a mechanism is the one its authors drew, and the
-    comparison may show it — but never three figures squeezed side by side,
-    where a diagram shrinks past reading and mismatched shapes pad out with
-    blank space. One frame holds one paper's figure at the column's full
-    width, and the reader switches papers in place, so what differs is what
-    changes on screen.
-
-    A figure is named by its id in that paper's own rewrite, which already
-    declares where it lives; the URL and the original's figure number come
-    from there, so a comparison cannot point at a figure the rewrite does not
-    carry. `figures` is `{paper id: {figure id: (url, source)}}`.
-    """
-    q = str(data.get("q", "")).strip()
-    if not q or len(q) > FIGS_Q_MAX:
-        raise FenceError(f"probe-figs: `q` is required — the one question every "
-                         f"figure here answers, in {FIGS_Q_MAX} characters or fewer")
-    items = data.get("figs")
-    names = {pid: (label, mark) for pid, label, _, mark in heads}
-    if not isinstance(items, list) or len(items) < 2:
-        raise FenceError("probe-figs: `figs` needs a figure from at least two of "
-                         "the compared papers — one paper's figure is its own page's")
-    by_id: dict[str, dict] = {}
+    """`figures` is `{paper id: {figure id: (url, source)}}`."""
+    q, items, names = _text(data, "q"), data.get("figs"), _names(heads)
+    _need(0 < len(q) <= FIGS_Q_MAX,
+          f"probe-figs: `q` is required — the one question every "
+          f"figure here answers, in {FIGS_Q_MAX} characters or fewer")
+    _need(isinstance(items, list) and len(items) >= 2,
+          "probe-figs: `figs` needs a figure from at least two of "
+          "the compared papers — one paper's figure is its own page's")
+    chosen: dict[str, tuple[str, str]] = {}
     for item in items:
-        pid = str(item.get("of", "")).strip() if isinstance(item, dict) else ""
-        if pid not in names:
-            raise FenceError(f"probe-figs: `of` is {pid!r}, which is not one of the "
-                             f"compared papers ({', '.join(names)})")
-        if pid in by_id:
-            raise FenceError(f"probe-figs: two figures for {pid} — one per paper")
-        fid = str(item.get("fig", "")).strip()
-        have = figures.get(pid, {})
-        if fid not in have:
-            raise FenceError(f"probe-figs · {pid}: `fig` is {fid!r}, which its rewrite "
-                             f"does not carry — one of {', '.join(have) or 'none'}")
-        look = str(item.get("look", "")).strip()
-        if not look or len(look) > FIGS_LOOK_MAX:
-            raise FenceError(f"probe-figs · {pid}: `look` is required — where in the "
-                             f"figure to look, in {FIGS_LOOK_MAX} characters or fewer")
-        by_id[pid] = item
-    tabs, panels = "", ""
-    for k, pid in enumerate(p for p in names if p in by_id):
-        label, mark = names[pid]
-        url, source = figures[pid][str(by_id[pid]["fig"]).strip()]
-        look = str(by_id[pid]["look"]).strip()
+        pid = _text(item, "of") if isinstance(item, dict) else ""
+        _need(pid in names, f"probe-figs: `of` is {pid!r}, which is not one of the "
+                            f"compared papers ({', '.join(names)})")
+        _need(pid not in chosen, f"probe-figs: two figures for {pid} — one per paper")
+        fid, look, have = _text(item, "fig"), _text(item, "look"), figures.get(pid, {})
+        _need(fid in have, f"probe-figs · {pid}: `fig` is {fid!r}, which its rewrite "
+                           f"does not carry — one of {', '.join(have) or 'none'}")
+        _need(0 < len(look) <= FIGS_LOOK_MAX,
+              f"probe-figs · {pid}: `look` is required — where in the "
+              f"figure to look, in {FIGS_LOOK_MAX} characters or fewer")
+        chosen[pid] = fid, look
+    tabs = panels = ""
+    for pid, (label, mark) in names.items():
+        if pid not in chosen:
+            continue
+        fid, look = chosen[pid]
+        url, source = figures[pid][fid]
         tabs += (f'<button type="button" role="tab" data-paper="{_esc(pid)}" '
-                 f'data-figs-tab="{_esc(pid)}" aria-selected="{"true" if k == 0 else "false"}">'
+                 f'data-figs-tab="{_esc(pid)}" aria-selected="{"false" if tabs else "true"}">'
                  f'{mark}{_esc(label)}</button>')
         panels += (f'<figure class="figs-panel" data-figs-panel="{_esc(pid)}">'
                    f'<div class="figs-frame"><img src="{_esc(url)}" loading="lazy" '
@@ -992,160 +628,131 @@ def figs(data: dict, inline_md, heads: list, figures: dict) -> str:
             f'<div class="figs-panels">{panels}</div></div>')
 
 
-# ── ```probe-timeline ───────────────────────────────────────────────────────
-
 TL_STYLES = ("solid", "part", "faint", "over")
 TL_LEVELS = 4
 TL_LABEL_MAX, TL_NOTE_MAX, TL_UNIT_MAX, TL_CUT_MAX = 12, 60, 6, 40
 TL_EVENTS_MAX = 64
+TL_X0, TL_X1, TL_W = 170.0, 880.0, 900
 
 
-def timeline(data: dict, inline_md, heads: list) -> str:
-    """The compared papers on one clock — what each does, and when.
+def _check_timeline_row(r, names: dict, seen: set, on_ruler, span) -> None:
+    pid = _text(r, "of") if isinstance(r, dict) else ""
+    _need(pid in names and pid not in seen,
+          f"probe-timeline: a row's `of` is {pid!r} — each row is one "
+          f"compared paper, once ({', '.join(names)})")
+    seen.add(pid)
+    where = f"probe-timeline · {pid}"
+    _need(0 < len(_text(r, "label")) <= TL_LABEL_MAX,
+          f"{where}: `label` is what this paper does, {TL_LABEL_MAX} characters or fewer")
+    _need(len(_text(r, "note")) <= TL_NOTE_MAX,
+          f"{where}: `note` is one line, {TL_NOTE_MAX} characters or fewer")
+    spans, every = r.get("spans", []), r.get("every")
+    _need(isinstance(spans, list) and (spans or every),
+          f"{where}: a row needs `spans`, `every` or both")
+    for sp in spans:
+        _need(isinstance(sp, dict) and sp.get("style", "solid") in TL_STYLES,
+              f"{where}: a span's `style` is one of {', '.join(TL_STYLES)}")
+        a, b = on_ruler(f"{pid} `from`", sp.get("from")), on_ruler(f"{pid} `to`", sp.get("to"))
+        _need(a < b, f"{where}: a span runs `from` before `to`")
+        lv = sp.get("level", 0)
+        _need(isinstance(lv, int) and _is_number(lv) and 0 <= lv < TL_LEVELS,
+              f"{where}: `level` is 0–{TL_LEVELS - 1}")
+    if every is not None:
+        at = every.get("at") if isinstance(every, dict) else None
+        _need(_is_number(at) and at > 0 and span / at <= TL_EVENTS_MAX,
+              f'{where}: `every` is {{"at": <period>, "label": "…"}}, at most {TL_EVENTS_MAX} ticks')
 
-    A comparison that parts over time (a control period, a chunk being run,
-    what is read again mid-way) is drawn on one shared ruler: `span` units
-    long, one row per paper. A row is spans and ticks, never coordinates — the
-    author states values on the ruler and the build places them, so every mark
-    is checkable against the paper by reading the fence.
 
-    A span's `style` is what happens over that stretch: `solid` the paper does
-    it, `part` it is handed over half-made, `faint` it is made and thrown away,
-    `over` a thin layer added on top. `level` stacks a span on a sub-row of its
-    own, for a paper that redoes the same stretch more than once. `every` puts
-    a tick at a fixed period, for a signal read again and again. `cuts` are
-    places on the ruler every row shares, drawn through the rows' bars and
-    never through their words.
-
-    The drawing is ours, not the paper's, so `why` is required and printed, as
-    on `probe-flow`.
-    """
-    names = {pid: (i, label, mark) for i, (pid, label, _, mark) in enumerate(heads)}
-    span = data.get("span")
-    if not isinstance(span, (int, float)) or isinstance(span, bool) or span <= 0:
-        raise FenceError("probe-timeline: `span` is the ruler's length, a positive number")
-    unit = str(data.get("unit", "")).strip()
-    if not unit or len(unit) > TL_UNIT_MAX:
-        raise FenceError(f"probe-timeline: `unit` names the ruler's unit "
-                         f"(스텝, 초, ms), {TL_UNIT_MAX} characters or fewer")
-    why = str(data.get("why", "")).strip()
-    if not why:
-        raise FenceError("probe-timeline: `why` is required — which figure of the "
-                         "papers would have covered this and why none can")
+def timeline(data: dict, heads: list) -> str:
+    names = _names(heads)
+    span, unit, why = data.get("span"), _text(data, "unit"), _text(data, "why")
+    _need(_is_number(span) and span > 0,
+          "probe-timeline: `span` is the ruler's length, a positive number")
+    _need(0 < len(unit) <= TL_UNIT_MAX, f"probe-timeline: `unit` names the ruler's unit "
+                                        f"(스텝, 초, ms), {TL_UNIT_MAX} characters or fewer")
+    _need(why, "probe-timeline: `why` is required — which figure of the "
+               "papers would have covered this and why none can")
 
     def on_ruler(where: str, v) -> float:
-        if not isinstance(v, (int, float)) or isinstance(v, bool) or not 0 <= v <= span:
-            raise FenceError(f"probe-timeline: {where} must be a value on the ruler, 0–{span}")
+        _need(_is_number(v) and 0 <= v <= span,
+              f"probe-timeline: {where} must be a value on the ruler, 0–{span}")
         return float(v)
 
     ticks = data.get("ticks")
     if ticks is None:
         ticks = [span * k / 4 for k in range(5)]
-    if not isinstance(ticks, list) or not ticks:
-        raise FenceError("probe-timeline: `ticks` must be a list of values on the ruler")
+    _need(isinstance(ticks, list) and ticks,
+          "probe-timeline: `ticks` must be a list of values on the ruler")
     ticks = [on_ruler("a tick", t) for t in ticks]
     cuts = [on_ruler("a cut", c) for c in (data.get("cuts") or [])]
-    cut_label = str(data.get("cut_label", "")).strip()
-    if cuts and (not cut_label or len(cut_label) > TL_CUT_MAX):
-        raise FenceError(f"probe-timeline: `cuts` need `cut_label`, what the shared "
-                         f"places are, in {TL_CUT_MAX} characters or fewer")
+    cut_label = _text(data, "cut_label")
+    _need(not cuts or 0 < len(cut_label) <= TL_CUT_MAX,
+          f"probe-timeline: `cuts` need `cut_label`, what the shared "
+          f"places are, in {TL_CUT_MAX} characters or fewer")
     rows = data.get("rows")
-    if not isinstance(rows, list) or len(rows) < 2:
-        raise FenceError("probe-timeline: `rows` needs at least two compared papers")
-    seen = set()
+    _need(isinstance(rows, list) and len(rows) >= 2,
+          "probe-timeline: `rows` needs at least two compared papers")
+    seen: set[str] = set()
     for r in rows:
-        pid = str(r.get("of", "")).strip() if isinstance(r, dict) else ""
-        if pid not in names or pid in seen:
-            raise FenceError(f"probe-timeline: a row's `of` is {pid!r} — each row is one "
-                             f"compared paper, once ({', '.join(names)})")
-        seen.add(pid)
-        label, note = str(r.get("label", "")).strip(), str(r.get("note", "")).strip()
-        if not label or len(label) > TL_LABEL_MAX:
-            raise FenceError(f"probe-timeline · {pid}: `label` is what this paper does, "
-                             f"{TL_LABEL_MAX} characters or fewer")
-        if len(note) > TL_NOTE_MAX:
-            raise FenceError(f"probe-timeline · {pid}: `note` is one line, "
-                             f"{TL_NOTE_MAX} characters or fewer")
-        spans = r.get("spans", [])
-        if not isinstance(spans, list) or not (spans or r.get("every")):
-            raise FenceError(f"probe-timeline · {pid}: a row needs `spans`, `every` or both")
-        for sp in spans:
-            if not isinstance(sp, dict) or sp.get("style", "solid") not in TL_STYLES:
-                raise FenceError(f"probe-timeline · {pid}: a span's `style` is one of "
-                                 f"{', '.join(TL_STYLES)}")
-            a, b = on_ruler(f"{pid} `from`", sp.get("from")), on_ruler(f"{pid} `to`", sp.get("to"))
-            if a >= b:
-                raise FenceError(f"probe-timeline · {pid}: a span runs `from` before `to`")
-            lv = sp.get("level", 0)
-            if not isinstance(lv, int) or isinstance(lv, bool) or not 0 <= lv < TL_LEVELS:
-                raise FenceError(f"probe-timeline · {pid}: `level` is 0–{TL_LEVELS - 1}")
-        every = r.get("every")
-        if every is not None:
-            ev = every.get("at") if isinstance(every, dict) else None
-            if not isinstance(ev, (int, float)) or isinstance(ev, bool) or ev <= 0 or span / ev > TL_EVENTS_MAX:
-                raise FenceError(f"probe-timeline · {pid}: `every` is "
-                                 f'{{"at": <period>, "label": "…"}}, at most {TL_EVENTS_MAX} ticks')
+        _check_timeline_row(r, names, seen, on_ruler, span)
 
     uid = hashlib.md5(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:6]
-    X0, X1, W = 170.0, 880.0, 900
-    px = lambda v: X0 + (X1 - X0) * v / span
-    num = lambda v: f"{v:g}"
+    px = lambda v: TL_X0 + (TL_X1 - TL_X0) * v / span
+
+    def line(x: float, y0: float, y1: float, cls: str) -> str:
+        return f'<line x1="{x:.1f}" y1="{y0:.1f}" x2="{x:.1f}" y2="{y1:.1f}" class="{cls}"/>'
+
     out = ["<defs>"] + [
         f'<pattern id="tl{uid}-{i}" class="pm-{i + 1}" width="6" height="6" '
         f'patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         f'<line x1="0" y1="0" x2="0" y2="6" class="tl-hatch"/></pattern>'
         for i in range(len(heads))] + ["</defs>"]
-    out.append(f'<line x1="{X0}" y1="26" x2="{X1}" y2="26" class="tl-axis"/>')
+    out.append(f'<line x1="{TL_X0}" y1="26" x2="{TL_X1}" y2="26" class="tl-axis"/>')
     for t in ticks:
         out.append(f'<line x1="{px(t):.1f}" y1="22" x2="{px(t):.1f}" y2="30" class="tl-axis"/>'
-                   f'<text x="{px(t):.1f}" y="16" text-anchor="middle" class="tl-tick">{_esc(num(t))}</text>')
-    out.append(f'<text x="{X1:.0f}" y="44" text-anchor="end" class="tl-unit">{_esc(unit)}</text>')
+                   f'<text x="{px(t):.1f}" y="16" text-anchor="middle" class="tl-tick">{t:g}</text>')
+    out.append(f'<text x="{TL_X1:.0f}" y="44" text-anchor="end" class="tl-unit">{_esc(unit)}</text>')
     y = 52.0
-    for r in sorted(rows, key=lambda r: names[r["of"]][0]):
-        pid = r["of"]
-        i, label, mark = names[pid]
-        spans = r.get("spans", [])
+    by_id = {_text(r, "of"): r for r in rows}
+    for i, (pid, (label, mark)) in enumerate(names.items()):
+        if pid not in by_id:
+            continue
+        r = by_id[pid]
+        spans, every = r.get("spans", []), r.get("every")
         levels = max([sp.get("level", 0) for sp in spans] + [0]) + 1
-        has_over = any(sp.get("style") == "over" for sp in spans)
-        top = y + (10 if has_over else 2)
+        top = y + (10 if any(sp.get("style") == "over" for sp in spans) else 2)
         bar = 24.0 if levels == 1 else 10.0
         band = bar * levels + 3 * (levels - 1)
-        g = [f'<g class="tl-row pm-{i + 1}" data-paper="{_esc(pid)}">',
-             f'<g transform="translate(0 {top + band / 2 - 12:.1f})">{mark}</g>',
-             f'<text x="18" y="{top + band / 2 - 2:.1f}" class="tl-label">{_esc(label)}</text>',
-             f'<text x="18" y="{top + band / 2 + 13:.1f}" class="tl-verb">{_esc(str(r["label"]).strip())}</text>']
+        out += [f'<g class="tl-row pm-{i + 1}" data-paper="{_esc(pid)}">',
+                f'<g transform="translate(0 {top + band / 2 - 12:.1f})">{mark}</g>',
+                f'<text x="18" y="{top + band / 2 - 2:.1f}" class="tl-label">{_esc(label)}</text>',
+                f'<text x="18" y="{top + band / 2 + 13:.1f}" class="tl-verb">{_esc(_text(r, "label"))}</text>']
         for sp in spans:
-            st, lv = sp.get("style", "solid"), sp.get("level", 0)
+            style = sp.get("style", "solid")
             a, b = px(float(sp["from"])), px(float(sp["to"]))
-            if st == "over":
-                g.append(f'<rect x="{a + 2:.1f}" y="{top - 8:.1f}" width="{b - a - 4:.1f}" height="5" rx="2" class="tl-over"/>')
+            if style == "over":
+                out.append(f'<rect x="{a + 2:.1f}" y="{top - 8:.1f}" width="{b - a - 4:.1f}" '
+                           f'height="5" rx="2" class="tl-over"/>')
                 continue
-            yy = top + lv * (bar + 3)
-            fill = f' fill="url(#tl{uid}-{i})"' if st == "part" else ""
-            g.append(f'<rect x="{a + 1:.1f}" y="{yy:.1f}" width="{b - a - 2:.1f}" height="{bar:.0f}" rx="3" class="tl-{st}"{fill}/>')
-        every = r.get("every")
+            fill = f' fill="url(#tl{uid}-{i})"' if style == "part" else ""
+            out.append(f'<rect x="{a + 1:.1f}" y="{top + sp.get("level", 0) * (bar + 3):.1f}" '
+                       f'width="{b - a - 2:.1f}" height="{bar:.0f}" rx="3" class="tl-{style}"{fill}/>')
+        foot = _text(r, "note")
         if every:
             per, k = float(every["at"]), 0
             while k * per <= span + 1e-9:
-                x = px(k * per)
-                g.append(f'<line x1="{x:.1f}" y1="{top - 2:.1f}" x2="{x:.1f}" y2="{top + band + 2:.1f}" class="tl-every"/>')
+                out.append(line(px(k * per), top - 2, top + band + 2, "tl-every"))
                 k += 1
-        for c in cuts:
-            g.append(f'<line x1="{px(c):.1f}" y1="{top - 6:.1f}" x2="{px(c):.1f}" y2="{top + band + 4:.1f}" class="tl-cut"/>')
-        foot = str(r.get("note", "")).strip()
-        if every and str(every.get("label", "")).strip():
-            foot = (foot + " · " if foot else "") + str(every["label"]).strip()
+            foot = " · ".join(filter(None, (foot, _text(every, "label"))))
+        out += [line(px(c), top - 6, top + band + 4, "tl-cut") for c in cuts]
         if foot:
-            g.append(f'<text x="{X0}" y="{top + band + 20:.1f}" class="tl-note">{_esc(foot)}</text>')
-        g.append("</g>")
-        out += g
+            out.append(f'<text x="{TL_X0}" y="{top + band + 20:.1f}" class="tl-note">{_esc(foot)}</text>')
+        out.append("</g>")
         y = top + band + (34 if foot else 16)
     if cuts:
-        out.append(f'<text x="{X0}" y="{y + 6:.1f}" class="tl-cutl">점선 — {_esc(cut_label)}</text>')
+        out.append(f'<text x="{TL_X0}" y="{y + 6:.1f}" class="tl-cutl">점선 — {_esc(cut_label)}</text>')
         y += 14
-    title = str(data.get("title", "")).strip()
-    head = f'<p class="flow-title">{_esc(title)}</p>' if title else ""
-    return (f'<div class="timeline">{head}<div class="tl-scroll">'
-            f'<svg viewBox="0 0 {W} {y + 6:.0f}" role="img" aria-label="{_esc(title or "시간축")}">'
-            + "".join(out) + "</svg></div>"
-            f'<p class="flow-why"><em class="fig-src">{_esc(why)}</em></p></div>')
+    label = _esc(_text(data, "title") or "시간축")
+    return (f'<div class="timeline">{_head(data, "p", "flow-title")}<div class="tl-scroll">'
+            f'<svg viewBox="0 0 {TL_W} {y + 6:.0f}" role="img" aria-label="{label}">'
+            + "".join(out) + f"</svg></div>{_why(why)}</div>")

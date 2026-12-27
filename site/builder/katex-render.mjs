@@ -1,13 +1,4 @@
-// Batch KaTeX renderer: one process per site build, not one per formula.
-//
-// stdin : {"items": [{"h": "<hash>", "tex": "...", "display": false}, ...]}
-// stdout: {"html": {"<hash>": "<span class=\"katex\">…"}, "warnings": [...]}
-//
-// `throwOnError: false` renders a broken macro red-and-visible instead of
-// aborting the build, so a render failure stays visible. A parse error under
-// that option neither throws nor reaches `strict`: it comes back as a
-// `katex-error` span, so the output is scanned for one. Every failure is
-// reported on `warnings` so `--strict` can fail the build on a *new* one.
+// With `throwOnError: false` a parse error neither throws nor reaches `strict`; it returns a `katex-error` span.
 
 import { readFileSync } from "node:fs";
 import katex from "katex";
@@ -35,7 +26,6 @@ for (const { h, tex, display } of input.items) {
     }
   } catch (err) {
     warnings.push({ h, tex, code: "fatal", msg: String(err && err.message) });
-    // Keep the raw TeX visible rather than emitting nothing.
     out = `<code class="math-error">${tex.replace(/[&<>]/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]
     )}</code>`;

@@ -1,18 +1,4 @@
-"""The overview figure of each paper a scouting run recommends.
-
-A recommended paper has no rewrite yet, so there is no `probe-figure` fence to
-pick from: the figure comes from the paper's arXiv HTML edition, read with
-`builder.arxiv`. The rule is the one `corpus.main_figure` applies to a
-rewrite — an overview or architecture figure before a results chart, early
-figures and method sections first, the appendix never — over the paper's own
-English captions.
-
-Fetching is a network step, so a build asks for it (`--scout-figures`) and
-every answer, a figure or none, is kept in `.site-cache/scout-figures.json`.
-A build that does not fetch still prints what the cache holds, and a paper
-with no entry prints its card without a figure. Standard library only, like
-`arxiv.py`, which it imports.
-"""
+"""The figure scoring mirrors corpus.main_figure; change both."""
 from __future__ import annotations
 
 import json
@@ -35,9 +21,6 @@ _APPENDIX = re.compile(r"^A\d")
 
 
 def _clean(caption: str) -> str:
-    """A caption on one line, without the colon LaTeXML leaves after the
-    figure's number. Its inline TeX stays `$`-delimited, as `arxiv.py` reads
-    it from `<math alttext>`, for the page to typeset."""
     return re.sub(r"^[\s:.]+", "", re.sub(r"\s+", " ", caption))
 
 
@@ -63,22 +46,18 @@ def _choose(paper: arxiv.Paper) -> dict | None:
 
 
 def _fetch(paper_id: str) -> tuple[str, dict | None, bool]:
-    """`(id, figure or None, answered)` — `answered` is False when arXiv could
-    not be reached, so the miss is not remembered."""
+    """`(id, figure or None, answered)`: answered False (arXiv unreachable) is not cached."""
     try:
-        html, _ = arxiv.fetch(paper_id)
+        html = arxiv.fetch(paper_id)
     except arxiv.Unavailable as exc:
-        # A stub page is an answer (the paper has no HTML edition); a dropped
-        # connection is not.
         return paper_id, None, "no HTML edition" in str(exc) or "HTTP 404" in str(exc)
     try:
         return paper_id, _choose(arxiv.parse(html, paper_id)), True
-    except Exception:  # a page LaTeXML drew in a shape the parser does not read
+    except Exception:
         return paper_id, None, True
 
 
 def figures(paper_ids: list[str], cache_dir: Path, *, fetch: bool) -> dict[str, dict]:
-    """Each id's figure, from the cache and, when `fetch`, from arXiv."""
     path = cache_dir / CACHE_NAME
     try:
         cache = json.loads(path.read_text(encoding="utf-8"))
