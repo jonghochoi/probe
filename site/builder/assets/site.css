@@ -503,6 +503,36 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* A box that scrolls down inside the page draws no bar and keeps no gutter for
+   one, so its rows and bands run to its edge. A list fades at whichever end
+   has more past it; a sheet's cut last line says as much. What scrolls
+   sideways — a wide table, code, a formula — keeps a slim bar under it with
+   no track and no arrows, since a mouse has no other way along. The page's own
+   bar stays the browser's. */
+body *:not(.table-wrap, .mx-wrap, .tl-scroll, .near-frame, .lt-frame, .math-display, .code pre) { scrollbar-width: none; }
+@media (hover: hover) and (pointer: fine) {
+  body *::-webkit-scrollbar { height: 12px; background: transparent; }
+  body *::-webkit-scrollbar-button, body *::-webkit-scrollbar-corner { display: none; }
+  body *::-webkit-scrollbar-thumb {
+    border: 4px solid transparent; border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--text) 18%, transparent) padding-box;
+  }
+  body *::-webkit-scrollbar-thumb:is(:hover, :active) { background-color: color-mix(in srgb, var(--text) 40%, transparent); }
+}
+@property --fade-t { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes fade-t { from { --fade-t: 0px; } to { --fade-t: 2rem; } }
+@keyframes fade-b { from { --fade-b: 2rem; } to { --fade-b: 0px; } }
+@supports (animation-timeline: scroll(self)) {
+  .cmdk-list, .toc.is-open .ms, .memo-hl ol {
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+            mask-image: linear-gradient(transparent, #000 var(--fade-t), #000 calc(100% - var(--fade-b)), transparent);
+    animation: fade-t linear both, fade-b linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range: 0 3rem, calc(100% - 3rem) 100%;
+  }
+}
+
 /* Korean breaks between words, never inside one: the engine's default breaks
    Hangul at any syllable, which splits a title as "정답지를 사 / 람". `keep-all`
    leaves the spaces as the only break points, and `break-word` is the escape
