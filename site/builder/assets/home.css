@@ -385,9 +385,11 @@ html.axp-on .hm-pchip .chip.pillar[role="button"]:hover::before { scale: 1.08; }
   .hm { padding: 1.6rem .9rem 4rem; gap: 1.6rem; }
   /* The name has its line to itself, so it fits on one from 360px up; the
      week's gain and the count close the bar's line. Their columns are fixed,
-     so every bar has the same full length. */
+     so every bar has the same full length. The icon and its code stand
+     beside both lines, at the row's middle. */
   .hm-pl li { grid-template-columns: auto minmax(0, 1fr) 3.6rem 2rem; column-gap: .55rem; }
   .hm-pl b { grid-column: 2 / -1; }
+  .hm-pchip { grid-row: 1 / span 2; align-self: center; }
   .hm-pbar, .hm-pnew, .hm-pn { grid-row: 2; align-self: center; margin-top: 0; line-height: 1.3; }
   .hm-pbar { grid-column: 2; }
   .hm-pnew { text-align: right; }
