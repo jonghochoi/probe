@@ -9,7 +9,7 @@ from .. import corpus, primers
 from ..components import esc
 from ..corpus import Paper
 from ..render import DocRenderer
-from .common import (axis_line, display_alias, even_columns, markdown_link, md_date, newest_first,
+from .common import (axis_tabs, display_alias, even_columns, markdown_link, md_date, newest_first,
                      per_paper)
 from .paper import act_strip, contents
 
@@ -181,14 +181,12 @@ def _index_list(comps: list, papers_by_id: dict) -> str:
     held = Counter(pid for x in comps for pid in x.paper_ids)
     rows = [(i, x, [papers_by_id[pid] for pid in x.paper_ids]) for i, x in enumerate(comps)]
     stood = min(n, RECENT_COMPARISONS)
-    tail = (f'<span class="pline-stat"><span data-result-count>{n}편</span>'
-            f' · 최근 {esc(comps[0].date)}</span>')
     cards = "".join(_index_card(*row, held) for row in rows)
     older = ('<div class="tframe cmp-list" data-cmp-list><div class="tl-head" aria-hidden="true">'
              '<span>날짜</span><span>비교 · 한 줄</span><span>연구 축</span></div>'
              f'<ul class="tl">{"".join(_index_row(*row) for row in rows)}</ul></div>'
              if n > RECENT_COMPARISONS else "")
-    return (f'{axis_line(counts, tail)}<div class="crate" style="--n:{stood}" '
+    return (f'{axis_tabs(counts, n, comps[0].date)}<div class="crate" style="--n:{stood}" '
             f'data-crate data-recent="{RECENT_COMPARISONS}"><div class="crate-sc" data-crate-sc>'
             f'<div class="cards" style="--cols:{even_columns(stood, 3)}" data-cards>{cards}</div></div></div>{older}'
             '<p class="corpus-empty" data-empty hidden>이 연구 축의 비교가 아직 없습니다.</p>')

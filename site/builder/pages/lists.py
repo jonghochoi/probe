@@ -8,7 +8,7 @@ from .. import components as c
 from ..components import esc
 from ..corpus import PILLAR_GLOSS, PILLAR_NAMES, Paper, main_figure
 from ..render import DocRenderer
-from .common import SITE_BASE, axis_line, byline, newest_first
+from .common import SITE_BASE, axis_tabs, byline, newest_first
 
 CORPUS_INDEX_BUDGET = 100 * 1024
 
@@ -63,10 +63,8 @@ def analysis_page(papers: list[Paper], katex, partial: bool, comps: list) -> str
         cards = [_row(p, inline, [x for x in comps if p.stem in x.paper_ids]) for p in group]
         rows += _month(month, len(cards)) + "".join(cards)
 
-    when = f'<span data-corpus-when> · 최근 {esc(ordered[0].date)}</span>' if ordered else ""
-    line = axis_line(Counter(k for p in ordered for k in p.filed),
-                     '<span class="pline-stat">'
-                     f'<span data-result-count>{len(ordered)}편</span>{when}</span>')
+    line = axis_tabs(Counter(k for p in ordered for k in p.filed), len(ordered),
+                     ordered[0].date if ordered else "")
 
     body = f"""<div class="deck">
   <main class="corpus" data-corpus data-haystack="{c.asset("../assets/haystack.js")}">

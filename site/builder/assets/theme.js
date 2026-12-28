@@ -51,6 +51,11 @@ window.Probe = {
     'focusable="false"><path d="M3.6 1.7h8.8v12.6L8 11.1l-4.4 3.2z"/></svg>',
 
   // Marks `bar` once its chip strip is scrolled to the end.
+  reveal(items, el) {
+    const box = items.getBoundingClientRect(), at = el.getBoundingClientRect(), room = 40;
+    if (at.left < box.left) items.scrollLeft += at.left - box.left - room;
+    else if (at.right > box.right - room) items.scrollLeft += at.right - box.right + room;
+  },
   watchEnd(items, bar) {
     const edge = () => bar.classList.toggle("at-end",
       items.scrollLeft + items.clientWidth >= items.scrollWidth - 4);

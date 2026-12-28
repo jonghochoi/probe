@@ -6,7 +6,7 @@ from collections import Counter
 
 from .. import components as c
 from ..components import esc
-from ..corpus import PILLAR_NAMES, PILLAR_ORDER, Paper
+from ..corpus import PILLAR_GLOSS, PILLAR_NAMES, PILLAR_ORDER, Paper
 
 # 404.html is served at any depth, so it alone needs an absolute base.
 SITE_BASE = f"/{c.REPO.split('/')[1]}/"
@@ -55,17 +55,19 @@ def even_columns(n: int, most: int) -> int:
     return math.ceil(n / math.ceil(n / most))
 
 
-def axis_line(counts: Counter, tail: str) -> str:
-    chips = []
+def axis_tabs(counts: Counter, total: int, newest: str) -> str:
+    tabs = ('<button type="button" class="axtab is-all" data-facet-pillar="" aria-pressed="true" '
+            f'aria-label="전체 {total}편"><b>전체</b><span class="axtab-n">{total}<i>편</i></span></button>')
     for key in PILLAR_ORDER:
         if not (n := counts[key]):
             continue
         label = PILLAR_NAMES.get(key, "축 미지정")
-        chips.append(
-            f'<button type="button" class="rail-item pillar" data-p="{key}" '
-            f'data-facet-pillar="{key}" aria-pressed="false" '
+        tabs += (
+            f'<button type="button" class="axtab" data-p="{key}" data-facet-pillar="{key}" aria-pressed="false" '
             f'title="{esc(f"{key} · {label}")}" aria-label="{esc(f"{key} {label} {n}편")}">'
-            f'<span class="sw"></span><b>{key}</b><span class="rn">{n}</span></button>')
-    return ('<div class="pline" data-filters role="group" aria-label="연구 축으로 거르기">'
-            f'<span class="pline-ic" aria-hidden="true">{c.icon("layers", 18)}</span>'
-            f'<div class="pline-items" data-pline>{"".join(chips)}</div>{tail}</div>')
+            f'<b>{key}</b><span class="axtab-t">{esc(PILLAR_GLOSS.get(key, label))}</span>'
+            f'<span class="axtab-n">{n}<i>편</i></span></button>')
+    when = f'<span data-corpus-when>최근 {esc(md_date(newest))}</span>' if newest else ""
+    return ('<div class="axtabs" data-filters role="group" aria-label="연구 축으로 거르기">'
+            f'<div class="axtabs-items" data-pline>{tabs}</div>'
+            f'<span class="axtabs-stat"><span data-result-count hidden></span>{when}</span></div>')
