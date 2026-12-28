@@ -16,9 +16,9 @@ const plineItems = bar.querySelector("[data-pline]");
 const pills = [...plineItems.children];
 
 const qtok = document.createElement("button");
-qtok.type = "button"; qtok.className = "rail-item pline-q"; qtok.hidden = true;
+qtok.type = "button"; qtok.className = "axtab axtab-q"; qtok.hidden = true;
 qtok.setAttribute("data-q-clear", "");
-qtok.innerHTML = '<b></b><span class="pline-x" aria-hidden="true">×</span>';
+qtok.innerHTML = '<b></b><span class="axtab-x" aria-hidden="true">×</span>';
 plineItems.prepend(qtok);
 
 const stack = window.ProbeStack({ root, list, pane: root.querySelector("[data-pane]") });
@@ -48,6 +48,7 @@ function syncControls() {
     b.setAttribute("aria-pressed", pressed);
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove("is-snap")));
   });
+  Probe.reveal(plineItems, bar.querySelector('[aria-pressed="true"]'));
   qtok.hidden = !state.q;
   qtok.querySelector("b").textContent = `‘${state.q}’`;
   qtok.title = state.q;
@@ -105,6 +106,7 @@ function apply() {
   });
   stack.set(rows);
 
+  countEl.hidden = !scored;
   countEl.textContent = (rows.length === cards.length ? "" : `${rows.length} / `) + `${cards.length}편`;
   root.querySelector("[data-partial]").hidden = !partial;
   root.querySelector("[data-empty]").hidden = rows.length > 0;

@@ -56,15 +56,15 @@ function showMonth(i) {
 }
 showMonth(months.findIndex((m) => m.dataset.month === cal.querySelector(".sn-cal").dataset.here));
 
-const line = root.querySelector(".sn-dline");
+const line = root.querySelector(".hang");
 const items = line.querySelector("[data-pline]");
 const on = items.querySelector('[aria-current="page"]');
-items.scrollLeft = on.offsetLeft - items.offsetLeft - items.clientWidth / 2 + on.offsetWidth / 2;
+const runs = [...items.querySelectorAll("a")];
+const view = items.getBoundingClientRect(), at = on.getBoundingClientRect();
+items.scrollLeft += at.left + at.width / 2 - view.left - view.width / 2;
 const edge = () => {
-  line.classList.toggle("more-l", items.scrollLeft > 4);
   line.classList.toggle("more-r", items.scrollLeft + items.clientWidth < items.scrollWidth - 4);
-  const right = items.getBoundingClientRect().right - 8;
-  const runs = [...items.children];
+  const right = items.getBoundingClientRect().right + 1;
   const older = runs.filter((a) => a.getBoundingClientRect().right > right).length;
   line.querySelector("[data-cal-word]").textContent = older ? "이전" : "전체";
   line.querySelector("[data-cal-n]").textContent = older || runs.length;

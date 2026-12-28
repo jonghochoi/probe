@@ -48,6 +48,12 @@ word beside the wordmark — and `components.page_name()` prints it once more as
 an `h1` for a screen reader. The poster card heads only a page that says
 something of its own there, a paper's or a comparison's.
 
+**One rail runs across the three lists.** 분석 and 비교 stand their axis tabs
+on it and 탐색 hangs its run dates from it, and it stays at one height,
+thickness and color between them: `--rail-y`, `--rail-h` and `--rail` in
+`site.css` place it, and a bar's own height never does. A month is named once,
+where its dates begin.
+
 **계보 is read, never written.** `builder/lineage.py` draws only what the
 rewrites already say — a `probe-lineage` rail entry and an arXiv link in the
 prose — so no file exists to keep in step with the corpus. It is a tab of a

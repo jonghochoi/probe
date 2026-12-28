@@ -9,6 +9,7 @@ const cards = [...crate.querySelector("[data-cards]").children];
 const recent = Number(crate.dataset.recent);
 const list = document.querySelector("[data-cmp-list]");
 const rows = list ? [...list.querySelectorAll("[data-row]")] : [];
+const items = bar.querySelector("[data-pline]");
 let on = "";
 let kept = cards.map((_, i) => i);
 let shown = kept.slice(0, recent);
@@ -88,8 +89,8 @@ addEventListener("keydown", (e) => {
 
 let paper = null;
 const token = document.createElement("button");
-token.type = "button"; token.className = "rail-item pline-q";
-token.innerHTML = '<b></b><span class="pline-x" aria-hidden="true">×</span>';
+token.type = "button"; token.className = "axtab axtab-q";
+token.innerHTML = '<b></b><span class="axtab-x" aria-hidden="true">×</span>';
 
 function apply(open = null) {
   kept = [];
@@ -101,9 +102,12 @@ function apply(open = null) {
   shown = kept.slice(0, recent);
   cards.forEach((card, i) => { card.hidden = !shown.includes(i); });
   bar.querySelectorAll("[data-facet-pillar]").forEach((b) => {
-    b.setAttribute("aria-pressed", b.dataset.facetPillar === on);
+    b.setAttribute("aria-pressed", !paper && b.dataset.facetPillar === on);
   });
-  bar.querySelector("[data-result-count]").textContent = `${kept.length}편`;
+  const count = bar.querySelector("[data-result-count]");
+  count.hidden = !paper;
+  count.textContent = `${kept.length}편`;
+  bar.querySelector("[data-corpus-when]").hidden = !!(paper || on);
   document.querySelector("[data-empty]").hidden = kept.length > 0;
   crate.hidden = !kept.length;
   if (list) {
@@ -118,8 +122,9 @@ function apply(open = null) {
   if (paper) {
     token.firstChild.textContent = paper.name;
     token.setAttribute("aria-label", `${paper.name} 모아 보기 끝내기`);
-    bar.querySelector("[data-pline]").prepend(token);
+    items.prepend(token);
   } else token.remove();
+  Probe.reveal(items, paper ? token : bar.querySelector('[aria-pressed="true"]'));
   seen = seenNow();
   cards.forEach((card) => card.classList.remove("is-off", "is-front"));
   leaf.stand(Math.max(0, shown.indexOf(cards.indexOf(open))));
@@ -153,7 +158,7 @@ bar.addEventListener("click", (e) => {
   apply();
 });
 
-Probe.watchEnd(bar.querySelector("[data-pline]"), bar);
+Probe.watchEnd(items, bar);
 
 addEventListener("resize", () => { seen = seenNow(); leaf.stand(leaf.front()); });
 leaf.stand();

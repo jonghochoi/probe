@@ -123,6 +123,7 @@
   --shadow-sm:   0 1px 0 oklch(21% 0.018 var(--hue) / .06);
   --poster-ring: inset 0 0 0 1px color-mix(in srgb, var(--text) 20%, transparent);
   --wire: linear-gradient(90deg, #8F8A83, #F7F5F2 38%, #B7B1A8 62%, #6F6A63);
+  --rail: linear-gradient(90deg, #8F8A83, #CFC9C0 38%, #B7B1A8 62%, #6F6A63);
   --shadow-lg:   0 14px 40px oklch(21% 0.018 var(--hue) / .18), 0 0 0 1px oklch(21% 0.018 var(--hue) / .04);
 
   /* Overlays */
@@ -161,6 +162,9 @@
   /* Metrics */
   --nav-h:       56px;
   --head-gap:    1.5rem;
+  /* From the top of a list page to its rail: 분석, 비교 and 탐색 draw it at one height. */
+  --rail-y:      1.75rem;
+  --rail-h:      3px;
   --vh-live:     100vh;
   --toc-w:       15.5rem;
 }
@@ -170,6 +174,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --wire: linear-gradient(90deg, #BDB6AB, #FFFFFF 38%, #DDD7CD 62%, #9A9388);
+  --rail: var(--wire);
   --bg:          #1B1916;
   --surface:     #2F2C28;
   --surface-2:   #38342F;
@@ -259,8 +264,8 @@ body *:not(.table-wrap, .mx-wrap, .tl-scroll, .near-frame, .lt-frame, .math-disp
   }
   body *::-webkit-scrollbar-thumb:is(:hover, :active) { background-color: color-mix(in srgb, var(--text) 40%, transparent); }
 }
-:is(.src-group, .as-links, .resume-chips, .crate-sc, .pline-items, .fan-sc, .lt)::-webkit-scrollbar { display: none; }
-:is(.q-sum, .fold > summary, .sn-lab)::-webkit-details-marker { display: none; }
+:is(.src-group, .as-links, .resume-chips, .crate-sc, .axtabs-items, .hang-items, .fan-sc, .lt)::-webkit-scrollbar { display: none; }
+:is(.q-sum, .fold > summary, .hang-cal)::-webkit-details-marker { display: none; }
 @property --fade-t { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @keyframes fade-t { from { --fade-t: 0px; } to { --fade-t: 2rem; } }
@@ -313,11 +318,11 @@ h1, h2, .paper-title, .row-title, .rel-title {
 
 /* Shared shapes: they come first, so a component's own rule below overrides them. */
 .fork-s, .cmdk-title, .cmdk-line, .cmdk-id, .axp-seed, .quiz .qq,
-.rail-item b, .rail-item .rl, .resume-chip span, .sheet-who, .sheet dt, .cmp-st b,
+.resume-chip span, .sheet-who, .sheet dt, .cmp-st b,
 .card-n h3, .lt-n > span:last-child {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.figs-tabs button, .tab, .toc-mark, .memo-hl-go, .memo-hl-x, .rail-item, .sh-tabs > button,
+.figs-tabs button, .tab, .toc-mark, .memo-hl-go, .memo-hl-x, .axtab, .sh-tabs > button,
 .sh-menu button, .sh-menu-i, .dx-tabbar button {
   border: 0; background: none; color: var(--text-muted); font: inherit; cursor: pointer;
 }

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import calendar
 import re
+from itertools import groupby
 
 from markdown_it import MarkdownIt
 
@@ -264,22 +265,24 @@ def _calendar(runs: list, here: str, href) -> str:
                 f'</div><div class="sn-grid">{cells}</div></div>')
     total = len(runs)
     return ('<details class="sn-calw" data-scout-cal>'
-            f'<summary class="sn-lab" title="달력으로 보기" aria-label="달력으로 보기, 전체 {total}회">'
-            f'<span data-cal-word>전체</span> <b class="sn-lab-n"><span data-cal-n>{total}</span>회</b>'
-            f'{c.icon("chevron", 12)}</summary>'
+            f'<summary class="hang-d hang-cal" title="달력으로 보기" aria-label="달력으로 보기, 전체 {total}회">'
+            f'<b>{c.icon("calendar", 20)}</b>'
+            f'<span class="hang-n"><span data-cal-word>전체</span> <span data-cal-n>{total}</span>회</span></summary>'
             f'<div class="sn-cal" data-here="{here[:7]}">{c.wire()}{out}</div></details>')
 
 
 def _dates(runs: list, here: str, href) -> str:
-    items = "".join(
-        f'<a class="rail-item" href="{href(r.date)}"'
-        + (' aria-current="page"' if r.date == here else "")
-        + f' aria-label="{int(r.date[5:7])}월 {int(r.date[8:10])}일 회차, {len(r.papers)}편">'
-        f'<b>{md_date(r.date)}</b><span class="rn">{len(r.papers)}</span></a>'
-        for r in runs)
-    return ('<nav class="pline sn-dline" aria-label="탐색 회차">'
-            f'<span class="pline-ic" aria-hidden="true">{c.icon("calendar", 20)}</span>'
-            f'<div class="pline-items" data-pline>{items}</div>{_calendar(runs, here, href)}</nav>')
+    months = ""
+    for month, group in groupby(runs, key=lambda r: r.date[:7]):
+        days = "".join(
+            f'<a class="hang-d" href="{href(r.date)}"'
+            + (' aria-current="page"' if r.date == here else "")
+            + f' aria-label="{int(r.date[5:7])}월 {int(r.date[8:10])}일 회차, {len(r.papers)}편">'
+            f'<b>{int(r.date[8:10])}</b><span class="hang-n">{len(r.papers)}</span></a>'
+            for r in group)
+        months += f'<div class="hang-g"><span class="hang-m" aria-hidden="true">{int(month[5:7])}월</span>{days}</div>'
+    return ('<nav class="hang" aria-label="탐색 회차">'
+            f'<div class="hang-items" data-pline>{months}</div>{_calendar(runs, here, href)}</nav>')
 
 
 def _fan_nav(run, runs: list, n: int, href) -> str:
