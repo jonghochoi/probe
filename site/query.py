@@ -17,7 +17,7 @@ one JSON object per line, the same keys on every line of one command.
     python3 site/query.py threads <P#>
     python3 site/query.py tracked <P#> [--seeds]
     python3 site/query.py pairs [--with <id|alias>] [--by score|contrast] [--limit 20]
-    python3 site/query.py proofread [--by tag|rule|lens] [--min 2]
+    python3 site/query.py proofread [--by tag|rule|lens|month] [--min 2]
 """
 
 from __future__ import annotations
@@ -319,7 +319,7 @@ def cmd_proofread(a) -> None:
             sys.exit("query: the clone is shallow, so the proofread history is not "
                      "in it — run `git fetch --unshallow`")
         out = subprocess.run(
-            ["git", "-C", str(root), "log", "--format=%x1e%h%x1f%s%x1f%b",
+            ["git", "-C", str(root), "log", "--format=%x1e%cs%x1f%s%x1f%b",
              "--grep=^analysis: "],
             capture_output=True, text=True, timeout=60, check=True).stdout
     except (OSError, subprocess.SubprocessError) as exc:
@@ -329,19 +329,22 @@ def cmd_proofread(a) -> None:
     found: dict[str, Counter[str]] = {}
     blocks = 0
     for rec in out.split("\x1e")[1:]:
-        _, subject, body = (rec.split("\x1f") + ["", ""])[:3]
+        day, subject, body = (rec.split("\x1f") + ["", ""])[:3]
         m = _LANDS.match(subject)
         if not m or "\nProofread:" not in "\n" + body:
             continue
         blocks += 1
         for lens, rule in _FIX.findall(body):
-            key = {"tag": f"{lens}/{rule}", "rule": rule, "lens": lens}[a.by]
+            key = {"tag": f"{lens}/{rule}", "rule": rule, "lens": lens,
+                   "month": day[:7]}[a.by]
             found.setdefault(key, Counter())[m.group(1)] += 1
     if not blocks:
         sys.exit("query: no `analysis:` commit carries a `Proofread:` block yet")
 
     rows = sorted(((k, v) for k, v in found.items() if len(v) >= a.min),
                   key=lambda kv: (-len(kv[1]), -kv[1].total(), kv[0]))
+    if a.by == "month":
+        rows.sort()
     emit([[k, len(v), v.total(), sorted(names.get(i, i) for i in v)]
           for k, v in rows],
          a.json, [a.by, "rewrites", "fixes", "papers"])
@@ -391,8 +394,8 @@ def main() -> int:
     p.add_argument("--by", choices=("score", "contrast"), default="score")
     p.add_argument("--limit", type=int, default=20)
     p = command("proofread", cmd_proofread, "kinds of fix /proofread keeps making, from git log")
-    p.add_argument("--by", choices=("tag", "rule", "lens"), default="tag",
-                   help="tag is lens/rule together")
+    p.add_argument("--by", choices=("tag", "rule", "lens", "month"), default="tag",
+                   help="tag is lens/rule together, month the one the commit landed in")
     p.add_argument("--min", type=int, default=1, help="rewrites a kind is found in")
     a = ap.parse_args()
 
