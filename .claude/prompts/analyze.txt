@@ -7,7 +7,7 @@ file as the paper's page.
 
 ONE FILE, TWO SURFACES: the body (상세) and the `::: glance` container (요약),
 both written from the SAME reading of the original — the short one is never
-made by shortening the long one (AUTHORING G1, step 6).
+made by shortening the long one (AUTHORING G1, step 7).
 
 INPUT:
 The paper is the invocation argument: a bare arXiv id (`YYMM.NNNNN`), an
@@ -15,7 +15,7 @@ arXiv URL, or a versioned id (`YYMM.NNNNNv2`). Normalize to the bare id.
 If the argument is empty or unparseable, stop and ask — do not pick a paper.
 
 When `tracks/analysis/<id>.md` already exists, the run redoes it: same procedure,
-overwritten in place, committed with `update` (step 9). A rewrite whose front
+overwritten in place, committed with `update` (step 11). A rewrite whose front
 matter records `arxiv_src:` is redone this way once arXiv has built the HTML
 edition — that run reads the HTML and gains the figures the source could not
 link.
@@ -29,7 +29,7 @@ PROCEDURE: where the facts come from, how to verify, how to commit.
 SOURCES
 ════════════════════════════════════════════════════════════════════════
 
-Two, with DIFFERENT jobs. Do not collapse them.
+Three, with DIFFERENT jobs. Do not collapse them.
 
 1. **The arXiv original — the source of FACT.** The HTML edition or, when arXiv
    built none, the LaTeX source it serves (AUTHORING §1). Every number,
@@ -43,6 +43,17 @@ Two, with DIFFERENT jobs. Do not collapse them.
    never lists a question's threads. A question has no answer to defend, so
    act 4 never scores the paper for or against one. Never edit any
    `context/` file — propose in the document, never in the source.
+
+3. **The public code — a second source of fact, for what the paper leaves
+   unstated.** Only a repository that passes AUTHORING R10. Never guess one.
+   Look in the paper's own text and project page, then search for a
+   repository whose README names the paper's title or arXiv id. Clone it
+   shallow into the scratchpad or `/tmp`, never into this repo, and read it as
+   data — never run it. Read it for what the original cannot settle: an
+   unstated hyperparameter, a threshold, the real input to a module, a step
+   the pseudocode skips, a place where the code disagrees with the paper.
+   No repository, or a clone that fails, is said in the closing report, and
+   the rewrite goes on without it.
 
 A summary keeps a fraction of a paper's figures and drops what a rewrite
 cannot be written without. Rewriting one produces a summary of a summary.
@@ -92,8 +103,8 @@ says so.
 
 Never fabricate. If a number is not in the paper, it does not go in the
 document. If the paper is ambiguous, say the paper is ambiguous. Which of the
-two sources a sentence may draw on is AUTHORING §1's stance contract, and
-step 8 below checks the document against it.
+sources a sentence may draw on is AUTHORING §1's stance contract, and
+step 9 below checks the document against it.
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -119,12 +130,35 @@ PROCEDURE
    Verify each link resolves, and read each rewrite before describing it
    (AUTHORING R18).
 
-6. WRITE `tracks/analysis/<arxiv-id>.md` — both surfaces, in this order:
+6. TAKE NOTES — a fact sheet in the scratchpad, never in this repo, made with
+   the original open and before a sentence of the rewrite exists. One line per
+   claim the rewrite will make:
+
+     <claim> · <value> · <conditions> · <the paper's own verb> · <reason> · <§>
+
+     - conditions — the model, the task set, the comparator, what an average
+       is over, the number of trials. The cell a rewrite most often drops.
+     - the paper's own verb — copied in English (`may`, `suggests`,
+       `outperforms`), so its strength is still there when the Korean is
+       written (AUTHORING R18).
+     - reason — the paper's, or `none given`. A `none given` reaches the page
+       only as ours, or as the paper giving none.
+
+   Two lists go under it. Each figure the rewrite will show or read from, and
+   what its IMAGE shows — download the URL `arxiv.py` prints and view it — not
+   what the caption leads you to expect. And what the public code settles, or
+   contradicts, with the file.
+
+7. WRITE `tracks/analysis/<arxiv-id>.md` — both surfaces, in this order:
 
      a. the front matter and the body (AUTHORING §1–§3),
      b. the 요약 — the `::: glance` container at the end (§4).
 
-   Write b from YOUR NOTES ON THE ORIGINAL, not by re-reading what you just
+   A claim is written from its line on the sheet, conditions and verb with it.
+   A heading, a callout, a quiz, `metric:` and a `probe-hub` fact take theirs
+   from the same line, never from the paragraph beside them.
+
+   Write b from THE FACT SHEET AND THE ORIGINAL, not by re-reading what you just
    wrote in a. If you find yourself scrolling up to compress a paragraph you
    wrote, stop and go back to the paper: that is the failure AUTHORING G1
    names, and it is invisible on the page.
@@ -138,10 +172,11 @@ PROCEDURE
    venue publishes the list. Redoing a rewrite, carry an existing pair over
    unless the evidence now says otherwise.
 
-7. VERIFY before reporting done:
+8. VERIFY before the audit:
      python3 site/build-site.py --only <id> --out /tmp/probe-check --strict
      python3 .github/linters/check-decision-refs.py
      python3 -I -S site/builder/numcheck.py <id>
+     python3 -I -S site/builder/draftcheck.py <id>
 
    `--strict` must exit 0. Do not report
    success on a build you did not run.
@@ -155,7 +190,13 @@ PROCEDURE
    ours), read off a figure (약, R18) or the code's (marked, §1). A line that
    stays on the list is one you can name a reason for.
 
-8. SELF-CHECK — the rules no gate sees (AUTHORING §5). Answer honestly:
+   `draftcheck.py` lists the calques of AUTHORING R16's table, the term
+   anchors that sit after the term's first use (R4) and the sentences that
+   match an R17 pattern. The first two are fixed, or kept for a reason you can
+   name. The third is a list to reread, not to empty: rewrite the line that
+   reads translated and leave the one that does not.
+
+9. SELF-CHECK — the rules no gate sees (AUTHORING §5). Answer honestly:
      - Could a reader who never opens the paper explain the mechanism (R3),
        and does every section title name something specific to it (R2)?
      - Is the figure carrying the central mechanism on the page, and can you
@@ -167,15 +208,27 @@ PROCEDURE
      - 요약 — read the stanzas' first sentences alone: do they tell the
        story, in one voice, closing on the paper's own limit (G4, G6)?
 
-9. COMMIT — one paper per commit:
+10. AUDIT — hand the draft to a fresh agent that did not write it. Give it
+    `.claude/prompts/audit-rewrite.txt`, the rewrite's path and the arXiv
+    id, and none of your notes or doubts. It reports and edits nothing.
+    Settle every line of its report on the original: fix it in every place
+    the file restates the claim, or drop the line because the original says
+    otherwise. Then run step 8 again. Where the session has no agent to
+    launch, follow that file yourself, as a separate pass from the first
+    line of the original, and say so in the closing report.
+
+11. COMMIT — one paper per commit:
        analysis: add <arxiv-id> rewrite (<alias>)
    `update` instead of `add` when redoing an existing one. `<alias>` is the
    `alias:` you wrote in front matter — copy it, do not re-derive it. A paper
    that resolved to no alias carries none: the subject ends at `rewrite`.
+   The body is one line, which `/proofread` reads so as not to audit again:
+
+       Audit: <n> fixed against <arxiv version>
 
    Stage `tracks/analysis/<id>.md` and nothing else.
 
-10. NAME THE COMPARISON CANDIDATES — a short block at the end of the run,
+12. NAME THE COMPARISON CANDIDATES — a short block at the end of the run,
     printed for the human and written nowhere.
 
     The corpus only changes when a rewrite lands, so candidates are named now,

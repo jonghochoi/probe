@@ -13,7 +13,8 @@ to verify, commit and decide whether another round follows.
 INPUT (the loop prompt carries it):
   * `<id>` — the bare arXiv id of the rewrite. It already exists. If
     `tracks/analysis/<id>.md` does not, stop the loop and say so.
-  * `<N>` — the minimum number of rounds. Default 5.
+  * `<N>` — the minimum number of rounds. Default 2. The loop never
+    runs more than `2N`.
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -23,8 +24,8 @@ SOURCES
 1. **The arXiv original — the source of FACT**, exactly as
    `.claude/prompts/analyze.txt` SOURCES defines it (the HTML edition, or the
    LaTeX source for a rewrite whose front matter records `arxiv_src:`),
-   fetched and loaded the way it says. Re-read it every round —
-   a round that proofreads the rewrite against itself only polishes prose.
+   fetched and loaded the way it says. Every round reads the part of it
+   that round needs (step 2) — a round that proofreads the rewrite against itself only polishes prose.
    `arxiv.Unavailable` → stop the loop and say so. A rewrite read from the
    LaTeX source whose paper has since gained an HTML edition is not proofread
    into it — it is redone with `/analyze <id>`. Say so and stop.
@@ -44,18 +45,11 @@ SOURCES
    shows is checked on the image — download the URL `arxiv.py` prints into
    the scratchpad and view it — or on an inline SVG's data (AUTHORING R18).
 
-2. **The public code — a second source of fact, for what the paper leaves
-   unstated.** Only a repository that passes AUTHORING R10 — the one
-   `links:` carries as `code|`, or one found or handed over that names this
-   paper. Never guess one. One not yet in `links:` is added there in that
-   round's fix. When `links:` carries none, round 1 looks: the paper's own
-   text and project page, then a search for a repository whose README names
-   the paper's title or arXiv id. What it found, or that it found none, goes
-   in that round's log. Clone it shallow into the scratchpad or `/tmp`,
-   never into this repo, once per loop. Read it for what the original cannot settle: an unstated
-   hyperparameter, a threshold, the real input to a module, a step the
-   paper's pseudocode skips, a place where the code disagrees with the
-   paper. If the clone fails, say so in the round log and go on without it.
+2. **The public code — a second source of fact**, as `.claude/prompts/analyze.txt`
+   SOURCES defines it: which repository counts, how to look for one, where to
+   clone it and what to read it for. Here it is cloned once per loop. One not
+   yet in `links:` is added there in that round's fix. What round 1 found, or
+   that it found none or the clone failed, goes in that round's log.
 
 3. **`context/` (read-only)** — only to check act 4's `D#` and `P#` claims.
 
@@ -68,8 +62,8 @@ SOURCES
 THE SEVEN LENSES
 ════════════════════════════════════════════════════════════════════════
 
-Every round walks the whole rewrite — 상세 and the `::: glance` 요약 — with
-all seven:
+A FULL ROUND walks the whole rewrite — 상세 and the `::: glance` 요약 — with
+all seven. A FOLLOW-UP ROUND walks only what step 2 gives it:
 
   A. FIDELITY — every number, mechanism, equation, setting and stated limit
      traces to the original (or, marked, to the code). A sentence you cannot
@@ -96,16 +90,21 @@ all seven:
      where it changes what the reader understands, in the form AUTHORING §1
      ("Code is a second source") sets.
   G. TERMS — AUTHORING R16. Grep the file for every form of a term before
-     fixing it: a term changes in every place it appears (상세, 요약,
+     fixing it. Where the rule's table settles the form, that form stands and no
+     round replaces it: a term changes in every place it appears (상세, 요약,
      captions, term bodies, quizzes, table cells) or the fix leaves two
      forms where there was one.
 
-Each round leads with ONE lens so consecutive rounds do not re-read the same
-way, in this order and then again from A: round 1 → A, 2 → B and C, 3 → E
-and G (the Korean — R17's sentences, R16's terms), 4 → D and F, 5 → the
-요약 surface against the original (AUTHORING §4, G1–G6), 6 onward → whichever
-lens the previous rounds' logs found most in.
-Leading with one lens does not excuse the others.
+Rounds 1 to N are full, and each leads with its own lenses so that no two
+re-read the same way:
+
+  round 1 → B, C and F. Lens A was the audit's (step 2).
+  round 2 → D, E and G, then the 요약 against the original (AUTHORING §4,
+            G1–G6).
+  3 to N, when the operator asked for more → A, then again from round 1's.
+
+Leading with some lenses does not excuse the others. Every round past `N` is a
+follow-up round.
 
 
 ════════════════════════════════════════════════════════════════════════
@@ -113,10 +112,23 @@ A ROUND
 ════════════════════════════════════════════════════════════════════════
 
 1. LOCATE the round number `k` from the conversation (first round → 1) and
-   the lead lens. Round 1 only: read `tracks/analysis/AUTHORING.md` end to end.
+   the lead lenses. Round 1 only: read `tracks/analysis/AUTHORING.md` end to end.
 
-2. RE-READ the original — every section the lead lens touches, end to end,
-   not the excerpts the rewrite quotes — then the rewrite itself in full.
+2. READ what the round needs, and no more.
+
+   ROUND 1, the audit first. It stands when the newest `Audit:` line in the
+   rewrite's history names the arXiv version round 1 settled on:
+     git log --format=%B -- tracks/analysis/<id>.md | grep -m1 '^Audit:'
+   No line, or another version → run it now, as step 10 of
+   `.claude/prompts/analyze.txt` says, and its fixes are this round's, tagged
+   under lens A.
+
+   FULL ROUND — the rewrite in full, and every section of the original the
+   lead lenses touch, end to end, not the excerpts the rewrite quotes.
+
+   FOLLOW-UP ROUND — the paragraphs the last round changed (`git show` on its
+   commit), every other place the file restates those claims, and the
+   sections of the original its log cites. Not the whole rewrite again.
 
 3. LIST the defects before editing any, each with its location (heading),
    lens, and the original's section (or the code file) that settles it.
@@ -134,6 +146,7 @@ A ROUND
      python3 site/build-site.py --only <id> --out /tmp/probe-check --strict
      python3 .github/linters/check-decision-refs.py
      python3 -I -S site/builder/numcheck.py <id>
+     python3 -I -S site/builder/draftcheck.py <id>
    `--strict` must exit 0. Do not report a round on a build you did not run.
    `numcheck.py` lists the rewrite's numbers the recorded version does not
    carry. It is lens A's floor, not its ceiling. Every headline line
@@ -142,6 +155,10 @@ A ROUND
    for a reason step 7 can name (computed and marked as ours, read off a
    figure with 약, the code's). A number missing from the list is not
    thereby right: the list cannot see a true number in the wrong place.
+   `draftcheck.py` is the floor of lenses E and G. Round 1 settles its calques
+   and late anchors whole, whatever the lead lenses, each fixed or kept for a
+   reason the log names, so later rounds do not meet them one at a time. The
+   sentences it lists are reread, not emptied.
 
 6. COMMIT when the round changed the file — `tracks/analysis/<id>.md` only:
        analysis: update <id> rewrite (<alias>)
@@ -149,7 +166,7 @@ A ROUND
    the session's own git instructions. No change → no commit.
 
 7. LOG the round in chat, in Korean, short:
-     - `교정 k/N — 주 렌즈 <X>` and the version and `original sha256` the
+     - `교정 k/N — 주 렌즈 <X>`, whether the audit stood or ran (round 1), and the version and `original sha256` the
        round's `numcheck.py` printed, so the log names the original it read
      - fixes, one line each, opening on `<lens>/<rule>` — the lens that found
        it (`A`–`G`) and the AUTHORING rule it restores (`R3`, `G4`, `§1`) —
@@ -163,10 +180,11 @@ A ROUND
    Then decide the loop:
      - `k < N` → schedule the next round at the minimum delay. Nothing
        external is being waited on.
-     - `k ≥ N` and this round found nothing substantive (lenses A–C, F and
-       G found nothing, and D–E only taste) → CLOSE.
-     - `k ≥ N` and still finding substance → one more round, up to `2N`
-       rounds in all. At `2N`, CLOSE and say what is still open.
+     - `k ≥ N` and this round corrected no fact → CLOSE. A fact is a
+       misread, a strength, a condition, an owner or a code fact. Fixes of
+       wording, terms or background alone do not earn another round.
+     - `k ≥ N` and it corrected one → a follow-up round, up to `2N` rounds in
+       all. At `2N`, CLOSE and say what is still open.
 
 8. CLOSE — once, when the loop ends:
      a. Set `proofread:` in the front matter to the rounds this loop ran,
@@ -182,12 +200,14 @@ A ROUND
 
           <a short paragraph on what the rounds settled>
 
+          Audit: <n> fixed against <arxiv version>
           Proofread: <n> rounds against <arxiv version>[ and <owner>/<repo>]
 
           - <lens>/<rule> — <what was wrong> → <what settled it>
 
         `add` when `main` does not carry `tracks/analysis/<id>.md` yet, `update`
-        when it does. One fix line per fix from the round logs, a fix two
+        when it does. The `Audit:` line is the one that stood, or round 1's
+        own. One fix line per fix from the round logs, a fix two
         rounds touched listed once.
      c. Close in Korean: what changed by lens, what the code added, and the
         questions still open.

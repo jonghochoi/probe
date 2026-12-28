@@ -157,7 +157,9 @@ versioned id for good, a bare one for 12 hours — which is also where
 is never kept. `builder/numcheck.py` serves the prompts alone:
 it reads the original through `arxiv.py` and the rewrite through
 `frontmatter.py`, prints, and never edits a rewrite, so keep it on the standard
-library too.
+library too. `builder/draftcheck.py` is the same kind of tool for wording, and
+it reads its calques from the R16 table of `tracks/analysis/AUTHORING.md`, so
+a word joins the check by joining the table.
 
 **The distinction track draws with four pieces of this folder.**
 `tracks/distinction/render-distinction.py` draws the private versus notes, reports

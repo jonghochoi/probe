@@ -30,6 +30,7 @@ A row marked CLI is run from the repo root, and `--help` lists its flags.
 | `builder/venues.py` | CLI — where each rewrite was accepted, for `/find-venue` and `/analyze` |
 | `builder/arxiv.py` | CLI — an arXiv original's sections, figures, tables and bibliography, for the prompts |
 | `builder/numcheck.py` | CLI — the numbers in a rewrite its original does not carry, for `/analyze` and `/proofread` |
+| `builder/draftcheck.py` | CLI — a rewrite's calques, late term anchors and sentences to reread, for `/analyze` and `/proofread` |
 | `builder/arxivsrc.py` | The LaTeX source `arxiv.py` falls back to when a paper has no HTML edition |
 | `builder/katex.py`, `katex-render.mjs` | Server-side math, cached under `.site-cache/` |
 | `builder/fonts.py` | Webfont subsetting — Gowun Dodum, Pretendard and JetBrains Mono |

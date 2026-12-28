@@ -99,8 +99,8 @@ backticks around paths, identifiers, flags and commands.
 ## Local checks
 
 CI runs each of these on the PR except `build-art.py --check`, the
-`render-distinction.py` draw, `numcheck.py` and the distinction and
-adaptation lints. Run the ones your change touches before pushing. In a
+`render-distinction.py` draw, `numcheck.py`, `draftcheck.py` and the
+distinction and adaptation lints. Run the ones your change touches before pushing. In a
 Claude Code session the hook `.claude/hooks/lint-on-edit.py` already runs the
 per-file ones after each edit — `commands()` there maps path to lint — so a
 failure shows beside the edit. It runs the site check on a rewrite only, and
@@ -113,6 +113,7 @@ full build and the commit-subject lint stay yours to run.
 | any `CLAUDE.md`, `README.md`, `SETUP.md` or `context/` file | `python3 .github/linters/check-doc-links.py` |
 | `tracks/analysis/`, `tracks/scouting/`, `tracks/comparison/`, `context/` | `python3 .github/linters/check-decision-refs.py` |
 | a rewrite's numbers, `site/builder/numcheck.py` | `python3 -I -S site/builder/numcheck.py <id>` — every number the recorded arXiv version does not carry. It reads the original, from `.site-cache/arxiv/` or the network |
+| a rewrite's wording, the R16 table of `tracks/analysis/AUTHORING.md`, `site/builder/draftcheck.py` | `python3 -I -S site/builder/draftcheck.py <id>` — calques, late term anchors and the sentences R17 asks to reread |
 | `context/`, any `CLAUDE.md`, `README.md` or `SETUP.md` | `python3 .github/linters/check-context-consistency.py` |
 | `tracks/scouting/` | `python3 .github/linters/check-scouting-format.py` |
 | `.claude/commands/` | `python3 .github/linters/check-command-frontmatter.py` |

@@ -319,6 +319,11 @@ by the renderer, with the definition body in a fence:
 fence sits after it — so do not place a fence for visual reasons, and do not
 repeat an anchor to "bring the definition closer".
 
+**First use means the first in the body**, a callout, a caption or a table
+included. A name the field takes for granted — a model (π0.5), a benchmark
+(LIBERO), a training term (SFT), a metric (IoU) — is still a term to a reader
+who never opens the paper: anchor it, or gloss it in the sentence.
+
 Aim for 12–20 anchors and count them into `terms:`. Every anchor needs a
 definition and every definition an anchor. Each `id` is unique.
 
@@ -648,11 +653,35 @@ reads as a translation — the flow breaks on the noun.
 
 | The paper writes | Calque — never | Write |
 |---|---|---|
-| attention head, action head | 머리, 행동 머리 | 헤드, 행동 헤드 |
-| frozen backbone, freeze the encoder | 얼린 백본, 인코더를 얼린다 | 고정한 백본, 인코더를 고정한다 (동결) |
+| attention head, action head | 어텐션 머리, 행동 머리, 출력 머리 | 헤드, 행동 헤드 |
+| frozen backbone, freeze the encoder | 얼린, 얼려, 얼리는, 얼립니다 | 고정한 백본, 인코더를 고정한다 (동결) |
 | backbone | 뼈대, 등뼈 | 백본 |
-| attention, cross-attention | 주의, 교차 주의 | 어텐션, 교차 어텐션 |
-| prompt | 지시문 | 프롬프트 |
+| attention, cross-attention | 교차 주의, 자기 주의 | 어텐션, 교차 어텐션 |
+| prompt | 지시문 | 프롬프트. A task instruction is 언어 지시 |
+| time step, optimizer step | 걸음 | 스텝 |
+| loop, closed loop | 고리, 닫힌 루프 | 루프, 폐루프 |
+| perturbation | 흔들기 | 섭동 |
+| noise, denoising | 잡음 | 노이즈, 디노이징 |
+| feedback | 되먹임 | 피드백 |
+| actor, critic | 행위자, 비평자, 비평가 | 액터, 크리틱 |
+| flow matching | 흐름 정합, 흐름 매칭, 플로 매칭 | 플로우 매칭 |
+| ablation | 어블레이션, 제거 실험 | 절제 실험 |
+| fine-tuning | 파인튜닝 | 미세조정 |
+| held-out | 보류 | 홀드아웃 |
+| sampling | 표집 | 샘플링 |
+| action chunk | 행동 묶음, 행동 덩어리 | 행동 청크 |
+| feature map, attention map, heat map | 특징 지도, 어텐션 지도, 열지도 | 특징 맵, 어텐션 맵, 히트맵 |
+| point cloud | 점구름, 점 구름 | 포인트 클라우드 |
+| gripper | 집게 | 그리퍼 |
+| dexterous hand | 덱스터러스 핸드, 덱스터러스 손, 다손가락 손 | 다지 손 |
+| embodiment | 로봇 몸, 임바디먼트 | 임베디먼트 |
+| proprioception | 고유감각, 고유 감각 | 고유수용감각 |
+| parameterization | 매개화 | 매개변수화 |
+| harness | 하니스 | 하네스 |
+
+`site/builder/draftcheck.py` searches a rewrite for every entry of the middle
+column, so an entry there is the word itself, comma-separated. A hit that
+carries the literal sense (case 3) or the paper's own name stays.
 
 **The test is the lab meeting**: the word a Korean researcher in this field
 would say aloud, or print in a Korean paper. It sorts every term into one of
@@ -673,8 +702,9 @@ three cases:
   Described in a sentence, its head noun follows the three cases (다음
   상호작용 헤드).
 - **One form per term, across the whole file** — 상세, 요약, captions, term
-  bodies, quizzes. 미세조정 and 파인튜닝, or 그리퍼 and 집게, in one rewrite
-  read as two different things.
+  bodies, quizzes. 전이 and 옮기기, or 결과 판정 and 채점, in one rewrite
+  read as two different things. Where the table settles the form, every rewrite
+  uses it, and no round of proofreading picks another.
 - **The English rides once.** The term anchor's `title` (R4) and the `###`
   keyword line (R2) carry the paper's English, and prose does not repeat it in a
   parenthesis at every use (`헤드(head)`).
@@ -737,6 +767,18 @@ which:
   paper attaches to it, such as the model or the task set. Numbers from
   different conditions are not merged, nor compared without naming the
   difference. This binds hardest where room is least: 요약, callouts, quizzes.
+- **A hedge survives the translation.** A Korean plain statement is the
+  strongest form there is, so the paper's softer verb needs its own ending:
+
+  | The paper writes | Write | Not |
+  |---|---|---|
+  | may, might, could | ~할 수 있습니다, ~할 수도 있습니다 | ~합니다 |
+  | suggests, indicates | 저자들은 ~로 봅니다 | ~임을 보였습니다, ~입니다 |
+  | struggles, is difficult | 어려워합니다, ~하기 어렵습니다 | 못 합니다, 불가능합니다 |
+  | similar, comparable, on par | 비슷합니다 | 같습니다, 충분합니다 |
+  | often, typically, largely | 흔히, 대체로 | (dropped) |
+  | up to N | 최대 N | N |
+
 - **A scope word is a claim.** A word that speaks for every case (모든, 최초)
   stands only where the paper uses it. Otherwise the sentence narrows to what
   was measured.

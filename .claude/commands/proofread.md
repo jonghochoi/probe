@@ -1,5 +1,5 @@
 ---
-description: 기존 재작성본(tracks/analysis/<arxiv-id>.md)을 원문과 공개 코드에 다시 대조해 /loop 로 최소 N회(기본 5) 교정
+description: 기존 재작성본(tracks/analysis/<arxiv-id>.md)을 원문과 공개 코드에 다시 대조해 /loop 로 최소 N회(기본 2, 최대 2N) 교정
 argument-hint: "[<arXiv id | alias>] [--rounds N]"
 ---
 
