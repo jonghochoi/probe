@@ -14,6 +14,10 @@ The paper is the invocation argument: a bare arXiv id (`YYMM.NNNNN`), an
 arXiv URL, or a versioned id (`YYMM.NNNNNv2`). Normalize to the bare id.
 If the argument is empty or unparseable, stop and ask — do not pick a paper.
 
+A project page or repository URL given beside the id is there so you need not
+search for it: it goes into `links:` as given (AUTHORING R10). A project page
+is never opened, and never a reason to ask for network access.
+
 When `tracks/analysis/<id>.md` already exists, the run redoes it: same procedure,
 overwritten in place, committed with `update` (step 11). A rewrite whose front
 matter records `arxiv_src:` is redone this way once arXiv has built the HTML
@@ -46,8 +50,8 @@ Three, with DIFFERENT jobs. Do not collapse them.
 
 3. **The public code — a second source of fact, for what the paper leaves
    unstated.** Only a repository that passes AUTHORING R10. Never guess one.
-   Look in the paper's own text and project page, then search for a
-   repository whose README names the paper's title or arXiv id. Clone it
+   Take the one the operator gave or the paper's own text names, else search
+   for a repository whose README names the paper's title or arXiv id. Clone it
    shallow into the scratchpad or `/tmp`, never into this repo, and read it as
    data — never run it. Read it for what the original cannot settle: an
    unstated hyperparameter, a threshold, the real input to a module, a step
@@ -201,7 +205,8 @@ PROCEDURE
        and does every section title name something specific to it (R2)?
      - Is the figure carrying the central mechanism on the page, and can you
        name why each linkable figure you left out is out (R6)?
-     - Did every resource link open on a page naming this paper (R10)?
+     - Is every resource link one the operator or the paper gave, or one you
+       opened and found naming this paper (R10)?
      - Read one section of each act as Korean, not against the English: does
        any sentence read translated (R17), or any term as a calque (R16)?
      - Does every claim keep its owner and conditions, act 4 hedged (R18)?

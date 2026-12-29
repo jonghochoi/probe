@@ -575,12 +575,15 @@ site's.
 
 - **Six kinds, and only these**: `arxiv` `code` `weights` `data` `site` `demo`.
   An unknown kind is dropped rather than guessed at.
-- **A URL that traces back to this paper.** It may come from the paper body
-  or abstract, the paper's project page, the authors' repository or model
-  card, or the operator — code in particular is often released after the
-  paper and named only there. Whatever the source, open the page and confirm
-  it names this paper (its arXiv id or title) before writing the pair. Never
-  guess a repository owner, never construct a model-hub path.
+- **A URL the operator gives, or the paper gives as its own, is written as it
+  stands.** It needs no opening and no confirming.
+- **A project page is a link, never a source.** Write it as `site|<url>` and do
+  not open it, whoever gave it. Nothing in the rewrite is drawn from it.
+- **A URL found any other way** — a search, the authors' repository or model
+  card — is opened first and must name this paper (its arXiv id or title).
+  Never guess a repository owner, never construct a model-hub path.
+- **Never ask the operator to allow a host for a link.** A page the network
+  refuses is an unconfirmed one, and the run goes on.
 - **Unconfirmed → leave the slot empty.** Do not write "없음". A short link row
   is itself reproducibility information.
 - Write them in any order, and write no `P#` chip and no eyebrow into the body.
