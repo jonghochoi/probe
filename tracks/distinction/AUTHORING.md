@@ -97,7 +97,7 @@ see that the method moved under this versus note.
 | `4 내 방법이 메우는가` | For each gap in §3: `메운다`, `부분` or `못 메운다`, then why, against `MY-METHOD.md` §4 | the verdict first, then a `METHOD §n` anchor |
 | `5 그들을 개선할 아이디어` | At most two `###` ideas, strongest first, in the §3-4 shape | the five labels |
 | `6 위협` | The condition under which this paper takes a claim: which `C#`, on what number, in which setting — a condition on that claim's own axis, not a question the paper raises against it | a paper anchor, a quote anchor and a number confirmed in the original (§4) |
-| `7 최저가 반증 실험` | The cheapest run on this codebase that would show the position wrong | at least one `cfg:key` anchor — the keys to change and the values |
+| `7 최저가 반증 실험` | The cheapest run on this codebase that would show the position wrong. When a `## Results` row already ran it, what it showed first, then the next cheapest | at least one `cfg:key` anchor — the keys to change and the values |
 
 A section with nothing to say holds the single bullet `- 없음`. That is a
 finding, and it is honest. A bullet padded to avoid it is not.
@@ -141,6 +141,7 @@ related-work table and the experiment table in draft, and a cell transition
 {"run": "YYYY-MM-DD", "corpus_head": "<git sha>", "method": "0000000",
  "codemap": "0000000", "basket": "0000000",
  "related": {"XXXX.XXXXX": ["XXXX.XXXXX", "XXXX.XXXXX"]},
+ "results": ["<run id>"],
  "verified": {"XXXX.XXXXX": "YYYY-MM-DD"}}
 ```
 ```
@@ -151,7 +152,7 @@ Only what changed since the previous run, section by section:
 |---|---|
 | `1 코퍼스 변화` | Rewrites, comparisons and scouting reports landed since `corpus_head`, **only those `related` to a basket paper**, with the relation kind (`neighbour`, `cites`, `compared_with`, …) |
 | `2 바구니 변화` | Rows added, removed or re-roled. Rows with no rewrite yet. Rows `graduated` |
-| `3 방법론 변화` | If `method` or `codemap` moved: which `MY-METHOD.md` sections changed and which versus notes were rewritten because of it. A `MY-METHOD.md` untouched for eight weeks or more earns one line here |
+| `3 방법론 변화` | If `method` or `codemap` moved: which `MY-METHOD.md` sections changed and which versus notes were rewritten because of it. Each `## Results` row new since the previous run: its claims, its numbers, its run, and the versus note whose §7 it answers. A `MY-METHOD.md` untouched for eight weeks or more earns one line here |
 | `4 점수판 변화` | Cells whose verdict changed, old to new, with the versus note section behind each |
 | `5 새 아이디어` | At most three `###` ideas across the whole run, in the §3-4 shape — the strongest of what the rewritten versus notes' §5 hold, not a copy of all of them |
 | `6 제안` | What the human should change in `BASKET.md` or `MY-METHOD.md`: a basket candidate found citing a basket paper, a claim with no basket column, a row with empty `claims`, a `parked` row that bears on a claim new since the previous run |
@@ -160,7 +161,8 @@ Only what changed since the previous run, section by section:
 
 The `probe-state` block closes the file and is the track's memory — the
 checkout's `HEAD`, the three input hashes, the `related` ids per basket
-paper, and `verified`, the date each versus note was last rewritten or audited —
+paper, `results`, the run ids the digest's `## Results` listed, and
+`verified`, the date each versus note was last rewritten or audited —
 so the next run diffs instead of re-reading everything, and audits the
 versus notes read longest ago.
 

@@ -107,6 +107,37 @@ that part's digest goes, in the same four sections. Which part a scope means
 is the script's alone, and no file in the checkout names it. A scope the
 script does not know exits non-zero and writes nothing, which stops the run.
 
+**Results from OpenResearch.** When the experiments run through
+OpenResearch (`orx`), `codemap.sh` can write the `## Results` section with
+one line, `<checkout>` being this repository and `<project id>` the one
+`orx projects` lists:
+
+```bash
+python3 <checkout>/tracks/distinction/orx-results.py <project id>
+```
+
+It prints one row per finished run, read from the machine's `orx` record, and
+the dashboard need not be open. `orx` has to be on the `PATH` the scheduler
+entry sets (§4). Exit 1 prints no table, so under `set -e` a failed read stops
+the run instead of passing for an empty one. The numbers are the last value
+of each signal the run printed as a `::orx::` line.
+
+Which claim a run bears on, and what it changed, come from the experiment's
+description. To run a versus note's §7, create the experiment with both:
+
+```bash
+orx create-experiment <project id> --parent <baseline experiment id> \
+  --title "<what it would refute>" \
+  --description $'Claims: C1\ncfg:<key> = <value>'
+```
+
+The next `/distinguish` run then finds the new row and rewrites the versus
+notes that asked for it. Every run of an experiment gets the row its
+description gives, so a different value is a new experiment. An archived
+experiment leaves the table. The descriptions carry the method, and
+`orx project share` packs them with the chats and logs, so such a project is
+never published.
+
 With no `codemap.sh` the routine reads the `CODEMAP.md` it finds and notes its
 age in the report. With neither, it stops.
 

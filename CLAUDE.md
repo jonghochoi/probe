@@ -48,6 +48,7 @@ The canonical path index, one line per path.
 | `tracks/distinction/SETUP.md` | human | Operator guide for the private folder and the local routine |
 | `tracks/distinction/templates/` | human | `BASKET.md` and `MY-METHOD.md` skeletons |
 | `tracks/distinction/render-distinction.py` | human | Draws each private document as a standalone HTML page beside it |
+| `tracks/distinction/orx-results.py` | human | Prints `CODEMAP.md`'s `## Results` section from an OpenResearch (`orx`) project's finished runs |
 | `tracks/distinction/run-distinguish.sh` | human | What the local scheduler calls — pulls `main`, runs `/distinguish` headless |
 | `tracks/adaptation/AUTHORING.md` | human | Format contract for the kits `/adapt` writes **outside this repo** |
 | `tracks/adaptation/SETUP.md` | human | Operator guide for `/adapt` — the account, the CLI, the folder |

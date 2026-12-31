@@ -476,6 +476,9 @@ def _check_state(lines: list[str], date: str):
         yield start + 1, "§3-3 probe-state `run` differs from the file date"
     if not isinstance(state.get("related"), dict):
         yield start + 1, "§3-3 probe-state `related` is not an object of id -> [ids]"
+    results = state.get("results")
+    if results is not None and not (isinstance(results, list) and all(isinstance(r, str) for r in results)):
+        yield start + 1, "§3-3 probe-state `results` is not a list of run ids"
     verified = state.get("verified")
     if verified is not None and not (
         isinstance(verified, dict)
