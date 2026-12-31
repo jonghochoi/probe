@@ -39,6 +39,7 @@ The canonical path index, one line per path.
 | `tracks/scouting/AUTHORING.md` | human | Format contract for scouting reports |
 | `tracks/scouting/SETUP.md` | human | Operator guide for the scheduled routines — scouting, follow (§5), venue (§6) |
 | `tracks/scouting/s2-get.sh` | human | The gate every Semantic Scholar call goes through, and the tally of a run's calls |
+| `tracks/scouting/ax-search.sh` | human | The one alphaXiv search a scouting run makes — recent papers that name a seed, or that sit closest to a sentence |
 | `tracks/scouting/slot.py` | human | The 🌱 slot of a run date, read from `context/MASTER.md` §5 |
 | `tracks/analysis/` | agent | One `<arxiv-id>.md` Korean rewrite per paper, from `/analyze` |
 | `tracks/analysis/AUTHORING.md` | human | Format contract for `tracks/analysis/<id>.md` |

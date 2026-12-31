@@ -8,7 +8,7 @@ need none of this and run from any Claude Code session.
 |---|---|
 | **Where** | The form at [claude.ai/code/routines](https://claude.ai/code/routines) or the `/schedule` CLI, never a repo config file |
 | **Durable asset** | The prompt `.claude/prompts/scout.txt`, read from the checkout, so a merged change reaches the next run with nothing re-pasted |
-| **Retrieval** | `curl` to arXiv and Semantic Scholar, never MCP — a cloud session cannot reach a local MCP server |
+| **Retrieval** | `curl` to arXiv, Semantic Scholar and alphaXiv, never MCP — a cloud session cannot reach a local MCP server |
 | **Output** | One commit per run — every pillar's report and the run file — pushed with `git push origin HEAD:main`. No PR. The push redeploys the reading site |
 
 ## 1. Prerequisites
@@ -34,6 +34,7 @@ Set **Network access → Custom** and list one host per line:
 export.arxiv.org
 arxiv.org
 api.semanticscholar.org
+api.alphaxiv.org
 ```
 
 Keep **"Also include default list of common package managers"** checked —
@@ -48,17 +49,20 @@ so 429s come at any spacing and the backoff is what gets a call through.
 
 Each scouting commit's body carries the run's `S2:` line — attempts, 429s,
 final failures. A final failure costs one seed's citations, and the report's
-`Papers scanned:` line names it.
+`Papers scanned:` line names it. `tracks/scouting/ax-search.sh` then searches
+alphaXiv for papers that name that seed, which recovers part of them.
 
 ### 2-3. Verify
 
-From a fresh session, both must print `200`:
+From a fresh session, all three must print `200`:
 
 ```bash
 curl -sS -o /dev/null -w "%{http_code}\n" \
   "https://api.semanticscholar.org/graph/v1/author/search?query=Kevin+Black&fields=name"
 curl -sS -o /dev/null -w "%{http_code}\n" \
   "http://export.arxiv.org/api/query?search_query=cat:cs.RO&max_results=1"
+curl -sS -o /dev/null -w "%{http_code}\n" \
+  "https://api.alphaxiv.org/search/v2/paper/discover/keyword?q=robot"
 ```
 
 The paper-brief fetch must print a section tree, not a TLS error — it goes
