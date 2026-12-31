@@ -102,8 +102,9 @@ pillar with a `context/P#.md` (`_TEMPLATE.md` aside), in order.
 
 8. CHECK —
      python3 .github/linters/check-scouting-format.py tracks/scouting/runs/<date>.md tracks/scouting/P*/<date>.md
-   FIX THE FILE, never the linter: a report-level fix goes back to its
-   pillar agent, and a run-file fix is yours. If the linter itself cannot run,
+     python3 .github/linters/check-decision-refs.py tracks/scouting/P*/<date>.md
+   FIX THE FILE, never a linter: a report-level fix goes back to its
+   pillar agent, and a run-file fix is yours. If a linter itself cannot run,
    say so verbatim in the commit body and continue.
 
 9. COMMIT AND PUSH — per GIT below. Before committing, confirm every
