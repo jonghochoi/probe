@@ -13,7 +13,8 @@ if (box) {
   box.querySelectorAll(".hm-ev").forEach((ev) => {
     ev.hidden = until(ev.dataset.end) < 0;
     const n = until(ev.dataset.start);
-    ev.querySelector("[data-dday]").textContent = n <= 0 ? "진행 중" : `D-${n}`;
+    ev.querySelector("[data-dday]").textContent =
+      n > 0 ? `D-${n}` : ev.dataset.start === ev.dataset.end ? "오늘" : "진행 중";
     ev.classList.toggle("is-near", n <= Number(box.dataset.near));
   });
   box.hidden = !box.querySelector(".hm-ev:not([hidden])");
