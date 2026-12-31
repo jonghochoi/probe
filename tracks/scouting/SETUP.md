@@ -99,8 +99,9 @@ status only means "exited without an infra error". The prompt's SELF-CHECK and
 evidence rules. Check that those gates fired and the environment is sound:
 
 - [ ] `.github/linters/check-scouting-format.py` ran on the run file and every
-      report and exited 0 before the commit (PART I, CHECK). CI on `main`
-      reports only after the fact.
+      report, `.github/linters/check-decision-refs.py` on every report, and
+      both exited 0 before the commit (PART I, CHECK). CI on `main` reports
+      only after the fact.
 - [ ] The `Papers scanned:` header discloses no `curl` 403 or network-block
       error. One there means a §2-1 host is missing.
 - [ ] The commit body carries an `S2:` line, and its failed count matches

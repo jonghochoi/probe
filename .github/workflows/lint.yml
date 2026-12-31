@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: '3.x'
       - run: python3 .github/linters/check-scouting-format.py
+      - if: ${{ !cancelled() }}
+        run: python3 .github/linters/check-decision-refs.py
       - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
@@ -34,7 +36,7 @@ jobs:
       - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         run: |
           status=0
-          for lint in command-frontmatter context-consistency decision-refs doc-links; do
+          for lint in command-frontmatter context-consistency doc-links; do
             python3 ".github/linters/check-$lint.py" || status=1
           done
           exit $status

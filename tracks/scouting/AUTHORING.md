@@ -751,9 +751,10 @@ each paper's own scores (§5-4).
 ## 9. Enforcement
 
 A run goes straight to `main` with no PR, so the routine runs
-`.github/linters/check-scouting-format.py` on every file it wrote before committing,
-and CI re-runs it on every push to `main`. Its docstring lists what it
-checks, by section. Nothing parses the rest, which the routine's self-check
+`.github/linters/check-scouting-format.py` on every file it wrote and
+`.github/linters/check-decision-refs.py` on every report before committing,
+and CI re-runs both on every push to `main`. Each docstring lists what it
+checks. Nothing parses the rest, which the routine's self-check
 and the reader hold:
 
 - links resolve and no id is fabricated (§3)

@@ -60,7 +60,7 @@ The canonical path index, one line per path.
 | `.github/assets/` | human | The README images and `build-art.py`. Rules: `.github/assets/CLAUDE.md` |
 | `site/` | human | The reading site's generator and `site/query.py`. Folder map: `site/README.md`. Rules: `site/CLAUDE.md` |
 | `.github/linters/` | human | One gate per rule set — each script's docstring says what it checks — over the shared `lintlib.py` |
-| `.github/workflows/` | human | `lint.yml` — every lint on PRs, `check-scouting-format` also on `push` to `main` — and the site's build and deploy |
+| `.github/workflows/` | human | `lint.yml` — every lint on PRs, `check-scouting-format` and `check-decision-refs` also on `push` to `main` — and the site's build and deploy |
 
 ## Commit message style
 

@@ -113,9 +113,12 @@ PHASE WRITE
    abstract and open (d) with the line AUTHORING §2-2 gives for that case.
 3. LINT
      python3 .github/linters/check-scouting-format.py tracks/scouting/P<n>/<run date>.md
+     python3 .github/linters/check-decision-refs.py tracks/scouting/P<n>/<run date>.md
    The master has already written the run file's 📐 rows, so the report
-   lints against them. Fix the report, never the linter, until it exits 0
-   — at most three rounds. Then answer the SELF-CHECK below.
+   lints against them. Fix the report, never a linter, until both exit 0
+   — at most three rounds. A paper's own label shaped like a question id
+   (a benchmark's `D1`) is written out in words. Then answer the SELF-CHECK
+   below.
 4. Return one line: the pillar, the papers surfaced, lint clean or its first
    remaining line.
 
