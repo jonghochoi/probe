@@ -146,13 +146,6 @@ the cloud where local MCP servers are unreachable. Parse arXiv responses
   call past its limit — issue it once more, and a second 75 is a failed
   call. Pass 1 gives a failed seed ONE late retry (below), a single attempt.
   Nothing else is retried, so no seed costs more than five attempts.
-- alphaXiv, the full text of recent arXiv papers — ONLY through its script:
-    sh tracks/scouting/ax-search.sh naming|about '<text>' <since> <out.tsv>
-  `naming` lists papers whose text spells a name exactly, `about` the ones
-  whose title and abstract sit closest to a sentence. Each writes one line
-  per paper, `id, date, title`, at most 25. The script does its own retries,
-  so exit 1 is a failed call and is not issued again. An empty file is an
-  answer.
 
 TWO PASSES, read with the same care — neither outranks the other. Pass 1
 reaches what cites the papers the operator read last. Pass 2 reaches what
@@ -167,15 +160,7 @@ thought about. A candidate either pass finds is scored by the same tables.
    the pillar — the shared pool frees in minutes, not seconds: the same gate
    call with `late` as a fourth argument, after `sleep 120;` in the same
    Bash call. A seed that fails again is final: it is not called a third
-   time, and it is the only kind of seed the `Papers scanned:` line names as failed.
-   Fill its place with one search for the papers that name it, by the alias
-   SOURCE 4 gives, or by its title up to the colon where the alias is the id:
-     RUN=<run directory>; sh tracks/scouting/ax-search.sh naming '<alias>' "$(date -d '<date> -14 days' +%F)" "$RUN/P<n>.naming-<seed id>.tsv"
-   A paper that names a seed is not a confirmed citer: its `source` is
-   `keyword-sweep`, and an alias that is also a common word brings papers of
-   other fields, so read these titles as the cited ones are read below. The
-   search never replaces a seed's S2 call, which reaches far more of a widely
-   cited seed's citers.
+   time, and it is the only kind the `Papers scanned:` line names as failed.
    A response carrying `next` was cut at the 1,000 cap, which is not a
    failure. A response stays on disk and is never printed — a widely cited
    seed's reaches megabytes. Reduce the pillar's seeds at once, in one Bash
@@ -198,12 +183,6 @@ thought about. A candidate either pass finds is scored by the same tables.
    names and no seed cites still reaches scoring:
      RUN=<run directory>; f="$RUN/field.xml"
      [ -s "$f" ] || { curl --fail -sS "https://export.arxiv.org/api/query?search_query=cat:cs.RO+AND+%28abs:dexterous+OR+abs:%22multi-fingered%22+OR+abs:%22multi-finger%22+OR+abs:%22robot+hand%22+OR+abs:%22robotic+hand%22%29&sortBy=submittedDate&sortOrder=descending&max_results=100" -o "$f"; sleep 3; }
-   Then two `about` searches, each one English sentence that says what a
-   Scope sub-axis or an open question asks in words the arXiv queries did not
-   use — it finds the paper that asks the same thing in another vocabulary:
-     RUN=<run directory>; sh tracks/scouting/ax-search.sh about '<sentence>' "$(date -d '<date> -14 days' +%F)" "$RUN/P<n>.about-<1|2>.tsv"
-   What they find is `keyword-sweep` too, drops the de-duplicated ids first,
-   and reaches scoring with its abstract from THE ARXIV RECORD below.
    Keep entries whose `<published>` is within the last 14 days, then filter
    against the Anti-topics. This is the noisiest source: the Scope and the
    Anti-topics take its noise out, never a lower weight on what survives.

@@ -1,7 +1,7 @@
 # Probe 스카우트 리포트 — YYYY-MM-DD · Pillar P#
 
 <!-- Exactly these two lines — AUTHORING §6. -->
-**Papers scanned:** <citation-graph N편> + <keyword sweep M편(14일 K편)> + <alphaXiv 의미 검색 2개 L편>
+**Papers scanned:** <citation-graph N편> + <keyword sweep M편(14일 K편)>
 **Papers surfaced (게이트 통과):** <count>
 
 ---

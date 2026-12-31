@@ -657,13 +657,11 @@ The block between the H1 and the first `---` is exactly two lines:
 - **`Papers scanned` is ≤ 400 characters** and the report's only provenance:
   the passes run, an order-of-magnitude count per pass, and any call still
   failing at the end, verbatim as `… 최종 실패`. A retry that succeeded is a
-  non-event, so it goes unmentioned. A seed whose citation call failed still
-  counts as failed when an alphaXiv name search filled in for it, and the
-  line says how many papers that search gave.
+  non-event, so it goes unmentioned.
 
 ```markdown
-**Papers scanned:** citation-graph 8씨앗 중 7씨앗 280편 + keyword sweep 110편(14일 44편) + alphaXiv 의미 검색 2개 30편
-— 씨앗 2612.29037 인용 조회 HTTP 429 최종 실패, alphaXiv 이름 검색 1편으로 보충
+**Papers scanned:** citation-graph 8씨앗 280편 + keyword sweep 110편(14일 44편)
+— keyword sweep 1개 쿼리 HTTP 429 최종 실패
 ```
 
 ---
