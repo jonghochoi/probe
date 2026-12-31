@@ -181,10 +181,11 @@ def _pillars(ordered: list[Paper], monday: str) -> str:
 
 def _event(e, today: str, extra: bool) -> str:
     days = (dt.date.fromisoformat(e.start) - dt.date.fromisoformat(today)).days
+    dday = f"D-{days}" if days > 0 else "오늘" if e.start == e.end else "진행 중"
     span = md_date(e.start) + (f"–{md_date(e.end)}" if e.end != e.start else "")
     return (f'<a class="hm-ev {e.kind}{" is-near" if days <= NEAR_DAYS else ""}{" hm-x" if extra else ""}" '
             f'href="{esc(e.url)}" target="_blank" rel="noopener" data-start="{e.start}" data-end="{e.end}">'
-            f'<span class="hm-dd" data-dday>{"진행 중" if days <= 0 else f"D-{days}"}</span><b>{esc(e.name)}</b>'
+            f'<span class="hm-dd" data-dday>{dday}</span><b>{esc(e.name)}</b>'
             f'<span>{esc(" · ".join(filter(None, (span, e.place))))}</span></a>')
 
 
